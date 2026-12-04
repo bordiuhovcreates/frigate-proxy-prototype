@@ -152,3 +152,11 @@ html[data-theme='dark'] body #farm .fcalc {
   background-color: #0e1726;
   color: var(--c-text);
 }
+
+/* Подвал: тёмный в светлой теме — здесь белый */
+html[data-theme='dark'] body .footer { --c-on-dark: #0e1726; --c-on-dark-muted: #4f5a6b; background: #fff; color: #0e1726; }
+html[data-theme='dark'] body .footer :is(.logo, .logo__name, .logo__tagline, .footer__title, .fdesk__title, .fdesk__label, .fdesk__rating) { color: #0e1726; }
+html[data-theme='dark'] body .footer :is(nav a, .fdesk__link, .footer__muted, .footer__copy, .fdesk__copy) { color: #4f5a6b; }
+html[data-theme='dark'] body .footer nav a:hover { color: #329d41; }
+html[data-theme='dark'] body .footer :is(.footer__copy, .fdesk__bottom, .fdesk__mid) { border-color: #dfe1e4; }
+html[data-theme='dark'] body .footer :is(.fdesk__social-btn, .fdesk__rating, .fdesk__vk, .pay-icons--dark > *) { background-color: #0e1726; color: #fff; }
