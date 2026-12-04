@@ -66,7 +66,7 @@ html[data-theme='dark'] :is(#compare, #promo, #partner, #farm .fcalc) {
   --c-muted: #4f5a6b;
   --c-border: #dfe1e4;
   --c-border-strong: #bfc3c9;
-  --c-primary-soft: #ecf8e7;
+  --c-primary-soft: #eaf7ee;
   --c-primary-ink: #23702e;
   --c-link: initial;
   --c-ink: #0a0a0c;
