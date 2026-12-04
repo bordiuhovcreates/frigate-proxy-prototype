@@ -18637,3 +18637,11 @@ html body .faq-side .faq-side__actions .faq-side__more.btn {
     color: #23702e;
   }
 }
+
+/* Больше воздуха в кнопке «Кабинет» на десктопе */
+@media (min-width: 1120px) {
+  html body .header.header .header__login.btn,
+  html body .header.header .header__login.btn:hover {
+    padding-inline: 20px;
+  }
+}
