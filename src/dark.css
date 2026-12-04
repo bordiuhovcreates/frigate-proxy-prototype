@@ -162,4 +162,4 @@ html[data-theme='dark'] body .footer :is(.footer__copy, .fdesk__bottom, .fdesk__
 html[data-theme='dark'] body .footer :is(.fdesk__social-btn, .fdesk__rating, .fdesk__vk, .pay-icons--dark > *) { background-color: #0e1726; color: #fff; }
 
 /* Шкала «Как это работает»: незаполненная часть должна читаться на тёмном */
-html[data-theme='dark'] body #how .steps-track__bar { background: rgb(255 255 255 / 0.18); }
+html[data-theme='dark'] body #how .steps-track__bar { background: var(--c-border-strong); }
