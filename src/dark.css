@@ -169,3 +169,14 @@ html[data-theme='dark'] body #farm .fcalc .fcalc__buy.fcalc__buy { background: r
 
 /* Шкала «Как это работает»: незаполненная часть должна читаться на тёмном */
 html[data-theme='dark'] body #how .steps-track__bar { background: var(--c-border-strong); }
+
+/* ---------- Личный кабинет: профиль ---------- */
+[data-theme-btn] svg { grid-area: 1 / 1; fill: currentColor; stroke: none; }
+[data-theme-btn] .theme-btn__sun, html[data-theme='dark'] [data-theme-btn] .theme-btn__moon { visibility: hidden; }
+html[data-theme='dark'] [data-theme-btn] .theme-btn__sun { visibility: visible; }
+html[data-theme='dark'] .lk .lk-tabs__tab[aria-selected='false'] { background: var(--c-bg-soft); color: var(--c-text); }
+@media (hover: hover) { html[data-theme='dark'] .lk .lk-tabs__tab[aria-selected='false']:hover { background: var(--c-primary); color: #fff; } }
+html[data-theme='dark'] .lk .lk-user i { background: var(--c-primary-soft); }
+html[data-theme='dark'] .lk .pf-id__note.is-error { background: rgb(242 163 155 / 0.12); }
+html[data-theme='dark'] .lk .pf-consent__box { background: var(--c-surface); }
+

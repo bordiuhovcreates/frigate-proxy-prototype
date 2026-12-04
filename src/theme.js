@@ -14,9 +14,13 @@ function apply(dark) {
 
 apply(root.dataset.theme === 'dark');
 
-btn?.addEventListener('click', () => {
+// Делегирование: в личном кабинете кнопки темы рисует shell.js
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#theme-btn, [data-theme-btn]');
+  if (!b) return;
   const dark = root.dataset.theme !== 'dark';
   apply(dark);
+  document.querySelectorAll('[data-theme-btn]').forEach((x) => x.setAttribute('aria-pressed', String(dark)));
   try { localStorage.setItem(KEY, dark ? 'dark' : 'light'); } catch {}
 });
 

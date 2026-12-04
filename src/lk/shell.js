@@ -63,6 +63,8 @@ const list = (items, page) => `<ul class="lk-nav">${items.map((i) => row(i, page
 /* ---------- Уведомления. События вымышлены, номера те же, что на страницах ---------- */
 const svg = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const BELL = lkIcon('bell');
+const MOON = '<svg class="theme-btn__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15,24a12.021,12.021,0,0,1-8.914-3.966,11.9,11.9,0,0,1-3.02-9.309A12.122,12.122,0,0,1,13.085.152a13.061,13.061,0,0,1,5.031.205,2.5,2.5,0,0,1,1.108,4.226c-4.56,4.166-4.164,10.644.807,14.41a2.5,2.5,0,0,1-.7,4.32A13.894,13.894,0,0,1,15,24Z"/></svg>';
+const SUN = '<svg class="theme-btn__sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,17c-2.76,0-5-2.24-5-5s2.24-5,5-5,5,2.24,5,5-2.24,5-5,5Zm1-13V1c0-.55-.45-1-1-1s-1,.45-1,1v3c0,.55,.45,1,1,1s1-.45,1-1Zm0,19v-3c0-.55-.45-1-1-1s-1,.45-1,1v3c0,.55,.45,1,1,1s1-.45,1-1ZM5,12c0-.55-.45-1-1-1H1c-.55,0-1,.45-1,1s.45,1,1,1h3c.55,0,1-.45,1-1Zm19,0c0-.55-.45-1-1-1h-3c-.55,0-1,.45-1,1s.45,1,1,1h3c.55,0,1-.45,1-1ZM6.71,6.71c.39-.39,.39-1.02,0-1.41l-2-2c-.39-.39-1.02-.39-1.41,0s-.39,1.02,0,1.41l2,2c.2,.2,.45,.29,.71,.29s.51-.1,.71-.29Zm14,14c.39-.39,.39-1.02,0-1.41l-2-2c-.39-.39-1.02-.39-1.41,0s-.39,1.02,0,1.41l2,2c.2,.2,.45,.29,.71,.29s.51-.1,.71-.29Zm-16,0l2-2c.39-.39,.39-1.02,0-1.41s-1.02-.39-1.41,0l-2,2c-.39,.39-.39,1.02,0,1.41,.2,.2,.45,.29,.71,.29s.51-.1,.71-.29ZM18.71,6.71l2-2c.39-.39,.39-1.02,0-1.41s-1.02-.39-1.41,0l-2,2c-.39,.39-.39,1.02,0,1.41,.2,.2,.45,.29,.71,.29s.51-.1,.71-.29Z"/></svg>';
 const NOTICES = [
   { id: 5, ic: 'clock', t: 'Прокси 1400127 закончится завтра', at: 'Сегодня, 09:00', href: './proxy.html#1400127' },
   { id: 4, ic: 'farm', t: 'Демо ProxyFarm ждёт активации', at: 'Сегодня, 00:10', href: './farm.html#30' },
@@ -91,7 +93,10 @@ function mountNotices() {
   const qty = cartQty();
   // Корзина — только с товаром; открывается на главной
   const cart = qty ? `<a class="lk-tool" href="../?cart=1" aria-label="Корзина, товаров: ${qty}">${icon('cart')}<b>${qty > 99 ? '99+' : qty}</b></a>` : '';
-  const tools = `${cart}<button type="button" class="lk-tool" data-bell aria-haspopup="dialog">${BELL}<b></b></button>`;
+  // Кнопка темы — пока только на страницах, где тёмная тема готова (data-dark)
+  const dark = document.body.hasAttribute('data-dark');
+  const theme = dark ? `<button type="button" class="lk-tool" data-theme-btn aria-label="Тёмная тема" aria-pressed="${document.documentElement.dataset.theme === 'dark'}">${MOON}${SUN}</button>` : '';
+  const tools = `${theme}${cart}<button type="button" class="lk-tool" data-bell aria-haspopup="dialog">${BELL}<b></b></button>`;
   $('[data-lk-top]').insertAdjacentHTML('beforeend', `<div class="lk-tools-m">${tools}</div>`);
   // ПК: белая полоса сверху — аккаунт и уведомления
   $('.lk-main').insertAdjacentHTML('beforebegin', `<div class="lk-bar"><div><a class="lk-user" href="./profile.html"><i aria-hidden="true">${EMAIL[0].toUpperCase()}</i><span>${EMAIL}</span></a>${tools}</div></div>`);

@@ -12,8 +12,11 @@
     <link rel="stylesheet" href="/src/lk/lk.css" />
     <link rel="stylesheet" href="/src/lk/balance.css" />
     <link rel="stylesheet" href="/src/lk/proxy.css" />
+    <link rel="stylesheet" href="/src/dark.css" />
+    <script>try{if(localStorage.getItem('frigate-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    <script type="module" src="/src/theme.js"></script>
   </head>
-  <body class="lk">
+  <body class="lk" data-dark>
     <a class="skip-link" href="#lk-main">Перейти к содержимому</a>
 
     <!-- Каркас: меню слева на ПК, верхняя и нижняя панели на телефоне. Содержимое вставляет src/lk/shell.js -->
