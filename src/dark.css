@@ -35,8 +35,8 @@ html[data-theme='dark'] {
   --c-border: #263349;
   --c-border-strong: #3a4a63;
   --c-primary-soft: #16301a;
-  --c-primary-ink: #5fb340;
-  --c-link: #5fb340;
+  --c-primary-ink: #57c468;
+  --c-link: #57c468;
   --c-ink: #26344c;
   --c-ink-text: #eef2f7;
   --c-good: #5fd39a;
@@ -67,11 +67,11 @@ html[data-theme='dark'] :is(#compare, #promo, #partner, #farm .fcalc) {
   --c-border: #dfe1e4;
   --c-border-strong: #bfc3c9;
   --c-primary-soft: #eaf7ee;
-  --c-primary-ink: #23702e;
+  --c-primary-ink: #329d41;
   --c-link: initial;
   --c-ink: #0a0a0c;
   --c-ink-text: initial;
-  --c-good: #0b7a4b;
+  --c-good: #329d41;
   --c-good-soft: #e3f5ec;
   --c-warn: #7a4b00;
   --c-warn-soft: #fff3d6;
@@ -99,7 +99,7 @@ html[data-theme='dark'] :is(.btn--light, .feature__link, .why__cta, .faq-side__b
   --c-ink-text: #0a0a0c;
   --c-text: #0e1726;
   --c-muted: #4f5a6b;
-  --c-primary-ink: #23702e;
+  --c-primary-ink: #329d41;
   --c-link: #329d41;
 }
 
@@ -107,7 +107,7 @@ html[data-theme='dark'] :is(.btn--light, .feature__link, .why__cta, .faq-side__b
 /* Плашка «−15%» в кнопке отзыва — белая, как в светлой теме */
 html[data-theme='dark'] :is(#review-bonus, .reviews__bonus, #reviews .reviews__bonus, #reviews .reviews__actions .btn .r) {
   background-color: #fff;
-  color: #23702e;
+  color: #329d41;
 }
 
 /* Вторые кнопки на тёмном фоне — графитовые: зелёная остаётся единственной главной.
