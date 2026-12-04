@@ -18746,3 +18746,28 @@ html body #compare.section--green .compare-all > summary.btn.btn--outline:not(:h
   border-color: transparent;
   background: rgb(255 255 255 / 0.12);
 }
+
+/* Мобильное меню: «Войти» / «Кабинет» — обычная сплошная зелёная кнопка в обеих темах */
+html body .nav .nav__login.nav__login { background: #329d41; border-color: transparent; color: #fff; }
+
+/* ---------- Правило кнопок: главная — с заливкой, вторая — с обводкой (обе темы) ---------- */
+html body :is(.btn.btn--outline, .btn.steps-cta__test, #reviews .reviews__actions .btn:not(.btn--primary), .btn.ab-ask__more):not(#_, :is(.hero, #promo, .faq-side, .why__panel, .header, .pf-demo) *, .compare-all > summary) { background: transparent; border: 1px solid var(--c-border-strong); color: var(--c-text); }
+@media (hover: hover) {
+  html body :is(.btn.btn--outline:hover, .btn.steps-cta__test:hover, #reviews .reviews__actions .btn:not(.btn--primary):hover, .btn.ab-ask__more:hover):not(#_, :is(.hero, #promo, .faq-side, .why__panel, .header, .pf-demo) *, .compare-all > summary) { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+}
+
+/* «Сравнить все типы» лежит на зелёном: белая обводка и белый текст, при наведении белая заливка */
+html body #compare.section--green .compare-all.compare-all > summary.btn.btn--outline:not(:hover) { background: transparent; border: 1px solid rgb(255 255 255 / 0.55); color: #fff; }
+@media (hover: hover) { html body #compare.section--green .compare-all.compare-all > summary.btn.btn--outline:hover { background: #fff; border-color: #fff; color: #329d41; } }
+
+/* Фильтры и вкладки внутренних страниц: невыбранные — с обводкой, при наведении зелёная заливка */
+html body :is(.up-filter, .bl-filter, .fq-tabs) button:not([aria-pressed='true'], [aria-selected='true']) { background: transparent; border: 1px solid var(--c-border-strong); color: var(--c-text); }
+@media (hover: hover) { html body :is(.up-filter, .bl-filter, .fq-tabs) button:not([aria-pressed='true'], [aria-selected='true']):hover { background: var(--c-primary); border-color: var(--c-primary); color: #fff; } }
+/* Вторые кнопки на светло-зелёных плашках */
+html body :is(.st-copy.st-copy, .fa .fa-white.fa-white) { background: transparent; border: 1px solid var(--c-primary); color: var(--c-primary-ink); }
+@media (hover: hover) { html body :is(.st-copy.st-copy:hover, .fa .fa-white.fa-white:hover) { background: var(--c-primary); color: #fff; } }
+
+/* Галочка согласия: своя, тонкая и белая на зелёном в обеих темах */
+html body .check input[type='checkbox'] { -webkit-appearance: none; appearance: none; flex: none; width: 18px; height: 18px; border: 1px solid var(--c-border-strong); border-radius: 5px; background: transparent no-repeat center / 12px 12px; cursor: pointer; }
+html body .check input[type='checkbox']:checked { border-color: var(--c-primary); background-color: var(--c-primary); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3 4.9 8.7 9.6 3.6'/%3E%3C/svg%3E"); }
+html body .check input[type='checkbox']:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }

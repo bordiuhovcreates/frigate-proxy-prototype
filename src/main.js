@@ -564,6 +564,14 @@ function closeDropdown(focusButton = true) {
   if (focusButton) $('.dd__button', dd).focus({ preventScroll: true });
 }
 
+// Поле ушло под шапку или за край экрана — список не должен висеть сам по себе (на телефоне это шторка)
+window.addEventListener('scroll', () => {
+  if (!openDd || !$('#dd-backdrop').hidden && window.innerWidth < 768) return;
+  const box = $('.dd__button', openDd).getBoundingClientRect();
+  const top = $('.header')?.getBoundingClientRect().bottom ?? 0;
+  if (box.top < top - box.height / 2 || box.top > window.innerHeight) closeDropdown(false);
+}, { passive: true });
+
 function chooseOption(dd, li) {
   if (!li || li.getAttribute('aria-disabled') === 'true') return;
   const id = dd.dataset.dd;

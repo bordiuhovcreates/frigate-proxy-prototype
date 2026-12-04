@@ -496,3 +496,32 @@ a.lk-tool { text-decoration: none; } .lk-bar a.lk-tool { margin-left: auto; marg
 @media (max-width: 767px) {
   .lk-top { padding-top: env(safe-area-inset-top); min-height: calc(64px + env(safe-area-inset-top)); }
 }
+
+/* ---------- Кнопки как на главной: активная — зелёная, остальные — с обводкой ---------- */
+.lk .btn.lk-btn2 { background: transparent; border-color: var(--c-border-strong); color: var(--c-text); }
+.lk :is(.lk-tabs__tab[aria-selected='false'], .ba-chip[aria-pressed='false'], .ba-method input:not(:checked) + span, .ba-more, .ba-page--arrow, .px-back, .lk-tool) { background: transparent; box-shadow: inset 0 0 0 1px var(--c-border-strong); color: var(--c-text); }
+@media (hover: hover) {
+  .lk .btn.lk-btn2:not([aria-disabled='true'], :disabled):hover { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+  .lk :is(.lk-tabs__tab[aria-selected='false']:hover, .ba-chip[aria-pressed='false']:hover, .ba-method:hover input:not(:checked) + span, .ba-more:hover, button.ba-page--arrow:not([aria-disabled]):hover, .px-back:hover, .lk-tool:hover) { background: var(--c-primary); box-shadow: none; color: #fff; }
+}
+
+/* ---------- Крестик в окнах: небольшой, со скруглением как у кнопок, без кольца ---------- */
+.lk .icon-btn.icon-btn--plain { position: relative; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--c-muted); transition: background-color 0.15s, color 0.15s; }
+.lk .icon-btn.icon-btn--plain::after { content: ''; position: absolute; inset: -4px; }
+.lk .icon-btn.icon-btn--plain svg { width: 18px; height: 18px; }
+@media (hover: hover) { .lk .icon-btn.icon-btn--plain:hover { background: rgb(127 140 160 / 0.16); color: var(--c-text); } }
+.lk .icon-btn.icon-btn--plain:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 0; }
+.lk dialog h2[tabindex='-1']:focus { outline: none; }
+
+.lk :is(.fm-steps button:not([aria-current]), .fm-pay .ba-more) { background: transparent; box-shadow: inset 0 0 0 1px var(--c-border-strong); color: var(--c-text); }
+@media (hover: hover) { .lk :is(.fm-steps button:not([aria-current]):hover, .fm-pay .ba-more:hover) { background: var(--c-primary); box-shadow: none; color: #fff; } }
+
+.lk .su-tabs button[aria-selected='false'] { background: transparent; box-shadow: inset 0 0 0 1px var(--c-border-strong); color: var(--c-text); }
+@media (hover: hover) { .lk .su-tabs button[aria-selected='false']:hover { background: var(--c-primary); box-shadow: none; color: #fff; } }
+@media (max-width: 767px) {
+  .lk .ap-nav .ap-nav__group[aria-expanded='false'] { background: transparent; box-shadow: inset 0 0 0 1px var(--c-border-strong); color: var(--c-text); }
+}
+
+/* Галочка в кабинете — того же размера и белая */
+html body .pf-consent .pf-consent__box svg { width: 12px; height: 12px; }
+html body .pf-consent input:checked + .pf-consent__box { color: #fff; }

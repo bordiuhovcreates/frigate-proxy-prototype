@@ -9,7 +9,7 @@ function apply(dark) {
   else delete root.dataset.theme;
   btn?.setAttribute('aria-pressed', String(dark));
   btn?.setAttribute('title', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
-  meta?.setAttribute('content', dark ? '#0b1220' : '#ffffff');
+  meta?.setAttribute('content', dark ? (root.hasAttribute('data-dim') ? '#090d14' : '#0b1220') : '#ffffff');
 }
 
 apply(root.dataset.theme === 'dark');

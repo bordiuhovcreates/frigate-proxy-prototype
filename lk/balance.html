@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-dim>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -11,8 +11,11 @@
     <link rel="stylesheet" href="/src/styles.css" />
     <link rel="stylesheet" href="/src/lk/lk.css" />
     <link rel="stylesheet" href="/src/lk/balance.css" />
+    <link rel="stylesheet" href="/src/dark.css" />
+    <script>try{if(localStorage.getItem('frigate-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    <script type="module" src="/src/theme.js"></script>
   </head>
-  <body class="lk ba">
+  <body class="lk ba" data-dark>
     <a class="skip-link" href="#lk-main">Перейти к содержимому</a>
     <header class="lk-top" data-lk-top></header>
     <aside class="lk-side" data-lk-side></aside>
@@ -59,7 +62,7 @@
     <dialog class="ba-dialog" data-dialog aria-labelledby="ba-d-title">
       <form class="ba-form" data-topup novalidate>
         <header class="ba-form__head">
-          <h2 class="lk-card__title" id="ba-d-title">Пополнение баланса</h2>
+          <h2 class="lk-card__title" id="ba-d-title" tabindex="-1" autofocus>Пополнение баланса</h2>
           <button type="button" class="icon-btn icon-btn--plain" data-close-topup aria-label="Закрыть"><span data-icon="close"></span></button>
         </header>
         <div class="ba-form__body">

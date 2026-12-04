@@ -476,6 +476,12 @@ function open(k, list, group = false) {
   dialog.innerHTML = `<form class="px-form" novalidate><header class="ba-form__head"><div><h2 class="lk-card__title" id="px-d-title">${d.title}</h2><p class="px-form__sub">${list.length === 1 ? `ID прокси ${list[0].id}` : `Выбрано прокси: ${list.length}`}</p></div><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></header><div class="px-form__body">${d.body()}</div><footer class="px-form__foot">${d.extra ? `<button type="button" class="btn lk-btn2" data-extra>${d.extra}</button>` : ''}<button type="submit" class="btn btn--primary" data-ok>${d.ok}</button></footer></form>`;
   dialog.dataset.kind = k;
   dialog.showModal();
+  // Фокус на заголовок, а не на крестик: иначе вокруг него сразу появляется кольцо
+  if (document.activeElement?.matches('.icon-btn')) {
+    const title = dialog.querySelector('h2');
+    title.tabIndex = -1;
+    title.focus();
+  }
   d.update?.();
   $('.px-form__body :is(textarea, input:checked, input:not([type="radio"]))', dialog)?.focus({ preventScroll: true });
 }

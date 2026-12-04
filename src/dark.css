@@ -34,8 +34,8 @@ html[data-theme='dark'] {
   --c-muted: #aab5c6;
   --c-border: #263349;
   --c-border-strong: #3a4a63;
-  --c-primary-soft: #16301a;
-  --c-primary-ink: #57c468;
+  --c-primary-soft: #153a31;
+  --c-primary-ink: #6ee08a;
   --c-link: #57c468;
   --c-ink: #26344c;
   --c-ink-text: #eef2f7;
@@ -110,21 +110,14 @@ html[data-theme='dark'] :is(#review-bonus, .reviews__bonus, #reviews .reviews__b
   color: #329d41;
 }
 
-/* Вторые кнопки на тёмном фоне — графитовые: зелёная остаётся единственной главной.
-   Внутри зелёных секций, белых и зелёных плашек кнопки не меняются */
-html[data-theme='dark'] .btn.btn--outline:not(:is(#compare, #promo, #partner, #farm, .hero, .faq-side, .why__panel) *) {
-  background-color: #26344c;
-  border-color: transparent;
-  color: #fff;
-}
+/* Вторые кнопки на тёмном фоне — с обводкой, как в светлой теме: заливка только у главной.
+   Внутри зелёных секций, белых и зелёных плашек цвета свои */
+html[data-theme='dark'] .btn.btn--outline:not(:is(#compare, #promo, #partner, #farm, .hero, .faq-side, .why__panel) *),
+html[data-theme='dark'] #how .steps-cta__test.steps-cta__test { background-color: transparent; border-color: var(--c-border-strong); color: var(--c-text); }
 @media (hover: hover) {
-  html[data-theme='dark'] .btn.btn--outline:not(:is(#compare, #promo, #partner, #farm, .hero, .faq-side, .why__panel) *):hover {
-    background-color: var(--c-primary);
-    color: #fff;
-  }
+  html[data-theme='dark'] .btn.btn--outline:not(:is(#compare, #promo, #partner, #farm, .hero, .faq-side, .why__panel) *):hover,
+  html[data-theme='dark'] #how .steps-cta__test.steps-cta__test:hover { background-color: var(--c-primary); border-color: var(--c-primary); color: #fff; }
 }
-html[data-theme='dark'] #how .steps-cta__test.steps-cta__test { background-color: #26344c; border-color: transparent; color: #fff; }
-@media (hover: hover) { html[data-theme='dark'] #how .steps-cta__test.steps-cta__test:hover { background-color: var(--c-primary); } }
 
 /* ProxyFarm: тёмный в светлой теме блок здесь белый, калькулятор — зелёный */
 html[data-theme='dark'] body #farm.section.section--dark { background: #fff; color: var(--c-text); }
@@ -174,9 +167,225 @@ html[data-theme='dark'] body #how .steps-track__bar { background: var(--c-border
 [data-theme-btn] svg { grid-area: 1 / 1; fill: currentColor; stroke: none; }
 [data-theme-btn] .theme-btn__sun, html[data-theme='dark'] [data-theme-btn] .theme-btn__moon { visibility: hidden; }
 html[data-theme='dark'] [data-theme-btn] .theme-btn__sun { visibility: visible; }
-html[data-theme='dark'] .lk .lk-tabs__tab[aria-selected='false'] { background: var(--c-bg-soft); color: var(--c-text); }
-@media (hover: hover) { html[data-theme='dark'] .lk .lk-tabs__tab[aria-selected='false']:hover { background: var(--c-primary); color: #fff; } }
 html[data-theme='dark'] .lk .lk-user i { background: var(--c-primary-soft); }
 html[data-theme='dark'] .lk .pf-id__note.is-error { background: rgb(242 163 155 / 0.12); }
-html[data-theme='dark'] .lk .pf-consent__box { background: var(--c-surface); }
+html[data-theme='dark'] .lk input:not(:checked, :indeterminate) + .pf-consent__box { background: var(--c-surface); }
 
+.lk .lk-bar [data-theme-btn] { margin-left: auto; }
+.lk .lk-bar [data-theme-btn] ~ .lk-tool { margin-left: 12px; }
+/* Меню ЛК: выбранный пункт — приподнятая графитово-синяя плашка, как вторые кнопки на главной */
+html[data-theme='dark'] .lk .lk-nav__item.is-current { background: var(--c-ink); color: #fff; }
+html[data-theme='dark'] .lk .lk-nav__item.is-current svg { color: var(--c-primary-ink); }
+/* Вторые кнопки ЛК — как в светлой теме: зелёный оттенок и зелёный текст, но чистый, а не болотный.
+   Недоступная главная — приглушённая зелёная */
+html[data-theme='dark'] .lk .btn.btn--primary:is([aria-disabled='true'], :disabled) { background: #1f5c3d; border-color: transparent; color: rgb(255 255 255 / 0.65); opacity: 1; }
+
+/* ---------- Личный кабинет: баланс и общие окна ---------- */
+html[data-theme='dark'] .lk .ba-dialog::backdrop { background: rgb(3 7 14 / 0.7); }
+html[data-theme='dark'] .lk .lk-note:not(.is-warn) { background: var(--c-primary-soft); box-shadow: 0 8px 32px rgb(0 0 0 / 0.4); }
+@media (max-width: 767px) {
+  html[data-theme='dark'] .lk :is(.ba-table-wrap, dialog, dialog *)::-webkit-scrollbar-thumb { background: var(--c-border); }
+}
+/* Подсказки в полях — мягкий серо-голубой в тон фону вместо нейтрально-серого */
+html[data-theme='dark'] :is(input, textarea)::placeholder { color: #8394b3; opacity: 1; }
+
+/* ---------- Личный кабинет: мои прокси ---------- */
+@media (min-width: 768px) {
+  html[data-theme='dark'] .lk .px-tbl th { background: var(--c-bg-soft); }
+  html[data-theme='dark'] .lk .px-tbl td { border-bottom-color: var(--c-border); }
+  html[data-theme='dark'] .lk .px-tbl tr:last-child td, html[data-theme='dark'] .lk .px-tbl tr.is-sel td { border-bottom-color: transparent; }
+  html[data-theme='dark'] .lk .px-tbl tr.is-sel:has(+ .is-sel) td { border-bottom-color: rgb(110 224 138 / 0.16); }
+}
+@media (hover: hover) and (min-width: 768px) {
+  html[data-theme='dark'] .lk .px-tbl tbody tr:not(.is-sel):hover td { background: var(--c-bg-soft); }
+}
+/* QR всегда тёмный на белом, иначе сканеры могут его не прочитать */
+html[data-theme='dark'] .lk .px-qr { border-radius: 10px; background: #fff; color: #0e1726; }
+
+/* ---------- Личный кабинет: заказы ---------- */
+@media (min-width: 768px) {
+  html[data-theme='dark'] .lk .or-table td { border-bottom-color: var(--c-border); }
+  html[data-theme='dark'] .lk .or-table tr:last-child td { border-bottom-color: transparent; }
+}
+
+/* ---------- Приглушённый вариант (data-dim на <html>): главная и готовые страницы кабинета ---------- */
+html[data-theme='dark'][data-dim] {
+  --c-bg: #090d14;
+  --c-section-soft: #0c1119;
+  --c-surface: #0e131b;
+  --c-bg-soft: #121822;
+  --c-text: #e3e7ed;
+  --c-muted: #98a2b2;
+  --c-border: #1e2531;
+  --c-border-strong: #3d485c;
+  --c-primary-soft: #11302a;
+  --c-primary-ink: #62cc80;
+  --c-link: #52b964;
+  --c-ink: #1c2432;
+  --c-ink-text: #e3e7ed;
+  --c-dark-2: #06090f;
+}
+/* Фишки внутри карточки рекомендации — темнее самой карточки */
+html[data-theme='dark'][data-dim] .reco__facts li { background-color: var(--c-bg); }
+/* Первый экран одинаковый в светлой и тёмной теме */
+html[data-dim] { --c-hero: #090d14; }
+/* Подвал светлой темы — в тон первому экрану */
+html[data-dim]:not([data-theme='dark']) .footer { background: var(--c-hero); }
+/* Кабинет той же глубины, что главная: фон страницы и меню темнее */
+html[data-theme='dark'][data-dim] body.lk { background: var(--c-bg); }
+html[data-theme='dark'][data-dim] .lk .lk-side { background: var(--c-surface); }
+/* Плашки — как на главной: карточка #121822 без рамки, вложенные плашки темнее неё */
+html[data-theme='dark'][data-dim] .lk :is(.lk-card, .ba-dialog) {
+  --c-surface: #121822;
+  --c-bg-soft: #090d14;
+  --c-border: #222a38;
+  background-color: var(--c-surface);
+  border-color: transparent;
+}
+html[data-theme='dark'][data-dim] .lk .px-tile:not([aria-pressed='true'], :hover) { background: var(--c-bg-soft); box-shadow: none; }
+
+/* ---------- Личный кабинет: ProxyFarm и «Партнёрам» ---------- */
+html[data-theme='dark'][data-dim] .lk .fm-tile:not([aria-current], :hover) { background: #121822; box-shadow: none; }
+/* Белая кнопка на зелёной карточке дохода — как в светлой теме */
+html[data-theme='dark'] .lk .pa-money .btn:not([aria-disabled='true']) { background: #fff; color: #329d41; }
+html[data-theme='dark'] .lk .pa-banners li { border-top-color: var(--c-border); }
+html[data-theme='dark'] .lk .pa-shape i { box-shadow: inset 0 0 0 1px rgb(98 204 128 / 0.35); }
+@media (min-width: 768px) {
+  html[data-theme='dark'] .lk .pa-table td { border-bottom-color: var(--c-border); }
+  html[data-theme='dark'] .lk .pa-table tr:last-child td { border-bottom-color: transparent; }
+}
+
+/* ---------- Личный кабинет: API и «Поддержка» ---------- */
+html[data-theme='dark'][data-dim] .lk .su-card:not(:hover) { background: #121822; box-shadow: none; }
+html[data-theme='dark'] .lk .su-list p { color: var(--c-muted); }
+html[data-theme='dark'] .lk .ap-start li:not(:last-child)::before { background: rgb(98 204 128 / 0.3); }
+html[data-theme='dark'] .lk .ap-start li:not(.is-done) i { background: var(--c-primary-soft); }
+html[data-theme='dark'] .lk :is(.ap-nav, .ap-doc, .su-log, .px-wrap, .fm-scroll)::-webkit-scrollbar-thumb { background: var(--c-border-strong); }
+
+
+/* ---------- Страница «ПО фермы» ---------- */
+html[data-theme='dark'] body.pf .pp-head .pf-tabs button { background: transparent; }
+html[data-theme='dark'] body.pf .pf-panel { --pp-bg: #0e131b; --pp-box: #121822; --pp-line: #222a38; box-shadow: inset 0 0 0 1px var(--c-border); }
+html[data-theme='dark'] body.pf #how .pf-pic { box-shadow: none; }
+/* «Бесплатное демо» — фирменный зелёный, как зелёные блоки главной: тёмный оттенок выглядел грязно */
+html[data-theme='dark'] body.pf .pf-demo { --c-text: #fff; --c-muted: rgb(255 255 255 / 0.9); --c-focus: #fff; background: #329d41; color: #fff; }
+html[data-theme='dark'] body.pf .pf-demo :is(h2, p) { color: #fff; }
+html[data-theme='dark'] body.pf .pf-demo .btn.btn--primary { background: #fff; border-color: #fff; color: #329d41; }
+html[data-theme='dark'] body.pf .pf-demo .btn:not(.btn--primary) { background: rgb(255 255 255 / 0.16); border-color: transparent; color: #fff; }
+@media (hover: hover) {
+  html[data-theme='dark'] body.pf .pf-demo .btn.btn--primary:hover { background: #eaf7ee; color: #277d33; }
+  html[data-theme='dark'] body.pf .pf-demo .btn:not(.btn--primary):hover { background: rgb(255 255 255 / 0.28); color: #fff; }
+}
+
+/* ---------- Вторые кнопки на зелёном — белая обводка без заливки, в обеих темах ---------- */
+html body :is(#promo .btn.btn--outline, .faq-side .btn.faq-side__more, #farm .fcalc .btn.fcalc__buy.fcalc__buy),
+html[data-theme='dark'] body.pf .pf-demo .btn:not(.btn--primary) { background: transparent; border: 1px solid rgb(255 255 255 / 0.65); color: #fff; }
+@media (hover: hover) {
+  html body :is(#promo .btn.btn--outline, .faq-side .btn.faq-side__more, #farm .fcalc .btn.fcalc__buy.fcalc__buy):hover,
+  html[data-theme='dark'] body.pf .pf-demo .btn:not(.btn--primary):hover { background: #fff; border-color: #fff; color: #329d41; }
+}
+/* Калькулятор в светлой теме стоит на тёмном или белом фоне — обводка зелёная */
+html:not([data-theme='dark']) body #farm .fcalc .btn.fcalc__buy.fcalc__buy { border-color: #329d41; color: #329d41; }
+@media (hover: hover) { html:not([data-theme='dark']) body #farm .fcalc .btn.fcalc__buy.fcalc__buy:hover { background: #329d41; border-color: #329d41; color: #fff; } }
+/* Невыбранные вкладки вопросов — с обводкой */
+html body .faq-tab[aria-selected='false'], html body .faq-tab[aria-pressed='false'] { background: transparent; box-shadow: inset 0 0 0 1px var(--c-border-strong); color: var(--c-text); }
+html[data-theme='dark'] body.pf .pf-demo .btn:not(.btn--primary) { box-shadow: none; }
+/* Невыбранные вкладки тарифов на зелёном — обводкой */
+html body #compare .ptab:not([aria-selected='true'], [aria-pressed='true']) { background: transparent; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55); }
+@media (hover: hover) {
+  html[data-theme='dark'] body #reviews .reviews__actions .btn:hover :is(#review-bonus, .reviews__bonus, .r) { background-color: rgb(255 255 255 / 0.16); color: #fff; }
+}
+
+/* ---------- Раскрывашки первого экрана — в цветах приглушённой темы, одинаково в обеих темах ---------- */
+
+/* ---------- Первый экран: те же плашки, что и на всём сайте в тёмной теме (поля, итог, списки) ---------- */
+html[data-dim] { --hero-plate: #0e131b; --hero-plate-hover: #121822; --hero-line: #1e2531; --hero-selected: #1c2432; }
+html[data-dim] body .hero .quickbuy :is(.quickbuy__field, .quickbuy__total) { background: var(--hero-plate); }
+html[data-dim] body .hero .quickbuy :is(.quickbuy__field, .quickbuy__total):not(:focus-within, :has([aria-expanded='true'])) { border-color: var(--hero-line); }
+@media (hover: hover) {
+  html[data-dim] body .hero .quickbuy .quickbuy__field:hover { background: var(--hero-plate-hover); }
+  html[data-dim] body .hero .quickbuy .quickbuy__field:hover:not(:focus-within, :has([aria-expanded='true'])) { border-color: #3d485c; }
+}
+html[data-dim] body .hero .dd__popup.dd__popup { background: var(--hero-plate); border-color: var(--hero-line); }
+html[data-dim] body .hero .dd__popup .dd__option.is-active { background: var(--hero-plate-hover); }
+html[data-dim] body .hero .dd__popup .dd__option[aria-selected='true'] { background: var(--hero-selected); }
+/* «В корзину» — вторая кнопка: обводка, при наведении зелёная заливка */
+html[data-dim] body .hero .quickbuy button.qb-cart { background: transparent; border: 1px solid #3d485c; }
+@media (hover: hover) {
+  html[data-dim] body .hero .quickbuy button.qb-cart:hover { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+  html[data-dim] body .hero .quickbuy button.qb-cart:hover svg { color: #fff; }
+}
+
+/* Без теней, бликов и окантовки на плашках первого экрана — ПК и телефон */
+html[data-dim] body .hero .quickbuy :is(.quickbuy__field, .quickbuy__total) { box-shadow: none; backdrop-filter: none; }
+html[data-dim] body .hero .quickbuy :is(.quickbuy__field, .quickbuy__total)::before { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-dim] body .hero .quickbuy :is(.quickbuy__field, .quickbuy__total):not(:focus-within, :hover, :has([aria-expanded='true'])) { border-color: transparent; }
+html[data-dim] body .hero .quickbuy .quickbuy__total:hover { border-color: transparent; }
+html[data-dim] body .hero .dd__popup.dd__popup { box-shadow: none; backdrop-filter: none; }
+html[data-dim] body .hero .quickbuy .quickbuy__buy.btn--primary { box-shadow: none; border-color: transparent; }
+
+/* Крестик закрытия — маленький и не круглый, как в кабинете (шторки и окна) */
+html[data-dim] body button.icon-btn.icon-btn--plain.icon-btn--plain { width: 36px; height: 36px; min-width: 0; min-height: 0; border: 0; border-radius: 10px; background: transparent; box-shadow: none; }
+@media (hover: hover) { html[data-dim] body button.icon-btn.icon-btn--plain.icon-btn--plain:hover { background: rgb(127 140 160 / 0.16); } }
+html[data-dim] body button.icon-btn.icon-btn--plain.icon-btn--plain svg { width: 18px; height: 18px; }
+
+/* Список на ПК начинается по верхнему краю зелёной кнопки и перекрывает его — зелёный край не выглядывает */
+@media (min-width: 768px) { html[data-dim] body .hero .quickbuy .quickbuy__field .dd__popup.dd__popup { top: calc(100% + 10px); margin-top: 0; } }
+
+/* Ползунок списка: тонкий, нейтрально-серый, без стрелок */
+html[data-dim] body .hero .dd__popup .dd__list.dd__list { scrollbar-width: auto; scrollbar-color: auto; }
+html[data-dim] body .hero .dd__popup .dd__list.dd__list::-webkit-scrollbar { width: 4px; }
+html[data-dim] body .hero .dd__popup .dd__list.dd__list::-webkit-scrollbar-button { display: none; }
+html[data-dim] body .hero .dd__popup .dd__list.dd__list::-webkit-scrollbar-track { background: transparent; }
+html[data-dim] body .hero .dd__popup .dd__list.dd__list::-webkit-scrollbar-thumb { border: 0; border-radius: 4px; background: rgb(255 255 255 / 0.14); }
+@supports not selector(::-webkit-scrollbar) { html[data-dim] body .hero .dd__popup .dd__list.dd__list { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.14) transparent; } }
+
+/* Выделенная строка списка и наведение — нейтральный графит без синевы */
+html[data-dim] body .hero .dd__popup.dd__popup .dd__option.is-active { background: #1a1e25; }
+html[data-dim] body .hero .dd__popup.dd__popup .dd__option[aria-selected='true'] { background: #252a33; }
+/* Строки не наезжают на ползунок: между ними зазор */
+html[data-dim] body .hero .dd__popup.dd__popup .dd__list.dd__list { padding-right: 10px; scrollbar-gutter: stable; }
+
+/* Ответы на странице FAQ */
+html[data-theme='dark'] body .fq-a.fq-a { color: var(--c-muted); }
+
+/* Чёрный корпус фермы: в тёмной теме плашки с фото и 3D — в том же оттенке, что в светлой, внутри — цвета светлой темы */
+html[data-theme='dark'][data-dim] body :is(.fa-hero__pic, .fa-viewer) {
+  --c-bg: #fff; --c-bg-soft: #f8f9fa; --c-surface: #fff; --c-section-soft: #fafafa;
+  --c-text: #0e1726; --c-muted: #4f5a6b; --c-border: #dfe1e4; --c-border-strong: #bfc3c9;
+  --c-primary-soft: #eaf7ee; --c-primary-ink: #329d41; --c-link: #329d41;
+  background: var(--c-bg-soft); color: var(--c-text);
+}
+
+/* ---------- Баннеры блога и акций — в новом тёмном стиле, одинаково в обеих темах ---------- */
+html[data-dim] body :is(.bl-ban.bl-ban[class*='bl-ban--'], .st-head.st-head.st-head) {
+  background-color: #0e131b;
+  background-image:
+    linear-gradient(#329d41, #329d41),
+    linear-gradient(#329d41, #329d41),
+    radial-gradient(ellipse 52% 62% at center, #0e131b 55%, rgb(14 19 27 / 0) 100%),
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 1px 40px, 40px 1px, 100% 100%, 32px 32px, 32px 32px;
+  background-position: calc(50% + 128px) 0, 32px 100%, 0 0, 50% 0, 50% 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
+  color: #fff;
+}
+html[data-dim] body :is(.bl-ban.bl-ban[class*='bl-ban--'] i, .st-head.st-head.st-head :is(.st-ico, .st-badge)) { background: #171c25; color: #62cc80; }
+html[data-dim] body .st-head.st-head.st-head h2 { color: #fff; }
+html[data-dim] body .st-head.st-head.st-head h2 b { color: #62cc80; }
+
+/* Тёмная тема: баннер и подпись под ним — одна карточка одного тона, отделена тонкой границей */
+html[data-theme='dark'][data-dim] body :is(.bl-card.bl-card, .st-card.st-card) { background: #0e131b; box-shadow: inset 0 0 0 1px #1e2531; overflow: hidden; }
+
+/* Поля форм в тёмной теме: мягкая нейтральная заливка и тихая граница вместо яркой синеватой */
+html[data-theme='dark'][data-dim] body :is(.input.input, .field select, input[type='search']) { background-color: rgb(255 255 255 / 0.03); }
+html[data-theme='dark'][data-dim] body :is(.input.input, .field select, input[type='search']):not(:focus, :focus-visible, [aria-invalid='true'], .is-error *) { border-color: rgb(255 255 255 / 0.09); }
+@media (hover: hover) { html[data-theme='dark'][data-dim] body :is(.input.input, .field select, input[type='search']):hover:not(:focus, :disabled, [aria-invalid='true']) { border-color: rgb(255 255 255 / 0.18); } }
+html[data-theme='dark'][data-dim] body :is(input, textarea)::placeholder { color: #7a818d; }
+
+/* Значок на баннере акций одного цвета в обеих темах */
+html[data-dim] body .st-head.st-head.st-head .st-ico :is(svg, svg *) { color: #62cc80; fill: currentColor; }
+
+/* Нижний зелёный штрих баннера — на 1px выше края, чтобы граница карточки его не перекрывала (обе темы) */
+html[data-dim] body :is(.bl-ban.bl-ban[class*='bl-ban--'], .st-head.st-head.st-head) { background-position: calc(50% + 128px) 0, 32px calc(100% - 2px), 0 0, 50% 0, 50% 0; }

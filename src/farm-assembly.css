@@ -249,7 +249,7 @@ body:has(.fa-zoom[open]) { overflow: hidden; }
 @media (hover: hover) { .v3-card__nav button:not(:disabled):hover { background: var(--c-primary); color: #fff; } }
 
 @media (max-width: 767px) {
-  .fa-hero__3d { width: 100%; min-height: 48px; margin-top: 4px; }
+  .fa-hero__3d { width: calc(100% - 40px); min-height: 48px; margin-top: 4px; }
   .fa-viewer.is-3d { padding: 8px; }
   .v3 { grid-template-columns: minmax(0, 1fr); gap: 8px; height: auto; }
   .v3:fullscreen { grid-template-rows: minmax(0, 1fr) auto; padding: 8px; }

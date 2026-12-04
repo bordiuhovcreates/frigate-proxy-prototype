@@ -263,3 +263,9 @@
   .pf-main .pf-mark--no svg { width: 16px; height: 16px; }
   .pf-main .pf-mark { justify-content: center; width: 18px; }
 }
+
+/* Вторые кнопки — с обводкой, заливка только у главной и выбранной */
+body.pf :is(.pf-toc a, .pf-tabs button:not([aria-selected='true']), .ab-ask .ab-ask__more, .pf-demo .btn:not(.btn--primary)) { background: transparent; box-shadow: inset 0 0 0 1px var(--c-border-strong); color: var(--c-text); }
+@media (hover: hover) { body.pf :is(.pf-toc a:hover, .pf-tabs button:not([aria-selected='true']):hover, .ab-ask .ab-ask__more:hover, .pf-demo .btn:not(.btn--primary):hover) { background: var(--c-primary); box-shadow: none; color: #fff; } }
+body.pf .pp-head .pf-tabs button { box-shadow: none; }
+body.pf .pp-head .pf-tabs button:not([aria-selected='true']) { color: var(--pp-muted); }

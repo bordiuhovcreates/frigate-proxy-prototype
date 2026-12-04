@@ -258,6 +258,11 @@ function openBuy(l) {
   </form>`;
   recount($('form', dialog));
   dialog.showModal();
+  if (document.activeElement?.matches('.icon-btn')) {
+    const title = dialog.querySelector('h2');
+    title.tabIndex = -1;
+    title.focus();
+  }
 }
 function renderStart() {
   $('[data-start]').innerHTML = `<form class="lk-card fm-buy" novalidate data-buy><h2 class="lk-card__title">Лицензия ProxyFarm</h2><p class="px-form__sub">${sub}</p>

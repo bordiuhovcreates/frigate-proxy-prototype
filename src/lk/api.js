@@ -64,6 +64,11 @@ function askNew() {
     <div class="px-form__body"><p class="lk-text">Новый ключ заменит текущий. Обновите его во&nbsp;всех своих программах.</p></div>
     <footer class="px-form__foot"><button type="button" class="btn lk-btn2" data-close>Оставить текущий</button><button type="submit" class="btn btn--primary">Сгенерировать</button></footer></form>`;
   dialog.showModal();
+  if (document.activeElement?.matches('.icon-btn')) {
+    const title = dialog.querySelector('h2');
+    title.tabIndex = -1;
+    title.focus();
+  }
 }
 dialog.addEventListener('submit', (e) => {
   e.preventDefault();

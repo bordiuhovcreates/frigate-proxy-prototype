@@ -283,3 +283,7 @@
 .bl-content .sch-ban p { margin: 0; color: rgb(255 255 255 / 0.75); font-size: 16px; }
 .bl-content .sch-ban .btn { color: #fff; text-decoration: none; }
 @media (max-width: 767px) { .sch-ban { padding: 20px; } .sch-ban b { font-size: 22px; } }
+
+/* Кнопки внутри статьи не перекрашиваются стилем текстовых ссылок */
+html body .bl-content a.btn.btn--primary { background: var(--c-primary); color: #fff; }
+@media (hover: hover) { html body .bl-content a.btn.btn--primary:hover { background: var(--c-primary-hover, #28813a); color: #fff; } }
