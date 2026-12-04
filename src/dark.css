@@ -163,3 +163,7 @@ html[data-theme='dark'] body .footer :is(.fdesk__social-btn, .fdesk__rating, .fd
 
 /* Шкала «Как это работает»: незаполненная часть должна читаться на тёмном */
 html[data-theme='dark'] body #how .steps-track__bar { background: var(--c-border-strong); }
+
+/* Калькулятор ProxyFarm: «Купить лицензию» — зелёная с белым текстом */
+html[data-theme='dark'] body #farm .fcalc .fcalc__buy.fcalc__buy { background: #329d41; border-color: transparent; color: #fff; }
+@media (hover: hover) { html[data-theme='dark'] body #farm .fcalc .fcalc__buy.fcalc__buy:hover { background: #2a8537; } }
