@@ -18645,3 +18645,78 @@ html body .faq-side .faq-side__actions .faq-side__more.btn {
     padding-inline: 20px;
   }
 }
+
+/* Кнопка темы: тот же фон при наведении, что у пунктов меню */
+@media (hover: hover) {
+  html body .header.header .theme-btn:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  html body .header.header.header--light .theme-btn:hover {
+    background: var(--c-bg-soft);
+  }
+}
+
+/* Кнопки, лежащие прямо на зелёном фоне блока: белая окантовка, при наведении белая заливка */
+html body #compare.section--green .compare-all > summary.btn.btn--outline {
+  border: 1px solid rgb(255 255 255 / 0.55);
+  background: transparent;
+  color: #fff;
+}
+
+@media (hover: hover) {
+  html body #compare.section--green .compare-all > summary.btn.btn--outline:hover {
+    border-color: #fff;
+    background: #fff;
+    color: #23702e;
+  }
+}
+
+/* Прочие вторичные кнопки на зелёном фоне: тот же вид — белая окантовка вместо мутной заливки */
+html body .btn.faq-side__more.faq-side__more,
+html body #promo.section--accent .btn.btn--outline {
+  border: 1px solid rgb(255 255 255 / 0.55);
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+
+html body #compare.section--green .ptab.ptab:not([aria-selected='true']) {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  html body .btn.faq-side__more.faq-side__more:hover,
+  html body #promo.section--accent .btn.btn--outline:hover {
+    border-color: #fff;
+    background: #fff;
+    color: #23702e;
+  }
+
+  html body #compare.section--green .ptab.ptab:not([aria-selected='true']):hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+}
+
+/* Таблица сравнения на зелёном фоне: мягкие линии без серой грязи */
+html:not([data-theme='dark']) body #compare #compare-table :is(table, thead, tbody, tr, th, td) {
+  border-color: #eef1f2;
+}
+
+html:not([data-theme='dark']) body #compare #compare-table {
+  border-color: transparent;
+}
+
+html body #faq .btn.faq-side__more {
+  border: 1px solid rgb(255 255 255 / 0.55);
+  background: transparent;
+  color: #fff;
+}
+
+@media (hover: hover) {
+  html body #faq .btn.faq-side__more:hover {
+    border-color: #fff;
+    background: #fff;
+    color: #23702e;
+  }
+}
