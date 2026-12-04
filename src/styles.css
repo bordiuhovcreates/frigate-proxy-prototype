@@ -18682,7 +18682,7 @@ html body #promo.section--accent .btn.btn--outline {
 }
 
 html body #compare.section--green .ptab.ptab:not([aria-selected='true']) {
-  background: transparent;
+  background: rgb(255 255 255 / 0.12);
 }
 
 @media (hover: hover) {
@@ -18694,7 +18694,7 @@ html body #compare.section--green .ptab.ptab:not([aria-selected='true']) {
   }
 
   html body #compare.section--green .ptab.ptab:not([aria-selected='true']):hover {
-    background: rgb(255 255 255 / 0.12);
+    background: rgb(255 255 255 / 0.2);
   }
 }
 
@@ -18770,4 +18770,13 @@ html[data-theme='dark'] body #partner.partner-strip a.btn {
   html body .header .theme-btn {
     margin: 0 -8px 0 8px;
   }
+}
+
+/* Неактивные и вторичные элементы на зелёном фоне: полупрозрачная подложка без окантовки */
+html body #faq .btn.faq-side__more:not(:hover),
+html body .btn.faq-side__more.faq-side__more:not(:hover),
+html body #promo.section--accent .btn.btn--outline:not(:hover),
+html body #compare.section--green .compare-all > summary.btn.btn--outline:not(:hover) {
+  border-color: transparent;
+  background: rgb(255 255 255 / 0.12);
 }
