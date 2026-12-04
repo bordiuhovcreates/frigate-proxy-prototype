@@ -13,6 +13,10 @@
     <!-- Шрифт — свой, из /fonts (см. @font-face в стилях); кириллица нужна сразу, поэтому прогружаем заранее -->
     <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/dark.css" />
+    <!-- Тема: выставляем до отрисовки, чтобы не было белой вспышки -->
+    <script>try{if(localStorage.getItem('frigate-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    <script type="module" src="/src/theme.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -70,6 +74,10 @@
             <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
             <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
           </div>
+          <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false" aria-label="Тёмная тема">
+            <svg class="theme-btn__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"/></svg>
+            <svg class="theme-btn__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg>
+          </button>
           <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
             <span data-icon="cart"></span>
             <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>

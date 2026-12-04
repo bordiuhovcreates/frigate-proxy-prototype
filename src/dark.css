@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Тёмная тема. Светлая живёт в styles.css и этим файлом не меняется.
+   Первый экран тёмный в обеих темах.
+   ========================================================================== */
+
+/* Кнопка темы в шапке */
+.theme-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.theme-btn svg { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn__sun, html[data-theme='dark'] .theme-btn__moon { visibility: hidden; }
+html[data-theme='dark'] .theme-btn__sun { visibility: visible; }
+.theme-btn:focus-visible { outline: 2px solid var(--c-link, var(--c-focus)); outline-offset: 2px; }
+@media (hover: hover) { .theme-btn:hover { background: rgb(127 140 160 / 0.2); } }
+@media (max-width: 767px) { .theme-btn { width: 44px; height: 44px; } }
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --c-bg: #0b1220;
+  --c-section-soft: #0e1626;
+  --c-surface: #131d2e;
+  --c-bg-soft: #1a2538;
+  --c-text: #eef2f7;
+  --c-muted: #aab5c6;
+  --c-border: #263349;
+  --c-border-strong: #3a4a63;
+  --c-primary-soft: #16301a;
+  --c-primary-ink: #5fb340;
+  --c-link: #5fb340;
+  --c-ink: #26344c;
+  --c-ink-text: #eef2f7;
+  --c-good: #5fd39a;
+  --c-good-soft: #10301f;
+  --c-warn: #f2c569;
+  --c-warn-soft: #33270c;
+  --c-warn-border: #8a6a1f;
+  --c-danger: #f2a39b;
+  --c-focus: #7ed35a;
+  --c-dark-2: #080e19;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 12px 40px rgb(0 0 0 / 0.5);
+}
+
+/* «Нам доверяют» — на общем фоне страницы, не отдельной полосой */
+html[data-theme='dark'] .trust { border: 0; background: transparent; }
+
+/* Зелёные секции и калькулятор ProxyFarm — как в светлой теме: белые плашки */
+html[data-theme='dark'] :is(#compare, #promo, #partner, #farm .fcalc) {
+  color-scheme: light;
+  --c-bg: #ffffff;
+  --c-bg-soft: #f6f7f8;
+  --c-section-soft: #fafafa;
+  --c-surface: #ffffff;
+  --c-text: #0e1726;
+  --c-muted: #4f5a6b;
+  --c-border: #dfe1e4;
+  --c-border-strong: #bfc3c9;
+  --c-primary-soft: #ecf8e7;
+  --c-primary-ink: #21580c;
+  --c-link: initial;
+  --c-ink: #0a0a0c;
+  --c-ink-text: initial;
+  --c-good: #0b7a4b;
+  --c-good-soft: #e3f5ec;
+  --c-warn: #7a4b00;
+  --c-warn-soft: #fff3d6;
+  --c-warn-border: #e9b949;
+  --c-danger: #b42318;
+  --c-focus: #2f7c11;
+}
+
+/* Белые плашки из светлой темы */
+html[data-theme='dark'] :is(.reco__facts li, .section--green .product, .section--green .compare-all[open] > summary, .section--green .compare-all > summary:hover, .support-card__icon, .support-card__meta, .section--soft .btn--outline .reviews__bonus, #reviews .reviews__actions .btn .r, #how .steps__item, #reviews .platform, #reviews .review, #reviews .carousel__nav .icon-btn, #reviews .reviews__bonus, .reviews__bonus, .qb-coupon__apply) {
+  background-color: var(--c-surface);
+}
+/* Задачи: на невыбранной карточке подложка тёмная, на зелёной — как в светлой теме */
+@media (min-width: 768px) {
+  html[data-theme='dark'] .task[aria-pressed='false']:not(:hover) .task__icon { background: var(--c-surface); }
+}
+html[data-theme='dark'] .task__mark { --c-link: #2f7c11; }
+html[data-theme='dark'] .tab:hover { background: rgb(255 255 255 / 0.08); }
+html[data-theme='dark'] :is(.feature:not(.is-active):hover, .feat-arrow) { background: var(--c-bg-soft); }
+html[data-theme='dark'] .feat-arrow:hover { background: var(--c-border); }
+
+/* Белые кнопки и фишки на зелёном остаются белыми — с тёмным текстом */
+html[data-theme='dark'] :is(.btn--light, .feature__link, .why__cta, .faq-side__btn, .header .lang__btn[aria-pressed='true'], .nav.is-open .lang__btn[aria-pressed='true']) {
+  --c-ink: #0a0a0c;
+  --c-ink-text: #0a0a0c;
+  --c-text: #0e1726;
+  --c-muted: #4f5a6b;
+  --c-primary-ink: #21580c;
+  --c-link: #2f7c11;
+}
+
+
+/* Плашка «−15%» в кнопке отзыва — белая, как в светлой теме */
+html[data-theme='dark'] :is(#review-bonus, .reviews__bonus, #reviews .reviews__bonus, #reviews .reviews__actions .btn .r) {
+  background-color: #fff;
+  color: #21580c;
+}
+
+/* Вторые кнопки на тёмном фоне — графитовые: зелёная остаётся единственной главной.
+   Внутри зелёных секций, белых и зелёных плашек кнопки не меняются */
+html[data-theme='dark'] .btn.btn--outline:not(:is(#compare, #promo, #partner, #farm .fcalc, .hero, .faq-side, .why__panel) *) {
+  background-color: #26344c;
+  border-color: transparent;
+  color: #fff;
+}
+@media (hover: hover) {
+  html[data-theme='dark'] .btn.btn--outline:not(:is(#compare, #promo, #partner, #farm .fcalc, .hero, .faq-side, .why__panel) *):hover {
+    background-color: var(--c-primary);
+    color: #fff;
+  }
+}
+html[data-theme='dark'] #how .steps-cta__test.steps-cta__test { background-color: #26344c; border-color: transparent; color: #fff; }
+@media (hover: hover) { html[data-theme='dark'] #how .steps-cta__test.steps-cta__test:hover { background-color: var(--c-primary); } }
