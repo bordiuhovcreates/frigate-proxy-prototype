@@ -18764,3 +18764,10 @@ html[data-theme='dark'] body #partner.partner-strip a.btn {
   background: #329d41;
   color: #fff;
 }
+
+/* Шапка: равные промежутки вокруг кнопки темы */
+@media (min-width: 1120px) {
+  html body .header .theme-btn {
+    margin: 0 -8px 0 8px;
+  }
+}
