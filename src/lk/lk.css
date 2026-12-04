@@ -492,3 +492,7 @@ a.lk-tool { text-decoration: none; } .lk-bar a.lk-tool { margin-left: auto; marg
   .lk :is(.lk-side, .ap-nav, .ap-doc, .px-wrap, .ba-table-wrap, .fm-scroll, dialog, dialog *)::-webkit-scrollbar-thumb { border-radius: 3px; background: #e2e5e8; }
   .lk :is(.lk-side, .ap-nav, .ap-doc, .px-wrap, .ba-table-wrap, .fm-scroll, dialog, dialog *)::-webkit-scrollbar-thumb:hover { background: var(--c-border-strong); }
 }
+
+@media (max-width: 767px) {
+  .lk-top { padding-top: env(safe-area-inset-top); min-height: calc(64px + env(safe-area-inset-top)); }
+}

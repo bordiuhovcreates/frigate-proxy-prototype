@@ -18541,3 +18541,12 @@ html {
     display: none;
   }
 }
+
+/* Телефон (по скриншотам с iPhone): крестики окон квадратные со скруглением 10px, без кольца фокуса после касания; шапка не заезжает под статус-бар */
+@media (max-width: 767px) {
+  dialog .icon-btn { border-radius: 10px; }
+  .header { padding-top: env(safe-area-inset-top); }
+}
+@media (max-width: 767px) and (hover: none) {
+  dialog .icon-btn:focus-visible { outline: none; }
+}

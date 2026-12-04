@@ -52,3 +52,8 @@
   .or-table tr { row-gap: 4px; padding: 14px 0 8px; }
   .or-table tr:last-child { padding-bottom: 0; }
 }
+
+/* Телефон: воздуха между заказами поровну сверху и снизу */
+@media (max-width: 767px) {
+  .or-table tr { row-gap: 8px; padding-block: 20px; }
+}
