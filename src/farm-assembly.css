@@ -188,7 +188,7 @@ body:has(.fa-zoom[open]) { overflow: hidden; }
 .v3-spot { position: relative; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: var(--c-surface); color: var(--c-text); box-shadow: 0 1px 4px rgb(14 23 38 / 0.35); font: 600 12px/1 inherit; font-family: inherit; cursor: pointer; transition: opacity 0.2s, background-color 0.2s, color 0.2s; }
 .v3-spot:not([data-visible]) { opacity: 0; pointer-events: none; }
 .no-labels .v3-spot { opacity: 0; pointer-events: none; }
-.v3-spot[aria-pressed="true"] { z-index: 2; background: var(--c-primary); color: #fff; box-shadow: 0 0 0 4px rgb(47 124 17 / 0.25); }
+.v3-spot[aria-pressed="true"] { z-index: 2; background: var(--c-primary); color: #fff; box-shadow: 0 0 0 4px rgb(50 157 65 / 0.25); }
 .v3-spot__t { position: absolute; left: calc(100% + 8px); top: 50%; translate: 0 -50%; padding: 6px 10px; border-radius: 8px; background: var(--c-dark); color: #fff; font-size: 13px; font-weight: 500; line-height: 1.2; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
 .v3-spot:focus-visible .v3-spot__t { opacity: 1; }
 @media (hover: hover) {

@@ -67,7 +67,7 @@ html[data-theme='dark'] :is(#compare, #promo, #partner, #farm .fcalc) {
   --c-border: #dfe1e4;
   --c-border-strong: #bfc3c9;
   --c-primary-soft: #ecf8e7;
-  --c-primary-ink: #21580c;
+  --c-primary-ink: #23702e;
   --c-link: initial;
   --c-ink: #0a0a0c;
   --c-ink-text: initial;
@@ -77,7 +77,7 @@ html[data-theme='dark'] :is(#compare, #promo, #partner, #farm .fcalc) {
   --c-warn-soft: #fff3d6;
   --c-warn-border: #e9b949;
   --c-danger: #b42318;
-  --c-focus: #2f7c11;
+  --c-focus: #329d41;
 }
 
 /* Белые плашки из светлой темы */
@@ -88,7 +88,7 @@ html[data-theme='dark'] :is(.reco__facts li, .section--green .product, .section-
 @media (min-width: 768px) {
   html[data-theme='dark'] .task[aria-pressed='false']:not(:hover) .task__icon { background: var(--c-surface); }
 }
-html[data-theme='dark'] .task__mark { --c-link: #2f7c11; }
+html[data-theme='dark'] .task__mark { --c-link: #329d41; }
 html[data-theme='dark'] .tab:hover { background: rgb(255 255 255 / 0.08); }
 html[data-theme='dark'] :is(.feature:not(.is-active):hover, .feat-arrow) { background: var(--c-bg-soft); }
 html[data-theme='dark'] .feat-arrow:hover { background: var(--c-border); }
@@ -99,15 +99,15 @@ html[data-theme='dark'] :is(.btn--light, .feature__link, .why__cta, .faq-side__b
   --c-ink-text: #0a0a0c;
   --c-text: #0e1726;
   --c-muted: #4f5a6b;
-  --c-primary-ink: #21580c;
-  --c-link: #2f7c11;
+  --c-primary-ink: #23702e;
+  --c-link: #329d41;
 }
 
 
 /* Плашка «−15%» в кнопке отзыва — белая, как в светлой теме */
 html[data-theme='dark'] :is(#review-bonus, .reviews__bonus, #reviews .reviews__bonus, #reviews .reviews__actions .btn .r) {
   background-color: #fff;
-  color: #21580c;
+  color: #23702e;
 }
 
 /* Вторые кнопки на тёмном фоне — графитовые: зелёная остаётся единственной главной.
