@@ -36,9 +36,9 @@
 
   /* Цвета (контраст текста — не ниже AA) */
   --c-bg: #ffffff;
-  /* Серый — нейтральный, без голубизны. Плитки и кнопки на белом — заметнее (#f6f7f8, светлее по решению владельца 2026-12-04);
+  /* Серый — нейтральный, без голубизны. Плитки и кнопки на белом — мягкие, но не белые (#f8f9fa, решение владельца 2026-12-04);
      фон серых секций — едва темнее белого, как у Proxy-Seller (#fcfcfc / #f5f6f7) */
-  --c-bg-soft: #f6f7f8;
+  --c-bg-soft: #f8f9fa;
   --c-section-soft: #fafafa;
   --c-surface: #ffffff;
   --c-text: #0e1726;
@@ -18571,4 +18571,12 @@ html {
   .product .product__best { line-height: 1.75 !important; }
   .product .product__best-title { margin-bottom: 6px !important; }
   .product .product__stats li, .product .product__stats > div, .product .product__stats dl > div { padding-block: 12px !important; line-height: 1.5 !important; }
+}
+
+/* Подвал ниже: документы — в колонке «Поддержка», снизу только тонкая строка копирайта */
+@media (min-width: 1024px) {
+  .fdesk__cols > nav { padding-block: 56px 32px; }
+  .fdesk__mid { padding-block: 28px; border-bottom: 1px solid rgb(255 255 255 / 0.1); }
+  .fdesk__bottom { justify-content: center; margin-top: 16px; }
+  .footer:has(.fdesk) { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }

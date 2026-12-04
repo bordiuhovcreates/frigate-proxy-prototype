@@ -98,9 +98,9 @@
 <h2 id="chto-takoe-socks5-proksi-i-kak-on-rabotaet">Что такое SOCKS5-прокси и как он работает</h2>
 <p>SOCKS5 — протокол связи между программой и прокси-сервером. Сначала программа подключается к прокси, согласует способ авторизации и сообщает, куда нужно установить соединение. После этого прокси передаёт данные между программой и получателем.</p>
 <p>Например, вы подключили браузер к SOCKS5 и открыли HTTPS-сайт. Браузер обращается к сайту через прокси, а HTTPS защищает содержимое соединения с сайтом. Сам по себе SOCKS5 не добавляет шифрование участка от вашего устройства до прокси.</p>
-<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/socks5-route-20261105.svg" width="1200" height="1080" decoding="async" alt="Схема SOCKS5: браузер соединяется с прокси, прокси обращается к сайту, ответ возвращается тем же путём"><figcaption>Прокси передаёт трафик приложения. Другие программы используют его только при соответствующей настройке.</figcaption></figure>
+<figure class="sch sch--a" aria-label="Как работает SOCKS5"><div class="sch-card"><p class="sch-title">Как работает SOCKS5<span>Браузер или приложение → SOCKS5-прокси → сайт или сервис</span></p><div class="sch-grid sch-grid--3"><div class="sch-box"><b>1. Браузер или приложение</b><span>Подключается к адресу и порту прокси</span></div><div class="sch-box sch-vps"><b>2. SOCKS5-прокси</b><span>Передаёт соединение к получателю</span></div><div class="sch-box"><b>3. Сайт или сервис</b><span>Обычно видит выходной IP прокси</span></div></div></div></figure>
 <p>SOCKS5 применяют в браузерах, сетевых клиентах, программах автоматизации и других приложениях с поддержкой протокола. Стандарт предусматривает TCP и UDP, но работа UDP зависит от клиента и сервера. В частности, браузерный SOCKS5 в Chrome не передаёт UDP. Обещание «SOCKS5 подходит для любого трафика» без проверки конкретной программы неверно.</p>
-<p><strong>SOCKS5 и мобильный прокси — разные характеристики.</strong> SOCKS5 описывает способ подключения, а «мобильный», «серверный» или «резидентский» — происхождение выходного IP. Один мобильный прокси может предоставлять отдельные HTTP- и SOCKS5-реквизиты. Подробнее о типе адреса — в статье <a href="../chto-takoe-mobilnye-proksi.html" target="_blank" rel="noopener noreferrer">что такое мобильные прокси</a>.</p>
+<p><strong>SOCKS5 и мобильный прокси — разные характеристики.</strong> SOCKS5 описывает способ подключения, а «мобильный», «серверный» или «резидентский» — происхождение выходного IP. Один мобильный прокси может предоставлять отдельные HTTP- и SOCKS5-реквизиты. Подробнее о типе адреса — в статье <a href="./chto-takoe-mobilnye-proksi.html" target="_blank" rel="noopener noreferrer">что такое мобильные прокси</a>.</p>
 <h2 id="chem-socks5-otlichaetsya-ot-http-i-https-proksi">Чем SOCKS5 отличается от HTTP- и HTTPS-прокси</h2>
 <p>Сравнивать нужно три варианта: SOCKS5, обычный HTTP-прокси и HTTPS-прокси с TLS-соединением до сервера. Все три могут использоваться для открытия HTTPS-сайтов. Способ подключения к прокси и шифрование самого сайта — разные вещи.</p>
 <div class="bl-table" tabindex="0"><table>
@@ -166,12 +166,12 @@
 </ol>
 <figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/socks5-chrome-ip-auth-20261105.png" width="1520" height="1538" decoding="async" alt="SOCKS5 в Google Chrome: в расширении выбран SOCKS5, логин и пароль не указаны"><figcaption>Chrome: выбран SOCKS5 без логина и пароля. Разрешённый IP задаётся у провайдера, а не в расширении.</figcaption></figure>
 <p>Это ограничение встроенного SOCKS5-клиента Chrome: расширение не добавляет ему авторизацию по логину и паролю. Если нужен пароль в Chrome, используйте отдельные HTTP/HTTPS-реквизиты. Простая замена слова SOCKS5 на HTTP в форме не меняет протокол сервера.</p>
-<p>Выбранный прокси применяется к поддерживаемым веб-запросам профиля браузера. Для приватных окон отдельно разрешите работу расширения и проверьте IP в самом приватном окне. Подробности импорта, переключения серверов и проверок есть в <a href="../frigate-socks5-switcher-obzor-nastrojka-firefox.html" target="_blank" rel="noopener noreferrer">обзоре Frigate Proxy Switcher для Chrome и Firefox</a>.</p>
+<p>Выбранный прокси применяется к поддерживаемым веб-запросам профиля браузера. Для приватных окон отдельно разрешите работу расширения и проверьте IP в самом приватном окне. Подробности импорта, переключения серверов и проверок есть в <a href="./frigate-socks5-switcher-obzor-nastrojka-firefox.html" target="_blank" rel="noopener noreferrer">обзоре Frigate Proxy Switcher для Chrome и Firefox</a>.</p>
 <h2 id="kak-nastroit-socks5-v-drugoy-programme-ili-na-telefone">Как настроить SOCKS5 в другой программе или на телефоне</h2>
 <p>Найдите в программе настройки сети или подключения. Нужна явная поддержка SOCKS5 и выбранного способа авторизации. Выберите этот тип, внесите сервер и порт, затем логин и пароль — только если они требуются и поддерживаются клиентом.</p>
 <p>Наличие поля «Прокси» само по себе не означает поддержку SOCKS5. Например, поле для HTTP-прокси не становится SOCKS5 после ввода другого порта. Проверяйте документацию конкретной программы.</p>
 <p>На телефоне также важен клиент: приложение должно уметь работать с SOCKS5 самостоятельно либо через совместимое сетевое решение. Установка браузерного расширения на компьютере не подключает к прокси телефон и не меняет сеть других устройств.</p>
-<p>Если требуется собственный прокси-сервер, это отдельный этап: сначала настройте сервер и доступ к нему, затем вводите реквизиты в программу. Для VPS можно начать с <a href="../proksik-obzor-nastrojka-proksi-i-vpn-na-vps.html" target="_blank" rel="noopener noreferrer">обзора настройки прокси через Proksik</a>, для мобильной фермы — с <a href="../obzor-proxyfarm-upravlenie-proksi-fermoj.html" target="_blank" rel="noopener noreferrer">обзора ProxyFarm</a>.</p>
+<p>Если требуется собственный прокси-сервер, это отдельный этап: сначала настройте сервер и доступ к нему, затем вводите реквизиты в программу. Для VPS можно начать с <a href="./proksik-obzor-nastrojka-proksi-i-vpn-na-vps.html" target="_blank" rel="noopener noreferrer">обзора настройки прокси через Proksik</a>, для мобильной фермы — с <a href="./obzor-proxyfarm-upravlenie-proksi-fermoj.html" target="_blank" rel="noopener noreferrer">обзора ProxyFarm</a>.</p>
 <h2 id="kak-proverit-ip-i-dns-posle-podklyucheniya">Как проверить IP и DNS после подключения</h2>
 <ol>
 <li><strong>Проверьте внешний IP.</strong> Включите нужный сервер и используйте кнопку расширения или сервис проверки IP в той же программе. Сравните результат с данными провайдера.</li>
@@ -180,7 +180,7 @@
 <li><strong>Проверьте поведение при недоступном прокси.</strong> Программа не должна незаметно переходить на прямое подключение, если для вашей задачи это недопустимо. Не проверяйте это кнопкой «Выключить»: она намеренно снимает настройки прокси.</li>
 </ol>
 <p>У SOCKS5 разрешение имён может выполняться на устройстве или на прокси. Frigate SOCKS5 Switcher передаёт имена обслуживаемых сайтов прокси; Chrome также использует разрешение имён сайтов на стороне SOCKS5. При этом домен самого прокси может потребовать локального DNS-запроса до подключения. Чтобы исключить этот запрос, укажите IP сервера.</p>
-<p>Другая страна DNS-сервера не доказывает утечку сама по себе. Сопоставляйте результат с DNS, которые использует провайдер прокси. Проверка одного IP также не подтверждает маршрутизацию всех приложений и всех видов трафика. Расширенный порядок проверки — в статье <a href="../kak-proverit-proksi-na-rabotosposobnost.html" target="_blank" rel="noopener noreferrer">как проверить прокси на работоспособность</a>.</p>
+<p>Другая страна DNS-сервера не доказывает утечку сама по себе. Сопоставляйте результат с DNS, которые использует провайдер прокси. Проверка одного IP также не подтверждает маршрутизацию всех приложений и всех видов трафика. Расширенный порядок проверки — в статье <a href="./kak-proverit-proksi-na-rabotosposobnost.html" target="_blank" rel="noopener noreferrer">как проверить прокси на работоспособность</a>.</p>
 <h2 id="pochemu-socks5-ne-podklyuchaetsya">Почему SOCKS5 не подключается</h2>
 <div class="bl-table" tabindex="0"><table>
 <thead><tr><th scope="col">Ситуация</th><th scope="col">Что проверить</th></tr></thead>
@@ -196,7 +196,7 @@
 <h2 id="kak-vybrat-socks5-proksi-pod-svoyu-zadachu">Как выбрать SOCKS5-прокси под свою задачу</h2>
 <p>Сначала определите, где будет работать подключение. Для Firefox можно использовать SOCKS5 с логином и паролем. Для Chrome нужен SOCKS5 без этих полей, с разрешением вашего IP у провайдера, либо HTTP/HTTPS-прокси с авторизацией. Если важна защита соединения до прокси, выбирайте именно HTTPS-прокси с TLS и доверенным сертификатом.</p>
 <p>Затем выбирайте страну и происхождение IP, статический адрес или ротацию, ограничения по соединениям и трафику. Если нужен UDP, отдельно подтвердите поддержку у клиента и провайдера. Протокол SOCKS5 сам по себе не определяет эти условия.</p>
-<p>На <a href="https://frigate-proxy.ru/ru/type/mobile" target="_blank" rel="noopener noreferrer">странице мобильных прокси Frigate Proxy</a> можно выбрать подходящий вариант подключения. Перед заказом уточните доступные протоколы и возможность IP-авторизации, особенно если планируете работать в Google Chrome.</p>
+<p>На <a href="../mobile-proxy.html">странице мобильных прокси Frigate Proxy</a> можно выбрать подходящий вариант подключения. Перед заказом уточните доступные протоколы и возможность IP-авторизации, особенно если планируете работать в Google Chrome.</p>
 <h2 id="korotkie-otvety-pro-socks5">Короткие ответы про SOCKS5</h2>
 <h3>SOCKS5 — это VPN?</h3>
 <p>Нет. SOCKS5 задаёт способ подключения приложения к прокси. VPN может маршрутизировать трафик устройства на уровне сети — объём маршрутизации зависит от его настроек. Включение SOCKS5 в браузере не подключает к нему остальные программы автоматически.</p>
@@ -212,7 +212,7 @@
             <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
           </article>
         </div>
-        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../frigate-socks5-switcher-obzor-nastrojka-firefox.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/frigate-socks5-switcher-review-20261031.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Основы и проверка</span><time datetime="2026-10-31">31 октября 2026</time><span>8 мин чтения</span></span><h3>Frigate Proxy Switcher: расширение для Chrome и Firefox</h3><span class="bl-text">Обзор Frigate Proxy Switcher для Chrome и Firefox: установка, HTTP/HTTPS и SOCKS5, импорт прокси, проверка IP, DNS и p0f. Отличия версий и авторизации.</span></span></a></li><li><a class="bl-card" href="../chto-takoe-mobilnye-proksi.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/chto-takoe-mobilnye-proksi.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Основы и проверка</span><time datetime="2026-07-03">3 июля 2026</time><span>14 мин чтения</span></span><h3>Мобильные прокси: что это такое, как работают и где используются</h3><span class="bl-text">Мобильные прокси — что это, как работают через CGNAT и 4G LTE, чем отличаются от серверных. Реальные кейсы: Wildberries, Ozon, ВКонтакте, парсинг. От 150 руб/мес.</span></span></a></li><li><a class="bl-card" href="../tcp-fingerprint-mobilnye-proksi.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/tcp-fingerprint-mobilnye-proksi.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Основы и проверка</span><time datetime="2026-06-15">15 июня 2026</time><span>18 мин чтения</span></span><h3>Passive OS Fingerprint в мобильных прокси: как TCP fingerprint влияет на обход антиботов</h3><span class="bl-text">Как passive OS fingerprint и TCP fingerprint влияют на мобильные прокси: p0f, параметры Linux vs Android, подмена window/wscale/TOS, результат 9/10 у scrapfly. Мобильные элитные прокси Frigate Proxy.</span></span></a></li></ul></section>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="./frigate-socks5-switcher-obzor-nastrojka-firefox.html"><span class="bl-img bl-ban bl-ban--gray" aria-hidden="true"><i data-icon="refresh"></i><b>Switcher для Firefox</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Основы и проверка</span><time datetime="2026-10-31">31 октября 2026</time><span>8 мин чтения</span></span><h3>Frigate Proxy Switcher: расширение для Chrome и Firefox</h3><span class="bl-text">Обзор Frigate Proxy Switcher для Chrome и Firefox: установка, HTTP/HTTPS и SOCKS5, импорт прокси, проверка IP, DNS и p0f. Отличия версий и авторизации.</span></span></a></li><li><a class="bl-card" href="./chto-takoe-mobilnye-proksi.html"><span class="bl-img bl-ban bl-ban--gray" aria-hidden="true"><i data-icon="info"></i><b>Мобильные прокси</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Основы и проверка</span><time datetime="2026-07-03">3 июля 2026</time><span>14 мин чтения</span></span><h3>Мобильные прокси: что это такое, как работают и где используются</h3><span class="bl-text">Мобильные прокси — что это, как работают через CGNAT и 4G LTE, чем отличаются от серверных. Реальные кейсы: Wildberries, Ozon, ВКонтакте, парсинг. От 150 руб/мес.</span></span></a></li><li><a class="bl-card" href="./tcp-fingerprint-mobilnye-proksi.html"><span class="bl-img bl-ban bl-ban--gray" aria-hidden="true"><i data-icon="search"></i><b>TCP‑отпечаток</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Основы и проверка</span><time datetime="2026-06-15">15 июня 2026</time><span>18 мин чтения</span></span><h3>Passive OS Fingerprint в мобильных прокси: как TCP fingerprint влияет на обход антиботов</h3><span class="bl-text">Как passive OS fingerprint и TCP fingerprint влияют на мобильные прокси: p0f, параметры Linux vs Android, подмена window/wscale/TOS, результат 9/10 у scrapfly. Мобильные элитные прокси Frigate Proxy.</span></span></a></li></ul></section>
       </div>
     </main>
 
@@ -233,9 +233,8 @@
           <nav aria-label="Покупателям">
             <h2 class="fdesk__title">Покупателям</h2>
             <ul>
-              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../lk/proxy.html">Личный кабинет</a></li>
               <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
-              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
               <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
               <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
               <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
@@ -253,10 +252,10 @@
           <nav aria-label="Поддержка">
             <h2 class="fdesk__title">Поддержка</h2>
             <ul>
-              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../lk/support.html">Техподдержка</a></li>
               <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
               <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
             </ul>
           </nav>
         </div>
@@ -290,18 +289,14 @@
             <p class="fdesk__label">Мы на связи</p>
             <div class="fdesk__social-list">
               <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+              <a class="fdesk__social-btn" href="https://t.me/frigateproxy" target="_blank" rel="noopener" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="https://www.youtube.com/@frigate-proxy" target="_blank" rel="noopener" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
             </div>
           </div>
         </div>
 
         <div class="fdesk__bottom">
           <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
-          <ul class="fdesk__legal">
-            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
-          </ul>
         </div>
       </div>
     </footer>

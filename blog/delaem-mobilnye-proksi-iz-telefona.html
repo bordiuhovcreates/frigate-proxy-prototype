@@ -127,7 +127,7 @@
 <ul>
 <li>нужен мобильный IP для парсинга, мультиаккаунтинга или антидетект-браузера — нужен прокси из телефона, ВПН здесь только вспомогательное звено;</li>
 <li>нужно просто выйти в сеть с телефона под другим адресом — хватит обычного ВПН-клиента, городить схему с VPS незачем;</li>
-<li>нужен мобильный IP без возни с железом, ротацией и обрывами — проще взять <a href="https://frigate-proxy.ru/ru/type/mobile">готовые мобильные прокси</a>.</li>
+<li>нужен мобильный IP без возни с железом, ротацией и обрывами — проще взять <a href="../mobile-proxy.html">готовые мобильные прокси</a>.</li>
 </ul>
 <h2 id="chto-potrebuetsya-dlya-sozdaniya-proksi-iz-telefona">Что потребуется для создания прокси из телефона</h2>
 <p>Перед началом подготовьте всё необходимое. Весь процесс занимает 30–60 минут.</p>
@@ -306,7 +306,7 @@ iptables -t nat -A POSTROUTING -d 10.8.0.3 -p tcp --dport 8081 -j SNAT --to-sour
 iptables -t nat -A PREROUTING -d VPS_IP -p tcp --dport 8082 -j DNAT --to-destination 10.8.0.4:8082
 iptables -t nat -A POSTROUTING -d 10.8.0.4 -p tcp --dport 8082 -j SNAT --to-source 10.8.0.1</code></pre>
 <p>Не забудьте сохранить правила через <code>netfilter-persistent save</code>.</p>
-<p>На практике схема с несколькими телефонами быстро становится неудобной: каждый телефон нужно заряжать, следить за VPN-соединением, перезапускать приложения после обрывов. Для 3+ телефонов проще использовать USB-хаб с модемами — это описано в нашей статье <a href="../kak-podnyat-mobilnye-proksi-na-usb-hub.html">Как поднять мобильные прокси на USB хабе</a>.</p>
+<p>На практике схема с несколькими телефонами быстро становится неудобной: каждый телефон нужно заряжать, следить за VPN-соединением, перезапускать приложения после обрывов. Для 3+ телефонов проще использовать USB-хаб с модемами — это описано в нашей статье <a href="./kak-podnyat-mobilnye-proksi-na-usb-hub.html">Как поднять мобильные прокси на USB хабе</a>.</p>
 <h2 id="bezopasnost-samodelnogo-proksi">Безопасность самодельного прокси</h2>
 <ul>
 <li><strong>Обязательно включите авторизацию</strong> в Every Proxy. Без неё любой сканер портов найдёт ваш прокси и начнёт использовать его бесплатно</li>
@@ -344,12 +344,12 @@ iptables -A INPUT -p tcp --dport 8080 -j DROP</code></pre>
 <li><strong>Выбор оператора и региона</strong> — МТС, Мегафон, Билайн, Теле2 в разных городах России</li>
 <li><strong>Высокая скорость</strong> — промышленные модемы и внешние антенны обеспечивают стабильные 20–50 Мбит/с</li>
 </ul>
-<p><a href="https://frigate-proxy.ru/ru/buy">Мобильные прокси Frigate Proxy</a> — автоматическая ротация IP, выбор оператора и гео, авторизация по логину/паролю и по IP. Подключение за 2 минуты без ручной настройки серверов и телефонов.</p>
+<p><a href="../index.html#quickbuy">Мобильные прокси Frigate Proxy</a> — автоматическая ротация IP, выбор оператора и гео, авторизация по логину/паролю и по IP. Подключение за 2 минуты без ручной настройки серверов и телефонов.</p>
             </div>
             <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Прокси-ферма ProxyFarm</h2><p>Панель управления своей фермой мобильных прокси</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../?tariff=farm">Купить лицензию</a><a class="btn btn--lg ab-ask__more" href="../proxy-farm.html">Подробнее</a></div></aside>
           </article>
         </div>
-        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../obzor-proxyfarm-upravlenie-proksi-fermoj.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proxyfarm-review-mobile-proxy-farm-20261029.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-10-29">29 октября 2026</time><span>8 мин чтения</span></span><h3>Обзор ProxyFarm: как управлять мобильной прокси-фермой</h3><span class="bl-text">Обзор ProxyFarm: подключение модемов и LTE-роутеров, создание прокси, ротация IP, лимиты трафика и выдача доступа клиентам через веб-панель.</span></span></a></li><li><a class="bl-card" href="../kak-podnyat-samomu-mobilnyj-proksi.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-samomu-mobilnyj-proksi.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-06-19">19 июня 2026</time><span>7 мин чтения</span></span><h3>Как поднять мобильный прокси на Windows через USB-модемы: пошаговая инструкция</h3><span class="bl-text">Пошаговая инструкция: как поднять мобильный прокси на Windows с несколькими USB 4G-модемами Huawei и 3proxy. Настройка сети, конфиг, ротация IP.</span></span></a></li><li><a class="bl-card" href="../kak-podnyat-proksi-ipv6.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-proksi-ipv6.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2023-08-05">5 августа 2023</time><span>1 мин чтения</span></span><h3>Обзор сервиса по автоматической настройки прокси ipv6</h3><span class="bl-text">Как настроить прокси IPv6 на Linux: создание туннеля, выдача адресов клиентам, настройка 3proxy. Пошаговое руководство с примерами.</span></span></a></li></ul></section>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="./obzor-proxyfarm-upravlenie-proksi-fermoj.html"><span class="bl-img bl-ban bl-ban--dark" aria-hidden="true"><i data-icon="terminal"></i><b>ProxyFarm</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-10-29">29 октября 2026</time><span>8 мин чтения</span></span><h3>Обзор ProxyFarm: как управлять мобильной прокси-фермой</h3><span class="bl-text">Обзор ProxyFarm: подключение модемов и LTE-роутеров, создание прокси, ротация IP, лимиты трафика и выдача доступа клиентам через веб-панель.</span></span></a></li><li><a class="bl-card" href="./kak-podnyat-samomu-mobilnyj-proksi.html"><span class="bl-img bl-ban bl-ban--dark" aria-hidden="true"><i data-icon="bolt"></i><b>Мобильный прокси</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-06-19">19 июня 2026</time><span>7 мин чтения</span></span><h3>Как поднять мобильный прокси на Windows через USB-модемы: пошаговая инструкция</h3><span class="bl-text">Пошаговая инструкция: как поднять мобильный прокси на Windows с несколькими USB 4G-модемами Huawei и 3proxy. Настройка сети, конфиг, ротация IP.</span></span></a></li><li><a class="bl-card" href="./kak-podnyat-proksi-ipv6.html"><span class="bl-img bl-ban bl-ban--dark" aria-hidden="true"><i data-icon="infinity"></i><b>IPv6</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2023-08-05">5 августа 2023</time><span>1 мин чтения</span></span><h3>Обзор сервиса по автоматической настройки прокси ipv6</h3><span class="bl-text">Как настроить прокси IPv6 на Linux: создание туннеля, выдача адресов клиентам, настройка 3proxy. Пошаговое руководство с примерами.</span></span></a></li></ul></section>
       </div>
     </main>
 
@@ -370,9 +370,8 @@ iptables -A INPUT -p tcp --dport 8080 -j DROP</code></pre>
           <nav aria-label="Покупателям">
             <h2 class="fdesk__title">Покупателям</h2>
             <ul>
-              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../lk/proxy.html">Личный кабинет</a></li>
               <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
-              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
               <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
               <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
               <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
@@ -390,10 +389,10 @@ iptables -A INPUT -p tcp --dport 8080 -j DROP</code></pre>
           <nav aria-label="Поддержка">
             <h2 class="fdesk__title">Поддержка</h2>
             <ul>
-              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../lk/support.html">Техподдержка</a></li>
               <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
               <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
             </ul>
           </nav>
         </div>
@@ -427,18 +426,14 @@ iptables -A INPUT -p tcp --dport 8080 -j DROP</code></pre>
             <p class="fdesk__label">Мы на связи</p>
             <div class="fdesk__social-list">
               <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+              <a class="fdesk__social-btn" href="https://t.me/frigateproxy" target="_blank" rel="noopener" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="https://www.youtube.com/@frigate-proxy" target="_blank" rel="noopener" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
             </div>
           </div>
         </div>
 
         <div class="fdesk__bottom">
           <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
-          <ul class="fdesk__legal">
-            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
-          </ul>
         </div>
       </div>
     </footer>

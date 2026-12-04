@@ -93,12 +93,12 @@
           <article class="bl-art">
             <div class="bl-cover bl-ban bl-ban--dark" aria-hidden="true"><i data-icon="terminal"></i><b>ProxyFarm</b></div>
             <div class="bl-content" id="bl-content">
-<p>Управлять одним мобильным модемом можно вручную. Когда их становится несколько, приходится следить за соединениями, создавать прокси, менять IP и раздавать доступы. <a href="https://frigate-proxy.ru/ru/proxy-farm" target="_blank" rel="noopener noreferrer">ProxyFarm — софт для управления мобильной прокси-фермой</a>, который собирает эти задачи в одной веб-панели. В ней видно состояние оборудования, настройки подключений и прокси, назначенные каждому клиенту.</p>
+<p>Управлять одним мобильным модемом можно вручную. Когда их становится несколько, приходится следить за соединениями, создавать прокси, менять IP и раздавать доступы. <a href="../proxy-farm.html">ProxyFarm — софт для управления мобильной прокси-фермой</a>, который собирает эти задачи в одной веб-панели. В ней видно состояние оборудования, настройки подключений и прокси, назначенные каждому клиенту.</p>
 <p>ProxyFarm — наша разработка, продукт Frigate Proxy. В этом обзоре разберём возможности версии <strong>1.12.55</strong> и рабочий сценарий: подключить канал, создать прокси, проверить внешний IP, настроить ротацию и передать доступ клиенту. Описание сверено с интерфейсом и реализацией программы на 29 октября 2026 года.</p>
 <h2 id="chto-takoe-proxyfarm-i-komu-podhodit-programma">Что такое ProxyFarm и кому подходит программа</h2>
 <p>ProxyFarm устанавливается на управляющий компьютер фермы и работает с подключёнными USB-модемами и поддерживаемыми LTE-роутерами. Пользователь открывает панель в браузере и управляет оборудованием и прокси из одного интерфейса.</p>
 <p>Программа полезна владельцу собственной мобильной прокси-фермы: как для своих задач, так и для выдачи подключений клиентам. Например, можно создать несколько прокси на выбранном канале, назначить их получателю, задать квоту трафика и предоставить клиенту отдельный портал.</p>
-<p>Здесь рассматриваем именно программное обеспечение. О физической конструкции, компонентах и размещении роутеров рассказываем на странице <a href="https://frigate-proxy.ru/ru/proxy-farm-assembly" target="_blank" rel="noopener noreferrer">сборки прокси-фермы</a>. Если оборудование собираете самостоятельно, пригодится <a href="../kak-podnyat-mobilnye-proksi.html" target="_blank" rel="noopener noreferrer">материал о создании мобильной прокси-фермы</a>.</p>
+<p>Здесь рассматриваем именно программное обеспечение. О физической конструкции, компонентах и размещении роутеров рассказываем на странице <a href="../farm-assembly.html">сборки прокси-фермы</a>. Если оборудование собираете самостоятельно, пригодится <a href="./kak-podnyat-mobilnye-proksi.html" target="_blank" rel="noopener noreferrer">материал о создании мобильной прокси-фермы</a>.</p>
 <h2 id="dashbord-proverka-sostoyaniya-fermy">Дашборд: проверка состояния фермы</h2>
 <p>С дашборда удобно начинать ежедневную проверку. На общем экране отображаются устройства онлайн, активные прокси, трафик и уровень сигнала. Рядом — нагрузка на процессор, использование памяти и диска, а также история ротаций.</p>
 <p>Если канал пропал, не нужно по очереди открывать каждый модем. На дашборде можно заметить изменение, затем перейти в карточку нужного устройства и посмотреть состояние соединения, оператора и технические сведения. Журнал помогает уточнить, когда возникла проблема и какие действия уже выполнялись.</p>
@@ -109,7 +109,7 @@
   <li><strong>LTE-роутер.</strong> Сначала в разделе «Сеть» создают сетевой сегмент. Затем выбирают сегмент, драйвер и адрес устройства. Связь можно проверить до добавления. Для поддерживаемых моделей доступны отдельное подключение роутера и добавление диапазона подсетей.</li>
 </ul>
 <p>Для LTE-роутеров рекомендуется отдельный Ethernet-интерфейс управляющего компьютера: один — для основного интернета, второй — для коммутатора с роутерами. Такая схема важна для корректной работы пассивного сетевого отпечатка. При необходимости второй интерфейс можно добавить через USB–Ethernet-адаптер. Для USB-модемов второй Ethernet-порт не требуется.</p>
-<p>Перед подключением оборудования нужно проверить поддержку конкретной модели, прошивки и драйвера. Актуальный список приведён в <a href="https://frigate-proxy.ru/ru/proxy-farm" target="_blank" rel="noopener noreferrer">описании ProxyFarm</a>.</p>
+<p>Перед подключением оборудования нужно проверить поддержку конкретной модели, прошивки и драйвера. Актуальный список приведён в <a href="../proxy-farm.html">описании ProxyFarm</a>.</p>
 <h3>Ручная настройка APN на USB-модеме</h3>
 <p>Обычно APN выбирается автоматически. Если SIM-карте нужен другой APN, в карточке USB-модема можно открыть окно «APN», выбрать ручной режим и указать значение: из списка операторов или своё.</p>
 <p>Настройка сохраняется для соответствующей SIM-карты и USB-порта. После применения модем переподключается. Проверять результат нужно по восстановлению интернета: сообщение «Сохранено» подтверждает запись настройки, но ещё не означает, что соединение установлено. В карточке отдельно видны APN от сети и выбранный режим. Это окно управляет только USB-модемами. Для LTE-роутера порядок настройки APN зависит от его модели и прошивки.</p>
@@ -159,7 +159,7 @@
 <h2 id="diagnostika-balans-sim-i-obnovleniya">Диагностика, баланс SIM и обновления</h2>
 <p>Журнал событий помогает разобраться с потерей устройства или недоступностью канала. В нём отображаются события подключения и восстановления, а также сведения о проблемах. Для поддерживаемых LTE-роутеров предусмотрено автовосстановление: ограниченное число попыток переподключения с паузами и, при необходимости, перезагрузка роутера.</p>
 <p>Автовосстановление помогает при сбое соединения, но не пополняет баланс и не устраняет плохой приём или неисправность оборудования. Если связь не вернулась, нужно проверить сам канал. В карточках поддерживаемых устройств доступны запрос баланса SIM и USSD-команды; ответ зависит от модема, прошивки и оператора.</p>
-<p>В разделе «Помощь» можно посмотреть версию ProxyFarm, срок лицензии и доступное число модемов, активировать лицензию и проверить обновления. Установку новой версии пользователь запускает сам из панели. Подробности лицензирования и актуальные возможности опубликованы на <a href="https://frigate-proxy.ru/ru/proxy-farm" target="_blank" rel="noopener noreferrer">странице программы ProxyFarm</a>.</p>
+<p>В разделе «Помощь» можно посмотреть версию ProxyFarm, срок лицензии и доступное число модемов, активировать лицензию и проверить обновления. Установку новой версии пользователь запускает сам из панели. Подробности лицензирования и актуальные возможности опубликованы на <a href="../proxy-farm.html">странице программы ProxyFarm</a>.</p>
 <h2 id="s-chego-nachat-rabotu-s-proxyfarm">С чего начать работу с ProxyFarm</h2>
 <p>Для первого знакомства достаточно одного подготовленного канала. Проверьте весь путь от оборудования до клиентского доступа:</p>
 <ol>
@@ -179,13 +179,13 @@
 <h3>Несколько портов на одном модеме дают независимые мобильные каналы?</h3>
 <p>Нет. Разные порты и реквизиты позволяют разделять подключения, но общий модем остаётся одним мобильным каналом. Его переподключение влияет на все использующие его прокси.</p>
 <h3>Что выбрать, если собственной фермы нет?</h3>
-<p>Если управлять оборудованием не планируете, можно использовать <a href="https://frigate-proxy.ru/ru/type/mobile" target="_blank" rel="noopener noreferrer">аренду готовых мобильных прокси</a>. Для своей фермы доступны программное обеспечение ProxyFarm и отдельно готовая сборка оборудования.</p>
-<p>Посмотреть возможности программы и условия лицензии можно на <a href="https://frigate-proxy.ru/ru/proxy-farm" target="_blank" rel="noopener noreferrer">странице ProxyFarm</a>. Вопросы по совместимости оборудования и своему проекту — <a href="https://t.me/frigate_admin" target="_blank" rel="noopener noreferrer">@frigate_admin в Telegram</a>.</p>
+<p>Если управлять оборудованием не планируете, можно использовать <a href="../mobile-proxy.html">аренду готовых мобильных прокси</a>. Для своей фермы доступны программное обеспечение ProxyFarm и отдельно готовая сборка оборудования.</p>
+<p>Посмотреть возможности программы и условия лицензии можно на <a href="../proxy-farm.html">странице ProxyFarm</a>. Вопросы по совместимости оборудования и своему проекту — <a href="https://t.me/frigate_admin" target="_blank" rel="noopener noreferrer">@frigate_admin в Telegram</a>.</p>
             </div>
             <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Прокси-ферма ProxyFarm</h2><p>Панель управления своей фермой мобильных прокси</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../?tariff=farm">Купить лицензию</a><a class="btn btn--lg ab-ask__more" href="../proxy-farm.html">Подробнее</a></div></aside>
           </article>
         </div>
-        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../kak-podnyat-samomu-mobilnyj-proksi.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-samomu-mobilnyj-proksi.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-06-19">19 июня 2026</time><span>7 мин чтения</span></span><h3>Как поднять мобильный прокси на Windows через USB-модемы: пошаговая инструкция</h3><span class="bl-text">Пошаговая инструкция: как поднять мобильный прокси на Windows с несколькими USB 4G-модемами Huawei и 3proxy. Настройка сети, конфиг, ротация IP.</span></span></a></li><li><a class="bl-card" href="../delaem-mobilnye-proksi-iz-telefona.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/delaem-mobilnye-proksi-iz-telefona.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-06-19">19 июня 2026</time><span>15 мин чтения</span></span><h3>Как создать мобильный прокси из Android-телефона своими руками</h3><span class="bl-text">Как сделать мобильный прокси из Android-телефона: ВПН-туннель до VPS, SOCKS5 через Every Proxy, проброс портов и проверка. Чем прокси на телефоне отличается от ВПН.</span></span></a></li><li><a class="bl-card" href="../kak-podnyat-proksi-ipv6.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-proksi-ipv6.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2023-08-05">5 августа 2023</time><span>1 мин чтения</span></span><h3>Обзор сервиса по автоматической настройки прокси ipv6</h3><span class="bl-text">Как настроить прокси IPv6 на Linux: создание туннеля, выдача адресов клиентам, настройка 3proxy. Пошаговое руководство с примерами.</span></span></a></li></ul></section>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="./kak-podnyat-samomu-mobilnyj-proksi.html"><span class="bl-img bl-ban bl-ban--dark" aria-hidden="true"><i data-icon="bolt"></i><b>Мобильный прокси</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-06-19">19 июня 2026</time><span>7 мин чтения</span></span><h3>Как поднять мобильный прокси на Windows через USB-модемы: пошаговая инструкция</h3><span class="bl-text">Пошаговая инструкция: как поднять мобильный прокси на Windows с несколькими USB 4G-модемами Huawei и 3proxy. Настройка сети, конфиг, ротация IP.</span></span></a></li><li><a class="bl-card" href="./delaem-mobilnye-proksi-iz-telefona.html"><span class="bl-img bl-ban bl-ban--dark" aria-hidden="true"><i data-icon="bolt"></i><b>Прокси из телефона</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-06-19">19 июня 2026</time><span>15 мин чтения</span></span><h3>Как создать мобильный прокси из Android-телефона своими руками</h3><span class="bl-text">Как сделать мобильный прокси из Android-телефона: ВПН-туннель до VPS, SOCKS5 через Every Proxy, проброс портов и проверка. Чем прокси на телефоне отличается от ВПН.</span></span></a></li><li><a class="bl-card" href="./kak-podnyat-proksi-ipv6.html"><span class="bl-img bl-ban bl-ban--dark" aria-hidden="true"><i data-icon="infinity"></i><b>IPv6</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2023-08-05">5 августа 2023</time><span>1 мин чтения</span></span><h3>Обзор сервиса по автоматической настройки прокси ipv6</h3><span class="bl-text">Как настроить прокси IPv6 на Linux: создание туннеля, выдача адресов клиентам, настройка 3proxy. Пошаговое руководство с примерами.</span></span></a></li></ul></section>
       </div>
     </main>
 
@@ -206,9 +206,8 @@
           <nav aria-label="Покупателям">
             <h2 class="fdesk__title">Покупателям</h2>
             <ul>
-              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../lk/proxy.html">Личный кабинет</a></li>
               <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
-              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
               <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
               <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
               <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
@@ -226,10 +225,10 @@
           <nav aria-label="Поддержка">
             <h2 class="fdesk__title">Поддержка</h2>
             <ul>
-              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../lk/support.html">Техподдержка</a></li>
               <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
               <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
             </ul>
           </nav>
         </div>
@@ -263,18 +262,14 @@
             <p class="fdesk__label">Мы на связи</p>
             <div class="fdesk__social-list">
               <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+              <a class="fdesk__social-btn" href="https://t.me/frigateproxy" target="_blank" rel="noopener" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="https://www.youtube.com/@frigate-proxy" target="_blank" rel="noopener" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
             </div>
           </div>
         </div>
 
         <div class="fdesk__bottom">
           <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
-          <ul class="fdesk__legal">
-            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
-          </ul>
         </div>
       </div>
     </footer>

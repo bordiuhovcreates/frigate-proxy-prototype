@@ -264,8 +264,8 @@ curl -x http://127.0.0.1:8118 -o /dev/null -w '%{http_code}\n' https://api.opena
 <h2 id="chatgpt-v-brauzere-pochemu-server-zdes-ne-pomogaet">ChatGPT в браузере: почему сервер здесь не помогает</h2>
 <p>Возвращаемся к третьей строке первой таблицы. Свой SOCKS5 на VPS полностью решает задачу <strong>для API</strong>: Claude Code, OpenAI API, ИИ-агенты, скрипты. Но если вы откроете через него веб-интерфейс ChatGPT, вы получите <code>403</code> с заголовком <code>cf-mitigated: challenge</code> — проверку Cloudflare.</p>
 <p>То есть прокси для ChatGPT в браузере — это отдельная история, и дешёвый VPS её не закрывает. Причина не в стране, а в типе адреса. Датацентровые IP видны как серверные, и защита от ботов относится к ним иначе, чем к адресам живых пользователей. Добавьте сюда, что один адрес VPS обычно уже примелькался: с него ходят и другие клиенты хостера.</p>
-<p>Для браузерных сценариев нужен адрес, который выглядит как пользовательский, — <a href="https://frigate-proxy.ru/ru/type/mobile">мобильный прокси</a> оператора сотовой связи или резидентный. Мобильный вариант устроен так, что за одним адресом сидят десятки живых абонентов, поэтому к нему и относятся как к живому. В наличии сейчас есть зарубежные локации — Эстония, Великобритания, Испания, Латвия, Казахстан; на странице каталога видно остатки по городам. Если нужен адрес, не разделяемый ни с кем, смотрите <a href="https://frigate-proxy.ru/ru/type/mobile_elite">элитные мобильные</a>.</p>
-<p>Когда таких адресов нужно много и постоянно, дешевле поставить свою ферму: об этом отдельно — <a href="https://frigate-proxy.ru/ru/proxy-farm">ProxyFarm</a>.</p>
+<p>Для браузерных сценариев нужен адрес, который выглядит как пользовательский, — <a href="../mobile-proxy.html">мобильный прокси</a> оператора сотовой связи или резидентный. Мобильный вариант устроен так, что за одним адресом сидят десятки живых абонентов, поэтому к нему и относятся как к живому. В наличии сейчас есть зарубежные локации — Эстония, Великобритания, Испания, Латвия, Казахстан; на странице каталога видно остатки по городам. Если нужен адрес, не разделяемый ни с кем, смотрите <a href="../mobile-elite.html">элитные мобильные</a>.</p>
+<p>Когда таких адресов нужно много и постоянно, дешевле поставить свою ферму: об этом отдельно — <a href="../proxy-farm.html">ProxyFarm</a>.</p>
 <h2 id="chto-vybrat-pod-svoyu-zadachu">Что выбрать под свою задачу</h2>
 <div class="bl-table" tabindex="0"><table>
 <tbody><tr><th>Задача</th><th>Что подходит</th><th>Почему</th></tr>
@@ -308,12 +308,12 @@ curl -x http://127.0.0.1:8118 -o /dev/null -w '%{http_code}\n' https://api.opena
 <li><strong>Белый список в двух местах и проверка ребутом.</strong> Открытый прокси находят за часы, а служба, стартующая раньше сети, падает молча.</li>
 <li><strong>Прокси — только тем процессам, которым он нужен.</strong> Веб-пользователю доступ на порт закрыт: иначе SSRF в сайте превращается в готовый выход в интернет.</li>
 </ul>
-<p>Если нужен адрес, который выглядит как пользовательский, — <a href="https://frigate-proxy.ru/ru/type/mobile">мобильные прокси Frigate Proxy</a> с оплатой в рублях и заменой при проблемах. А про то, как поднять личный туннель для остального трафика, мы писали отдельно: <a href="../kak-podnyat-svoj-vpn.html">как поднять свой VPN</a>.</p>
+<p>Если нужен адрес, который выглядит как пользовательский, — <a href="../mobile-proxy.html">мобильные прокси Frigate Proxy</a> с оплатой в рублях и заменой при проблемах. А про то, как поднять личный туннель для остального трафика, мы писали отдельно: <a href="./kak-podnyat-svoj-vpn.html">как поднять свой VPN</a>.</p>
             </div>
             <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
           </article>
         </div>
-        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../kak-podnyat-svoj-proksi-dlya-telegram.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-proksi-dlya-telegram.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-21">21 сентября 2026</time><span>20 мин чтения</span></span><h3>Как поднять свой прокси для Telegram: MTProto на своём сервере</h3><span class="bl-text">Как поднять свой прокси для телеграм на VPS: готовые команды mtg, свой домен для маскировки, отдельный порт вместо 443 и подключение на Android, iPhone и ПК.</span></span></a></li><li><a class="bl-card" href="../proksi-dlya-antidetekt-brauzera.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksi-dlya-antidetekt-brauzera.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-08-10">10 августа 2026</time><span>22 мин чтения</span></span><h3>Прокси для антидетект-браузера: что показали логи 3,4 млрд запросов</h3><span class="bl-text">Какие прокси нужны антидетект-браузеру: разбор по логам 3,4 млрд запросов. Чем пользуются на самом деле, почему браузера мало и что проверить перед покупкой.</span></span></a></li><li><a class="bl-card" href="../kak-smotret-netflix-v-rossii.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-smotret-netflix-v-rossii.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-07-04">4 июля 2026</time><span>8 мин чтения</span></span><h3>Как смотреть Netflix в России в 2026 году: настройка SmartDNS и оплата</h3><span class="bl-text">Пошаговая инструкция: как смотреть Netflix в России через SmartDNS на VPS gohost.kz. Настройка dnsmasq и sniproxy в Docker, подключение Samsung Smart TV, оплата подписки.</span></span></a></li></ul></section>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="./kak-podnyat-svoj-proksi-dlya-telegram.html"><span class="bl-img bl-ban bl-ban--soft" aria-hidden="true"><i data-icon="telegram"></i><b>Прокси для Telegram</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-21">21 сентября 2026</time><span>20 мин чтения</span></span><h3>Как поднять свой прокси для Telegram: MTProto на своём сервере</h3><span class="bl-text">Как поднять свой прокси для телеграм на VPS: готовые команды mtg, свой домен для маскировки, отдельный порт вместо 443 и подключение на Android, iPhone и ПК.</span></span></a></li><li><a class="bl-card" href="./proksi-dlya-antidetekt-brauzera.html"><span class="bl-img bl-ban bl-ban--soft" aria-hidden="true"><i data-icon="eyeOff"></i><b>Антидетект-браузеры</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-08-10">10 августа 2026</time><span>22 мин чтения</span></span><h3>Прокси для антидетект-браузера: что показали логи 3,4 млрд запросов</h3><span class="bl-text">Какие прокси нужны антидетект-браузеру: разбор по логам 3,4 млрд запросов. Чем пользуются на самом деле, почему браузера мало и что проверить перед покупкой.</span></span></a></li><li><a class="bl-card" href="./kak-smotret-netflix-v-rossii.html"><span class="bl-img bl-ban bl-ban--soft" aria-hidden="true"><i data-icon="youtube"></i><b>Netflix в России</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-07-04">4 июля 2026</time><span>8 мин чтения</span></span><h3>Как смотреть Netflix в России в 2026 году: настройка SmartDNS и оплата</h3><span class="bl-text">Пошаговая инструкция: как смотреть Netflix в России через SmartDNS на VPS gohost.kz. Настройка dnsmasq и sniproxy в Docker, подключение Samsung Smart TV, оплата подписки.</span></span></a></li></ul></section>
       </div>
     </main>
 
@@ -334,9 +334,8 @@ curl -x http://127.0.0.1:8118 -o /dev/null -w '%{http_code}\n' https://api.opena
           <nav aria-label="Покупателям">
             <h2 class="fdesk__title">Покупателям</h2>
             <ul>
-              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../lk/proxy.html">Личный кабинет</a></li>
               <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
-              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
               <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
               <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
               <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
@@ -354,10 +353,10 @@ curl -x http://127.0.0.1:8118 -o /dev/null -w '%{http_code}\n' https://api.opena
           <nav aria-label="Поддержка">
             <h2 class="fdesk__title">Поддержка</h2>
             <ul>
-              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../lk/support.html">Техподдержка</a></li>
               <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
               <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
             </ul>
           </nav>
         </div>
@@ -391,18 +390,14 @@ curl -x http://127.0.0.1:8118 -o /dev/null -w '%{http_code}\n' https://api.opena
             <p class="fdesk__label">Мы на связи</p>
             <div class="fdesk__social-list">
               <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+              <a class="fdesk__social-btn" href="https://t.me/frigateproxy" target="_blank" rel="noopener" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="https://www.youtube.com/@frigate-proxy" target="_blank" rel="noopener" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
             </div>
           </div>
         </div>
 
         <div class="fdesk__bottom">
           <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
-          <ul class="fdesk__legal">
-            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
-          </ul>
         </div>
       </div>
     </footer>

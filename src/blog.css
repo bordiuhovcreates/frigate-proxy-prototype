@@ -245,3 +245,41 @@
   .sch-link { justify-self: center; }
   .sch-title { font-size: 18px; }
 }
+
+/* Схемы-инфографика: сетки, шкалы, метки */
+.sch--a .sch-card { text-align: left; }
+.sch--a .sch-title { text-align: center; }
+.sch-grid { display: grid; gap: 12px; }
+.sch-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sch-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sch-box > * { margin: 0; min-width: 0; }
+.sch-box > em.sch-bad, .sch-warn > b:first-child { color: #b54708; }
+.sch-warn { box-shadow: inset 0 0 0 1px #f5b74f; }
+.sch-no { box-shadow: inset 0 0 0 1px #f1a19b; }
+.sch--a .sch-box .sch-bars, .sch--a .sch-box .sch-list { margin: 0; padding: 0; list-style: none; }
+.sch-bars { display: grid; gap: 10px; }
+.sch--a .sch-bars li { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 92px; align-items: center; gap: 10px; margin: 0; font-size: 15px; }
+.sch--a .sch-bars span { overflow-wrap: anywhere; }
+.sch-bars i { height: 12px; border-radius: 10px; background: var(--c-bg-soft); overflow: hidden; }
+.sch-bars u { display: block; height: 100%; background: var(--c-muted); opacity: .45; }
+.sch-bars .on u { background: var(--c-primary); opacity: 1; }
+.sch-bars b { font-size: 15px; }
+.sch--a .sch-list li { margin: 0; font-size: 15px; }
+.sch-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sch-chips i { padding: 6px 12px; border-radius: 10px; background: var(--c-bg-soft); font-size: 14px; font-style: normal; }
+.sch-vps .sch-chips i { background: var(--c-surface); }
+.sch-sep { border-top: 1px dashed var(--c-muted); padding-top: 8px; color: var(--c-muted); font-size: 14px; text-align: center; }
+.sch--a .sch-end { text-align: center; }
+@media (max-width: 767px) {
+  .sch-grid--2, .sch-grid--3 { grid-template-columns: minmax(0, 1fr); }
+  .sch--a .sch-bars li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
+  .sch-bars i { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Баннер сервиса внутри статьи вместо картинки */
+.sch-ban { display: grid; justify-items: start; gap: 16px; padding: 40px; border-radius: 10px; background: #0b1220; color: #fff; }
+.sch-ban span { color: var(--c-accent-light); font-size: 14px; font-weight: 600; text-transform: uppercase; }
+.sch-ban b { font-size: 28px; line-height: 1.2; }
+.bl-content .sch-ban p { margin: 0; color: rgb(255 255 255 / 0.75); font-size: 16px; }
+.bl-content .sch-ban .btn { color: #fff; text-decoration: none; }
+@media (max-width: 767px) { .sch-ban { padding: 20px; } .sch-ban b { font-size: 22px; } }

@@ -176,7 +176,7 @@
 <p>Антибот WB — как и любая система, использующая p0f — видит «window=29200, wscale=7» и ставит метку «Linux», после чего соединение попадает в зону повышенного контроля или блокируется.</p>
 <p>Даже если вы запустите на сервере эмулятор Android или подделаете User-Agent — TCP fingerprint выдаст реальную ОС. Это и есть главное преимущество мобильного прокси: он работает на реальном Android-модеме, который физически является смартфоном или USB-донглом с SIM-картой.</p>
 <h2 id="realnaya-anatomiya-trafika-na-wildberries-dannye-iz-nashih-l">Реальная анатомия трафика на Wildberries — данные из наших логов</h2>
-<p>Мы проанализировали реальные логи одного из наших клиентов, работающего через <a href="https://frigate-proxy.ru/ru/type/mobile">мобильные прокси</a> Frigate Proxy. Данные анонимизированы, но цифры реальные.</p>
+<p>Мы проанализировали реальные логи одного из наших клиентов, работающего через <a href="../mobile-proxy.html">мобильные прокси</a> Frigate Proxy. Данные анонимизированы, но цифры реальные.</p>
 <h3>Общая статистика</h3>
 <ul>
 <li><strong>~90 000 запросов в сутки</strong> через один мобильный прокси</li>
@@ -282,7 +282,7 @@
 <p>Разные ОС задают эти параметры по-разному — это и есть TCP fingerprint. Инструмент p0f (passive OS fingerprinting) позволяет определить ОС клиента, просто посмотрев на входящий SYN-пакет — без единого запроса к клиенту, пассивно. Wildberries, как и другие крупные платформы, использует аналогичный подход.</p>
 <p>Результат: сервер WB знает, Android у вас или Linux, ещё до того как вы отправили HTTP-запрос с заголовком User-Agent. Никакое изменение User-Agent или заголовков не поможет, если TCP fingerprint выдаёт сервер.</p>
 <h3>Параметры Android в наших серверах</h3>
-<p>Наши мобильные серверы на <a href="https://frigate-proxy.ru/ru/proxy-farm">прокси-ферме</a> используют реальные Android-модемы. Вот реальные TCP-параметры, которые они выдают:</p>
+<p>Наши мобильные серверы на <a href="../proxy-farm.html">прокси-ферме</a> используют реальные Android-модемы. Вот реальные TCP-параметры, которые они выдают:</p>
 <ul>
 <li><strong>TTL:</strong> 64</li>
 <li><strong>Window size:</strong> 65535 — характерно для Android, iOS и некоторых мобильных ОС</li>
@@ -309,7 +309,7 @@
 <h3>Сравнение антибот-систем WB и Ozon</h3>
 <p>По нашим наблюдениям, антибот-система Ozon менее агрессивна, чем у Wildberries. У Ozon нет выделенного поддомена типа <code>antibot.wildberries.ru</code> с активными проверками, а частота срабатываний CAPTCHA при работе через мобильные прокси значительно ниже. Это не значит, что Ozon «не защищён» — просто порог для принятия мер выше.</p>
 <p>При этом базовые правила остаются те же: ASN мобильного оператора РФ, правильный TCP fingerprint, ротация IP. Серверные прокси и на Ozon работают нестабильно — просто блокировки наступают несколько позже.</p>
-<p>Для работы с обоими маркетплейсами через <a href="https://frigate-proxy.ru/ru/type/mobile">мобильные прокси</a> рекомендуем одну и ту же инфраструктуру — она универсальна для всех маркетплейсов РФ.</p>
+<p>Для работы с обоими маркетплейсами через <a href="../mobile-proxy.html">мобильные прокси</a> рекомендуем одну и ту же инфраструктуру — она универсальна для всех маркетплейсов РФ.</p>
 <h2 id="chek-list-vybora-mobilnogo-proksi-dlya-marketpleysov">Чек-лист выбора мобильного прокси для маркетплейсов</h2>
 <p>Не все «мобильные прокси» одинаковые. Вот что реально важно при выборе на основе нашего опыта работы с трафиком Wildberries и Ozon.</p>
 <ol>
@@ -333,12 +333,12 @@
 <p>Да — наши логи подтверждают это. Через мобильный прокси проходят реальные транзакции на <code>paywb.com</code> (~234 раза в день у нашего клиента), а также запросы к платёжным шлюзам Тинькофф, Росбанка и 3D Secure карт Мир. Антифрод-системы банков лояльны к мобильным IP операторов РФ — это те же адреса, с которых миллионы людей делают покупки с телефонов каждый день.</p>
 <h3>Нужен ли прокси для официального API продавца WB?</h3>
 <p>Официальный API Wildberries для продавцов (Seller API) работает с API-ключом и менее агрессивно фильтрует IP. Однако при высокой частоте запросов — более нескольких тысяч в час — rate limiting включается и здесь. Для бесперебойной работы инструментов аналитики и репрайсеров мобильный прокси рекомендован и для официального API.</p>
-<p><strong>Попробуйте наши <a href="https://frigate-proxy.ru/ru/type/mobile_elite">мобильные прокси для Wildberries</a></strong> — первые сутки покажут всю разницу по сравнению с серверными решениями. Клиенты, которые переходят с датацентровых прокси, как правило, отмечают рост успешных запросов с 40–60% до 95%+ уже в первый день.</p>
+<p><strong>Попробуйте наши <a href="../mobile-elite.html">мобильные прокси для Wildberries</a></strong> — первые сутки покажут всю разницу по сравнению с серверными решениями. Клиенты, которые переходят с датацентровых прокси, как правило, отмечают рост успешных запросов с 40–60% до 95%+ уже в первый день.</p>
             </div>
             <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
           </article>
         </div>
-        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../kak-podnyat-svoj-proksi-dlya-telegram.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-proksi-dlya-telegram.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-21">21 сентября 2026</time><span>20 мин чтения</span></span><h3>Как поднять свой прокси для Telegram: MTProto на своём сервере</h3><span class="bl-text">Как поднять свой прокси для телеграм на VPS: готовые команды mtg, свой домен для маскировки, отдельный порт вместо 443 и подключение на Android, iPhone и ПК.</span></span></a></li><li><a class="bl-card" href="../proksi-dlya-ii-claude-chatgpt.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksi-dlya-ii-claude-chatgpt.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-19">19 сентября 2026</time><span>17 мин чтения</span></span><h3>Прокси для ИИ: как мы подключили Claude Code и ChatGPT</h3><span class="bl-text">Как поднять прокси для Claude Code и ChatGPT: свой SOCKS5 на зарубежном VPS, privoxy как переходник, проверка утечки DNS и реальные цифры нагрузки.</span></span></a></li><li><a class="bl-card" href="../proksi-dlya-antidetekt-brauzera.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksi-dlya-antidetekt-brauzera.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-08-10">10 августа 2026</time><span>22 мин чтения</span></span><h3>Прокси для антидетект-браузера: что показали логи 3,4 млрд запросов</h3><span class="bl-text">Какие прокси нужны антидетект-браузеру: разбор по логам 3,4 млрд запросов. Чем пользуются на самом деле, почему браузера мало и что проверить перед покупкой.</span></span></a></li></ul></section>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="./kak-podnyat-svoj-proksi-dlya-telegram.html"><span class="bl-img bl-ban bl-ban--soft" aria-hidden="true"><i data-icon="telegram"></i><b>Прокси для Telegram</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-21">21 сентября 2026</time><span>20 мин чтения</span></span><h3>Как поднять свой прокси для Telegram: MTProto на своём сервере</h3><span class="bl-text">Как поднять свой прокси для телеграм на VPS: готовые команды mtg, свой домен для маскировки, отдельный порт вместо 443 и подключение на Android, iPhone и ПК.</span></span></a></li><li><a class="bl-card" href="./proksi-dlya-ii-claude-chatgpt.html"><span class="bl-img bl-ban bl-ban--soft" aria-hidden="true"><i data-icon="chat"></i><b>Прокси для ИИ</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-19">19 сентября 2026</time><span>17 мин чтения</span></span><h3>Прокси для ИИ: как мы подключили Claude Code и ChatGPT</h3><span class="bl-text">Как поднять прокси для Claude Code и ChatGPT: свой SOCKS5 на зарубежном VPS, privoxy как переходник, проверка утечки DNS и реальные цифры нагрузки.</span></span></a></li><li><a class="bl-card" href="./proksi-dlya-antidetekt-brauzera.html"><span class="bl-img bl-ban bl-ban--soft" aria-hidden="true"><i data-icon="eyeOff"></i><b>Антидетект-браузеры</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-08-10">10 августа 2026</time><span>22 мин чтения</span></span><h3>Прокси для антидетект-браузера: что показали логи 3,4 млрд запросов</h3><span class="bl-text">Какие прокси нужны антидетект-браузеру: разбор по логам 3,4 млрд запросов. Чем пользуются на самом деле, почему браузера мало и что проверить перед покупкой.</span></span></a></li></ul></section>
       </div>
     </main>
 
@@ -359,9 +359,8 @@
           <nav aria-label="Покупателям">
             <h2 class="fdesk__title">Покупателям</h2>
             <ul>
-              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../lk/proxy.html">Личный кабинет</a></li>
               <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
-              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
               <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
               <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
               <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
@@ -379,10 +378,10 @@
           <nav aria-label="Поддержка">
             <h2 class="fdesk__title">Поддержка</h2>
             <ul>
-              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../lk/support.html">Техподдержка</a></li>
               <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
               <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
             </ul>
           </nav>
         </div>
@@ -416,18 +415,14 @@
             <p class="fdesk__label">Мы на связи</p>
             <div class="fdesk__social-list">
               <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+              <a class="fdesk__social-btn" href="https://t.me/frigateproxy" target="_blank" rel="noopener" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="https://www.youtube.com/@frigate-proxy" target="_blank" rel="noopener" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
             </div>
           </div>
         </div>
 
         <div class="fdesk__bottom">
           <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
-          <ul class="fdesk__legal">
-            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
-          </ul>
         </div>
       </div>
     </footer>

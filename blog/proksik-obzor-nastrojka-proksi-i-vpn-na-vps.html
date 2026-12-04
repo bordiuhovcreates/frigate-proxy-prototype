@@ -98,7 +98,7 @@
 <h2 id="chto-takoe-proksik-i-kak-on-rabotaet">Что такое Proksik и как он работает</h2>
 <p>Proksik — сервис автоматической настройки прокси и VPN на собственном VPS. Сейчас доступны два сценария: IPv6-прокси на 3proxy и личный VPN на Xray. Сервер вы выбираете и оплачиваете у хостинга, а Proksik устанавливает на него необходимое ПО и готовит подключения.</p>
 <p>Работа разделена на этапы: сначала план с параметрами, затем проверка сервера и подтверждение установки. Само составление плана не меняет VPS. В личном кабинете доступны карточки серверов, планы и история заданий, а ход установки отображается в отдельном разделе.</p>
-<p>В блоге уже есть <a href="../kak-podnyat-proksi-ipv6.html" target="_blank" rel="noopener noreferrer">материал о прежней версии сервиса для IPv6-прокси</a>. Здесь рассматриваем актуальный Proksik с кабинетом и двумя сценариями настройки; старые экраны и инструкции могут отличаться от нынешнего мастера.</p>
+<p>В блоге уже есть <a href="./kak-podnyat-proksi-ipv6.html" target="_blank" rel="noopener noreferrer">материал о прежней версии сервиса для IPv6-прокси</a>. Здесь рассматриваем актуальный Proksik с кабинетом и двумя сценариями настройки; старые экраны и инструкции могут отличаться от нынешнего мастера.</p>
 <h2 id="dva-scenariya-ipv6-proksi-i-lichnyy-vpn">Два сценария: IPv6-прокси и личный VPN</h2>
 <div class="bl-table" tabindex="0"><table>
   <thead><tr><th>Параметр</th><th>IPv6-прокси</th><th>Личный VPN</th></tr></thead>
@@ -117,7 +117,7 @@
 <p>Поддерживаются подсети /64, /48, /36 и /32. Для VPSville предусмотрен пресет с автоматическим определением базового IPv6 и шлюза по выданной подсети. У другого провайдера эти параметры можно задать вручную. При этом хостинг должен поддерживать использование подсети по выбранной сетевой схеме.</p>
 <p>При необходимости в плане включается смена исходящих IPv6 по заданному интервалу. Фиксированного ограничения в 1000 прокси нет, но большая подсеть сама по себе не даёт высокой производительности: количество одновременных соединений зависит от памяти, процессора, сети VPS и настроек TCP.</p>
 <p>Главное ограничение этого сценария — доступность сайта назначения по IPv6. Для ресурса, который работает только по IPv4, одного исходящего IPv6 недостаточно. Кроме того, адреса VPS остаются серверными: автоматическая установка 3proxy не превращает их в мобильные адреса.</p>
-<p>После установки подключения можно скачать и проверить встроенным прокси-чекером. Он принимает до 100 прокси за одну проверку и показывает исходящий IP. Дополнительные способы проверки описаны в статье <a href="../kak-proverit-proksi-na-rabotosposobnost.html" target="_blank" rel="noopener noreferrer">«Как проверить прокси на работоспособность»</a>.</p>
+<p>После установки подключения можно скачать и проверить встроенным прокси-чекером. Он принимает до 100 прокси за одну проверку и показывает исходящий IP. Дополнительные способы проверки описаны в статье <a href="./kak-proverit-proksi-na-rabotosposobnost.html" target="_blank" rel="noopener noreferrer">«Как проверить прокси на работоспособность»</a>.</p>
 <h2 id="svoy-vpn-na-vps-chto-nastraivaet-proksik">Свой VPN на VPS: что настраивает Proksik</h2>
 <p>Второй сценарий — <a href="https://proksik.su/vpn/" target="_blank" rel="noopener noreferrer">настройка VPN на VPS с Xray</a>. Текущий мастер использует VLESS + WebSocket + TLS: клиент подключается по доменному имени к вашему серверу на порту 443. Proksik проверяет DNS, выпускает TLS-сертификат и настраивает его автоматическое продление.</p>
 <p>Для этого сценария нужны:</p>
@@ -159,7 +159,7 @@
   <li>текущий VPN-мастер не создаёт корпоративную сеть с доступом к внутренним системам организации.</li>
 </ul>
 <p><a href="https://proksik.su/terms/" target="_blank" rel="noopener noreferrer">Условия Proksik</a> предусматривают законные технические задачи с заранее определённым кругом пользователей и запрещают публичную раздачу подключений и использование для обхода установленных законом ограничений доступа. Это нужно учитывать при выборе сценария.</p>
-<p>Если нужен готовый прокси без собственного VPS, можно рассмотреть <a href="https://frigate-proxy.ru/ru/type/for-all" target="_blank" rel="noopener noreferrer">аренду серверных IPv4</a>. Для задач, которым нужны именно адреса мобильных операторов, есть <a href="https://frigate-proxy.ru/ru/type/mobile" target="_blank" rel="noopener noreferrer">мобильные прокси</a>. Это другой способ получить подключения, без самостоятельного содержания сервера.</p>
+<p>Если нужен готовый прокси без собственного VPS, можно рассмотреть <a href="../server-proxy.html">аренду серверных IPv4</a>. Для задач, которым нужны именно адреса мобильных операторов, есть <a href="../mobile-proxy.html">мобильные прокси</a>. Это другой способ получить подключения, без самостоятельного содержания сервера.</p>
 <h2 id="chastye-voprosy-o-proksik">Частые вопросы о Proksik</h2>
 <h3>Можно ли настроить прокси без VPS?</h3>
 <p>Для установки через Proksik нужен ваш сервер с подходящей ОС и сетевыми параметрами. Сервис автоматизирует настройку этого VPS.</p>
@@ -178,7 +178,7 @@
             <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
           </article>
         </div>
-        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../codex-na-servere-chatgpt-windows-ssh-proksi-linux.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261130-cover.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-30">30 ноября 2026</time><span>26 мин чтения</span></span><h3>Codex на сервере: ChatGPT на Windows, SSH и настройка прокси на Linux</h3><span class="bl-text">Как подключить Codex на Linux-сервере к ChatGPT на Windows по SSH. Настройка одного прокси, VPN и двух независимых защит от прямого сетевого выхода.</span></span></a></li><li><a class="bl-card" href="../vpn-dlya-chatgpt-i-codex-na-windows-v2rayn-appguard.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/appguard-vpn-chatgpt-codex-windows-20261126.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-27">27 ноября 2026</time><span>21 мин чтения</span></span><h3>Как защитить ChatGPT и Codex от утечки IP при отключении VPN на Windows</h3><span class="bl-text">Как заблокировать прямой выход ChatGPT и Codex при отключении VPN на Windows: маршруты v2rayN, защита Frigate AppGuard, отдельная настройка DNS и проверка.</span></span></a></li><li><a class="bl-card" href="../kak-nastroit-amneziawg-na-svoem-servere.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/amneziawg-vps-guide-20261116.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-16">16 ноября 2026</time><span>11 мин чтения</span></span><h3>Как настроить AmneziaWG на своём сервере: пошаговое руководство</h3><span class="bl-text">Пошаговая настройка AmneziaWG на VPS через сервис Proksik: требования к серверу, UDP-порт, профили .conf, подключение телефона и проверка VPN.</span></span></a></li></ul></section>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="./codex-na-servere-chatgpt-windows-ssh-proksi-linux.html"><span class="bl-img bl-ban bl-ban--green" aria-hidden="true"><i data-icon="terminal"></i><b>Codex + SSH</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-30">30 ноября 2026</time><span>26 мин чтения</span></span><h3>Codex на сервере: ChatGPT на Windows, SSH и настройка прокси на Linux</h3><span class="bl-text">Как подключить Codex на Linux-сервере к ChatGPT на Windows по SSH. Настройка одного прокси, VPN и двух независимых защит от прямого сетевого выхода.</span></span></a></li><li><a class="bl-card" href="./vpn-dlya-chatgpt-i-codex-na-windows-v2rayn-appguard.html"><span class="bl-img bl-ban bl-ban--green" aria-hidden="true"><i data-icon="ban"></i><b>Защита от утечки IP</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-27">27 ноября 2026</time><span>21 мин чтения</span></span><h3>Как защитить ChatGPT и Codex от утечки IP при отключении VPN на Windows</h3><span class="bl-text">Как заблокировать прямой выход ChatGPT и Codex при отключении VPN на Windows: маршруты v2rayN, защита Frigate AppGuard, отдельная настройка DNS и проверка.</span></span></a></li><li><a class="bl-card" href="./kak-nastroit-amneziawg-na-svoem-servere.html"><span class="bl-img bl-ban bl-ban--green" aria-hidden="true"><i data-icon="globe"></i><b>AmneziaWG</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-16">16 ноября 2026</time><span>11 мин чтения</span></span><h3>Как настроить AmneziaWG на своём сервере: пошаговое руководство</h3><span class="bl-text">Пошаговая настройка AmneziaWG на VPS через сервис Proksik: требования к серверу, UDP-порт, профили .conf, подключение телефона и проверка VPN.</span></span></a></li></ul></section>
       </div>
     </main>
 
@@ -199,9 +199,8 @@
           <nav aria-label="Покупателям">
             <h2 class="fdesk__title">Покупателям</h2>
             <ul>
-              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../lk/proxy.html">Личный кабинет</a></li>
               <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
-              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
               <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
               <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
               <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
@@ -219,10 +218,10 @@
           <nav aria-label="Поддержка">
             <h2 class="fdesk__title">Поддержка</h2>
             <ul>
-              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../lk/support.html">Техподдержка</a></li>
               <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
               <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
             </ul>
           </nav>
         </div>
@@ -256,18 +255,14 @@
             <p class="fdesk__label">Мы на связи</p>
             <div class="fdesk__social-list">
               <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+              <a class="fdesk__social-btn" href="https://t.me/frigateproxy" target="_blank" rel="noopener" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="https://www.youtube.com/@frigate-proxy" target="_blank" rel="noopener" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
             </div>
           </div>
         </div>
 
         <div class="fdesk__bottom">
           <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
-          <ul class="fdesk__legal">
-            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
-          </ul>
         </div>
       </div>
     </footer>

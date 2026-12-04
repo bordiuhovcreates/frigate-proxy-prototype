@@ -391,14 +391,14 @@ journalctl -u cloudflared -n 50 --no-pager</code></pre>
 <p>И правило, которое сэкономит часы: <strong>после каждого перезапуска сервера переподключайтесь в приложении вручную</strong>. Старые соединения обрываются, а клиент не всегда понимает это сам — со стороны выглядит как «внезапно перестало работать».</p>
 <h2 id="kogda-svoy-vpn-ne-podhodit">Когда свой VPN не подходит</h2>
 <p>Личный VPN отлично решает свою задачу — доступ к сайтам с вашего собственного канала. Но у него есть граница применимости.</p>
-<p>Для любого сайта ваш трафик выглядит как трафик из дата-центра: IP принадлежит хостинг-провайдеру, и это видно по открытым базам. Обычному сёрфингу это не мешает, но там, где сайт оценивает, похож ли посетитель на обычного человека — регистрации, маркетплейсы, соцсети, реклама, — серверный адрес сразу выделяется. Дополнительно выдаёт <a href="../tcp-fingerprint-mobilnye-proksi.html">TCP-отпечаток</a>: по параметрам соединения пассивные детекторы отличают Linux-сервер от телефона, даже не заглядывая внутрь трафика.</p>
-<p>Если задача именно в этом — выглядеть обычным пользователем мобильной сети, — нужен другой инструмент. <a href="https://frigate-proxy.ru/ru/type/mobile">Мобильные прокси</a> работают через настоящие SIM-карты в сетях операторов: для удалённой стороны такой трафик и есть трафик мобильного абонента, потому что физически им и является. Как устроена такая инфраструктура изнутри, мы разбирали в материале про <a href="https://frigate-proxy.ru/ru/proxy-farm">прокси-ферму</a>.</p>
+<p>Для любого сайта ваш трафик выглядит как трафик из дата-центра: IP принадлежит хостинг-провайдеру, и это видно по открытым базам. Обычному сёрфингу это не мешает, но там, где сайт оценивает, похож ли посетитель на обычного человека — регистрации, маркетплейсы, соцсети, реклама, — серверный адрес сразу выделяется. Дополнительно выдаёт <a href="./tcp-fingerprint-mobilnye-proksi.html">TCP-отпечаток</a>: по параметрам соединения пассивные детекторы отличают Linux-сервер от телефона, даже не заглядывая внутрь трафика.</p>
+<p>Если задача именно в этом — выглядеть обычным пользователем мобильной сети, — нужен другой инструмент. <a href="../mobile-proxy.html">Мобильные прокси</a> работают через настоящие SIM-карты в сетях операторов: для удалённой стороны такой трафик и есть трафик мобильного абонента, потому что физически им и является. Как устроена такая инфраструктура изнутри, мы разбирали в материале про <a href="../proxy-farm.html">прокси-ферму</a>.</p>
 <p>Оба подхода прекрасно уживаются: свой VPN — для личного доступа к сайтам и защиты в публичных сетях, мобильные прокси — для задач, где важно, как вас видит удалённая сторона.</p>
             </div>
             <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
           </article>
         </div>
-        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../codex-na-servere-chatgpt-windows-ssh-proksi-linux.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261130-cover.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-30">30 ноября 2026</time><span>26 мин чтения</span></span><h3>Codex на сервере: ChatGPT на Windows, SSH и настройка прокси на Linux</h3><span class="bl-text">Как подключить Codex на Linux-сервере к ChatGPT на Windows по SSH. Настройка одного прокси, VPN и двух независимых защит от прямого сетевого выхода.</span></span></a></li><li><a class="bl-card" href="../vpn-dlya-chatgpt-i-codex-na-windows-v2rayn-appguard.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/appguard-vpn-chatgpt-codex-windows-20261126.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-27">27 ноября 2026</time><span>21 мин чтения</span></span><h3>Как защитить ChatGPT и Codex от утечки IP при отключении VPN на Windows</h3><span class="bl-text">Как заблокировать прямой выход ChatGPT и Codex при отключении VPN на Windows: маршруты v2rayN, защита Frigate AppGuard, отдельная настройка DNS и проверка.</span></span></a></li><li><a class="bl-card" href="../kak-nastroit-amneziawg-na-svoem-servere.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/amneziawg-vps-guide-20261116.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-16">16 ноября 2026</time><span>11 мин чтения</span></span><h3>Как настроить AmneziaWG на своём сервере: пошаговое руководство</h3><span class="bl-text">Пошаговая настройка AmneziaWG на VPS через сервис Proksik: требования к серверу, UDP-порт, профили .conf, подключение телефона и проверка VPN.</span></span></a></li></ul></section>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="./codex-na-servere-chatgpt-windows-ssh-proksi-linux.html"><span class="bl-img bl-ban bl-ban--green" aria-hidden="true"><i data-icon="terminal"></i><b>Codex + SSH</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-30">30 ноября 2026</time><span>26 мин чтения</span></span><h3>Codex на сервере: ChatGPT на Windows, SSH и настройка прокси на Linux</h3><span class="bl-text">Как подключить Codex на Linux-сервере к ChatGPT на Windows по SSH. Настройка одного прокси, VPN и двух независимых защит от прямого сетевого выхода.</span></span></a></li><li><a class="bl-card" href="./vpn-dlya-chatgpt-i-codex-na-windows-v2rayn-appguard.html"><span class="bl-img bl-ban bl-ban--green" aria-hidden="true"><i data-icon="ban"></i><b>Защита от утечки IP</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-27">27 ноября 2026</time><span>21 мин чтения</span></span><h3>Как защитить ChatGPT и Codex от утечки IP при отключении VPN на Windows</h3><span class="bl-text">Как заблокировать прямой выход ChatGPT и Codex при отключении VPN на Windows: маршруты v2rayN, защита Frigate AppGuard, отдельная настройка DNS и проверка.</span></span></a></li><li><a class="bl-card" href="./kak-nastroit-amneziawg-na-svoem-servere.html"><span class="bl-img bl-ban bl-ban--green" aria-hidden="true"><i data-icon="globe"></i><b>AmneziaWG</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-16">16 ноября 2026</time><span>11 мин чтения</span></span><h3>Как настроить AmneziaWG на своём сервере: пошаговое руководство</h3><span class="bl-text">Пошаговая настройка AmneziaWG на VPS через сервис Proksik: требования к серверу, UDP-порт, профили .conf, подключение телефона и проверка VPN.</span></span></a></li></ul></section>
       </div>
     </main>
 
@@ -419,9 +419,8 @@ journalctl -u cloudflared -n 50 --no-pager</code></pre>
           <nav aria-label="Покупателям">
             <h2 class="fdesk__title">Покупателям</h2>
             <ul>
-              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../lk/proxy.html">Личный кабинет</a></li>
               <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
-              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
               <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
               <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
               <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
@@ -439,10 +438,10 @@ journalctl -u cloudflared -n 50 --no-pager</code></pre>
           <nav aria-label="Поддержка">
             <h2 class="fdesk__title">Поддержка</h2>
             <ul>
-              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../lk/support.html">Техподдержка</a></li>
               <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
               <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
             </ul>
           </nav>
         </div>
@@ -476,18 +475,14 @@ journalctl -u cloudflared -n 50 --no-pager</code></pre>
             <p class="fdesk__label">Мы на связи</p>
             <div class="fdesk__social-list">
               <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+              <a class="fdesk__social-btn" href="https://t.me/frigateproxy" target="_blank" rel="noopener" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="https://www.youtube.com/@frigate-proxy" target="_blank" rel="noopener" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
             </div>
           </div>
         </div>
 
         <div class="fdesk__bottom">
           <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
-          <ul class="fdesk__legal">
-            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
-          </ul>
         </div>
       </div>
     </footer>

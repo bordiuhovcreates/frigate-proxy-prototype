@@ -49,3 +49,69 @@
   .st-links { flex-direction: column; margin-top: 12px; }
   .st-links .btn { width: 100%; min-height: 48px; }
 }
+
+/* Баннеры акций в стиле баннеров статей: тёмный фон с сеткой и зелёными штрихами */
+.st-head {
+  color: #fff;
+  background-color: #0b1220;
+  background-image:
+    linear-gradient(var(--c-accent-light), var(--c-accent-light)),
+    linear-gradient(var(--c-accent-light), var(--c-accent-light)),
+    radial-gradient(ellipse 52% 62% at center, #0b1220 55%, rgb(11 18 32 / 0) 100%),
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 1px 40px, 40px 1px, 100% 100%, 32px 32px, 32px 32px;
+  background-position: calc(50% + 128px) 0, 32px 100%, 0 0, 50% 0, 50% 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
+}
+.st-head .st-badge { background: #1b2433; color: var(--c-accent-light); }
+.st-head b { color: var(--c-accent-light); }
+
+/* Воздух как в баннерах блога: значок, заголовок, свободные поля */
+.st-head { gap: 40px; min-height: 440px; padding: 64px 40px; }
+.st-ico { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 10px; background: #1b2433; color: var(--c-accent-light); }
+.st-ico svg { width: 32px; height: 32px; }
+.st-head h2 { max-width: 420px; font-size: 30px; line-height: 1.3; }
+.st-head h2:has(span) > b { margin: 20px 0; font-size: 104px; }
+@media (max-width: 767px) {
+  .st-head { gap: 24px; min-height: 280px; padding: 40px 20px; }
+  .st-ico { width: 48px; height: 48px; }
+  .st-ico svg { width: 24px; height: 24px; }
+  .st-head h2 { font-size: 22px; }
+  .st-head h2:has(span) > b { margin: 12px 0; font-size: 72px; }
+}
+
+/* Один шаблон баннера: строка — крупный акцент — строка; строки не переносятся, размер от ширины баннера */
+.st-head { container-type: inline-size; }
+.st-head h2 { max-width: none; width: 100%; }
+.st-head h2 span { font-size: clamp(14px, 5.4cqw, 30px); white-space: nowrap; }
+.st-head h2 > b { display: block; margin: 20px 0; font-size: 104px; line-height: 1; }
+@media (max-width: 767px) {
+  .st-head h2 > b { margin: 12px 0; font-size: 64px; }
+}
+
+/* Баннер — во всю высоту карточки, без белой рамки вокруг */
+.st-card { gap: 0; padding: 0; overflow: hidden; }
+.st-card .st-head { border-radius: 0; }
+.st-body { padding: 48px; }
+@media (max-width: 767px) {
+  .st-card { gap: 0; padding: 0; }
+  .st-body { padding: 20px; }
+}
+
+/* Компактнее содержимое — больше воздуха вокруг */
+@media (min-width: 768px) {
+  .st-card .st-head { gap: 28px; min-height: 520px; }
+  .st-card .st-head h2 span { font-size: clamp(14px, 4.6cqw, 28px); }
+  .st-card .st-head h2 > b { margin: 16px 0; font-size: 96px; }
+}
+
+/* Ещё больше воздуха во всех баннерах акций */
+@media (min-width: 768px) {
+  .st-card .st-head { gap: 48px; min-height: 640px; padding-block: 80px; }
+  .st-card .st-head h2 > b { margin: 40px 0; }
+}
+@media (max-width: 767px) {
+  .st-card .st-head { gap: 28px; min-height: 340px; padding-block: 48px; }
+  .st-card .st-head h2 > b { margin: 24px 0; }
+}

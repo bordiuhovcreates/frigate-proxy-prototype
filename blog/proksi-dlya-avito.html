@@ -276,7 +276,7 @@
 <p>Данные srv_1139 показывают: специализированные выделенные серверные прокси с хорошей репутацией IP и правильно настроенным TCP fingerprint достигают 70–80% успеха. Это значительно лучше shared-пула, но всё равно хуже мобильных прокси — и при каждом обновлении антибота требуют «прогрева» заново.</p>
 <p>Серверные прокси для Авито оправданы только в одном сценарии: если у вас есть выделенные IP с чистой историей и настроенным fingerprinting — тогда можно добиться приемлемых результатов. Но это требует значительных инвестиций в инфраструктуру и постоянного мониторинга.</p>
 <h2 id="mobilnye-proksi-dlya-avito-pochemu-oni-rabotayut-tam-gde-ser">Мобильные прокси для Авито: почему они работают там, где серверные проваливаются</h2>
-<p><a href="https://frigate-proxy.ru/ru/type/mobile">Мобильные прокси для Авито</a> — это кардинально иная технология. Трафик идёт через реальные мобильные устройства (смартфоны, модемы), подключённые к сетям операторов — МТС, Билайн, МегаФон, Теле2. С точки зрения Авито, это обычный пользователь, открывший приложение.</p>
+<p><a href="../mobile-proxy.html">Мобильные прокси для Авито</a> — это кардинально иная технология. Трафик идёт через реальные мобильные устройства (смартфоны, модемы), подключённые к сетям операторов — МТС, Билайн, МегаФон, Теле2. С точки зрения Авито, это обычный пользователь, открывший приложение.</p>
 <h3>Почему мобильный IP — это совсем другая история</h3>
 <p>Мобильные операторы используют технологию NAT: за одним IP-адресом скрываются тысячи реальных абонентов. Авито это прекрасно знает — поэтому блокировка мобильного IP означала бы отключение от платформы сотен или тысяч реальных пользователей в этом регионе. Это неприемлемо для бизнеса Авито, поэтому мобильные IP-адреса блокируются крайне редко и только при очень агрессивном злоупотреблении. Именно поэтому мобильные прокси для Авито — стандарт для серьёзной автоматизации.</p>
 <h3>Ротация IP — главное преимущество мобильных прокси</h3>
@@ -336,7 +336,7 @@
   </tbody>
 </table></div>
 <h3>Мобильная ферма — максимальный масштаб</h3>
-<p>Для задач, требующих сотен одновременных подключений к Авито, оптимальным решением является аренда <a href="https://frigate-proxy.ru/ru/proxy-farm">мобильной фермы</a> — выделенного пула из 50, 100 или 200+ модемов, работающих только на вас. Каждый модем — это отдельный IP от оператора, независимая история, возможность настройки под конкретные задачи. Именно такая архитектура используется крупнейшими Авито-парсерами. Мобильные прокси для Авито в формате фермы — единственный способ обеспечить стабильный поток запросов в промышленном масштабе.</p>
+<p>Для задач, требующих сотен одновременных подключений к Авито, оптимальным решением является аренда <a href="../proxy-farm.html">мобильной фермы</a> — выделенного пула из 50, 100 или 200+ модемов, работающих только на вас. Каждый модем — это отдельный IP от оператора, независимая история, возможность настройки под конкретные задачи. Именно такая архитектура используется крупнейшими Авито-парсерами. Мобильные прокси для Авито в формате фермы — единственный способ обеспечить стабильный поток запросов в промышленном масштабе.</p>
 <h2 id="tehnicheskie-trebovaniya-k-proksi-dlya-avito">Технические требования к прокси для Авито</h2>
 <p>Не любые мобильные прокси одинаково хорошо работают с Авито. Есть ряд технических требований, которые необходимо учитывать при выборе.</p>
 <h3>Геолокация и оператор</h3>
@@ -351,7 +351,7 @@
 <p>Прокси должны поддерживать авторизацию по логину/паролю или по IP (whitelist). Авторизация по IP удобнее для серверных скраперов — не нужно передавать учётные данные в каждом запросе. Авторизация по логину/паролю гибче для распределённых систем.</p>
 <h2 id="kak-nastroit-proksi-dlya-avito-poshagovaya-instrukciya">Как настроить прокси для Авито — пошаговая инструкция</h2>
 <h3>Шаг 1: выбор и покупка прокси</h3>
-<p>Определитесь с задачей. Если это парсинг объявлений в масштабе более 10 000 запросов в день — выбирайте мобильные прокси. Если мультиаккаунтинг на 5–10 аккаунтов — достаточно выделенных мобильных прокси с ротацией. <a href="https://frigate-proxy.ru/ru/buy">Купить прокси для Авито</a> можно в личном кабинете Frigate Proxy — выберите тип «мобильные», регион (обычно Москва или нужный вам город), количество потоков.</p>
+<p>Определитесь с задачей. Если это парсинг объявлений в масштабе более 10 000 запросов в день — выбирайте мобильные прокси. Если мультиаккаунтинг на 5–10 аккаунтов — достаточно выделенных мобильных прокси с ротацией. <a href="../index.html#quickbuy">Купить прокси для Авито</a> можно в личном кабинете Frigate Proxy — выберите тип «мобильные», регион (обычно Москва или нужный вам город), количество потоков.</p>
 <h3>Шаг 2: настройка в парсере или антидетект-браузере</h3>
 <p>После покупки вы получите список прокси в формате <code>host:port:login:password</code> или <code>socks5://login:password@host:port</code>. Для популярных инструментов:</p>
 <ul>
@@ -400,12 +400,12 @@
 <h3>Что делать, если прокси для Авито заблокированы после обновления антибота?</h3>
 <p>Первый шаг — остановить трафик и подождать 2–4 часа: иногда блокировка снимается автоматически. Если не помогло — запросите ротацию IP у провайдера прокси. При использовании мобильных прокси с поддержкой ротации достаточно вызвать URL смены IP. Если и это не даёт результата — обратитесь в поддержку провайдера для замены пула.</p>
 <h3>Как купить прокси для Авито с пробным периодом?</h3>
-<p>Прокси для Авито доступны только по запросу — напишите в Telegram <a href="https://t.me/frigate_support_bot" target="_blank">@frigate_support_bot</a>. Расскажите о задаче (парсинг, мультиаккаунтинг, объём запросов в день) — предоставим тестовый доступ. Для масштабных задач рассмотрите аренду <a href="https://frigate-proxy.ru/ru/proxy-farm">мобильной прокси-фермы</a> с выделенными модемами.</p>
+<p>Прокси для Авито доступны только по запросу — напишите в Telegram <a href="https://t.me/frigate_support_bot" target="_blank">@frigate_support_bot</a>. Расскажите о задаче (парсинг, мультиаккаунтинг, объём запросов в день) — предоставим тестовый доступ. Для масштабных задач рассмотрите аренду <a href="../proxy-farm.html">мобильной прокси-фермы</a> с выделенными модемами.</p>
             </div>
             <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
           </article>
         </div>
-        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../kak-podnyat-svoj-proksi-dlya-telegram.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-proksi-dlya-telegram.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-21">21 сентября 2026</time><span>20 мин чтения</span></span><h3>Как поднять свой прокси для Telegram: MTProto на своём сервере</h3><span class="bl-text">Как поднять свой прокси для телеграм на VPS: готовые команды mtg, свой домен для маскировки, отдельный порт вместо 443 и подключение на Android, iPhone и ПК.</span></span></a></li><li><a class="bl-card" href="../proksi-dlya-ii-claude-chatgpt.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksi-dlya-ii-claude-chatgpt.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-19">19 сентября 2026</time><span>17 мин чтения</span></span><h3>Прокси для ИИ: как мы подключили Claude Code и ChatGPT</h3><span class="bl-text">Как поднять прокси для Claude Code и ChatGPT: свой SOCKS5 на зарубежном VPS, privoxy как переходник, проверка утечки DNS и реальные цифры нагрузки.</span></span></a></li><li><a class="bl-card" href="../proksi-dlya-antidetekt-brauzera.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksi-dlya-antidetekt-brauzera.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-08-10">10 августа 2026</time><span>22 мин чтения</span></span><h3>Прокси для антидетект-браузера: что показали логи 3,4 млрд запросов</h3><span class="bl-text">Какие прокси нужны антидетект-браузеру: разбор по логам 3,4 млрд запросов. Чем пользуются на самом деле, почему браузера мало и что проверить перед покупкой.</span></span></a></li></ul></section>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="./kak-podnyat-svoj-proksi-dlya-telegram.html"><span class="bl-img bl-ban bl-ban--soft" aria-hidden="true"><i data-icon="telegram"></i><b>Прокси для Telegram</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-21">21 сентября 2026</time><span>20 мин чтения</span></span><h3>Как поднять свой прокси для Telegram: MTProto на своём сервере</h3><span class="bl-text">Как поднять свой прокси для телеграм на VPS: готовые команды mtg, свой домен для маскировки, отдельный порт вместо 443 и подключение на Android, iPhone и ПК.</span></span></a></li><li><a class="bl-card" href="./proksi-dlya-ii-claude-chatgpt.html"><span class="bl-img bl-ban bl-ban--soft" aria-hidden="true"><i data-icon="chat"></i><b>Прокси для ИИ</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-19">19 сентября 2026</time><span>17 мин чтения</span></span><h3>Прокси для ИИ: как мы подключили Claude Code и ChatGPT</h3><span class="bl-text">Как поднять прокси для Claude Code и ChatGPT: свой SOCKS5 на зарубежном VPS, privoxy как переходник, проверка утечки DNS и реальные цифры нагрузки.</span></span></a></li><li><a class="bl-card" href="./proksi-dlya-antidetekt-brauzera.html"><span class="bl-img bl-ban bl-ban--soft" aria-hidden="true"><i data-icon="eyeOff"></i><b>Антидетект-браузеры</b></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-08-10">10 августа 2026</time><span>22 мин чтения</span></span><h3>Прокси для антидетект-браузера: что показали логи 3,4 млрд запросов</h3><span class="bl-text">Какие прокси нужны антидетект-браузеру: разбор по логам 3,4 млрд запросов. Чем пользуются на самом деле, почему браузера мало и что проверить перед покупкой.</span></span></a></li></ul></section>
       </div>
     </main>
 
@@ -426,9 +426,8 @@
           <nav aria-label="Покупателям">
             <h2 class="fdesk__title">Покупателям</h2>
             <ul>
-              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../lk/proxy.html">Личный кабинет</a></li>
               <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
-              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
               <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
               <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
               <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
@@ -446,10 +445,10 @@
           <nav aria-label="Поддержка">
             <h2 class="fdesk__title">Поддержка</h2>
             <ul>
-              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../lk/support.html">Техподдержка</a></li>
               <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
               <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
             </ul>
           </nav>
         </div>
@@ -483,18 +482,14 @@
             <p class="fdesk__label">Мы на связи</p>
             <div class="fdesk__social-list">
               <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
-              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+              <a class="fdesk__social-btn" href="https://t.me/frigateproxy" target="_blank" rel="noopener" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="https://www.youtube.com/@frigate-proxy" target="_blank" rel="noopener" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
             </div>
           </div>
         </div>
 
         <div class="fdesk__bottom">
           <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
-          <ul class="fdesk__legal">
-            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
-            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
-          </ul>
         </div>
       </div>
     </footer>
