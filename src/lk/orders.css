@@ -57,3 +57,12 @@
 @media (max-width: 767px) {
   .or-table tr { row-gap: 8px; padding-block: 20px; }
 }
+
+/* Телефон: «Оплатить» компактнее, чтобы плашка не спорила со статусом (по скриншоту с iPhone) */
+@media (max-width: 767px) {
+  .or-table :is(.or-pay, .pf-act) { min-height: 36px; height: 36px; padding: 0 16px; font-size: 14px; border-radius: 10px; }
+  .or-table td:nth-child(5) { font-size: 14px; }
+  .or-table td:nth-child(6) { min-height: 36px; margin-top: 4px; }
+  .or-table :is(button, a) { position: relative; }
+  .or-table :is(.or-pay, .pf-act)::after { content: ''; position: absolute; inset: -4px 0; }
+}
