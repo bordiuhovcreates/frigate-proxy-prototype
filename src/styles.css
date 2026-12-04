@@ -18550,3 +18550,16 @@ html {
 @media (max-width: 767px) and (hover: none) {
   dialog .icon-btn:focus-visible { outline: none; }
 }
+
+/* Телефон, «Типы прокси» (по скриншоту с iPhone): легче начертания, мельче текст, больше воздуха */
+@media (max-width: 767px) {
+  #compare .product .product__title { font-size: 18px; font-weight: 600; }
+  #compare .product .product__best-title { font-size: 14px; font-weight: 500; }
+  #compare .product .product__best { font-size: 14px; line-height: 1.6; }
+  #compare .product .product__stats { font-size: 13px; }
+  #compare .product .product__stats :is(b, strong, dd, dd *) { font-size: 13px; font-weight: 500; }
+  #compare .product .product__main { padding-bottom: 4px; }
+  #compare .product .product__stats { margin-block: 8px; }
+  #compare .product .product__actions { gap: 12px; }
+  #compare .product .product__actions .btn { min-height: 46px; padding-inline: 12px; font-size: 14px; font-weight: 600; }
+}
