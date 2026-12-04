@@ -18563,3 +18563,12 @@ html {
   #compare .product .product__actions { gap: 12px; }
   #compare .product .product__actions .btn { min-height: 46px; padding-inline: 12px; font-size: 14px; font-weight: 600; }
 }
+
+/* Телефон, «Типы прокси»: всё внутри карточки обычным начертанием (Regular), между строками воздух */
+@media (max-width: 767px) {
+  .product .product__best, .product .product__best *, .product .product__stats, .product .product__stats * { font-weight: 400 !important; }
+  .product .product__title { font-weight: 600 !important; }
+  .product .product__best { line-height: 1.75 !important; }
+  .product .product__best-title { margin-bottom: 6px !important; }
+  .product .product__stats li, .product .product__stats > div, .product .product__stats dl > div { padding-block: 12px !important; line-height: 1.5 !important; }
+}
