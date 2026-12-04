@@ -18586,5 +18586,5 @@ html {
 .header.header--top .header__login,
 .header .header__login:hover,
 .header.header--top .header__login:hover { background: transparent; border-color: transparent; padding-inline: 10px; }
-.header .header__login:hover { color: var(--c-accent-light); }
+.header .header__login:hover { color: var(--c-primary); }
 .header.header--light .header__login:hover { color: var(--c-primary); }
