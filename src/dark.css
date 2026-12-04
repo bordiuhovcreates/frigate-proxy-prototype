@@ -17,7 +17,7 @@
   color: inherit;
   cursor: pointer;
 }
-.theme-btn svg { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn svg { grid-area: 1 / 1; width: 18px; height: 18px; fill: currentColor; stroke: none; }
 .theme-btn__sun, html[data-theme='dark'] .theme-btn__moon { visibility: hidden; }
 html[data-theme='dark'] .theme-btn__sun { visibility: visible; }
 .theme-btn:focus-visible { outline: 2px solid var(--c-link, var(--c-focus)); outline-offset: 2px; }
