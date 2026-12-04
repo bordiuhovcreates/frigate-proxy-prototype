@@ -126,7 +126,7 @@ html[data-theme='dark'] .btn.btn--outline:not(:is(#compare, #promo, #partner, #f
 html[data-theme='dark'] #how .steps-cta__test.steps-cta__test { background-color: #26344c; border-color: transparent; color: #fff; }
 @media (hover: hover) { html[data-theme='dark'] #how .steps-cta__test.steps-cta__test:hover { background-color: var(--c-primary); } }
 
-/* ProxyFarm: тёмный в светлой теме блок здесь белый, белый калькулятор — тёмный */
+/* ProxyFarm: тёмный в светлой теме блок здесь белый, калькулятор — зелёный */
 html[data-theme='dark'] body #farm.section.section--dark { background: #fff; color: var(--c-text); }
 html[data-theme='dark'] body #farm :is(.section__title, .farm-desk__link) { color: var(--c-text); }
 html[data-theme='dark'] body #farm :is(.section__lead, .farm__price-note, .farm__text, .farm__list li) { color: var(--c-muted); }
@@ -136,21 +136,35 @@ html[data-theme='dark'] body #farm .farm-desk__points li { background: #f1f3f5; 
 html[data-theme='dark'] body #farm .farm-desk__num.farm-desk__num { color: #329d41; }
 html[data-theme='dark'] body #farm .farm { background: #f1f3f5; color: var(--c-text); }
 html[data-theme='dark'] body #farm .fcalc {
-  color-scheme: dark;
-  --c-bg: #0b1220;
-  --c-bg-soft: #1a2538;
-  --c-surface: #131d2e;
-  --c-text: #eef2f7;
-  --c-muted: #aab5c6;
-  --c-border: #263349;
-  --c-border-strong: #3a4a63;
-  --c-primary-soft: #16301a;
-  --c-primary-ink: #57c468;
-  --c-link: #57c468;
-  --c-ink: #26344c;
-  --c-ink-text: #eef2f7;
-  background-color: #0e1726;
-  color: var(--c-text);
+  --c-bg-soft: rgb(255 255 255 / 0.16);
+  --c-surface: rgb(255 255 255 / 0.12);
+  --c-text: #fff;
+  --c-muted: rgb(255 255 255 / 0.85);
+  --c-border: rgb(255 255 255 / 0.25);
+  --c-border-strong: rgb(255 255 255 / 0.45);
+  --c-primary-soft: rgb(255 255 255 / 0.16);
+  --c-primary-ink: #fff;
+  --c-link: #fff;
+  --c-ink: #fff;
+  --c-ink-text: #fff;
+  --c-focus: #fff;
+  background: #329d41;
+  color: #fff;
+}
+html[data-theme='dark'] body #farm .fcalc .fcalc__range::-webkit-slider-runnable-track { background: rgb(255 255 255 / 0.35); }
+html[data-theme='dark'] body #farm .fcalc .fcalc__range::-moz-range-track { background: rgb(255 255 255 / 0.35); }
+html[data-theme='dark'] body #farm .fcalc .fcalc__range::-moz-range-progress { background: #fff; }
+html[data-theme='dark'] body #farm .fcalc .fcalc__range::-webkit-slider-thumb { background: #fff; border-color: #329d41; }
+html[data-theme='dark'] body #farm .fcalc .fcalc__range::-moz-range-thumb { background: #fff; border-color: #329d41; }
+html[data-theme='dark'] body #farm .fcalc .fcalc__plan:has(input:checked) { background: #fff; color: #329d41; }
+html[data-theme='dark'] body #farm .fcalc .fcalc__plan:has(input:checked) .fcalc__plan-badge { background: #eaf7ee; color: #329d41; }
+html[data-theme='dark'] body #farm .fcalc .fcalc__plan:has(input:checked) .fcalc__plan-check { color: #329d41; }
+html[data-theme='dark'] body #farm .fcalc .btn.btn--primary.btn--primary { background: #fff; border-color: #fff; color: #329d41; }
+html[data-theme='dark'] body #farm .fcalc .fcalc__buy.fcalc__buy { background: rgb(255 255 255 / 0.16); border-color: transparent; color: #fff; }
+@media (hover: hover) {
+  html[data-theme='dark'] body #farm .fcalc .fcalc__plan:not(:has(input:checked)):hover { background: rgb(255 255 255 / 0.28); color: #fff; }
+  html[data-theme='dark'] body #farm .fcalc .fcalc__buy.fcalc__buy:hover { background: rgb(255 255 255 / 0.28); }
+  html[data-theme='dark'] body #farm .fcalc .fcalc__stepper button:not(:disabled):hover { background: #fff; color: #329d41; }
 }
 
 /* Подвал: тёмный в светлой теме — здесь белый */
@@ -163,7 +177,3 @@ html[data-theme='dark'] body .footer :is(.fdesk__social-btn, .fdesk__rating, .fd
 
 /* Шкала «Как это работает»: незаполненная часть должна читаться на тёмном */
 html[data-theme='dark'] body #how .steps-track__bar { background: var(--c-border-strong); }
-
-/* Калькулятор ProxyFarm: «Купить лицензию» — зелёная с белым текстом */
-html[data-theme='dark'] body #farm .fcalc .fcalc__buy.fcalc__buy { background: #329d41; border-color: transparent; color: #fff; }
-@media (hover: hover) { html[data-theme='dark'] body #farm .fcalc .fcalc__buy.fcalc__buy:hover { background: #2a8537; } }
