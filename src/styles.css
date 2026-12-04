@@ -18720,3 +18720,36 @@ html body #faq .btn.faq-side__more {
     color: #329d41;
   }
 }
+
+/* Тёмная тема: блоки, синие в светлой версии, становятся зелёными */
+html[data-theme='dark'] body #farm.section.section--dark {
+  background: #329d41;
+}
+
+html[data-theme='dark'] body :is(.st-head.st-head) {
+  background: #329d41;
+  color: #fff;
+}
+
+html[data-theme='dark'] body .st-head.st-head * {
+  color: #fff;
+}
+
+html[data-theme='dark'] body #farm .farm-desk__num.farm-desk__num,
+html[data-theme='dark'] body #farm .eyebrow.eyebrow--light {
+  color: #e9ffe0;
+}
+
+html[data-theme='dark'] body #farm .farm-desk :has(> .farm-desk__num) {
+  background: rgb(255 255 255 / 0.14);
+}
+
+html[data-theme='dark'] body #farm :is(.section__lead, .farm__price-note, .farm__text, .farm__list li) {
+  color: rgb(255 255 255 / 0.9);
+}
+
+html[data-theme='dark'] body #farm .farm__actions .btn.btn--primary {
+  border-color: #fff;
+  background: #fff;
+  color: #329d41;
+}
