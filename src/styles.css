@@ -18580,3 +18580,11 @@ html {
   .fdesk__bottom { justify-content: center; margin-top: 16px; }
   .footer:has(.fdesk) { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
+
+/* Кабинет в шапке — только значок и подпись, без плашки */
+.header .header__login,
+.header.header--top .header__login,
+.header .header__login:hover,
+.header.header--top .header__login:hover { background: transparent; border-color: transparent; padding-inline: 10px; }
+.header .header__login:hover { color: var(--c-accent-light); }
+.header.header--light .header__login:hover { color: var(--c-primary); }
