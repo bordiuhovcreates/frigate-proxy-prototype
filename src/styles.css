@@ -18753,3 +18753,14 @@ html[data-theme='dark'] body #farm .farm__actions .btn.btn--primary {
   background: #fff;
   color: #329d41;
 }
+
+/* Тёмная тема: партнёрский блок наоборот тёмный, зелёный остаётся акцентом */
+html[data-theme='dark'] body #partner.partner-strip.section--accent {
+  background: #0e1726;
+}
+
+html[data-theme='dark'] body #partner.partner-strip a.btn {
+  border-color: #329d41;
+  background: #329d41;
+  color: #fff;
+}
