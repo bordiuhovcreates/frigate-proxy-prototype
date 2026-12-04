@@ -1,0 +1,566 @@
+import data from '../data.json';
+import { icon, hydrateIcons } from '../icons.js';
+import { mountShell, toast, lkIcon, openMenu, qr as drawQr, BALANCE } from './shell.js';
+
+mountShell('proxy');
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const rub = (n) => `${new Intl.NumberFormat('ru-RU').format(n)} ₽`;
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+// Этих иконок в общем наборе нет
+const COPY = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5"/>');
+const DOWNLOAD = lkIcon('download');
+const LOCK = lkIcon('lock');
+
+/* ---------- Вымышленные прокси. ?state=empty — пусто, ?state=few — три штуки ---------- */
+const NOW = new Date('2026-12-03T21:00');
+const DAY = 864e5;
+const TYPES = Object.fromEntries(data.types.map((t) => [t.id, t]));
+const CITIES = [['Москва', 'Билайн'], ['Санкт-Петербург', 'МТС'], ['Казань', 'МегаФон'], ['Екатеринбург', 'Tele2']];
+const COMMENTS = ['Авито, основной', '', '', 'Парсинг цен', '', 'Аккаунт 12'];
+const ORDER_TYPES = ['private', 'ipv4', 'elite', 'ipv4', 'shared'];
+const ORDER_DAYS = [1, 3, 6, 12, 19, 26];
+function build() {
+  const list = [];
+  for (let o = 0; o < 12; o += 1) {
+    const type = ORDER_TYPES[o % 5];
+    const count = [1, 1, 3, 10, 5, 2][o % 6];
+    for (let k = 0; k < count; k += 1) {
+      const i = list.length;
+      const id = 1400127 - i;
+      const mobile = TYPES[type].kind === 'mobile';
+      const until = new Date(+NOW + (ORDER_DAYS[o % 6] + Math.floor(o / 6)) * DAY + (o * 37 + 51) * 6e4);
+      list.push({
+        id, type, mobile,
+        order: 500707 - o,
+        geo: mobile ? CITIES[o % 4].join(', ') : 'Россия',
+        host: mobile ? `proxy-${id}.example.com` : `192.0.2.${10 + i}`,
+        ip: mobile ? `203.0.113.${10 + i}` : `192.0.2.${10 + i}`,
+        port: 30065 + i,
+        login: `user${id % 10000}`, pass: `demo${id % 9973}`,
+        until, auto: o % 3 === 2 ? 30 : 0,
+        interval: 0, print: 'Android', allow: [], comment: COMMENTS[i % 6],
+        status: '', bytes: Array.from({ length: 30 }, (_, d) => Math.round(((d * 53 + i * 31) % 97) * (d % 7 > 4 ? 2 : 5))),
+      });
+    }
+  }
+  return list.sort((a, b) => a.until - b.until || b.id - a.id);
+}
+const state = new URLSearchParams(location.search).get('state');
+const ALL = build();
+const items = state === 'empty' ? [] : state === 'few' ? [0, 1, 4].map((i) => ALL[i]) : ALL;
+const byId = (id) => items.find((p) => p.id === Number(id));
+const selected = new Set();
+let type = 'all';
+let query = new URLSearchParams(location.search).get('order') || ''; // ссылка из «Заказов»: ?order=номер
+let quick = 'all';
+
+const date = (d) => d.toLocaleDateString('ru-RU');
+const time = (d) => d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+// По календарным дням: одинаковые даты в таблице подсвечены одинаково
+const soon = (p) => new Date(p.until).setHours(0, 0, 0, 0) - new Date(NOW).setHours(0, 0, 0, 0) <= 3 * DAY;
+const autoText = (n) => (n ? `На ${n === 1 ? '1 день' : `${n} дней`}` : 'Выключено');
+const rotate = (p) => `https://example.com/rotate/${p.id}`;
+const line = (p, scheme) => `${scheme}://${p.login}:${p.pass}@${p.host}:${p.port}`;
+
+async function copy(text, done = 'Скопировано') {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(done);
+  } catch {
+    toast('Не удалось скопировать', 'warn');
+  }
+}
+function save(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- Список ---------- */
+const phone = matchMedia('(max-width: 767px)');
+const wrap = $('.px-wrap');
+const pager = $('[data-pager]');
+let page = 1;
+let size = 10;
+
+$('[data-types]').innerHTML = [['all', 'Все'], ['mobile', 'Мобильные'], ['server', 'Серверные']]
+  .map(([id, t]) => `<button type="button" class="ba-chip" data-type="${id}">${t}</button>`)
+  .join('');
+$('[data-bulk]').innerHTML = [
+  ['renew', 'Продлить', lkIcon('clock')],
+  ['auto', 'Автопродление', lkIcon('refresh')],
+  ['allow', 'Авторизация по IP', LOCK],
+  ['download', 'Скачать', DOWNLOAD],
+]
+  .map(([id, t, ic], i) => `<button type="button" class="btn ${i ? 'lk-btn2' : 'btn--primary'}" data-do="${id}">${ic}<span>${t}</span></button>`)
+  .join('');
+
+const inQuick = { all: () => true, soon, auto: (p) => p.auto > 0 };
+$('[data-tiles]').innerHTML = [['all', 'Активные', 'proxy'], ['soon', 'Закончатся за 3 дня', 'clock'], ['auto', 'Автопродление', 'refresh']]
+  .map(([id, t, i]) => `<button type="button" class="px-tile" data-quick="${id}"><span class="px-tile__ic">${lkIcon(i)}</span><span class="px-tile__t">${t}</span><b></b></button>`)
+  .join('');
+
+function found() {
+  const q = query.trim().toLowerCase();
+  return items.filter(
+    (p) =>
+      inQuick[quick](p) &&
+      (type === 'all' || (type === 'mobile') === p.mobile) &&
+      (!q || [p.id, p.order, p.comment, p.geo, p.host, TYPES[p.type].name].join(' ').toLowerCase().includes(q))
+  );
+}
+function fit() {
+  if (phone.matches) return 10;
+  const px = 4 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const free = wrap.clientHeight - $('.px-tbl thead').offsetHeight;
+  const n = Math.max(3, Math.floor(free / px));
+  wrap.style.setProperty('--row', `${Math.max(px, Math.floor((free / n) * 100) / 100 - 0.02)}px`);
+  return n;
+}
+function slots(cur, all) {
+  if (all <= 7) return Array.from({ length: all }, (_, i) => i + 1);
+  if (cur <= 4) return [1, 2, 3, 4, 5, 0, all];
+  if (cur >= all - 3) return [1, 0, all - 4, all - 3, all - 2, all - 1, all];
+  return [1, 0, cur - 1, cur, cur + 1, 0, all];
+}
+const check = (p) =>
+  `<label class="px-check pf-consent"><input type="checkbox" data-sel="${p.id}" aria-label="Выбрать прокси ${p.id}"${selected.has(p.id) ? ' checked' : ''} /><span class="pf-consent__box">${icon('check')}</span></label>`;
+const FLAG = data.countries[0].flag; // все прокси в макете из России
+const days = (n) => `${n} ${n === 1 ? 'день' : 'дней'}`;
+function row(p) {
+  const warn = soon(p);
+  return `<tr class="${selected.has(p.id) ? 'is-sel' : ''}"><td class="c-check">${check(p)}</td>
+    <td class="c-addr"><div><span class="flag" style="background:${FLAG}" aria-hidden="true"></span><a class="px-open" href="#${p.id}" aria-label="Открыть прокси ${p.id}">${p.id}</a><button type="button" class="px-ic" data-copy-row="${p.id}" aria-label="Скопировать прокси ${p.id} с логином и паролем" title="Скопировать с логином и паролем">${COPY}</button></div></td>
+    <td class="c-type">${TYPES[p.type].name}</td>
+    <td class="c-geo">${p.geo}</td>
+    <td class="c-date${warn ? ' is-soon' : ''}">${date(p.until)}${warn ? '<span class="sr-only">, скоро закончится</span>' : ''}</td>
+    <td class="c-auto${p.auto ? '' : ' px-off'}">${p.auto ? `На ${days(p.auto)}` : 'Выключено'}</td>
+    <td class="c-note"><button type="button" class="px-memo${p.comment ? '' : ' is-empty'}" data-row-comment="${p.id}" title="${p.comment ? esc(p.comment) : 'Добавить комментарий'}">${p.comment ? esc(p.comment) : 'Добавить'}</button></td>
+    <td class="c-more"><span class="px-go" aria-hidden="true">${icon('arrowRight')}</span></td></tr>`;
+}
+function renderSel() {
+  // Выбранное не теряется при смене страницы; недоступное фильтру тоже остаётся выбранным
+  const list = found();
+  const n = selected.size;
+  $('.px-bar').classList.toggle('is-sel', n > 0);
+  document.body.classList.toggle('has-sel', n > 0 && !$('[data-list]').hidden);
+  $$('[data-do]', $('[data-bulk]')).forEach((b) => b.setAttribute('aria-disabled', String(!n)));
+  $('.px-count [data-clear]').classList.toggle('is-hidden', !n);
+  $('[data-sel-count]').textContent = `Выбрано ${n}`;
+  const on = list.filter((p) => selected.has(p.id)).length;
+  $$('[data-all]').forEach((b) => {
+    b.checked = list.length > 0 && on === list.length;
+    b.indeterminate = on > 0 && on < list.length;
+  });
+}
+function renderList() {
+  if ($('[data-list]').hidden) return;
+  const list = found();
+  $('.px-tbl').hidden = !list.length;
+  $('.px-all').hidden = !list.length;
+  $('.px-bar').hidden = !items.length;
+  $('[data-tiles]').hidden = !items.length;
+  $$('[data-quick]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.quick === quick));
+    $('b', b).textContent = items.filter(inQuick[b.dataset.quick]).length;
+  });
+  $('[data-empty]').hidden = !!list.length;
+  $('[data-empty] p').textContent = items.length ? 'Ничего не нашлось' : 'У вас пока нет прокси';
+  $('[data-empty] a').hidden = !!items.length;
+  $('[data-empty] button').hidden = !items.length;
+  $$('[data-type]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
+  const first = (page - 1) * size;
+  if (list.length) size = fit();
+  const all = Math.max(1, Math.ceil(list.length / size));
+  page = Math.min(all, Math.floor(first / size) + 1);
+  // Телефон: «Показать ещё» дописывает строки снизу, уже показанные остаются
+  const from = phone.matches ? 0 : (page - 1) * size;
+  const rows = list.slice(from, page * size);
+  $('[data-rows]').innerHTML = rows.map(row).join('');
+  pager.classList.toggle('is-off', all === 1);
+  $('[data-count]').textContent = list.length ? phone.matches ? `Показано ${rows.length} из ${list.length}` : `Прокси ${from + 1}–${from + rows.length} из ${list.length}` : '';
+  const arrow = (key, to, label, ic) =>
+    `<button type="button" class="ba-page ba-page--arrow" data-key="${key}" data-page="${to}" aria-label="${label}"${to < 1 || to > all ? ' aria-disabled="true"' : ''}>${icon(ic)}</button>`;
+  const focus = document.activeElement?.closest?.('[data-pager]') && document.activeElement.dataset.key;
+  const rest = Math.min(size, list.length - rows.length);
+  $('[data-pages]').innerHTML = phone.matches
+    ? rest
+      ? `<button type="button" class="btn lk-btn2 ba-more-rows" data-key="more" data-page="${page + 1}">Показать ещё ${rest}</button>`
+      : ''
+    : arrow('prev', page - 1, 'Предыдущая страница', 'arrowLeft') +
+    slots(page, all)
+      .map((n) =>
+        n
+          ? `<button type="button" class="ba-page ba-page--num" data-key="${n}" data-page="${n}" aria-label="Страница ${n}"${n === page ? ' aria-current="page"' : ''}>${n}</button>`
+          : '<span class="ba-page ba-page--num" aria-hidden="true">…</span>'
+      )
+      .join('') +
+    arrow('next', page + 1, 'Следующая страница', 'arrowRight');
+  if (focus) $(`[data-key="${focus}"]`, pager)?.focus({ preventScroll: true });
+  renderSel();
+}
+pager.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-page]');
+  if (!b || b.getAttribute('aria-disabled') || Number(b.dataset.page) === page) return;
+  page = Number(b.dataset.page);
+  renderList();
+  if (!phone.matches) wrap.scrollTop = 0;
+});
+$('[data-search]').value = query;
+$('[data-search]').addEventListener('input', (e) => {
+  query = e.target.value;
+  page = 1;
+  renderList();
+});
+
+/* ---------- Карточка прокси ---------- */
+let current = null;
+let shown = false;
+const PRINTS = ['Android', 'iOS', 'macOS', 'Windows 10', 'Windows 11'];
+const pfRow = (label, value, act) =>
+  `<div class="pf-row"><p class="pf-row__label">${label}</p><p class="pf-row__value">${value}</p>${act || ''}</div>`;
+const act = (id, label) => `<button type="button" class="pf-act" data-one="${id}">${label}</button>`;
+const ic = (id, label, i) => `<button type="button" class="px-ic" data-one="${id}" aria-label="${label}" title="${label}">${i}</button>`;
+const btn = (id, label) => `<button type="button" class="btn lk-btn2" data-one="${id}">${label}</button>`;
+
+function activity(p) {
+  const max = Math.max(...p.bytes, 1);
+  const total = p.bytes.reduce((a, b) => a + b, 0);
+  const day = (i) => new Date(+NOW - (29 - i) * DAY).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+  return `<section class="lk-card px-act"><div class="px-act__head"><h2 class="lk-card__title">Активность за 30 дней</h2><p>${(total / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} ГБ</p></div>
+    <div class="px-bars" role="img" aria-label="Трафик по дням, больше всего ${max} МБ">${p.bytes.map((b, i) => `<span title="${day(i)}: ${b} МБ"><i style="height:${Math.max(2, (b / max) * 100)}%"></i></span>`).join('')}</div>
+    <div class="px-act__axis"><span>${day(0)}</span><span>Максимум ${max} МБ в день</span><span>${day(29)}</span></div></section>`;
+}
+function renderDetail() {
+  const p = current;
+  const focus = document.activeElement?.dataset?.one;
+  const m = p.mobile;
+  const typed = $('#px-int')?.dataset.id === String(p.id) ? $('#px-int').value : p.interval; // набранное не теряем при обновлении
+  $('[data-detail]').innerHTML = `
+    <div class="px-head">
+      <a class="px-back" href="#" aria-label="Назад к списку">${icon('arrowLeft')}</a>
+      <div><h1 class="lk-title">ID прокси ${p.id}</h1><p>${TYPES[p.type].name} · ${p.geo} · Заказ ${p.order}</p></div>
+      <button type="button" class="btn btn--primary" data-one="renew">Продлить</button>
+    </div>
+    <div class="px-grid">
+      <section class="lk-card px-conn"><h2 class="lk-card__title">Подключение</h2>
+        <div class="pf-rows">
+          ${pfRow('Адрес и порт', `<span>${p.host}:${p.port}</span>`, ic('copy-addr', 'Скопировать адрес и порт', COPY))}
+          ${pfRow('Логин', p.login, ic('copy-login', 'Скопировать логин', COPY))}
+          ${pfRow('Пароль', shown ? p.pass : '••••••••', `<span class="px-ics">${ic('eye', shown ? 'Скрыть пароль' : 'Показать пароль', icon(shown ? 'eyeOff' : 'eye'))}${ic('copy-pass', 'Скопировать пароль', COPY)}</span>`)}
+          ${pfRow('Проверка', p.status === 'wait' ? 'Проверяем…' : p.status ? `<span class="px-ok">Работает, IP ${p.ip}</span>` : 'Не проверяли', act('check', 'Проверить'))}
+        </div>
+        <div class="px-btns">${btn('copy-http', 'Копировать HTTP(S)')}${btn('copy-socks', 'Копировать SOCKS5')}</div>
+      </section>
+      <section class="lk-card px-set"><h2 class="lk-card__title">Настройки</h2>
+        <div class="pf-rows">
+          ${pfRow('Действует до', `<span class="${soon(p) ? 'is-soon' : ''}">${date(p.until)}, ${time(p.until)}</span>`, act('renew-row', 'Продлить'))}
+          ${pfRow('Автопродление', autoText(p.auto), act('auto', p.auto ? 'Изменить' : 'Включить'))}
+          ${m ? `${pfRow('Отпечаток', p.print, `<button type="button" class="pf-act" data-one="print" aria-haspopup="dialog" aria-label="Изменить отпечаток устройства">Изменить</button>`)}` : ''}
+          ${pfRow('Авторизация по&nbsp;IP', p.allow.length ? (p.allow.length === 1 ? p.allow[0] : `${p.allow.length} ${p.allow.length < 5 ? 'адреса' : 'адресов'}`) : 'Не настроена', act('allow', p.allow.length ? 'Изменить' : 'Настроить'))}
+          ${pfRow('Комментарий', p.comment ? `<span class="px-comment">${esc(p.comment)}</span>` : 'Нет', act('comment', p.comment ? 'Изменить' : 'Добавить'))}
+        </div>
+      </section>
+      ${m ? `<section class="lk-card px-rot"><h2 class="lk-card__title">Смена IP</h2>
+        <p class="lk-text" id="px-int-hint">По&nbsp;таймеру от&nbsp;1 до&nbsp;59&nbsp;минут, 0&nbsp;— выключено</p>
+        <form class="px-int" data-int novalidate><label><span class="pf-sr">Интервал смены IP в минутах</span><input class="input" id="px-int" data-id="${p.id}" inputmode="numeric" maxlength="2" autocomplete="off" value="${typed}" aria-describedby="px-int-hint" /><i aria-hidden="true">мин</i></label>${btn('interval', 'Сохранить')}</form>
+        <div class="px-btns">${btn('rotate', 'Сменить сейчас')}${btn('copy-rotate', 'Ссылка смены IP')}</div></section>
+      <section class="lk-card px-vpn"><div class="px-act__head"><h2 class="lk-card__title">VPN (VLESS)</h2><p class="px-ok">Готов</p></div>
+        <p class="lk-text">Этот прокси как&nbsp;VPN для&nbsp;телефона и&nbsp;компьютера</p>
+        <div class="px-btns">${btn('qr', 'Показать QR-код')}${btn('copy-vpn', 'Ссылка VPN')}${btn('vpn', 'Скачать конфиг')}</div></section>` : ''}
+      ${activity(p)}
+    </div>`;
+  $('.px-grid').classList.toggle('is-server', !m);
+  if (focus) $(`[data-one="${focus}"]`)?.focus({ preventScroll: true });
+}
+let listY = 0;
+function route() {
+  const p = byId(location.hash.slice(1));
+  const wasList = !$('[data-list]').hidden;
+  if (p && wasList) listY = scrollY;
+  current = p || null;
+  shown = false;
+  $('[data-list]').hidden = !!p;
+  $('[data-detail]').hidden = !p;
+  document.title = `${p ? `ID прокси ${p.id}` : 'Мои прокси'} — Frigate Proxy`;
+  if (dialog.open) dialog.close();
+  if (p) {
+    renderDetail();
+    scrollTo({ top: 0, behavior: 'instant' });
+  } else {
+    renderList();
+    if (!wasList) scrollTo({ top: listY, behavior: 'instant' });
+  }
+  renderSel();
+}
+const vless = (p) => `vless://demo-${p.id}@${p.host}:443?type=tcp&security=reality#Frigate-${p.id}`;
+const ONE = {
+  'copy-addr': (p) => copy(`${p.host}:${p.port}`),
+  'copy-login': (p) => copy(p.login),
+  'copy-pass': (p) => copy(p.pass),
+  'copy-http': (p) => copy(line(p, 'http'), 'Прокси HTTP(S) скопирован'),
+  'copy-socks': (p) => copy(line(p, 'socks5'), 'Прокси SOCKS5 скопирован'),
+  'copy-rotate': (p) => copy(rotate(p), 'Ссылка для смены IP скопирована'),
+  'copy-vpn': (p) => copy(vless(p), 'Ссылка VPN скопирована'),
+  vpn: (p) => save(`frigate-${p.id}.txt`, vless(p)),
+  eye: () => {
+    shown = !shown;
+    renderDetail();
+  },
+  check: (p) => {
+    if (p.status === 'wait') return;
+    p.status = 'wait';
+    renderDetail();
+    setTimeout(() => {
+      p.status = 'ok';
+      if (current === p) renderDetail();
+    }, 900);
+  },
+  rotate: (p) => {
+    const a = p.ip.split('.');
+    a[3] = String((Number(a[3]) + 37) % 250 + 1);
+    p.ip = a.join('.');
+    renderDetail();
+    toast(`Новый IP: ${p.ip}`);
+  },
+  renew: (p) => open('renew', [p]),
+  interval: (p) => {
+    const el = $('#px-int');
+    if (!/^[0-5]?[0-9]$/.test(el.value.trim())) {
+      el.setAttribute('aria-invalid', 'true');
+      el.focus();
+      return toast('Введите от 0 до 59 минут', 'warn');
+    }
+    p.interval = Number(el.value);
+    renderDetail();
+    toast(p.interval ? `IP будет меняться каждые ${p.interval} мин` : 'Автоматическая смена IP выключена');
+  },
+  'renew-row': (p) => open('renew', [p]),
+  auto: (p) => open('auto', [p]),
+  allow: (p) => open('allow', [p]),
+  comment: (p) => open('comment', [p]),
+  qr: (p) => open('qr', [p]),
+  print: (p) =>
+    openMenu($('[data-one="print"]'), 'Отпечаток устройства', PRINTS, p.print, (v) => {
+      p.print = v;
+      renderDetail();
+      $('[data-one="print"]').focus({ preventScroll: true });
+      toast(`Отпечаток: ${v}`);
+    }),
+};
+
+/* ---------- Окна ---------- */
+const dialog = $('[data-dialog]');
+let target = [];
+let kind = '';
+let bulk = false;
+const radios = (name, list, value) =>
+  `<div class="px-opts">${list.map(([v, t, sub]) => `<label class="ba-method"><input type="radio" name="${name}" value="${v}"${String(v) === String(value) ? ' checked' : ''} /><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></label>`).join('')}</div>`;
+const field = (id, label, control, hint = '') =>
+  `<div class="pf-field"><label for="${id}">${label}</label>${control}<p class="field__error" id="${id}-err">${hint}</p></div>`;
+const price = (p, period) => {
+  const base = data.prices[p.type][period];
+  return base ? Math.round(base * (data.countries[0].priceFactor || 1)) : null;
+};
+const val = (name) => $(`[name="${name}"]:checked`, dialog)?.value;
+const periods = () => data.periods.filter((x) => target.every((p) => price(p, x.id)));
+const sumFor = (id) => target.reduce((s, p) => s + price(p, id), 0);
+
+const FORMATS = ['host:port:login:pass', 'login:pass@host:port', 'host:port:login:pass|url', 'login:pass@host:port@url'];
+function exported() {
+  const f = val('format') === 'custom' ? $('#px-custom', dialog).value : val('format');
+  const ip = $('[data-use-ip]', dialog).checked;
+  return target
+    .map((p) => {
+      const v = { host: ip ? p.ip : p.host, port: p.port, login: p.login, pass: p.pass, url: p.mobile ? rotate(p) : '' };
+      const body = f.replace(/host|port|login|pass|url/g, (k) => v[k]).replace(/[|@]$/, '');
+      return val('prefix') + body;
+    })
+    .join('\n');
+}
+function ips(text) {
+  const list = [...new Set(text.split(/[\s,;]+/).filter(Boolean))];
+  const bad = list.find((x) => !/^(\d{1,3}\.){3}\d{1,3}$/.test(x) || x.split('.').some((n) => n > 255));
+  return { list, error: bad ? `Проверьте адрес ${bad}` : list.length > 20 ? `Можно до 20 адресов, сейчас ${list.length}` : '' };
+}
+const qr = (p) => drawQr(p.id, 'QR-код VPN');
+
+const one = () => target[0];
+const same = (f) => (target.every((p) => f(p) === f(one())) ? f(one()) : undefined);
+const DLG = {
+  renew: {
+    title: 'Продление', ok: 'Продлить',
+    body: () => {
+      const list = periods();
+      const def = list.some((x) => x.id === data.defaultPeriod) ? data.defaultPeriod : list[0].id;
+      return radios('period', list.map((x) => [x.id, x.label, rub(sumFor(x.id))]), def) + '<dl class="ba-total px-total"><div><dt>На счёте</dt><dd>' + rub(BALANCE) + '</dd></div><div class="ba-total__main"><dt>К оплате</dt><dd data-total></dd></div></dl>';
+    },
+    update: () => {
+      const s = sumFor(val('period'));
+      $('[data-total]', dialog).textContent = rub(s);
+      $('[data-ok]', dialog).textContent = s > BALANCE ? `Пополнить на ${rub(s - BALANCE)}` : `Продлить за ${rub(s)}`;
+    },
+    done: () => {
+      const x = data.periods.find((y) => y.id === val('period'));
+      if (sumFor(x.id) > BALANCE) {
+        location.href = './balance.html#topup';
+        return false;
+      }
+      target.forEach((p) => (p.until = new Date(+p.until + (x.days ? x.days * DAY : 4 * 36e5))));
+      items.sort((a, b) => a.until - b.until || b.id - a.id);
+      return `Продлено на ${x.label}`;
+    },
+  },
+  auto: {
+    title: 'Автопродление', ok: 'Сохранить',
+    body: () => radios('auto', [[1, '1 день'], [7, '7 дней'], [30, '30 дней'], [0, 'Выключить']], same((p) => p.auto) || 30) + '<p class="lk-text px-hint">Деньги за новый срок спишутся с баланса.</p>',
+    done: () => {
+      target.forEach((p) => (p.auto = Number(val('auto'))));
+      return Number(val('auto')) ? 'Автопродление включено' : 'Автопродление выключено';
+    },
+  },
+  allow: {
+    title: 'Авторизация по IP', ok: 'Сохранить',
+    body: () => field('px-ips', 'До 20 IP через запятую', `<textarea class="input px-area" id="px-ips" inputmode="decimal" placeholder="198.51.100.10, 198.51.100.11" aria-describedby="px-ips-err">${(same((p) => p.allow.join(', ')) ?? '')}</textarea>`),
+    done: () => {
+      const r = ips($('#px-ips').value);
+      if (r.error) return fail('px-ips', r.error);
+      target.forEach((p) => (p.allow = r.list));
+      return r.list.length ? 'Адреса сохранены' : 'Авторизация по IP выключена';
+    },
+  },
+  comment: {
+    title: 'Комментарий', ok: 'Сохранить',
+    body: () => field('px-com', 'Видите только вы', `<input class="input" id="px-com" maxlength="60" autocomplete="off" value="${esc(one().comment)}" />`),
+    done: () => {
+      one().comment = $('#px-com').value.trim();
+      return 'Комментарий сохранён';
+    },
+  },
+  qr: { title: 'QR-код VPN', ok: 'Скопировать ссылку', body: () => qr(one()) + '<p class="lk-text px-hint px-hint--c">Отсканируйте код в приложении с поддержкой VLESS.</p>', done: () => (ONE['copy-vpn'](one()), false) },
+  download: {
+    title: 'Скачать прокси', ok: 'Скачать .txt', extra: 'Скопировать',
+    body: () =>
+      `<fieldset class="ba-set"><legend>Префикс</legend><div class="px-opts px-opts--3">${radios('prefix', [['', 'Нет'], ['http://', 'http://'], ['socks5://', 'socks5://']], '')}</div></fieldset>` +
+      `<fieldset class="ba-set"><legend>Формат</legend>${radios('format', [...FORMATS.map((f) => [f, f]), ['custom', 'Свой формат']], FORMATS[0])}<input class="input px-custom" id="px-custom" value="host:port" aria-label="Свой формат: host, port, login, pass, url" autocomplete="off" spellcheck="false" /></fieldset>` +
+      `<label class="pf-consent px-useip"><input type="checkbox" data-use-ip /><span class="pf-consent__box">${icon('check')}</span><span>IP вместо домена. Домен надёжнее: он не меняется при переезде сервера.</span></label>`,
+    update: () => {
+      const on = val('format') === 'custom';
+      $('#px-custom', dialog).classList.toggle('is-on', on);
+      $('#px-custom', dialog).disabled = !on;
+      if (on && document.activeElement?.name === 'format') $('#px-custom', dialog).focus();
+    },
+    done: () => {
+      save('frigate-proxy.txt', exported());
+      return 'Файл скачан';
+    },
+  },
+};
+function fail(id, text) {
+  const el = $(`#${id}`);
+  el.setAttribute('aria-invalid', 'true');
+  $(`#${id}-err`).textContent = text;
+  el.focus();
+  return false;
+}
+function open(k, list, group = false) {
+  kind = k;
+  bulk = group;
+  target = list;
+  const d = DLG[k];
+  dialog.innerHTML = `<form class="px-form" novalidate><header class="ba-form__head"><div><h2 class="lk-card__title" id="px-d-title">${d.title}</h2><p class="px-form__sub">${list.length === 1 ? `ID прокси ${list[0].id}` : `Выбрано прокси: ${list.length}`}</p></div><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></header><div class="px-form__body">${d.body()}</div><footer class="px-form__foot">${d.extra ? `<button type="button" class="btn lk-btn2" data-extra>${d.extra}</button>` : ''}<button type="submit" class="btn btn--primary" data-ok>${d.ok}</button></footer></form>`;
+  dialog.dataset.kind = k;
+  dialog.showModal();
+  d.update?.();
+  $('.px-form__body :is(textarea, input:checked, input:not([type="radio"]))', dialog)?.focus({ preventScroll: true });
+}
+dialog.addEventListener('change', () => DLG[kind].update?.());
+dialog.addEventListener('input', (e) => {
+  if (e.target.getAttribute('aria-invalid') !== 'true') return;
+  e.target.removeAttribute('aria-invalid');
+  $(`#${e.target.id}-err`).textContent = '';
+});
+dialog.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = DLG[kind].done();
+  if (!text) return;
+  dialog.close();
+  if (current) renderDetail();
+  else {
+    if (bulk) selected.clear();
+    renderList();
+  }
+  toast(text);
+});
+// Закрытое окно не должно оставить сообщение внутри себя
+dialog.addEventListener('close', () => document.body.append($('[data-lk-toast]')));
+
+document.addEventListener('change', (e) => {
+  const s = e.target.dataset?.sel;
+  if (s) {
+    if (e.target.checked) selected.add(Number(s));
+    else selected.delete(Number(s));
+    e.target.closest('tr').classList.toggle('is-sel', e.target.checked);
+    renderSel();
+  }
+  if (e.target.matches('[data-all]')) {
+    found().forEach((p) => (e.target.checked ? selected.add(p.id) : selected.delete(p.id)));
+    renderList();
+  }
+});
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  const get = (a) => t.closest(`[data-${a}]`);
+  if (get('type')) {
+    type = get('type').dataset.type;
+    page = 1;
+    renderList();
+  }
+  if (get('quick')) {
+    quick = get('quick').dataset.quick;
+    page = 1;
+    renderList();
+  }
+  if (get('renew-row')) open('renew', [byId(get('renew-row').dataset.renewRow)]);
+  if (get('row-comment')) open('comment', [byId(get('row-comment').dataset.rowComment)]);
+  if (get('copy-row')) {
+    const p = byId(get('copy-row').dataset.copyRow);
+    copy(`${p.host}:${p.port}:${p.login}:${p.pass}`, 'Прокси с логином и паролем скопирован');
+  }
+  if (get('clear')) {
+    selected.clear();
+    renderList();
+  }
+  if (get('reset')) {
+    type = quick = 'all';
+    query = $('[data-search]').value = '';
+    renderList();
+  }
+  if (get('do') && !selected.size) {
+    toast('Сначала отметьте прокси галочкой', 'warn');
+    wrap.classList.add('is-hint');
+    setTimeout(() => wrap.classList.remove('is-hint'), 1600);
+  } else if (get('do')) open(get('do').dataset.do, items.filter((p) => selected.has(p.id)), true);
+  if (get('one')) ONE[get('one').dataset.one](current);
+  if (t === dialog || (t.closest('.px-dialog') && get('close'))) dialog.close();
+  if (get('extra')) copy(exported(), 'Список скопирован');
+  if (t.closest('.px-back')) {
+    e.preventDefault();
+    location.hash = '';
+  }
+});
+document.addEventListener('submit', (e) => {
+  if (!e.target.matches('[data-int]')) return;
+  e.preventDefault();
+  ONE.interval(current);
+});
+addEventListener('hashchange', route);
+hydrateIcons();
+route();
+new ResizeObserver(() => !$('[data-list]').hidden && found().length && fit() !== size && renderList()).observe(wrap);
+phone.addEventListener('change', renderList);

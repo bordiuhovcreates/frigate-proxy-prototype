@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Как смотреть Netflix в России в 2026 году: настройка SmartDNS и оплата — Frigate Proxy</title>
+    <meta name="description" content="Пошаговая инструкция: как смотреть Netflix в России через SmartDNS на VPS gohost.kz. Настройка dnsmasq и sniproxy в Docker, подключение Samsung Smart TV, оплата подписки." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <link rel="stylesheet" href="/src/blog.css" />
+  </head>
+  <body class="ct ab bl bl-post">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="../" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="../#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="../proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="../farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="../faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="../blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="../about.html">О нас</a></li>
+            <li><a class="nav__link" href="../contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="../blog.html">Блог</a></li>
+                <li><a href="../about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="../"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="../" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="../#picker">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main ab-main" tabindex="-1">
+      <div class="bl-progress" aria-hidden="true"><i id="bl-bar"></i></div>
+      <div class="ct-in">
+        <nav class="bl-crumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span aria-hidden="true">›</span><a href="../blog.html">Блог</a><span aria-hidden="true">›</span><a href="../blog.html#%D0%9F%D1%80%D0%BE%D0%BA%D1%81%D0%B8%20%D0%B4%D0%BB%D1%8F%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87">Прокси для задач</a></nav>
+        <h1>Как смотреть Netflix в России в 2026 году: настройка SmartDNS и оплата</h1>
+        <p class="bl-meta bl-meta--head"><time datetime="2026-07-04">4 июля 2026</time><span>8 мин чтения</span></p>
+        <div class="bl-layout">
+          <details class="bl-toc" id="bl-toc"><summary>Содержание</summary><ol><li><a href="#chto-takoe-smartdns-i-chem-on-luchshe-vpn">Что такое SmartDNS и чем он лучше VPN</a></li><li><a href="#shag-1-registraciya-i-vybor-tarifa-na-gohost-kz">Шаг 1. Регистрация и выбор тарифа на gohost.kz</a></li><li><a href="#shag-2-oplata-servera">Шаг 2. Оплата сервера</a></li><li><a href="#shag-3-dannye-dlya-podklyucheniya-po-ssh">Шаг 3. Данные для подключения по SSH</a></li><li><a href="#shag-4-ustanovka-docker-na-servere">Шаг 4. Установка Docker на сервере</a></li><li><a href="#shag-5-nastroyka-smartdns">Шаг 5. Настройка SmartDNS</a></li><li><a href="#shag-6-zapusk-smartdns-i-avtozapusk-pri-perezagruzke">Шаг 6. Запуск SmartDNS и автозапуск при перезагрузке</a></li><li><a href="#shag-7-nastroyka-samsung-smart-tv">Шаг 7. Настройка Samsung Smart TV</a></li><li><a href="#kak-propisat-dns-na-drugih-ustroystvah">Как прописать DNS на других устройствах</a></li><li><a href="#chast-2-oplata-netflix-cherez-virtualnuyu-kartu-mirocard-com">Часть 2: оплата Netflix через виртуальную карту mirocard.com</a></li><li><a href="#shag-1-popolnenie-koshelka-fkwallet-rublyami">Шаг 1. Пополнение кошелька FKWallet рублями</a></li><li><a href="#shag-2-obmen-rubley-na-usdt">Шаг 2. Обмен рублей на USDT</a></li><li><a href="#shag-3-otpravka-usdt-na-mirocard-com">Шаг 3. Отправка USDT на mirocard.com</a></li><li><a href="#shag-4-poluchenie-usdt-adresa-v-mirocard-com">Шаг 4. Получение USDT-адреса в mirocard.com</a></li><li><a href="#shag-5-vypusk-karty-dlya-podpisok">Шаг 5. Выпуск карты для подписок</a></li><li><a href="#shag-6-oplata-podpiski-netflix">Шаг 6. Оплата подписки Netflix</a></li><li><a href="#itog">Итог</a></li></ol></details>
+          <article class="bl-art">
+            <div class="bl-cover bl-ban bl-ban--soft" aria-hidden="true"><i data-icon="youtube"></i><b>Netflix в России</b></div>
+            <div class="bl-content" id="bl-content">
+<p>Netflix заблокирован в России с марта 2022 года — после того как стриминговый сервис ушёл с российского рынка. Но смотреть любимые сериалы всё равно можно: достаточно настроить <strong>SmartDNS</strong> на недорогом казахстанском VPS и привязать виртуальную карту. В этой статье разберём первую часть — настройку SmartDNS с нуля.</p>
+<h2 id="chto-takoe-smartdns-i-chem-on-luchshe-vpn">Что такое SmartDNS и чем он лучше VPN</h2>
+<p>VPN направляет <em>весь</em> трафик через сервер: скорость падает, задержки растут, Netflix часто блокирует известные VPN-адреса. SmartDNS работает иначе: он подменяет только DNS-ответы для нужных доменов (netflix.com и связанных), а само видео загружается напрямую с серверов Netflix через ваш обычный интернет. Результат — полная скорость стриминга без задержек.</p>
+<p>Схема работы проста:</p>
+<ol>
+  <li>Ваш телевизор спрашивает DNS-сервер: «Какой IP у netflix.com?»</li>
+  <li>Наш SmartDNS отвечает своим IP (казахстанского VPS)</li>
+  <li>Телевизор устанавливает TLS-соединение с Netflix через этот IP</li>
+  <li>Netflix видит казахстанский IP и открывает полный каталог</li>
+  <li>Видеопоток Netflix идёт напрямую — без прокси</li>
+</ol>
+<h2 id="shag-1-registraciya-i-vybor-tarifa-na-gohost-kz">Шаг 1. Регистрация и выбор тарифа на gohost.kz</h2>
+<p>Нам нужен VPS с казахстанским IP. Мы используем <a href="https://gohost.kz/aff.php?aff=514" target="_blank" rel="noopener">gohost.kz</a> — казахстанский хостинг с минимальным тарифом от 3 800 тенге (~680 рублей) в месяц.</p>
+<p>Переходим по ссылке, регистрируемся и выбираем тариф <strong>Облачный VPS / VDS → Cloud VPS NVMe</strong>. Самый дешёвый вариант отлично подходит для SmartDNS — трафик почти нулевой (только заголовки DNS-запросов).</p>
+<p>Выбираем операционную систему <strong>Ubuntu 22.04</strong>:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-gohost-tariff.jpg" alt="Выбор тарифа Cloud VPS NVMe на gohost.kz — Ubuntu 22.04, 3800 тенге" >
+<h2 id="shag-2-oplata-servera">Шаг 2. Оплата сервера</h2>
+<p>После нажатия «Заказать» вас попросят войти или зарегистрироваться. После регистрации система создаст счёт, но сразу перейти к оплате напрямую из каталога может не получиться из-за особенностей сайта.</p>
+<p><strong>Рабочий способ:</strong> откройте Личный кабинет и нажмите на раздел <strong>Счета</strong> (цифра в правом верхнем углу):</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-gohost-cabinet-invoices.jpg" alt="Личный кабинет gohost.kz — раздел Счета" >
+<p>Видим список неоплаченных счетов. Нажимаем на нужный счёт (3800₸):</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-gohost-invoices-list.jpg" alt="Список счетов gohost.kz — неоплаченные счета 3800 тенге" >
+<p>Открывается страница счёта. Выбираем способ оплаты. Для оплаты российской картой через СБП выбираем <strong>«Банковские карты РФ (+3.5%) шлюз FreeKassa»</strong> или любой другой удобный способ:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-gohost-invoice-pay.jpg" alt="Страница счёта gohost.kz — выбор способа оплаты картой России" >
+<p>Нажимаем «Оплатить» — откроется QR-код для оплаты через СБП (Систему быстрых платежей). Сканируем через приложение банка:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-gohost-sbp-qr.jpg" alt="Оплата gohost.kz через СБП — QR-код, сумма 681 рубль" >
+<p>После оплаты в личном кабинете появится 1 активная услуга:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-gohost-cabinet-paid.jpg" alt="Личный кабинет gohost.kz после оплаты — 1 услуга активна" >
+<h2 id="shag-3-dannye-dlya-podklyucheniya-po-ssh">Шаг 3. Данные для подключения по SSH</h2>
+<p>На почту приходит письмо с данными сервера — IP-адрес, логин root и пароль:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-gohost-email-activated.jpg" alt="Email gohost.kz — услуга Cloud VPS успешно активирована, данные SSH" >
+<p>Сохраните IP-адрес своего сервера — он понадобится в конфигах и при настройке устройств.</p>
+<h2 id="shag-4-ustanovka-docker-na-servere">Шаг 4. Установка Docker на сервере</h2>
+<p>Подключаемся к серверу по SSH. Если у вас Windows — используйте PuTTY или встроенный терминал Windows 10/11. На Mac/Linux открываем терминал и вводим:</p>
+<pre><code>ssh root@ВАШ_IP_СЕРВЕРА</code></pre>
+<p>Вводим пароль из письма. После входа устанавливаем Docker и docker-compose:</p>
+<pre><code>apt update &amp;&amp; apt install -y docker.io docker-compose</code></pre>
+<p>Проверяем, что Docker работает:</p>
+<pre><code>docker --version</code></pre>
+<h2 id="shag-5-nastroyka-smartdns">Шаг 5. Настройка SmartDNS</h2>
+<p>Создаём рабочую папку и переходим в неё:</p>
+<pre><code>mkdir ~/netflix-proxy &amp;&amp; cd ~/netflix-proxy
+mkdir docker-sniproxy</code></pre>
+<p>Создаём файл конфигурации DNS-сервера <code>dnsmasq.conf</code>:</p>
+<pre><code>cat &gt; dnsmasq.conf &lt;&lt; 'EOF'
+port=53
+listen-address=0.0.0.0
+bind-interfaces
+server=8.8.8.8
+server=8.8.4.4
+address=/netflix.com/ВАШ_IP_СЕРВЕРА
+address=/nflximg.net/ВАШ_IP_СЕРВЕРА
+address=/nflximg.com/ВАШ_IP_СЕРВЕРА
+address=/nflxvideo.net/ВАШ_IP_СЕРВЕРА
+address=/nflxso.net/ВАШ_IP_СЕРВЕРА
+address=/nflxext.com/ВАШ_IP_СЕРВЕРА
+address=/fast.com/ВАШ_IP_СЕРВЕРА
+EOF</code></pre>
+<p>Создаём конфигурацию прокси-сервера <code>docker-sniproxy/sniproxy.conf</code>:</p>
+<pre><code>cat &gt; docker-sniproxy/sniproxy.conf &lt;&lt; 'EOF'
+user daemon
+pidfile /var/run/sniproxy.pid
+error_log {
+    syslog daemon
+    priority notice
+}
+listen 80 {
+    proto http
+    table http_hosts
+}
+listen 443 {
+    proto tls
+    table https_hosts
+}
+table http_hosts {
+    .* *
+}
+table https_hosts {
+    .* *
+}
+resolver {
+    nameserver 8.8.8.8
+    mode ipv4_first
+}
+EOF</code></pre>
+<p>Создаём файл <code>docker-compose.yml</code> — он запустит оба сервиса в контейнерах:</p>
+<pre><code>cat &gt; docker-compose.yml &lt;&lt; 'EOF'
+version: '2'
+services:
+  dnsmasq-service:
+    image: andyshinn/dnsmasq:latest
+    container_name: dnsmasq
+    privileged: true
+    network_mode: host
+    volumes:
+      - ./dnsmasq.conf:/etc/dnsmasq.conf:ro
+    restart: always
+  sniproxy-service:
+    image: ab77/sniproxy:latest
+    container_name: sniproxy
+    privileged: true
+    network_mode: host
+    volumes:
+      - ./docker-sniproxy/sniproxy.conf:/etc/sniproxy.conf
+    restart: always
+EOF</code></pre>
+<h2 id="shag-6-zapusk-smartdns-i-avtozapusk-pri-perezagruzke">Шаг 6. Запуск SmartDNS и автозапуск при перезагрузке</h2>
+<p>Запускаем контейнеры:</p>
+<pre><code>docker-compose up -d</code></pre>
+<p>Проверяем, что оба контейнера работают:</p>
+<pre><code>docker ps</code></pre>
+<p>В списке должны быть <code>dnsmasq</code> и <code>sniproxy</code> со статусом <code>Up</code>.</p>
+<p>Настраиваем автозапуск при перезагрузке сервера через systemd:</p>
+<pre><code>cat &gt; /etc/systemd/system/smartdns.service &lt;&lt; 'EOF'
+[Unit]
+Description=SmartDNS Netflix
+After=docker.service
+Requires=docker.service
+[Service]
+WorkingDirectory=/root/netflix-proxy
+ExecStart=/usr/bin/docker-compose up
+ExecStop=/usr/bin/docker-compose down
+Restart=always
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable smartdns</code></pre>
+<p>SmartDNS готов. Теперь нужно прописать IP вашего сервера как DNS на устройстве.</p>
+<h2 id="shag-7-nastroyka-samsung-smart-tv">Шаг 7. Настройка Samsung Smart TV</h2>
+<p>Инструкция для Samsung на WebOS. На телевизоре открываем <strong>Настройки → Общие → Сеть</strong>:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-samsung-settings-general.jpg" alt="Samsung Smart TV: Настройки — Общие — Сеть" >
+<p>Выбираем <strong>«Открыть настройки сети»</strong>:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-samsung-network-menu.jpg" alt="Samsung Smart TV: меню Сеть — Открыть настройки сети" >
+<p>Нажимаем <strong>«Настр-ки IP»</strong> в нижнем меню:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-samsung-network-status.jpg" alt="Samsung Smart TV: Состояние сети — кнопка Настройки IP" >
+<p>Находим раздел <strong>«Настройка DNS»</strong>, меняем на <strong>«Ввести вручную»</strong> и прописываем IP вашего VPS:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-samsung-dns-set.jpg" alt="Samsung Smart TV: настройка DNS вручную — IP сервера gohost.kz" >
+<p>Нажимаем ОК и перезапускаем приложение Netflix. После этого сервис определит казахстанский IP и откроет полный каталог.</p>
+<h2 id="kak-propisat-dns-na-drugih-ustroystvah">Как прописать DNS на других устройствах</h2>
+<p>Метод одинаков для всех устройств — нужно найти раздел сетевых настроек и заменить DNS-сервер на IP вашего VPS:</p>
+<ul>
+  <li><strong>Телефон Android</strong> — Настройки → Wi-Fi → удерживаем сеть → Изменить → Дополнительно → IP-настройки: Статический → DNS 1: ваш IP</li>
+  <li><strong>iPhone / iPad</strong> — Настройки → Wi-Fi → (i) рядом с сетью → Настроить DNS → Вручную → добавить IP сервера</li>
+  <li><strong>Windows ПК</strong> — Параметры → Сеть → свойства адаптера → DNS-сервер: ваш IP</li>
+  <li><strong>Роутер</strong> — самый удобный вариант: прописываем IP один раз в настройках роутера, и SmartDNS работает на всех устройствах в домашней сети сразу</li>
+</ul>
+<h2 id="chast-2-oplata-netflix-cherez-virtualnuyu-kartu-mirocard-com">Часть 2: оплата Netflix через виртуальную карту <a href="https://app.mirocard.com/" target="_blank" rel="noopener">mirocard.com</a></h2>
+<p>После настройки SmartDNS Netflix откроется, но для оформления подписки нужна зарубежная карта — российские не принимаются. Мы будем использовать виртуальную Mastercard от сервиса <strong><a href="https://app.mirocard.com/" target="_blank" rel="noopener">mirocard.com</a></strong>: это сингапурская карта, которую можно пополнять в долларах и использовать для оплаты Netflix и других зарубежных сервисов.</p>
+<p><strong>Стоимость карты:</strong> 10,00 $ за выпуск + 4% комиссия при пополнении. Пополнение только криптовалютой (USDT, BTC и другие). Если у вас нет крипты — не проблема, купить её можно через сервис <a href="https://fkwallet.com/registration?partner_code=frigateproxy" target="_blank" rel="noopener">fkwallet.com</a>, который принимает рубли через СБП и карты.</p>
+<h2 id="shag-1-popolnenie-koshelka-fkwallet-rublyami">Шаг 1. Пополнение кошелька FKWallet рублями</h2>
+<p>Регистрируемся на <a href="https://fkwallet.com/registration?partner_code=frigateproxy" target="_blank" rel="noopener">fkwallet.com</a>. После входа переходим в раздел <strong>«Кошелёк»</strong> и пополняем рублёвый баланс удобным способом: СБП, банковская карта, Qiwi и другие:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-fkwallet-balance.jpg" alt="FKWallet — раздел Баланс, пополнение рублями через СБП или карту" >
+<h2 id="shag-2-obmen-rubley-na-usdt">Шаг 2. Обмен рублей на USDT</h2>
+<p>После пополнения переходим в раздел <strong>«Обмен валюты»</strong>. Указываем сумму в рублях (например, 500 ₽), выбираем валюту получения <strong>USDT</strong> и нажимаем «Обменять»:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-fkwallet-exchange.jpg" alt="FKWallet — Обмен валюты: 500 рублей в USDT, курс 84.3, комиссия 15 рублей" >
+<p>Курс актуален на момент обмена. Минимальная сумма — 10 ₽, комиссия за обмен — 15 ₽ фиксировано.</p>
+<h2 id="shag-3-otpravka-usdt-na-mirocard-com">Шаг 3. Отправка USDT на <a href="https://app.mirocard.com/" target="_blank" rel="noopener">mirocard.com</a></h2>
+<p>После обмена USDT появится в разделе <strong>«Кошелёк → Криптовалюта»</strong>. Нажимаем <strong>«Вывести»</strong> напротив USDT:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-fkwallet-usdt-withdraw.jpg" alt="FKWallet — Кошелёк, криптовалюта USDT — кнопка Вывести" >
+<p>Выбираем сеть <strong>TRC20</strong> (комиссия 0% + 3 USDT) и вставляем USDT-адрес от <a href="https://app.mirocard.com/" target="_blank" rel="noopener">mirocard.com</a>. Где взять адрес — читайте следующий шаг:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-fkwallet-send-trc20.jpg" alt="FKWallet — Вывод средств USDT TRC20: адрес и сумма для отправки на mirocard" >
+<h2 id="shag-4-poluchenie-usdt-adresa-v-mirocard-com">Шаг 4. Получение USDT-адреса в <a href="https://app.mirocard.com/" target="_blank" rel="noopener">mirocard.com</a></h2>
+<p>Регистрируемся на <a href="https://app.mirocard.com/" target="_blank" rel="noopener">mirocard.com</a>. На главной странице нажимаем <strong>«Пополнить»</strong>. В открывшейся панели выбираем монету <strong>USDT</strong> и сеть <strong>Tron (TRC20)</strong>. Получаем адрес для пополнения:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-mirocard-deposit.jpg" alt="mirocard.com — пополнение через USDT TRC20, QR-код и адрес кошелька" >
+<p>Копируем USDT-адрес и вставляем его в форму вывода FKWallet (шаг выше). Минимальное пополнение — 1 USDT. Средства поступают в течение 5–15 минут.</p>
+<h2 id="shag-5-vypusk-karty-dlya-podpisok">Шаг 5. Выпуск карты для подписок</h2>
+<p>После пополнения баланса переходим в раздел <strong>«Доступные карты»</strong>. Выбираем категорию <strong>«Карты для подписок»</strong> — именно этот тип подходит для Netflix, Spotify и других стриминговых сервисов. Стоимость выпуска — 10,00 $, комиссия на пополнение — 4%:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-mirocard-cards.jpg" alt="mirocard.com — доступные карты: Подписки 10$ за выпуск, 4% комиссия" >
+<p>Нажимаем <strong>«Получить карту»</strong>. Выбираем страну <strong>SGP (Сингапур)</strong> — именно она хорошо работает с Netflix. Требуется базовая верификация KYC (имя, загрузка документа). После прохождения верификации указываем начальный баланс и оплачиваем:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-mirocard-order.jpg" alt="mirocard.com — оформление карты: страна SGP, KYC базовый, выпуск 10$ + начальный баланс 20$" >
+<p>Итоговая стоимость при заказе с начальным балансом 20 $: выпуск 10 $ + 20 $ = 30 $. Карта готова к использованию сразу после оплаты.</p>
+<h2 id="shag-6-oplata-podpiski-netflix">Шаг 6. Оплата подписки Netflix</h2>
+<p>Переходим на сайт Netflix, выбираем тариф и вводим данные карты mirocard. Транзакция выглядит так — <strong>NETFLIX INTERNATIONAL Amsterdam NLD</strong>, списание в евро по курсу Mastercard:</p>
+<img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/netflix-mirocard-transaction.jpg" alt="Транзакция оплаты Netflix через mirocard — NETFLIX INTERNATIONAL Amsterdam NLD, 9.60 долларов, оплачено" >
+<p>Подписка в нидерландском регионе Netflix обходится дешевле, чем в ряде других стран. Стоимость стандартного тарифа — около 7,99 € в месяц (~750 ₽ по текущему курсу).</p>
+<h2 id="itog">Итог</h2>
+<p>Полная схема работает так:</p>
+<ol>
+  <li>Покупаете VPS на <a href="https://gohost.kz/aff.php?aff=514" target="_blank" rel="noopener">gohost.kz</a> (~680 ₽/мес)</li>
+  <li>Настраиваете SmartDNS по инструкции выше — 30 минут</li>
+  <li>Прописываете IP сервера как DNS на всех устройствах дома</li>
+  <li>Пополняете FKWallet рублями через СБП, меняете на USDT</li>
+  <li>Переводите USDT на <a href="https://app.mirocard.com/" target="_blank" rel="noopener">mirocard.com</a>, выпускаете сингапурскую карту (10 $)</li>
+  <li>Оплачиваете подписку Netflix — ~7,99 €/мес</li>
+</ol>
+<p>Суммарные затраты в первый месяц: ~680 ₽ (VPS) + ~900 ₽ (выпуск карты) + ~750 ₽ (Netflix) ≈ 2 300 ₽. Со второго месяца — только VPS и Netflix, около 1 430 ₽/мес.</p>
+            </div>
+            <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
+          </article>
+        </div>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../kak-podnyat-svoj-proksi-dlya-telegram.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-proksi-dlya-telegram.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-21">21 сентября 2026</time><span>20 мин чтения</span></span><h3>Как поднять свой прокси для Telegram: MTProto на своём сервере</h3><span class="bl-text">Как поднять свой прокси для телеграм на VPS: готовые команды mtg, свой домен для маскировки, отдельный порт вместо 443 и подключение на Android, iPhone и ПК.</span></span></a></li><li><a class="bl-card" href="../proksi-dlya-ii-claude-chatgpt.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksi-dlya-ii-claude-chatgpt.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-19">19 сентября 2026</time><span>17 мин чтения</span></span><h3>Прокси для ИИ: как мы подключили Claude Code и ChatGPT</h3><span class="bl-text">Как поднять прокси для Claude Code и ChatGPT: свой SOCKS5 на зарубежном VPS, privoxy как переходник, проверка утечки DNS и реальные цифры нагрузки.</span></span></a></li><li><a class="bl-card" href="../proksi-dlya-antidetekt-brauzera.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksi-dlya-antidetekt-brauzera.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-08-10">10 августа 2026</time><span>22 мин чтения</span></span><h3>Прокси для антидетект-браузера: что показали логи 3,4 млрд запросов</h3><span class="bl-text">Какие прокси нужны антидетект-браузеру: разбор по логам 3,4 млрд запросов. Чем пользуются на самом деле, почему браузера мало и что проверить перед покупкой.</span></span></a></li></ul></section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="../mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="../mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="../server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="../#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="../available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="../blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="../updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="../contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="../" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="../#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/blog.js"></script>
+  </body>
+</html>

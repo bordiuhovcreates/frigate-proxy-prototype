@@ -1,0 +1,37 @@
+/* Страница «Обновления сервиса» */
+.up-filter { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 48px; }
+.up-filter button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 10px; background: var(--c-bg-soft); color: var(--c-text); font: inherit; font-size: 16px; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.up-filter span { font-variant-numeric: tabular-nums; }
+/* место под галочку есть всегда: выбор не меняет ширину кнопок */
+.up-filter i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; visibility: hidden; }
+.up-filter i svg { width: 20px; height: 20px; color: #fff; }
+.up-filter [aria-pressed='true'] { background: var(--c-primary); color: #fff; }
+.up-filter [aria-pressed='true'] i { visibility: visible; }
+@media (hover: hover) {
+  .up-filter button:hover { background: var(--c-primary); color: #fff; }
+}
+.up-list { display: grid; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+.up-list li { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 40px; padding: 40px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+.up-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin: 0; }
+.up-meta time { font-size: 18px; font-weight: 600; line-height: 1.2; }
+.up-tag { padding: 8px 16px; border-radius: 999px; background: var(--c-primary-soft); color: var(--c-primary-ink); font-size: 14px; line-height: 1.2; }
+.up-list h2 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.up-list h2 + p { max-width: 920px; margin: 12px 0 0; color: var(--c-muted); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
+@media (max-width: 767px) {
+  .up-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 24px; }
+  .up-filter button { justify-content: center; gap: 8px; min-height: 44px; padding: 0 8px; font-size: 14px; }
+  .up-filter i, .up-filter i svg { width: 16px; height: 16px; }
+  /* галочка в углу: подпись остаётся по центру */
+  .up-filter button { position: relative; }
+  .up-filter i { position: absolute; top: 50%; right: 6px; translate: 0 -50%; }
+  .up-list { gap: 8px; margin-top: 12px; }
+  .up-list li { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px; }
+  .up-meta { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+  .up-meta time { font-size: 15px; }
+  .up-tag { padding: 6px 14px; font-size: 13px; }
+  .up-list h2 { font-size: 18px; }
+  .up-list h2 + p { margin-top: 8px; font-size: 15px; line-height: 1.5; text-wrap: balance; }
+}
+@media (max-width: 359px) {
+  .up-filter button { gap: 5px; font-size: 13px; }
+}

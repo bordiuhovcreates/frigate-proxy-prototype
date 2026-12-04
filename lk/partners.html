@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Партнёрам — Frigate Proxy</title>
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/lk/lk.css" />
+    <link rel="stylesheet" href="/src/lk/balance.css" />
+    <link rel="stylesheet" href="/src/lk/proxy.css" />
+    <link rel="stylesheet" href="/src/lk/partners.css" />
+  </head>
+  <body class="lk px pa">
+    <a class="skip-link" href="#lk-main">Перейти к содержимому</a>
+    <header class="lk-top" data-lk-top></header>
+    <aside class="lk-side" data-lk-side></aside>
+
+    <main class="lk-main" id="lk-main" tabindex="-1">
+      <div class="px-list">
+        <h1 class="lk-title">Партнёрам</h1>
+        <div class="lk-tabs" role="tablist" aria-label="Разделы партнёрской программы">
+          <button type="button" class="lk-tabs__tab" role="tab" id="tab-main" aria-controls="panel-main" data-tab="main">Обзор</button>
+          <button type="button" class="lk-tabs__tab" role="tab" id="tab-banners" aria-controls="panel-banners" data-tab="banners">Материалы</button>
+          <button type="button" class="lk-tabs__tab" role="tab" id="tab-history" aria-controls="panel-history" data-tab="history">История</button>
+        </div>
+
+        <div class="pa-panel" role="tabpanel" id="panel-main" aria-labelledby="tab-main">
+          <div class="pa-grid">
+            <section class="pa-money" aria-label="Доход">
+              <p>К&nbsp;выплате</p>
+              <b data-due></b>
+              <div class="pa-money__foot">
+                <p>Выплачено <span data-paid></span></p>
+                <button type="button" class="btn" data-withdraw aria-haspopup="dialog">Вывести средства</button>
+              </div>
+            </section>
+            <section class="lk-card pa-links">
+              <h2 class="lk-card__title">Ссылки и&nbsp;купон</h2>
+              <div class="pa-fields" data-links></div>
+              <p class="pa-hint">Обе ссылки сразу открывают сайт. Клиент закрепится за&nbsp;вами.</p>
+            </section>
+            <section class="lk-card pa-rules">
+              <h2 class="lk-card__title">Условия</h2>
+              <ul data-terms></ul>
+              <p class="pa-hint">Срок выплаты считается со&nbsp;дня заявки.</p>
+            </section>
+            <section class="lk-card pa-rules">
+              <h2 class="lk-card__title">Разрешённая реклама</h2>
+              <ul data-yes></ul>
+              <p class="pa-hint">Согласовать площадку можно с&nbsp;<a class="nt-link" href="./support.html">поддержкой</a>.</p>
+            </section>
+            <section class="lk-card pa-rules is-no">
+              <h2 class="lk-card__title">Запрещено</h2>
+              <ul data-no></ul>
+              <p class="pa-hint">За&nbsp;нарушение могут заблокировать без&nbsp;выплаты.</p>
+            </section>
+          </div>
+        </div>
+
+        <section class="lk-card pa-panel pa-banners" role="tabpanel" id="panel-banners" aria-labelledby="tab-banners" hidden>
+          <h2 class="lk-card__title">Баннеры</h2>
+          <p class="lk-text">Выберите размер и&nbsp;вставьте ссылку на&nbsp;баннер на&nbsp;свою площадку.</p>
+          <ul class="pa-banners__list" data-banners></ul>
+        </section>
+
+        <section class="lk-card px-card pa-panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden>
+          <div class="px-bar"><div class="px-bar__filter"><div class="px-types" role="group" aria-label="Выплата" data-filter></div></div></div>
+          <div class="px-wrap">
+            <table class="pa-table">
+              <thead><tr><th scope="col">E-mail реферала</th><th scope="col">Дата регистрации</th><th scope="col">Дата покупки</th><th scope="col">Выплата</th><th scope="col">Прибыль</th></tr></thead>
+              <tbody data-rows></tbody>
+            </table>
+            <div class="ba-empty" data-empty hidden><p></p><button type="button" class="btn lk-btn2" data-copy="0">Скопировать ссылку</button></div>
+          </div>
+          <nav class="ba-pager" aria-label="Страницы списка" data-pager>
+            <p class="ba-pager__count" aria-live="polite" data-count></p>
+            <div class="ba-pager__pages" data-pages></div>
+          </nav>
+        </section>
+      </div>
+    </main>
+
+    <dialog class="ba-dialog px-dialog" data-dialog aria-labelledby="pa-d-title"></dialog>
+
+    <nav class="lk-bottom" data-lk-bottom aria-label="Основное меню"></nav>
+    <div class="lk-toast" data-lk-toast role="status"></div>
+    <script type="module" src="/src/lk/partners.js"></script>
+  </body>
+</html>

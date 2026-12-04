@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Поддержка — Frigate Proxy</title>
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/lk/lk.css" />
+    <link rel="stylesheet" href="/src/lk/balance.css" />
+    <link rel="stylesheet" href="/src/lk/proxy.css" />
+    <link rel="stylesheet" href="/src/lk/support.css" />
+  </head>
+  <body class="lk px su">
+    <a class="skip-link" href="#lk-main">Перейти к содержимому</a>
+    <header class="lk-top" data-lk-top></header>
+    <aside class="lk-side" data-lk-side></aside>
+
+    <main class="lk-main" id="lk-main" tabindex="-1">
+      <div class="px-list">
+        <h1 class="lk-title">Поддержка</h1>
+        <div class="su-cards">
+          <button class="su-card" type="button" data-chat-open>
+            <i data-icon="chat"></i>
+            <span class="su-card__name">Онлайн-чат</span>
+            <span class="su-card__sub">Самый быстрый ответ</span>
+            <span class="su-card__meta">Заказы и&nbsp;любые вопросы</span>
+            <i class="su-card__go" data-icon="arrowRight"></i>
+          </button>
+          <a class="su-card" href="https://t.me/frigate_support_bot" target="_blank" rel="noopener">
+            <i data-icon="telegram"></i>
+            <span class="su-card__name">Telegram-бот</span>
+            <span class="su-card__sub">@frigate_support_bot</span>
+            <span class="su-card__meta">Вопросы о&nbsp;работе прокси</span>
+            <i class="su-card__go" data-icon="arrowRight"></i>
+          </a>
+          <a class="su-card" href="https://t.me/frigate_admin" target="_blank" rel="noopener">
+            <i data-icon="telegram"></i>
+            <span class="su-card__name">Администрация</span>
+            <span class="su-card__sub">@frigate_admin</span>
+            <span class="su-card__meta">Связь в&nbsp;Telegram</span>
+            <i class="su-card__go" data-icon="arrowRight"></i>
+          </a>
+          <a class="su-card" href="mailto:" data-email>
+            <i data-icon="mail"></i>
+            <span class="su-card__name">E-mail</span>
+            <span class="su-card__sub"><span data-email-text></span></span>
+            <span class="su-card__meta">Письмо администрации</span>
+            <i class="su-card__go" data-icon="arrowRight"></i>
+          </a>
+        </div>
+
+        <section class="lk-card su-faq" aria-labelledby="su-faq-title">
+          <h2 class="lk-card__title" id="su-faq-title">Частые вопросы</h2>
+          <div class="su-tabs" role="tablist" aria-label="Категории вопросов" data-tabs></div>
+          <div class="su-list" role="tabpanel" id="su-list" data-list></div>
+        </section>
+      </div>
+    </main>
+
+    <dialog class="ba-dialog px-dialog su-chat" data-chat aria-labelledby="su-chat-title">
+      <header>
+        <div><h2 class="lk-card__title" id="su-chat-title">Онлайн-чат</h2><p class="lk-text">Отвечаем за&nbsp;<span data-minutes></span>&nbsp;минут, днём и&nbsp;ночью</p></div>
+        <button type="button" class="px-ic" data-chat-close aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="su-log" data-log aria-live="polite" tabindex="0" aria-label="Сообщения"><p>Здравствуйте! Подскажем с&nbsp;выбором прокси или поможем с&nbsp;подключением. Что у&nbsp;вас за&nbsp;задача?</p></div>
+      <form data-form>
+        <input class="input" data-input placeholder="Напишите вопрос" aria-label="Сообщение" autocomplete="off" autofocus />
+        <button type="submit" class="btn btn--primary" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </dialog>
+
+    <nav class="lk-bottom" data-lk-bottom aria-label="Основное меню"></nav>
+    <div class="lk-toast" data-lk-toast role="status"></div>
+    <script type="module" src="/src/lk/support.js"></script>
+  </body>
+</html>

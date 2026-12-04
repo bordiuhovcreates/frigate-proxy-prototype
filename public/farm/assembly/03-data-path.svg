@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1152pt" height="648pt" viewBox="0 0 1152 648" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-10-25T19:33:51.160592</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 648
+L 1152 648
+L 1152 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 40.68 276.12
+L 232.92 276.12
+Q 240.12 276.12 240.12 268.92
+L 240.12 170.28
+Q 240.12 163.08 232.92 163.08
+L 40.68 163.08
+Q 33.48 163.08 33.48 170.28
+L 33.48 268.92
+Q 33.48 276.12 40.68 276.12
+z
+" clip-path="url(#p290921c083)" style="fill: #f0f5f9; stroke: #b8c9d7; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 321.48 276.12
+L 535.32 276.12
+Q 542.52 276.12 542.52 268.92
+L 542.52 170.28
+Q 542.52 163.08 535.32 163.08
+L 321.48 163.08
+Q 314.28 163.08 314.28 170.28
+L 314.28 268.92
+Q 314.28 276.12 321.48 276.12
+z
+" clip-path="url(#p290921c083)" style="fill: #f0f5f9; stroke: #b8c9d7; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 631.08 276.12
+L 873.72 276.12
+Q 880.92 276.12 880.92 268.92
+L 880.92 170.28
+Q 880.92 163.08 873.72 163.08
+L 631.08 163.08
+Q 623.88 163.08 623.88 170.28
+L 623.88 268.92
+Q 623.88 276.12 631.08 276.12
+z
+" clip-path="url(#p290921c083)" style="fill: #f0f5f9; stroke: #b8c9d7; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 246.797314 219.6
+Q 277.200116 219.6 305.814063 219.6
+" clip-path="url(#p290921c083)" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 301.014063 217.2
+L 305.814063 219.6
+L 301.014063 222
+z
+" clip-path="url(#p290921c083)" style="fill: #25658d; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 549.199512 219.6
+Q 583.197857 219.6 615.407347 219.6
+" clip-path="url(#p290921c083)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 610.607347 217.2
+L 615.407347 219.6
+L 610.607347 222
+z
+" clip-path="url(#p290921c083)" style="fill: #25658d; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 321.48 520.92
+L 407.88 520.92
+Q 415.08 520.92 415.08 513.72
+L 415.08 458.28
+Q 415.08 451.08 407.88 451.08
+L 321.48 451.08
+Q 314.28 451.08 314.28 458.28
+L 314.28 513.72
+Q 314.28 520.92 321.48 520.92
+z
+" clip-path="url(#p290921c083)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 433.08 520.92
+L 519.48 520.92
+Q 526.68 520.92 526.68 513.72
+L 526.68 458.28
+Q 526.68 451.08 519.48 451.08
+L 433.08 451.08
+Q 425.88 451.08 425.88 458.28
+L 425.88 513.72
+Q 425.88 520.92 433.08 520.92
+z
+" clip-path="url(#p290921c083)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 544.68 520.92
+L 631.08 520.92
+Q 638.28 520.92 638.28 513.72
+L 638.28 458.28
+Q 638.28 451.08 631.08 451.08
+L 544.68 451.08
+Q 537.48 451.08 537.48 458.28
+L 537.48 513.72
+Q 537.48 520.92 544.68 520.92
+z
+" clip-path="url(#p290921c083)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 656.28 520.92
+L 742.68 520.92
+Q 749.88 520.92 749.88 513.72
+L 749.88 458.28
+Q 749.88 451.08 742.68 451.08
+L 656.28 451.08
+Q 649.08 451.08 649.08 458.28
+L 649.08 513.72
+Q 649.08 520.92 656.28 520.92
+z
+" clip-path="url(#p290921c083)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 767.88 520.92
+L 854.28 520.92
+Q 861.48 520.92 861.48 513.72
+L 861.48 458.28
+Q 861.48 451.08 854.28 451.08
+L 767.88 451.08
+Q 760.68 451.08 760.68 458.28
+L 760.68 513.72
+Q 760.68 520.92 767.88 520.92
+z
+" clip-path="url(#p290921c083)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 321.48 434.52
+L 407.88 434.52
+Q 415.08 434.52 415.08 427.32
+L 415.08 371.88
+Q 415.08 364.68 407.88 364.68
+L 321.48 364.68
+Q 314.28 364.68 314.28 371.88
+L 314.28 427.32
+Q 314.28 434.52 321.48 434.52
+z
+" clip-path="url(#p290921c083)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 433.08 434.52
+L 519.48 434.52
+Q 526.68 434.52 526.68 427.32
+L 526.68 371.88
+Q 526.68 364.68 519.48 364.68
+L 433.08 364.68
+Q 425.88 364.68 425.88 371.88
+L 425.88 427.32
+Q 425.88 434.52 433.08 434.52
+z
+" clip-path="url(#p290921c083)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 544.68 434.52
+L 631.08 434.52
+Q 638.28 434.52 638.28 427.32
+L 638.28 371.88
+Q 638.28 364.68 631.08 364.68
+L 544.68 364.68
+Q 537.48 364.68 537.48 371.88
+L 537.48 427.32
+Q 537.48 434.52 544.68 434.52
+z
+" clip-path="url(#p290921c083)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 656.28 434.52
+L 742.68 434.52
+Q 749.88 434.52 749.88 427.32
+L 749.88 371.88
+Q 749.88 364.68 742.68 364.68
+L 656.28 364.68
+Q 649.08 364.68 649.08 371.88
+L 649.08 427.32
+Q 649.08 434.52 656.28 434.52
+z
+" clip-path="url(#p290921c083)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 767.88 434.52
+L 854.28 434.52
+Q 861.48 434.52 861.48 427.32
+L 861.48 371.88
+Q 861.48 364.68 854.28 364.68
+L 767.88 364.68
+Q 760.68 364.68 760.68 371.88
+L 760.68 427.32
+Q 760.68 434.52 767.88 434.52
+z
+" clip-path="url(#p290921c083)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 583.2 318.80127
+Q 583.2 338.401093 583.2 356.212062
+" clip-path="url(#p290921c083)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 585.6 351.412062
+L 583.2 356.212062
+L 580.8 351.412062
+z
+" clip-path="url(#p290921c083)" style="fill: #25658d; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 955.08 484.92
+L 1111.32 484.92
+Q 1118.52 484.92 1118.52 477.72
+L 1118.52 357.48
+Q 1118.52 350.28 1111.32 350.28
+L 955.08 350.28
+Q 947.88 350.28 947.88 357.48
+L 947.88 477.72
+Q 947.88 484.92 955.08 484.92
+z
+" clip-path="url(#p290921c083)" style="fill: #f0f5f9; stroke: #b8c9d7; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 873.199512 421.2
+Q 907.197857 421.2 939.407347 421.2
+" clip-path="url(#p290921c083)" style="fill: none; stroke: #257367; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 934.607347 418.8
+L 939.407347 421.2
+L 934.607347 423.6
+z
+" clip-path="url(#p290921c083)" style="fill: #257367; stroke: #257367; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 955.08 276.12
+L 1111.32 276.12
+Q 1118.52 276.12 1118.52 268.92
+L 1118.52 170.28
+Q 1118.52 163.08 1111.32 163.08
+L 955.08 163.08
+Q 947.88 163.08 947.88 170.28
+L 947.88 268.92
+Q 947.88 276.12 955.08 276.12
+z
+" clip-path="url(#p290921c083)" style="fill: #f0f5f9; stroke: #b8c9d7; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 1033.2 343.602686
+Q 1033.2 313.199884 1033.2 284.585937
+" clip-path="url(#p290921c083)" style="fill: none; stroke: #257367; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 1030.8 289.385937
+L 1033.2 284.585937
+L 1035.6 289.385937
+z
+" clip-path="url(#p290921c083)" style="fill: #257367; stroke: #257367; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 748.8 280.8
+L 748.8 316.8
+" clip-path="url(#p290921c083)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 748.8 316.8
+L 583.2 316.8
+" clip-path="url(#p290921c083)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 23px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #22374a" x="36" y="36" transform="rotate(-0 36 36)">Как проходит интернет-трафик</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #637586" x="36" y="66.24" transform="rotate(-0 36 66.24)">Функциональная схема. Программный доступ, маршрутизация и управление согласуются отдельно.</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #637586" x="36" y="626.4" transform="rotate(-0 36 626.4)">Прокси-ферма • технические материалы для сайта • 25.10.2026</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #637586" x="1116" y="626.4" transform="rotate(-0 1116 626.4)">Функциональная схема, без масштаба</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="136.8" y="211.467109" transform="rotate(-0 136.8 211.467109)">Приложение</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="136.8" y="238.765469" transform="rotate(-0 136.8 238.765469)">Клиент прокси</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="428.4" y="212.818906" transform="rotate(-0 428.4 212.818906)">Мини-ПК</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="428.4" y="238.831094" transform="rotate(-0 428.4 238.831094)">Управляющее / прокси-ПО</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="752.4" y="212.811797" transform="rotate(-0 752.4 212.811797)">2 × TL-SG108</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="752.4" y="238.919375" transform="rotate(-0 752.4 238.919375)">Коммутация Ethernet</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="752.4" y="132.205469" transform="rotate(-0 752.4 132.205469)">Проводная сеть внутри фермы</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="364.68" y="490.009844" transform="rotate(-0 364.68 490.009844)">LTE 1</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="476.28" y="490.082031" transform="rotate(-0 476.28 490.082031)">LTE 2</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="587.88" y="490.003828" transform="rotate(-0 587.88 490.003828)">LTE 3</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="699.48" y="490.009844" transform="rotate(-0 699.48 490.009844)">LTE 4</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="811.08" y="489.931641" transform="rotate(-0 811.08 489.931641)">LTE 5</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="364.68" y="403.598672" transform="rotate(-0 364.68 403.598672)">LTE 6</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="476.28" y="403.609844" transform="rotate(-0 476.28 403.609844)">LTE 7</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="587.88" y="403.603828" transform="rotate(-0 587.88 403.603828)">LTE 8</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="699.48" y="403.598672" transform="rotate(-0 699.48 403.598672)">LTE 9</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="811.08" y="403.603828" transform="rotate(-0 811.08 403.603828)">LTE 10</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="453.6" y="326.671094" transform="rotate(-0 453.6 326.671094)">10 роутеров • отдельные лотки</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="1033.2" y="409.552422" transform="rotate(-0 1033.2 409.552422)">Оператор</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="1033.2" y="437.973281" transform="rotate(-0 1033.2 437.973281)">Мобильная сеть</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="1033.2" y="222.987109" transform="rotate(-0 1033.2 222.987109)">Интернет</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #637586" transform="translate(36 347.828125)">Синие линии — Ethernet</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #637586" transform="translate(36 361.944531)">Зелёные — мобильный доступ</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #637586" transform="translate(36 376.858594)">Пунктир — программный доступ</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #637586" transform="translate(36 389.1)"/>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #637586" transform="translate(36 407.027344)">Два SIM-слота не означают</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #637586" transform="translate(36 420.860156)">два одновременных модема.</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #637586" x="36" y="586.044531" transform="rotate(-0 36 586.044531)">Ethernet роутеров: 10/100 Мбит/с. LTE 150/300 Мбит/с — теоретические возможности радиомодема, не скорость прокси.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p290921c083">
+   <rect x="0" y="0" width="1152" height="648"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Как поднять свой VPN: пошаговая инструкция для новичка — Frigate Proxy</title>
+    <meta name="description" content="Пошаговая инструкция: как поднять свой VPN через Cloudflare Tunnel за 30 минут. Все команды проверены на живом сервере, включая обход блокировок." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <link rel="stylesheet" href="/src/blog.css" />
+  </head>
+  <body class="ct ab bl bl-post">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="../" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="../#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="../proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="../farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="../faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="../blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="../about.html">О нас</a></li>
+            <li><a class="nav__link" href="../contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="../blog.html">Блог</a></li>
+                <li><a href="../about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="../"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="../" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="../#picker">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main ab-main" tabindex="-1">
+      <div class="bl-progress" aria-hidden="true"><i id="bl-bar"></i></div>
+      <div class="ct-in">
+        <nav class="bl-crumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span aria-hidden="true">›</span><a href="../blog.html">Блог</a><span aria-hidden="true">›</span><a href="../blog.html#VPN%20%D0%B8%20%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D1%8B">VPN и серверы</a></nav>
+        <h1>Как поднять свой VPN: пошаговая инструкция для новичка</h1>
+        <p class="bl-meta bl-meta--head"><time datetime="2026-08-01">1 августа 2026</time><span>18 мин чтения</span></p>
+        <div class="bl-layout">
+          <details class="bl-toc" id="bl-toc"><summary>Содержание</summary><ol><li><a href="#chto-ponadobitsya">Что понадобится</a></li><li><a href="#shag-1-pokupka-servera">Шаг 1. Покупка сервера</a></li><li><a href="#shag-2-domen-i-cloudflare">Шаг 2. Домен и Cloudflare</a></li><li><a href="#shag-3-podklyuchenie-k-serveru">Шаг 3. Подключение к серверу</a></li><li><a href="#shag-4-ustanovka-xray">Шаг 4. Установка Xray</a></li><li><a href="#shag-5-nastroyka-xray">Шаг 5. Настройка Xray</a></li><li><a href="#shag-6-cloudflare-tunnel">Шаг 6. Cloudflare Tunnel</a></li><li><a href="#shag-7-podklyuchenie-s-ustroystv">Шаг 7. Подключение с устройств</a></li><li><a href="#shag-8-proverka">Шаг 8. Проверка</a></li><li><a href="#ipv6-zachem-on-nuzhen-i-pochemu-v-konfige-dva-vyhoda">IPv6: зачем он нужен и почему в конфиге два выхода</a></li><li><a href="#esli-chto-to-ne-rabotaet">Если что-то не работает</a></li><li><a href="#reality-na-443-bystraya-alternativa-no-ne-dlya-vseh">REALITY на 443: быстрая альтернатива, но не для всех</a></li><li><a href="#obsluzhivanie">Обслуживание</a></li><li><a href="#kogda-svoy-vpn-ne-podhodit">Когда свой VPN не подходит</a></li></ol></details>
+          <article class="bl-art">
+            <div class="bl-cover bl-ban bl-ban--green" aria-hidden="true"><i data-icon="login"></i><b>Свой VPN</b></div>
+            <div class="bl-content" id="bl-content">
+<p>Поднять свой VPN — это не «для гиков». Весь процесс укладывается в полчаса и стоит примерно как чашка кофе в месяц. Взамен вы получаете канал, который принадлежит только вам: его не переполняют чужие пользователи, он не продаёт вашу историю посещений и его не отключат в один день вместе с очередным популярным сервисом.</p>
+<p>В этой инструкции — весь путь по шагам: как настроить VPN на сервере с нуля, от покупки VPS до рабочего подключения на телефоне и компьютере. Мы собрали схему <strong>VLESS + WebSocket через Cloudflare Tunnel</strong> — она сложнее в настройке, чем популярный вариант с REALITY, но у неё есть решающее преимущество: она работает там, где остальные способы отваливаются, включая мобильный интернет с блокировками. Ниже объясним, почему так, и покажем разницу на реальных замерах.</p>
+<p>Все команды в статье выполнены на живом сервере, а не переписаны из документации: ответы, ошибки и подводные камни — настоящие.</p>
+<h2 id="chto-ponadobitsya">Что понадобится</h2>
+<ul>
+<li><strong>Сервер (VPS) за пределами России</strong> — подойдёт самый дешёвый тариф, VPN почти не потребляет ресурсов.</li>
+<li><strong>Домен</strong> — любой, самый дешёвый. Нужен для туннеля Cloudflare.</li>
+<li><strong>Аккаунт Cloudflare</strong> — бесплатный, тарифа Free достаточно.</li>
+<li><strong>30 минут времени.</strong> Опыт администрирования не нужен: все команды даны готовыми, их достаточно скопировать.</li>
+</ul>
+<h3>Какой сервер выбрать</h3>
+<p>Требования минимальные — 1 ядро, 1-2 ГБ оперативной памяти, любой диск. Важнее другое:</p>
+<ul>
+<li><strong>Локация.</strong> Чем ближе к вам физически, тем ниже задержка. Для России оптимальны Нидерланды, Германия, Финляндия, Швеция — пинг обычно 40-60 мс. США или Сингапур дадут 150-250 мс, и это заметно.</li>
+<li><strong>Операционная система.</strong> Берите <strong>Ubuntu 24.04 LTS</strong> — все команды ниже написаны под неё. Debian 12 подойдёт точно так же, команды совпадают.</li>
+<li><strong>IPv6.</strong> Убедитесь, что провайдер выдаёт IPv6-адрес — почти все выдают бесплатно. Он пригодится, об этом отдельный раздел ниже.</li>
+</ul>
+<h2 id="shag-1-pokupka-servera">Шаг 1. Покупка сервера</h2>
+<p>Мы делали всё на <a href="https://aeza.ru/?ref=429978" target="_blank" rel="nofollow noopener">Aeza</a> — дальше все скриншоты оттуда. Подойдёт любой другой провайдер, порядок действий везде одинаковый.</p>
+<h3>Локация</h3>
+<p>Первым делом выбираем, где будет стоять сервер. В панели сразу показан ожидаемый пинг:</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-vpn-01-lokaciya.jpg" alt="Выбор локации сервера для своего VPN: список городов с пингом и ценой"></figure>
+<p>Москва и Петербург дают лучший пинг (40 и 54 мс), но для наших задач они не подходят — сервер должен стоять за пределами России. Оптимальный выбор по соотношению «скорость/цена» — <strong>Стокгольм или Хельсинки</strong>: 75 мс при той же цене. Франкфурт даст 85 мс, Амстердам 99 мс. Лондон обойдётся дороже остальных.</p>
+<h3>Тариф</h3>
+<p>Берём самый младший — для VPN его хватает с большим запасом:</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-vpn-02-tarif.jpg" alt="Выбор минимального тарифа VPS для VPN: 1 ядро, 2 ГБ, 30 ГБ NVMe"></figure>
+<p>Тариф SWEs-1: 1 ядро, 2 ГБ памяти, 30 ГБ NVMe, канал до 1 Гбит/с — <strong>593 ₽ в месяц</strong>. Оплата возможна почасовая, 1,40 ₽ в час: удобно, если хочется сначала попробовать и не платить сразу за месяц. При оплате за три месяца дают скидку.</p>
+<h3>Операционная система</h3>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-vpn-03-os-ubuntu.jpg" alt="Выбор операционной системы Ubuntu 24.04 при заказе сервера для VPN"></figure>
+<p>Выбираем <strong>Ubuntu 24.04</strong> — все команды в статье написаны под неё. Debian 12 из соседнего пункта тоже подойдёт, команды совпадают.</p>
+<h3>Данные для подключения</h3>
+<p>После оплаты сервер создаётся за пару минут, и в панели появляются доступы:</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-vpn-04-dostupy-ssh.jpg" alt="Данные для подключения к серверу по SSH: IP-адрес, логин root и пароль"></figure>
+<p>Нужны три вещи: <strong>IP-адрес</strong>, <strong>логин</strong> (обычно <code>root</code>) и <strong>пароль</strong>. Сохраните их — без них к серверу не подключиться.</p>
+<h3>IPv6 — не пропустите</h3>
+<p>На вкладке «IP-Адреса» видно, что вместе с сервером выдаётся ещё и IPv6-подсеть:</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-vpn-05-ipv6.jpg" alt="IPv6-адрес выдаётся вместе с сервером при покупке VPS"></figure>
+<p>Он достаётся бесплатно, и его стоит задействовать: ниже будет отдельный раздел о том, зачем именно IPv6 нужен и какие сервисы без него не работают.</p>
+<h2 id="shag-2-domen-i-cloudflare">Шаг 2. Домен и Cloudflare</h2>
+<p>Домен нужен только как «вывеска» для туннеля — сайт на нём поднимать не придётся. Подойдёт любая дешёвая зона, регистратор тоже любой: мы регистрировали у того же хостера, чтобы всё было в одной панели.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-vpn-06-registraciya-domena.jpg" alt="Регистрация домена для VPN через Cloudflare Tunnel"></figure>
+<h3>Добавляем домен в Cloudflare</h3>
+<p>Регистрируемся на <code>dash.cloudflare.com</code> и нажимаем <strong>Add a Site</strong>:</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-vpn-07-cloudflare-add-site.jpg" alt="Добавление домена в Cloudflare через кнопку Add a Site"></figure>
+<p>Вводим доменное имя, жмём Continue и выбираем тариф <strong>Free</strong> — его возможностей достаточно:</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-vpn-08-cloudflare-free.jpg" alt="Ввод домена и выбор бесплатного тарифа Free в Cloudflare"></figure>
+<p>Cloudflare просканирует существующие DNS-записи и покажет их списком.</p>
+<p><strong>Ничего добавлять здесь не нужно.</strong> Если домен новый и список пустой — так и должно быть, смело продолжайте. Если регистратор успел создать свои записи (например, A-запись на страницу-заглушку), для VPN они не нужны — их можно удалить или просто оставить, туннелю они не мешают.</p>
+<p>Отдельно проговорим момент, на котором новички спотыкаются: <strong>A-запись на IP вашего сервера создавать не надо</strong>. Это противоречит привычной логике «домен должен указывать на сервер», но при работе через туннель адрес сервера в DNS не публикуется вовсе — в этом и смысл. Нужную запись позже создаст сама команда <code>cloudflared tunnel route dns</code>, и в панели она появится с типом <strong>Tunnel</strong> и статусом Proxied. Так и должно быть, переключать её в «DNS only» нельзя — туннель перестанет работать.</p>
+<p>Режим «DNS only» (серое облако) понадобится только в одном случае: если помимо туннеля вы держите на этом же домене что-то, работающее напрямую по IP — обычный сайт, почту или второй VPN-профиль на 443. Тогда соответствующая A-запись должна быть именно серой, иначе Cloudflare начнёт её проксировать и прямые подключения сломаются.</p>
+<p>В конце система выдаст <strong>два адреса своих NS-серверов</strong>, вроде <code>eloise.ns.cloudflare.com</code> и <code>jimmy.ns.cloudflare.com</code>. Выпишите оба.</p>
+<h3>Меняем NS у регистратора</h3>
+<p>Заходим в панель, где куплен домен, находим настройки DNS-серверов и заменяем текущие значения на два адреса от Cloudflare:</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-vpn-09-ns-servery.jpg" alt="Замена NS-серверов домена на серверы Cloudflare в панели регистратора"></figure>
+<p>Две подсказки, которые сэкономят вам часы ожидания:</p>
+<ul>
+<li><strong>Адреса должны отличаться.</strong> Если случайно вписать один и тот же дважды, реестр домена молча не примет изменение, и вы будете смотреть на неизменившиеся записи, не понимая, почему ничего не происходит. Проверьте глазами, что первый и второй адрес разные.</li>
+<li><strong>Смена занимает от 15 минут до нескольких часов.</strong> Панель регистратора может показывать новые значения раньше, чем обновится фактическое делегирование.</li>
+</ul>
+<p>Проверить реальное состояние для доменов в зоне <code>.ru</code> можно так:</p>
+<pre><code>dig NS ваш-домен.ru @a.dns.ripn.net +norecurse</code></pre>
+<p>Когда в ответе появятся адреса Cloudflare — готово. Дополнительно Cloudflare пришлёт письмо об активации.</p>
+<h2 id="shag-3-podklyuchenie-k-serveru">Шаг 3. Подключение к серверу</h2>
+<p>Управление сервером идёт через SSH — защищённое подключение к командной строке.</p>
+<p><strong>Windows:</strong> откройте PowerShell (правой кнопкой по «Пуск» → Терминал) и введите, подставив свой адрес:</p>
+<pre><code>ssh root@203.0.113.10</code></pre>
+<p><strong>macOS и Linux:</strong> та же команда в «Терминале».</p>
+<p><strong>Android и iOS:</strong> установите бесплатное приложение Termius, добавьте новый хост, укажите IP, логин и пароль.</p>
+<p>При первом подключении система спросит подтверждение подлинности сервера — введите <code>yes</code>. Затем введите пароль. Учтите: <strong>при вводе пароля на экране ничего не отображается</strong>, даже звёздочки — это нормально. Приглашение вида <code>root@server:~#</code> означает, что вы внутри.</p>
+<h2 id="shag-4-ustanovka-xray">Шаг 4. Установка Xray</h2>
+<p>Xray — программа, которая будет обслуживать ваши подключения. Сначала обновляем список пакетов и ставим то, что нужно установщику:</p>
+<pre><code>apt update &amp;&amp; apt install -y curl unzip</code></pre>
+<p><strong>Не пропускайте эту команду.</strong> На свежем сервере список пакетов пуст, и установщик Xray падает с сообщением <code>error: Installation of unzip failed, please check your network</code> — при том что с сетью всё в порядке. Мы наступили на это при проверке инструкции.</p>
+<p>Теперь сама установка:</p>
+<pre><code>bash -c "$(curl -L https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install</code></pre>
+<p>Проверяем:</p>
+<pre><code>xray version</code></pre>
+<p>Должна появиться строка вида <code>Xray 26.3.27 ... A unified platform for anti-censorship</code>.</p>
+<h2 id="shag-5-nastroyka-xray">Шаг 5. Настройка Xray</h2>
+<p>Нам понадобится всего одно значение — идентификатор пользователя. Он же ваш пароль от VPN:</p>
+<pre><code>xray uuid</code></pre>
+<p>Получится строка вида <code>06a8ca77-f130-44f4-9773-29b88e79e893</code>. Скопируйте её в блокнот.</p>
+<p>Открываем конфигурацию:</p>
+<pre><code>nano /usr/local/etc/xray/config.json</code></pre>
+<p>Удаляем всё содержимое (зажать <kbd>Ctrl</kbd>+<kbd>K</kbd>, пока файл не опустеет) и вставляем, подставив свой UUID:</p>
+<pre><code>{
+  "log": { "loglevel": "warning" },
+  "inbounds": [
+    {
+      "listen": "127.0.0.1",
+      "port": 10000,
+      "protocol": "vless",
+      "settings": {
+        "clients": [ { "id": "ВАШ_UUID", "email": "main" } ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "ws",
+        "wsSettings": { "path": "/ws-7f3a91" }
+      },
+      "sniffing": { "enabled": true, "destOverride": ["http", "tls"] }
+    }
+  ],
+  "outbounds": [
+    { "tag": "v4", "protocol": "freedom", "settings": { "domainStrategy": "UseIPv4v6" } },
+    { "tag": "v6", "protocol": "freedom", "settings": { "domainStrategy": "UseIPv6v4" } }
+  ],
+  "routing": {
+    "rules": [
+      {
+        "type": "field",
+        "domain": ["domain:claude.ai", "domain:claude.com", "domain:anthropic.com"],
+        "outboundTag": "v6"
+      }
+    ]
+  }
+}</code></pre>
+<p>Сохраняем: <kbd>Ctrl</kbd>+<kbd>O</kbd>, Enter, <kbd>Ctrl</kbd>+<kbd>X</kbd>.</p>
+<p>Обратите внимание на три детали. Слушаем только <code>127.0.0.1</code> — наружу этот порт открывать не нужно, соединение придёт изнутри через туннель. Путь <code>/ws-7f3a91</code> замените на свой произвольный, чем менее очевидный, тем лучше. Про блок с двумя выходами и правилом маршрутизации — отдельный раздел ниже, пока просто оставьте как есть.</p>
+<p>Проверяем и запускаем:</p>
+<pre><code>xray -test -config /usr/local/etc/xray/config.json
+systemctl restart xray
+systemctl status xray</code></pre>
+<p><strong>Важно: именно <code>restart</code>, а не <code>enable --now</code>.</strong> Установщик уже запустил Xray со своим пустым конфигом, поэтому команда запуска ничего не сделает — сервис покажет <code>active (running)</code>, но ваш конфиг не применится, и VPN не заработает. Это самая коварная ошибка в такой настройке: внешне всё хорошо, а порт не слушается. Проверить можно так:</p>
+<pre><code>ss -ltnp | grep 10000</code></pre>
+<p>Если строка есть — конфиг применился.</p>
+<h2 id="shag-6-cloudflare-tunnel">Шаг 6. Cloudflare Tunnel</h2>
+<p>Теперь связываем сервер с сетью Cloudflare. Сервер сам установит исходящее соединение — открывать входящие порты не нужно, и реальный IP сервера нигде не публикуется.</p>
+<h3>Установка</h3>
+<pre><code>curl -sL -o /tmp/cf.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+dpkg -i /tmp/cf.deb
+cloudflared --version</code></pre>
+<h3>Авторизация</h3>
+<pre><code>cloudflared tunnel login</code></pre>
+<p>Команда выведет ссылку. Откройте её в браузере, где вы вошли в Cloudflare, и подтвердите доступ для своего домена. Сертификат сам загрузится на сервер — никаких API-ключей создавать не нужно.</p>
+<p><strong>Нажимайте подтверждение сразу.</strong> Если потянуть несколько минут, сессия протухает, и загрузка падает с ошибкой <code>Failed to fetch resource</code> при полностью исправной сети. Лечится повторным запуском команды и быстрым кликом.</p>
+<h3>Создание туннеля</h3>
+<pre><code>cloudflared tunnel create my-vpn</code></pre>
+<p>В ответе будет идентификатор — длинная строка вида <code>202d14e6-f484-4c06-bcc0-63e96faad983</code>. Создаём конфигурацию:</p>
+<pre><code>nano /root/.cloudflared/config.yml</code></pre>
+<p>Вставляем, подставив свой идентификатор, поддомен и путь:</p>
+<pre><code>tunnel: ВАШ_ИДЕНТИФИКАТОР
+credentials-file: /root/.cloudflared/ВАШ_ИДЕНТИФИКАТОР.json
+ingress:
+  - hostname: vpn.ваш-домен.ru
+    service: http://127.0.0.1:10000
+  - service: http_status:404</code></pre>
+<p>Последняя строка обязательна: всё, кроме указанного поддомена, будет получать обычную 404.</p>
+<h3>Привязка поддомена и запуск</h3>
+<p>DNS-запись создаётся автоматически, в панель Cloudflare заходить не нужно:</p>
+<pre><code>cloudflared tunnel route dns my-vpn vpn.ваш-домен.ru
+cloudflared service install
+systemctl enable --now cloudflared
+systemctl status cloudflared</code></pre>
+<p>Проверяем журнал:</p>
+<pre><code>journalctl -u cloudflared -n 20 --no-pager</code></pre>
+<p>Должны появиться строки <code>Registered tunnel connection</code> — обычно четыре, по числу соединений с ближайшими узлами Cloudflare. В них же виден город: <code>location=fra19</code> означает Франкфурт.</p>
+<h3>Как это выглядит в панели Cloudflare</h3>
+<p>Зайдите в раздел DNS своего домена — там должна появиться ровно одна запись, созданная автоматически:</p>
+<div class="bl-table" tabindex="0"><table>
+<tbody><tr><th>Имя</th><th>Тип</th><th>Содержимое</th><th>Статус</th></tr>
+<tr><td><code>vpn.ваш-домен.ru</code></td><td>Tunnel</td><td>имя вашего туннеля</td><td>Proxied</td></tr>
+</tbody></table></div>
+<p>Если запись на месте и туннель показывает <code>active</code> — серверная часть готова полностью. Никаких других записей для работы VPN не требуется.</p>
+<h2 id="shag-7-podklyuchenie-s-ustroystv">Шаг 7. Подключение с устройств</h2>
+<p>Собираем ссылку по шаблону, подставив свой UUID, поддомен и путь:</p>
+<pre><code>vless://ВАШ_UUID@vpn.ваш-домен.ru:443?encryption=none&amp;security=tls&amp;sni=vpn.ваш-домен.ru&amp;fp=safari&amp;alpn=http%2F1.1&amp;type=ws&amp;host=vpn.ваш-домен.ru&amp;path=%2Fws-7f3a91#Мой-VPN</code></pre>
+<p>Что здесь важно:</p>
+<div class="bl-table" tabindex="0"><table>
+<tbody><tr><th>Параметр</th><th>Значение</th></tr>
+<tr><td><code>sni</code> и <code>host</code></td><td>ваш поддомен, оба одинаковые</td></tr>
+<tr><td><code>path</code></td><td>путь из конфига, косая черта записывается как <code>%2F</code></td></tr>
+<tr><td><code>alpn=http/1.1</code></td><td>обязателен, иначе клиент попробует HTTP/2 и WebSocket не поднимется</td></tr>
+<tr><td><code>flow</code></td><td>отсутствует — с WebSocket он не используется</td></tr>
+</tbody></table></div>
+<h3>Android</h3>
+<p>Нужен v2rayNG. В Google Play его может не оказаться, поэтому надёжнее скачать APK со <a href="https://github.com/2dust/v2rayNG/releases/tag/2.3.1" target="_blank" rel="nofollow noopener">страницы релизов проекта на GitHub</a>. Файлов там много — выбирайте <strong><code>arm64-v8a</code></strong>, он подходит практически всем современным телефонам:</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-vpn-10-skachivanie-v2rayng.jpg" alt="Скачивание APK v2rayNG версии arm64-v8a со страницы релизов на GitHub"></figure>
+<p>После установки скопируйте свою ссылку, нажмите «+» в правом верхнем углу и выберите <strong>«Импорт из буфера обмена»</strong>:</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-vpn-11-import-profilya.jpg" alt="Импорт профиля VPN из буфера обмена в приложении v2rayNG на Android"></figure>
+<p>Профиль появится в списке — выберите его и нажмите круглую кнопку внизу справа. Внизу экрана появится строка вида «Успешно: соединение заняло 108 мс» с указанием страны сервера.</p>
+<p><strong>iPhone и iPad:</strong> Streisand, V2Box или Shadowrocket — импорт из буфера обмена аналогичный.</p>
+<p><strong>Windows:</strong> v2rayN со страницы релизов проекта на GitHub, импорт по <kbd>Ctrl</kbd>+<kbd>V</kbd>, затем в трее выбрать режим «Глобальный».</p>
+<p><strong>macOS:</strong> V2Box из App Store или Hiddify.</p>
+<h2 id="shag-8-proverka">Шаг 8. Проверка</h2>
+<p>Подключитесь и наберите в поиске «мой ip» — Яндекс сразу покажет оба ваших адреса:</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-vpn-12-proverka-ip.jpg" alt="Проверка IP-адреса после подключения к своему VPN: IPv4 и IPv6 сервера"></figure>
+<p>Должны отображаться адреса вашего сервера, а не домашние. Подойдёт и любой другой сервис — <code>ifconfig.co</code>, <code>2ip.ru</code>.</p>
+<p>Обязательно проверьте оба типа сети: сначала по Wi-Fi, затем через мобильный интернет. Именно на мобильном обычно и вылезают проблемы, если они есть.</p>
+<h2 id="ipv6-zachem-on-nuzhen-i-pochemu-v-konfige-dva-vyhoda">IPv6: зачем он нужен и почему в конфиге два выхода</h2>
+<p>Вернёмся к блоку <code>outbounds</code> с тегами <code>v4</code> и <code>v6</code>. Это не украшение — он решает вполне конкретную проблему.</p>
+<p>Дело в том, что часть сервисов относится к дата-центровым IPv4-адресам с подозрением. Показательный пример — приложение Claude на Android: через обычный IPv4 сервера оно не открывается вовсе, хотя тот же сайт в браузере работает нормально. Причина в том, что Cloudflare выдаёт таким адресам JS-челлендж («Just a moment...»), браузер его молча решает, а нативное приложение — нет и упирается в ошибку.</p>
+<p>А вот на IPv6-адрес того же сервера челленджа нет. Поэтому в конфиге сделано так: весь трафик идёт по IPv4, а домены Claude — по IPv6. Проверить можно прямо через туннель:</p>
+<pre><code>curl --socks5-hostname 127.0.0.1:ПОРТ https://claude.ai/cdn-cgi/trace</code></pre>
+<p>В ответе должен быть IPv6-адрес сервера, тогда как обычные сайты будут видеть IPv4.</p>
+<h3>Как добавить свои домены в IPv6-правило</h3>
+<p>Список доменов, идущих через IPv6, вы задаёте сами. Открываем конфиг:</p>
+<pre><code>nano /usr/local/etc/xray/config.json</code></pre>
+<p>Находим блок <code>routing</code> и дописываем нужные домены в массив <code>domain</code> через запятую:</p>
+<pre><code>"routing": {
+  "rules": [
+    {
+      "type": "field",
+      "domain": [
+        "domain:claude.ai",
+        "domain:claude.com",
+        "domain:anthropic.com",
+        "domain:example.com",
+        "domain:another-service.net"
+      ],
+      "outboundTag": "v6"
+    }
+  ]
+}</code></pre>
+<p>Обратите внимание на запятые: они ставятся между строками, но <strong>не после последней</strong> — это самая частая ошибка при правке, из-за неё конфиг перестаёт читаться.</p>
+<p>Префикс перед доменом определяет, как именно он сопоставляется:</p>
+<div class="bl-table" tabindex="0"><table>
+<tbody><tr><th>Запись</th><th>Что попадает под правило</th></tr>
+<tr><td><code>domain:example.com</code></td><td>сам домен и все поддомены: <code>example.com</code>, <code>api.example.com</code>, <code>cdn.example.com</code></td></tr>
+<tr><td><code>full:example.com</code></td><td>только точное совпадение, поддомены не затрагиваются</td></tr>
+<tr><td><code>keyword:example</code></td><td>любой домен, содержащий это слово</td></tr>
+</tbody></table></div>
+<p>В большинстве случаев нужен именно <code>domain:</code> — сервисы почти всегда используют несколько поддоменов для API, картинок и авторизации, и все они должны идти одним маршрутом. Если отправить через IPv6 только основной домен, а API останется на IPv4, приложение может вести себя странно: часть запросов проходит, часть нет.</p>
+<p>После правки обязательно проверяем синтаксис и перезапускаем:</p>
+<pre><code>xray -test -config /usr/local/etc/xray/config.json
+systemctl restart xray</code></pre>
+<p>Если вместо <code>Configuration OK</code> появилась ошибка — почти наверняка дело в лишней или пропущенной запятой. Xray в таком случае продолжит работать со старым конфигом до перезапуска, так что связь вы не потеряете.</p>
+<h3>Как проверить, что домен пошёл через IPv6</h3>
+<p>Для сайтов за Cloudflare есть удобная служебная страница — подключитесь через VPN и откройте в браузере:</p>
+<pre><code>https://ваш-домен-для-проверки/cdn-cgi/trace</code></pre>
+<p>В строке <code>ip=</code> будет адрес, которым вас видит сайт. Если там IPv6-адрес вашего сервера — правило сработало. Для сайтов без Cloudflare подойдёт любой сервис проверки IP, открытый в браузере: сравните, что он показывает при обычном сёрфинге и при заходе на нужный сервис.</p>
+<p>Ещё один способ — посмотреть на самом сервере, каким протоколом ушло соединение:</p>
+<pre><code>tail -f /var/log/xray/access.log</code></pre>
+<p>В строках соединений будет пометка <code>[v4]</code> или <code>[v6]</code> — сразу видно, какой маршрут выбран для каждого запроса. Для этого нужен включённый лог доступа, как описано в разделе про диагностику.</p>
+<h3>Пустить весь трафик через IPv6</h3>
+<p>Если хотите пустить <strong>весь</strong> трафик через IPv6, замените блок <code>outbounds</code> на одну строку и удалите блок <code>routing</code>:</p>
+<pre><code>"outbounds": [
+  { "protocol": "freedom", "settings": { "domainStrategy": "UseIPv6v4" } }
+]</code></pre>
+<p>Учтите побочный эффект: сайты проверки будут показывать IPv6 вместо купленного адреса, а геолокация IPv6-подсетей у провайдеров часто отличается от IPv4 — можно оказаться «в другой стране».</p>
+<h2 id="esli-chto-to-ne-rabotaet">Если что-то не работает</h2>
+<p>Включаем подробный лог: в конфиге меняем блок <code>log</code> на такой, перезапускаем Xray и пробуем подключиться.</p>
+<pre><code>"log": {
+  "loglevel": "info",
+  "access": "/var/log/xray/access.log",
+  "error": "/var/log/xray/error.log"
+}</code></pre>
+<p>Смотрим, что происходит:</p>
+<pre><code>tail -f /var/log/xray/error.log</code></pre>
+<p>Основные сценарии:</p>
+<div class="bl-table" tabindex="0"><table>
+<tbody><tr><th>Что видим</th><th>Причина</th><th>Решение</th></tr>
+<tr><td>в логе пусто, туннель не поднялся</td><td>проблема с cloudflared</td><td><code>systemctl status cloudflared</code>, смотреть <code>journalctl</code></td></tr>
+<tr><td>подключение есть, сайты не грузятся</td><td>настройки приложения</td><td>см. ниже</td></tr>
+<tr><td>работает и отваливается</td><td>энергосбережение Android</td><td>см. ниже</td></tr>
+</tbody></table></div>
+<p>Проверить, что туннель жив, можно и снаружи — откройте в браузере <code>https://vpn.ваш-домен.ru</code>. Должна открыться страница с ошибкой 404 от Cloudflare: это значит, что домен работает, туннель поднят, а путь просто не тот — так и должно быть.</p>
+<h3>Подключается, но сайты не открываются</h3>
+<p>Почти всегда причина в приложении. Проверьте три настройки:</p>
+<ul>
+<li><strong>Проксирование по приложениям.</strong> Если включён режим «только выбранные приложения», а браузер в список не попал, через туннель пойдут лишь служебные запросы. Выглядит как полностью нерабочий VPN. Отключите.</li>
+<li><strong>Режим маршрутизации</strong> — поставьте глобальный.</li>
+<li><strong>Фрагментация (Fragment)</strong> — выключите. Её советуют как средство от блокировок, но здесь она только мешает.</li>
+</ul>
+<h3>Соединение отваливается само по себе</h3>
+<p>Если VPN работает, а потом без причины перестаёт — виновата система энергосбережения. Особенно этим грешат Xiaomi, Honor, Huawei, OPPO и Samsung: они выгружают фоновый VPN-сервис ради экономии батареи.</p>
+<p>Разрешите приложению автозапуск и работу в фоне, снимите ограничения батареи (поставьте «Без ограничений»), а карточку приложения закрепите в списке недавних.</p>
+<h2 id="reality-na-443-bystraya-alternativa-no-ne-dlya-vseh">REALITY на 443: быстрая альтернатива, но не для всех</h2>
+<p>Если поискать инструкции по своему VPN, почти везде предлагают другую схему — <strong>VLESS + REALITY</strong> напрямую на порт 443, без домена и без Cloudflare. Она проще в настройке и быстрее в работе, потому что трафик идёт кратчайшим путём, без крюка через CDN.</p>
+<p>Мы настроили и её на том же сервере, и вот честный результат: <strong>она заработала не на всех каналах</strong>. С одного домашнего подключения REALITY не поднялся вообще, тогда как туннель Cloudflare с того же устройства заработал сразу.</p>
+<p>Причина — в размере первого пакета. Клиент отправляет TLS-приветствие, и его размер зависит от того, какой браузер он эмулирует. Мы замерили на живом сервере:</p>
+<div class="bl-table" tabindex="0"><table>
+<tbody><tr><th>Эмулируемый браузер</th><th>Размер приветствия</th></tr>
+<tr><td><code>fp=firefox</code></td><td>1893 байта</td></tr>
+<tr><td><code>fp=chrome</code></td><td>1824 байта</td></tr>
+<tr><td><code>fp=randomized</code></td><td>517 байт</td></tr>
+</tbody></table></div>
+<p>Дело в том, что современные Chrome и Firefox добавляют в приветствие постквантовый ключ, и оно раздувается почти до двух килобайт. В обычной сети это неважно. Но на каналах с уменьшенным размером сегмента — мобильный интернет, домашние подключения через туннель провайдера, корпоративные сети — такое приветствие не помещается в один пакет и разрезается на два. И вот тут начинается самое интересное: <strong>второй кусок нередко просто не доходит</strong>. Соединение зависает, а в логе сервера появляется <code>failed to read client hello</code>.</p>
+<p>Помогает параметр <code>fp=randomized</code>: приветствие уменьшается втрое и укладывается в один пакет. Но и это не панацея — на нашем тесте после этого соединение упёрлось уже в проверку подлинности.</p>
+<p>Схема с Cloudflare от этой проблемы избавлена в принципе: телефон устанавливает обычное TLS-соединение с ближайшим узлом CDN, никакой особой начинки в приветствии нет, и цепляться фильтрам не за что. Поэтому в этой инструкции основным вариантом выбран именно туннель, хотя он и сложнее.</p>
+<h2 id="obsluzhivanie">Обслуживание</h2>
+<h3>Добавить пользователя</h3>
+<p>Чтобы раздать доступ близким, не отдавайте свою ссылку — сделайте отдельный профиль. Генерируем новый UUID командой <code>xray uuid</code> и добавляем в массив <code>clients</code>:</p>
+<pre><code>"clients": [
+  { "id": "ПЕРВЫЙ_UUID", "email": "main" },
+  { "id": "ВТОРОЙ_UUID", "email": "mama" }
+]</code></pre>
+<p>После <code>systemctl restart xray</code> профиль заработает. Ссылка собирается по тому же шаблону, меняется только UUID.</p>
+<h3>Добавить второй сервер на тот же домен</h3>
+<p>Один домен обслуживает сколько угодно серверов — каждому свой поддомен (<code>vpn2</code>, <code>vpn3</code> и так далее). На новом сервере повторяются шаги 4-6, а туннель создаётся с другим именем и другим поддоменом.</p>
+<h3>Полезные команды</h3>
+<pre><code>systemctl status xray          # состояние Xray
+systemctl status cloudflared   # состояние туннеля
+systemctl restart xray         # перезапуск после правки конфига
+journalctl -u cloudflared -n 50 --no-pager</code></pre>
+<p>И правило, которое сэкономит часы: <strong>после каждого перезапуска сервера переподключайтесь в приложении вручную</strong>. Старые соединения обрываются, а клиент не всегда понимает это сам — со стороны выглядит как «внезапно перестало работать».</p>
+<h2 id="kogda-svoy-vpn-ne-podhodit">Когда свой VPN не подходит</h2>
+<p>Личный VPN отлично решает свою задачу — доступ к сайтам с вашего собственного канала. Но у него есть граница применимости.</p>
+<p>Для любого сайта ваш трафик выглядит как трафик из дата-центра: IP принадлежит хостинг-провайдеру, и это видно по открытым базам. Обычному сёрфингу это не мешает, но там, где сайт оценивает, похож ли посетитель на обычного человека — регистрации, маркетплейсы, соцсети, реклама, — серверный адрес сразу выделяется. Дополнительно выдаёт <a href="../tcp-fingerprint-mobilnye-proksi.html">TCP-отпечаток</a>: по параметрам соединения пассивные детекторы отличают Linux-сервер от телефона, даже не заглядывая внутрь трафика.</p>
+<p>Если задача именно в этом — выглядеть обычным пользователем мобильной сети, — нужен другой инструмент. <a href="https://frigate-proxy.ru/ru/type/mobile">Мобильные прокси</a> работают через настоящие SIM-карты в сетях операторов: для удалённой стороны такой трафик и есть трафик мобильного абонента, потому что физически им и является. Как устроена такая инфраструктура изнутри, мы разбирали в материале про <a href="https://frigate-proxy.ru/ru/proxy-farm">прокси-ферму</a>.</p>
+<p>Оба подхода прекрасно уживаются: свой VPN — для личного доступа к сайтам и защиты в публичных сетях, мобильные прокси — для задач, где важно, как вас видит удалённая сторона.</p>
+            </div>
+            <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
+          </article>
+        </div>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../codex-na-servere-chatgpt-windows-ssh-proksi-linux.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261130-cover.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-30">30 ноября 2026</time><span>26 мин чтения</span></span><h3>Codex на сервере: ChatGPT на Windows, SSH и настройка прокси на Linux</h3><span class="bl-text">Как подключить Codex на Linux-сервере к ChatGPT на Windows по SSH. Настройка одного прокси, VPN и двух независимых защит от прямого сетевого выхода.</span></span></a></li><li><a class="bl-card" href="../vpn-dlya-chatgpt-i-codex-na-windows-v2rayn-appguard.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/appguard-vpn-chatgpt-codex-windows-20261126.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-27">27 ноября 2026</time><span>21 мин чтения</span></span><h3>Как защитить ChatGPT и Codex от утечки IP при отключении VPN на Windows</h3><span class="bl-text">Как заблокировать прямой выход ChatGPT и Codex при отключении VPN на Windows: маршруты v2rayN, защита Frigate AppGuard, отдельная настройка DNS и проверка.</span></span></a></li><li><a class="bl-card" href="../kak-nastroit-amneziawg-na-svoem-servere.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/amneziawg-vps-guide-20261116.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-16">16 ноября 2026</time><span>11 мин чтения</span></span><h3>Как настроить AmneziaWG на своём сервере: пошаговое руководство</h3><span class="bl-text">Пошаговая настройка AmneziaWG на VPS через сервис Proksik: требования к серверу, UDP-порт, профили .conf, подключение телефона и проверка VPN.</span></span></a></li></ul></section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="../mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="../mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="../server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="../#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="../available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="../blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="../updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="../contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="../" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="../#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/blog.js"></script>
+  </body>
+</html>

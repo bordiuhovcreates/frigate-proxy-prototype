@@ -1,0 +1,53 @@
+/* Страница «Мобильные прокси». Шапка и ширина — contacts.css, блоки — about.css */
+.mp-stock { margin-top: 48px; text-align: center; }
+.mp-total { margin: 0 0 64px; font-size: 24px; line-height: 1.2; }
+.mp-total b { color: var(--c-primary-ink); font-weight: 600; }
+.mp-stock h2 { margin: 0; }
+.mp-geo { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 48px 0 0; padding: 0; list-style: none; }
+.mp-geo li { flex: 0 0 calc((100% - 48px) / 5); }
+.mp-geo a { display: grid; grid-template-columns: 33px auto; justify-content: center; align-items: center; gap: 8px 12px; padding: 20px; border-radius: 10px; background: var(--c-bg-soft); color: var(--c-text); text-decoration: none; transition: background-color 0.2s, color 0.2s; }
+.mp-geo i { width: 33px; height: 24px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgb(14 23 38 / 0.15); }
+.mp-geo b { font-size: 18px; font-weight: 600; line-height: 1.2; text-align: left; }
+.mp-geo span { grid-column: 1 / -1; font-size: 16px; line-height: 1.2; }
+@media (hover: hover) {
+  .mp-geo a:hover { background: var(--c-primary); color: #fff; }
+}
+.mp-text { max-width: 960px; margin: 32px auto 0; font-size: 20px; line-height: 1.6; text-wrap: pretty; }
+.ab-adv.mp-five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mp-five b { display: block; font-weight: 600; }
+.mp-five b + span { margin-top: -8px; color: var(--c-muted); font-size: 16px; }
+.mp-faq { display: grid; gap: 12px; max-width: 960px; margin: 48px auto 0; text-align: left; }
+.mp-faq details { border-radius: 10px; background: var(--c-bg-soft); }
+.mp-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px 40px; border-radius: 10px; font-size: 18px; font-weight: 600; line-height: 1.35; list-style: none; cursor: pointer; text-wrap: balance; }
+.mp-faq summary::-webkit-details-marker { display: none; }
+.mp-faq summary::after { content: '+'; flex: none; font-size: 24px; font-weight: 400; line-height: 1; }
+.mp-faq details[open] summary::after { content: '−'; }
+.mp-faq details > div { padding: 0 40px 32px; font-size: 16px; line-height: 1.6; }
+.mp-faq details p, .mp-faq details ul { margin: 0 0 12px; }
+.mp-faq details > div > :last-child { margin-bottom: 0; }
+.mp-faq ul { padding-left: 20px; }
+@media (min-width: 768px) and (max-width: 1100px) {
+  .ab-adv.mp-five { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .mp-stock { margin-top: 24px; }
+  .mp-total { margin-bottom: 32px; font-size: 18px; }
+  .mp-geo { gap: 8px; margin-top: 24px; }
+  .mp-geo li { flex: 1 0 calc(50% - 4px); }
+  .mp-geo a { grid-template-columns: 22px auto; gap: 6px 10px; padding: 14px 10px; }
+  .mp-geo i { width: 22px; height: 16px; border-radius: 3px; }
+  .mp-geo b { font-size: 15px; }
+  .mp-geo span { font-size: 14px; }
+  .mp-text { margin-top: 20px; font-size: 16px; text-wrap: balance; }
+  .ab-adv.mp-five { grid-template-columns: minmax(0, 1fr); }
+  .mp-five b + span { margin-top: -6px; font-size: 14px; }
+  .mp-faq { gap: 8px; margin-top: 24px; }
+  .mp-faq summary { padding: 16px 20px; font-size: 15px; }
+  .mp-faq details > div { padding: 0 20px 20px; font-size: 14px; }
+}
+@media (min-width: 768px) {
+  .ab-adv.mp-n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* пять преимуществ: все подписи в две строки */
+@media (min-width: 768px) { .ab-adv.mp-five li { padding-inline: 16px; } }

@@ -1,0 +1,53 @@
+/* Страница «Доступные прокси». Фильтры — updates.css, тексты — mobile-proxy.css */
+.av-more { margin-top: 16px; }
+.av-label { margin: 32px 0 0; font-size: 16px; font-weight: 600; }
+.av-filter.up-filter { margin-top: 12px; }
+.av-count { margin: 32px 0 0; color: var(--c-muted); font-size: 18px; }
+.av-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin: 24px 0 0; padding: 0; list-style: none; }
+.av-list li { display: flex; flex-direction: column; flex: 0 1 490px; min-width: 0; padding: 40px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); text-align: left; }
+.av-head { display: flex; align-items: center; gap: 12px; }
+.av-head i { flex: none; width: 32px; height: 22px; border-radius: 4px; box-shadow: 0 0 0 1px var(--c-border); }
+.av-head h3 { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.2; }
+.av-head span { margin-left: auto; padding: 6px 14px; border-radius: 999px; background: var(--c-primary-soft); color: var(--c-primary-ink); font-size: 14px; white-space: nowrap; }
+.av-list dl { display: grid; margin: 20px 0 24px; }
+.av-list dl div { padding: 12px 0; border-top: 1px solid var(--c-border); }
+.av-list dt { font-size: 17px; font-weight: 600; }
+.av-list dd { margin: 4px 0 0; color: var(--c-muted); font-size: 15px; line-height: 1.4; text-wrap: pretty; }
+.av-list .btn { margin-top: auto; }
+.av-why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 48px 0 0; padding: 0; list-style: none; }
+.av-why li { display: flex; flex-direction: column; align-items: center; padding: 40px; border-radius: 10px; background: var(--c-bg-soft); }
+.av-why h3 { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.av-why p { margin: 12px 0 24px; color: var(--c-muted); font-size: 18px; line-height: 1.5; text-wrap: balance; }
+.av-why .btn { margin-top: auto; padding-inline: 32px; background: var(--c-primary-soft); }
+@media (hover: hover) {
+  .av-why .btn:hover { background: var(--c-primary); }
+}
+@media (max-width: 767px) {
+  .av-more { margin-top: 12px; }
+  .av-label { margin-top: 24px; font-size: 14px; }
+  .av-filter.up-filter { gap: 8px; margin-top: 8px; }
+  .av-filter.up-filter button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .av-count { margin-top: 20px; font-size: 15px; }
+  .av-list { gap: 8px; margin-top: 12px; }
+  .av-list li { flex-basis: 100%; padding: 20px; }
+  .av-head h3 { font-size: 18px; }
+  .av-list dl { margin: 16px 0; }
+  .av-why { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 24px; }
+  .av-why li { padding: 20px; }
+  .av-why h3 { font-size: 18px; }
+  .av-why p { margin: 8px 0 16px; font-size: 15px; }
+  .av-why .btn { width: 100%; min-height: 48px; }
+}
+
+/* ПК: страна — строка во всю ширину (без «мозаики» 3 + 2): страна и наличие | операторы колонками | «Купить» */
+@media (min-width: 768px) {
+  .av-list { display: grid; gap: 12px; max-width: 1360px; margin-inline: auto; }
+  .av-list li { display: grid; grid-template-columns: 260px minmax(0, 1fr) 200px; align-items: center; gap: 40px; padding: 40px; }
+  .av-head { flex-wrap: wrap; }
+  .av-head span { margin: 4px 0 0; }
+  .av-head h3 { flex: 1; }
+  .av-head span::before { content: "в наличии "; }
+  .av-list dl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: 0; }
+  .av-list dl div { align-self: start; padding: 0 0 0 20px; border-top: 0; border-left: 1px solid var(--c-border); }
+  .av-list .btn { margin: 0; width: 100%; }
+}

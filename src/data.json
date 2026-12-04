@@ -26,6 +26,16 @@
         "icon": "crypto"
       }
     ],
+    "extra": [
+      { "id": "sberpay", "full": "SberPay", "icon": "sberpay" },
+      { "id": "yoomoney", "full": "ЮMoney", "icon": "yoomoney" },
+      { "id": "terminal", "full": "Терминал", "icon": "terminal" },
+      { "id": "wmz", "full": "WebMoney WMZ", "icon": "webmoney" },
+      { "id": "wmt", "full": "WebMoney WMT", "icon": "webmoney" },
+      { "id": "fk-rub", "full": "FK Wallet RUB", "icon": "fkwallet" },
+      { "id": "fk-usd", "full": "FK Wallet USD", "icon": "fkwallet" },
+      { "id": "volet", "full": "Volet", "icon": "volet" }
+    ],
     "more": 8
   },
   "terms": {
@@ -37,11 +47,13 @@
     {
       "id": "private",
       "name": "Мобильные приватные",
+      "fullName": "Мобильные|приватные прокси",
       "short": "Приватные",
       "tableName": "Приватные мобильные",
       "kind": "mobile",
       "popular": true,
       "audience": "Один клиент на модем",
+      "audienceShort": "Один клиент на модем",
       "speed": "10 Мбит/с",
       "connections": "100",
       "usersPerIp": "1",
@@ -58,10 +70,12 @@
     {
       "id": "elite",
       "name": "Мобильные элитные",
+      "fullName": "Мобильные|элитные прокси",
       "short": "Элитные",
       "tableName": "Элитные мобильные",
       "kind": "mobile",
       "audience": "Максимальная стабильность",
+      "audienceShort": "Самые стабильные",
       "speed": "10 Мбит/с",
       "connections": "1000",
       "usersPerIp": "1",
@@ -78,11 +92,13 @@
     },
     {
       "id": "shared",
-      "name": "Мобильные общие",
-      "short": "Общие",
-      "tableName": "Общие мобильные",
+      "name": "Мобильные shared",
+      "fullName": "Мобильные|shared прокси",
+      "short": "Shared",
+      "tableName": "Shared мобильные",
       "kind": "mobile",
       "audience": "Экономия",
+      "audienceShort": "Экономия",
       "speed": "1,5 Мбит/с",
       "connections": "50",
       "usersPerIp": "до 10",
@@ -100,10 +116,12 @@
     {
       "id": "ipv4",
       "name": "Серверные IPv4",
+      "fullName": "Серверные IPv4|для всех сайтов",
       "short": "Серверные IPv4",
       "tableName": "Серверные IPv4",
       "kind": "server",
       "audience": "Задачи без строгих проверок",
+      "audienceShort": "Без строгих проверок",
       "speed": "5 Мбит/с",
       "speedQuestion": "В FAQ указано 5 Мбит/с, в описании серверных прокси — до 100 Мбит/с. Какая цифра верная?",
       "connections": "50",
@@ -480,7 +498,8 @@
       "title": "SEO и проверка позиций",
       "icon": "seo",
       "type": "shared",
-      "why": "Поисковики реже показывают капчу мобильным IP, а для съёма позиций хватит скорости общих прокси. Это самый дешёвый мобильный вариант."
+      "why": "Поисковики реже показывают капчу мобильным IP, а для съёма позиций хватит скорости shared прокси. Это самый дешёвый мобильный вариант.",
+      "whyShort": "Поисковики реже показывают капчу мобильным IP, а для съёма позиций хватит скорости shared прокси."
     },
     {
       "id": "other",
@@ -488,6 +507,7 @@
       "icon": "other",
       "type": "ipv4",
       "why": "Для задач без строгих проверок хватит недорогих серверных IPv4. Если задача необычная — напишите в Telegram, подскажем.",
+      "whyShort": "Для задач без строгих проверок хватит недорогих серверных IPv4.",
       "alt": {
         "type": "private",
         "text": "Если сайт строго проверяет посетителей, возьмите"
@@ -498,6 +518,7 @@
     {
       "id": "yandex",
       "name": "Яндекс",
+      "reviewUrl": "",
       "letter": "Я",
       "color": "#FC3F1D",
       "rating": 4.9,
@@ -506,6 +527,7 @@
     {
       "id": "myreviews",
       "name": "Myreviews",
+      "reviewUrl": "",
       "letter": "M",
       "color": "#2C7A4B",
       "rating": 4.9,
@@ -514,6 +536,7 @@
     {
       "id": "vk",
       "name": "VK",
+      "reviewUrl": "",
       "letter": "VK",
       "color": "#0066DD",
       "rating": 4.9,
@@ -522,6 +545,7 @@
     {
       "id": "tbank",
       "name": "Т-Банк",
+      "reviewUrl": "",
       "letter": "Т",
       "color": "#1F1F1F",
       "rating": 4.8,
@@ -655,6 +679,11 @@
       "Автоматическая смена IP, отпечатков и контроль модемов в одной панели",
       "Работает на Windows и Linux, настройка за один вечер"
     ],
+    "benefitsShort": [
+      "Продавайте прокси со своих модемов",
+      "Смена IP и отпечатков в одной панели",
+      "Windows и Linux, настройка за вечер"
+    ],
     "name": "Лицензия ProxyFarm",
     "plans": [
       {
@@ -669,6 +698,7 @@
         "discount": 10
       }
     ],
+    "minModems": 10,
     "maxModems": 500,
     "desc": "Софт для владельцев ферм: раздавайте мобильные прокси со своих модемов и продавайте их клиентам. Отдельный продукт — не путать с покупкой прокси."
   },
@@ -696,7 +726,7 @@
     {
       "icon": "bolt",
       "title": "Выдача за 5 минут",
-      "text": "Доступы приходят сразу после оплаты — в личный кабинет и на почту.",
+      "text": "Доступы приходят сразу после оплаты в личный кабинет.",
       "short": "Выдача|за 5 минут"
     },
     {

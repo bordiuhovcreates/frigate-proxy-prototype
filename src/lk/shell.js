@@ -1,0 +1,344 @@
+/* Каркас ЛК: меню, верх и нижняя панель. Одинаковый для всех страниц кабинета */
+import { icon, hydrateIcons } from '../icons.js';
+import { cartQty } from '../cart-count.js';
+
+/* Иконки кабинета — набор владельца */
+const LK_ICONS = {
+  profile: ['0 0 512 512', '<circle cx="256" cy="128" r="128"/><path d="M256,298.667c-105.99,0.118-191.882,86.01-192,192C64,502.449,73.551,512,85.333,512h341.333 c11.782,0,21.333-9.551,21.333-21.333C447.882,384.677,361.99,298.784,256,298.667z"/>'],
+  balance: ['0 0 24 24', '<path d="M21,6H5c-.859,0-1.672-.372-2.235-.999,.55-.614,1.349-1.001,2.235-1.001H23c1.308-.006,1.307-1.995,0-2H5C2.239,2,0,4.239,0,7v10c0,2.761,2.239,5,5,5H21c1.657,0,3-1.343,3-3V9c0-1.657-1.343-3-3-3Zm-1,9c-1.308-.006-1.308-1.994,0-2,1.308,.006,1.308,1.994,0,2Z"/>'],
+  proxy: ['0 0 24 24', '<path d="M12,0A12,12,0,1,0,24,12,12.013,12.013,0,0,0,12,0Zm3.222,7H8.778A19.614,19.614,0,0,1,12,2.412,19.57,19.57,0,0,1,15.222,7Zm.8,2a10.211,10.211,0,0,1,.476,3,10.211,10.211,0,0,1-.476,3H7.976A10.211,10.211,0,0,1,7.5,12a10.211,10.211,0,0,1,.476-3ZM9.4,2.356A19.676,19.676,0,0,0,6.574,7H3.353A10.031,10.031,0,0,1,9.4,2.356ZM2,12a9.986,9.986,0,0,1,.461-3H5.9a12.016,12.016,0,0,0-.4,3,12.016,12.016,0,0,0,.4,3H2.461A9.986,9.986,0,0,1,2,12Zm1.353,5H6.574A19.676,19.676,0,0,0,9.4,21.644,10.031,10.031,0,0,1,3.353,17Zm5.425,0h6.444A19.614,19.614,0,0,1,12,21.588,19.57,19.57,0,0,1,8.778,17Zm5.827,4.644A19.676,19.676,0,0,0,17.426,17h3.221A10.031,10.031,0,0,1,14.605,21.644ZM22,12a9.986,9.986,0,0,1-.461,3H18.1a12.016,12.016,0,0,0,.4-3,12.016,12.016,0,0,0-.4-3h3.437A9.986,9.986,0,0,1,22,12ZM17.426,7a19.676,19.676,0,0,0-2.821-4.644A10.031,10.031,0,0,1,20.647,7Z"/>'],
+  orders: ['0 0 24 24', '<path d="M8,0A5.006,5.006,0,0,0,3,5V23a1,1,0,0,0,1.564.825L6.67,22.386l2.106,1.439a1,1,0,0,0,1.13,0l2.1-1.439,2.1,1.439a1,1,0,0,0,1.131,0l2.1-1.438,2.1,1.437A1,1,0,0,0,21,23V5a5.006,5.006,0,0,0-5-5Zm6,14H8a1,1,0,0,1,0-2h6a1,1,0,0,1,0,2Zm3-5a1,1,0,0,1-1,1H8A1,1,0,0,1,8,8h8A1,1,0,0,1,17,9Z"/>'],
+  farm: ['0 0 24 24', '<path d="M22,1H10.037V4H8V1H6V4H3.963V1H2A2,2,0,0,0,0,3V5A2,2,0,0,0,2,7H22a2,2,0,0,0,2-2V3A2,2,0,0,0,22,1Z"/><path d="M22,9H10.037v3H8V9H6v3H3.963V9H2a2,2,0,0,0-2,2v2a2,2,0,0,0,2,2H22a2,2,0,0,0,2-2V11A2,2,0,0,0,22,9Z"/><path d="M22,17H10.037v3H8V17H6v3H3.963V17H2a2,2,0,0,0-2,2v2a2,2,0,0,0,2,2H22a2,2,0,0,0,2-2V19A2,2,0,0,0,22,17Z"/>'],
+  partner: ['0 0 24 24', '<path d="m7.5 13a4.5 4.5 0 1 1 4.5-4.5 4.505 4.505 0 0 1 -4.5 4.5zm6.5 11h-13a1 1 0 0 1 -1-1v-.5a7.5 7.5 0 0 1 15 0v.5a1 1 0 0 1 -1 1zm3.5-15a4.5 4.5 0 1 1 4.5-4.5 4.505 4.505 0 0 1 -4.5 4.5zm-1.421 2.021a6.825 6.825 0 0 0 -4.67 2.831 9.537 9.537 0 0 1 4.914 5.148h6.677a1 1 0 0 0 1-1v-.038a7.008 7.008 0 0 0 -7.921-6.941z"/>'],
+  api: ['0 0 24 24', '<path d="M19,0H5C2.243,0,0,2.243,0,5v14c0,2.757,2.243,5,5,5h14c2.757,0,5-2.243,5-5V5c0-2.757-2.243-5-5-5ZM7.293,12.705l2.583,2.583c.391,.391,.391,1.023,0,1.414-.195,.195-.451,.293-.707,.293s-.512-.098-.707-.293l-2.583-2.583c-.567-.566-.879-1.32-.879-2.122s.312-1.555,.879-2.122l2.583-2.583c.391-.391,1.023-.391,1.414,0s.391,1.023,0,1.414l-2.583,2.583c-.189,.189-.293,.44-.293,.707s.104,.519,.293,.708Zm10.828,1.419l-2.583,2.583c-.195,.195-.451,.293-.707,.293s-.512-.098-.707-.293c-.391-.391-.391-1.023,0-1.414l2.583-2.583c.188-.189,.293-.44,.293-.708s-.104-.518-.293-.707l-2.583-2.584c-.391-.391-.391-1.024,0-1.414,.391-.391,1.023-.391,1.414,0l2.583,2.583c.566,.566,.879,1.32,.879,2.121s-.312,1.555-.879,2.122Z"/>'],
+  support: ['0 0 24 24', '<path d="m13-.004H5C2.243-.004,0,2.239,0,4.996v12.854c0,.793.435,1.519,1.134,1.894.318.171.667.255,1.015.255.416,0,.831-.121,1.191-.36l3.963-2.643h5.697c2.757,0,5-2.243,5-5v-7C18,2.239,15.757-.004,13-.004Zm11,9v12.854c0,.793-.435,1.519-1.134,1.894-.318.171-.667.255-1.015.256-.416,0-.831-.121-1.19-.36l-3.964-2.644h-5.697c-1.45,0-2.747-.631-3.661-1.62l.569-.38h5.092c3.859,0,7-3.141,7-7v-7c0-.308-.027-.608-.065-.906,2.311.44,4.065,2.469,4.065,4.906Z"/>'],
+  exit: ['0 0 512 512', '<path d="M487.06,195.669l-82.752-82.752c-8.475-8.185-21.98-7.95-30.165,0.525c-7.985,8.267-7.985,21.374,0,29.641l82.752,82.752 c2.459,2.507,4.607,5.301,6.4,8.32c-0.32,0-0.576-0.171-0.896-0.171l0,0l-334.592,0.683c-11.782,0-21.333,9.551-21.333,21.333 c0,11.782,9.551,21.333,21.333,21.333l0,0l334.464-0.683c0.597,0,1.088-0.299,1.664-0.341c-1.892,3.609-4.292,6.928-7.125,9.856 l-82.752,82.752c-8.475,8.185-8.71,21.69-0.525,30.165c8.185,8.475,21.69,8.71,30.165,0.525c0.178-0.172,0.353-0.347,0.525-0.525 l82.752-82.752c33.313-33.323,33.313-87.339,0-120.661L487.06,195.669z"/><path d="M149.374,469.333h-42.667c-35.346,0-64-28.654-64-64V106.667c0-35.346,28.654-64,64-64h42.667 c11.782,0,21.333-9.551,21.333-21.333S161.157,0,149.374,0h-42.667C47.827,0.071,0.112,47.786,0.041,106.667v298.667 C0.112,464.214,47.827,511.93,106.708,512h42.667c11.782,0,21.333-9.551,21.333-21.333 C170.708,478.885,161.157,469.333,149.374,469.333z"/>'],
+  bell: ['0 0 24 24', '<path d="M4.068,18H19.724a3,3,0,0,0,2.821-4.021L19.693,6.094A8.323,8.323,0,0,0,11.675,0h0A8.321,8.321,0,0,0,3.552,6.516l-2.35,7.6A3,3,0,0,0,4.068,18Z"/><path d="M7.1,20a5,5,0,0,0,9.8,0Z"/>'],
+  download: ['0 0 512 512', '<path d="M210.731,386.603c24.986,25.002,65.508,25.015,90.51,0.029c0.01-0.01,0.019-0.019,0.029-0.029l68.501-68.501 c7.902-8.739,7.223-22.23-1.516-30.132c-8.137-7.357-20.527-7.344-28.649,0.03l-62.421,62.443l0.149-329.109 C277.333,9.551,267.782,0,256,0l0,0c-11.782,0-21.333,9.551-21.333,21.333l-0.192,328.704L172.395,288 c-8.336-8.33-21.846-8.325-30.176,0.011c-8.33,8.336-8.325,21.846,0.011,30.176L210.731,386.603z"/><path d="M490.667,341.333L490.667,341.333c-11.782,0-21.333,9.551-21.333,21.333V448c0,11.782-9.551,21.333-21.333,21.333H64 c-11.782,0-21.333-9.551-21.333-21.333v-85.333c0-11.782-9.551-21.333-21.333-21.333l0,0C9.551,341.333,0,350.885,0,362.667V448 c0,35.346,28.654,64,64,64h384c35.346,0,64-28.654,64-64v-85.333C512,350.885,502.449,341.333,490.667,341.333z"/>'],
+  refresh: ['0 0 512.016 512.016', '<path d="M256.008,42.675c57.16,0.188,111.87,23.233,151.936,64h-66.603c-11.782,0-21.333,9.551-21.333,21.333 s9.551,21.333,21.333,21.333h88.384c21.874-0.012,39.604-17.742,39.616-39.616V21.341c0-11.782-9.551-21.333-21.333-21.333 s-21.333,9.551-21.333,21.333v44.331C321.782-28.795,160.169-20.343,65.702,84.55C28.733,125.6,6.058,177.523,1.075,232.541 c-1.096,11.814,7.593,22.279,19.407,23.375c0.64,0.059,1.283,0.09,1.927,0.092c10.813,0.138,19.954-7.977,21.099-18.731 C53.35,127.213,145.505,42.82,256.008,42.675z"/><path d="M489.629,256.008c-10.813-0.138-19.954,7.977-21.099,18.731C458.35,391.953,355.076,478.721,237.861,468.54 c-50.715-4.405-98.176-26.825-133.789-63.199h66.603c11.782,0,21.333-9.551,21.333-21.333c0-11.782-9.551-21.333-21.333-21.333 H82.291c-21.868-0.012-39.604,17.706-39.616,39.573c0,0.014,0,0.028,0,0.043v88.384c0,11.782,9.551,21.333,21.333,21.333 s21.333-9.551,21.333-21.333v-44.331c104.893,94.467,266.505,86.015,360.972-18.878c36.97-41.05,59.645-92.973,64.628-147.992 c1.096-11.814-7.593-22.279-19.407-23.375C490.901,256.041,490.265,256.01,489.629,256.008z"/>'],
+  lock: ['0 0 512 512', '<path d="M405.333,179.712v-30.379C405.333,66.859,338.475,0,256,0S106.667,66.859,106.667,149.333v30.379 c-38.826,16.945-63.944,55.259-64,97.621v128C42.737,464.214,90.452,511.93,149.333,512h213.333 c58.881-0.07,106.596-47.786,106.667-106.667v-128C469.278,234.971,444.159,196.657,405.333,179.712z M277.333,362.667 c0,11.782-9.551,21.333-21.333,21.333c-11.782,0-21.333-9.551-21.333-21.333V320c0-11.782,9.551-21.333,21.333-21.333 c11.782,0,21.333,9.551,21.333,21.333V362.667z M362.667,170.667H149.333v-21.333c0-58.91,47.756-106.667,106.667-106.667 s106.667,47.756,106.667,106.667V170.667z"/>'],
+  clock: ['0 0 24 24', '<path d="M12,0A12,12,0,1,0,24,12,12.013,12.013,0,0,0,12,0Zm1,11.879a1,1,0,0,1-.469.848l-3.84,2.4a1,1,0,1,1-1.062-1.7L11,11.325V7a1,1,0,0,1,2,0Z"/>'],
+};
+export const lkIcon = (n) => {
+  if (!LK_ICONS[n]) return icon(n);
+  const [box, shapes] = LK_ICONS[n];
+  return `<svg viewBox="${box}" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false">${shapes}</svg>`;
+};
+
+// Сумма вымышлена, как и BALANCE ниже. Адреса даём только готовым страницам; остальные пункты показывают сообщение, а не 404
+const ITEMS = [
+  { id: 'profile', label: 'Профиль', icon: 'profile', href: './profile.html' },
+  { id: 'balance', label: 'Баланс', icon: 'balance', href: './balance.html', sum: '1 250 ₽' },
+  { group: 'Прокси' },
+  { id: 'proxy', label: 'Мои прокси', icon: 'proxy', href: './proxy.html' },
+  { id: 'orders', label: 'Заказы', icon: 'orders', href: './orders.html' },
+  { id: 'farm', label: 'ProxyFarm', icon: 'farm', href: './farm.html' },
+  { group: 'Дополнительно' },
+  { id: 'partner', label: 'Партнёрам', icon: 'partner', href: './partners.html' },
+  { id: 'api', label: 'API', icon: 'api', href: './api.html' },
+  { id: 'support', label: 'Поддержка', icon: 'support', href: './support.html' },
+  { sep: true },
+  { id: 'exit', label: 'Выйти', icon: 'exit', href: '../' },
+];
+export const BALANCE = 1250;
+const BUY = '../#quickbuy';
+const EMAIL = 'user@example.com';
+const LOGO = `<a class="logo" href="../" aria-label="Frigate Proxy — на главную"><span class="logo__mark" data-icon="logo"></span><span class="logo__text"><span class="logo__name">Frigate Proxy</span><span class="logo__tagline">Анонимные прокси</span></span></a>`;
+
+const $ = (s, r = document) => r.querySelector(s);
+
+function item(i, page) {
+  const cls = `lk-nav__item${i.id === page ? ' is-current' : ''}${i.id === 'exit' ? ' is-exit' : ''}`;
+  const inner = `${lkIcon(i.icon)}<span>${i.label}</span>${i.sum ? `<b>${i.sum}</b>` : ''}`;
+  return i.href
+    ? `<li><a class="${cls}" href="${i.href}"${i.id === page ? ' aria-current="page"' : ''}>${inner}</a></li>`
+    : `<li><button type="button" class="${cls}" data-soon="${i.label}">${inner}</button></li>`;
+}
+const row = (i, page) => {
+  if (i.group) return `<li class="lk-nav__group">${i.group}</li>`;
+  return i.sep ? '<li class="lk-nav__sep" aria-hidden="true"></li>' : item(i, page);
+};
+const list = (items, page) => `<ul class="lk-nav">${items.map((i) => row(i, page)).join('')}</ul>`;
+
+/* ---------- Уведомления. События вымышлены, номера те же, что на страницах ---------- */
+const svg = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const BELL = lkIcon('bell');
+const NOTICES = [
+  { id: 5, ic: 'clock', t: 'Прокси 1400127 закончится завтра', at: 'Сегодня, 09:00', href: './proxy.html#1400127' },
+  { id: 4, ic: 'farm', t: 'Демо ProxyFarm ждёт активации', at: 'Сегодня, 00:10', href: './farm.html#30' },
+  { id: 3, ic: 'balance', t: 'Заказ 500711 ждёт оплаты', at: 'Вчера, 19:54', href: './orders.html' },
+  { id: 2, ic: 'checkCircle', t: 'Прокси по заказу 500707 выданы', at: '02.12.2026, 18:20', href: './proxy.html?order=500707', old: true },
+  { id: 1, ic: 'checkCircle', t: 'Баланс пополнен на 1 000 ₽', at: '01.12.2026, 12:05', href: './balance.html', old: true },
+];
+// В макете прочитанное помнит только эта вкладка, на сайте — сервер
+const KEY = 'frigate-lk-read-s';
+let read = [];
+try {
+  read = JSON.parse(sessionStorage.getItem(KEY)) || [];
+} catch {
+  /* без хранилища прочитанное живёт до перезагрузки */
+}
+const isNew = (x) => !x.old && !read.includes(x.id);
+function markRead(ids) {
+  read = [...new Set([...read, ...ids])];
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(read));
+  } catch {
+    /* см. выше */
+  }
+}
+function mountNotices() {
+  const qty = cartQty();
+  // Корзина — только с товаром; открывается на главной
+  const cart = qty ? `<a class="lk-tool" href="../?cart=1" aria-label="Корзина, товаров: ${qty}">${icon('cart')}<b>${qty > 99 ? '99+' : qty}</b></a>` : '';
+  const tools = `${cart}<button type="button" class="lk-tool" data-bell aria-haspopup="dialog">${BELL}<b></b></button>`;
+  $('[data-lk-top]').insertAdjacentHTML('beforeend', `<div class="lk-tools-m">${tools}</div>`);
+  // ПК: белая полоса сверху — аккаунт и уведомления
+  $('.lk-main').insertAdjacentHTML('beforebegin', `<div class="lk-bar"><div><a class="lk-user" href="./profile.html"><i aria-hidden="true">${EMAIL[0].toUpperCase()}</i><span>${EMAIL}</span></a>${tools}</div></div>`);
+  const box = document.createElement('dialog');
+  box.className = 'lk-notices';
+  box.setAttribute('aria-labelledby', 'lk-notices-t');
+  document.body.append(box);
+  const draw = () => {
+    const n = NOTICES.filter(isNew).length;
+    document.querySelectorAll('[data-bell]').forEach((b) => {
+      b.setAttribute('aria-label', n ? `Уведомления, новых: ${n}` : 'Уведомления');
+      $('b', b).textContent = n || '';
+    });
+    box.innerHTML = `<div class="lk-notices__in"><header><h2 id="lk-notices-t" tabindex="-1" autofocus>Уведомления</h2><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></header>
+      <ul>${NOTICES.map((x) => `<li><a class="${isNew(x) ? 'is-new' : ''}" href="${x.href}" data-notice="${x.id}"><i>${lkIcon(x.ic)}</i><span>${x.t}<small>${x.at}</small></span>${isNew(x) ? '<span class="sr-only">Новое</span>' : ''}</a></li>`).join('')}</ul>
+      <footer><a class="pf-act" href="./profile.html#notify">Настроить</a><button type="button" class="pf-act" data-read${n ? '' : ' aria-disabled="true"'}>Прочитать все</button></footer></div>`;
+  };
+  draw();
+  document.addEventListener('click', (e) => {
+    const bell = e.target.closest('[data-bell]');
+    if (bell) {
+      const r = bell.getBoundingClientRect();
+      box.style.setProperty('--top', `${r.bottom + 8}px`);
+      box.style.setProperty('--right', `${document.documentElement.clientWidth - r.right}px`);
+      box.showModal();
+    }
+    const one = e.target.closest('[data-notice]');
+    if (one) {
+      markRead([Number(one.dataset.notice)]);
+      box.close();
+      draw();
+    }
+    if (e.target.closest('[data-read]') && NOTICES.some(isNew)) {
+      markRead(NOTICES.map((x) => x.id));
+      draw();
+      $('[data-read]', box).focus();
+    }
+    if (e.target === box || e.target.closest('.lk-notices :is([data-close], footer a)')) box.close();
+  });
+  matchMedia('(min-width: 768px)').addEventListener('change', () => {
+    box.close();
+    hide();
+  });
+
+  /* Пришло новое: цифра на колокольчике, он качнётся, под ним на 7 секунд карточка.
+     В макете показываем по адресу с ?notice, на сайте вызовет сервер */
+  const push = document.createElement('div');
+  push.className = 'lk-push';
+  push.setAttribute('role', 'status');
+  document.body.append(push);
+  let wait;
+  const hide = () => {
+    clearTimeout(wait);
+    push.classList.remove('is-on');
+  };
+  const hideLater = () => {
+    clearTimeout(wait);
+    wait = setTimeout(hide, 7000);
+  };
+  const arrive = (x) => {
+    NOTICES.unshift(x);
+    draw();
+    const bell = [...document.querySelectorAll('[data-bell]')].find((b) => b.offsetWidth);
+    document.querySelectorAll('[data-bell]').forEach((b) => b.classList.add('is-ring'));
+    setTimeout(() => document.querySelectorAll('[data-bell]').forEach((b) => b.classList.remove('is-ring')), 1000);
+    // Открыто окно: не мешаем, хватит цифры
+    if ($('dialog[open]')) return;
+    const r = bell.getBoundingClientRect();
+    push.style.setProperty('--top', `${r.bottom + 8}px`);
+    push.style.setProperty('--right', `${document.documentElement.clientWidth - r.right}px`);
+    push.innerHTML = `<a href="${x.href}" data-notice="${x.id}"><i>${lkIcon(x.ic)}</i><span>${x.t}<small>${x.at}</small></span></a><button type="button" class="icon-btn icon-btn--plain" data-push-close aria-label="Скрыть уведомление">${icon('close')}</button>`;
+    push.classList.add('is-on');
+    hideLater();
+  };
+  push.addEventListener('pointerenter', () => clearTimeout(wait));
+  push.addEventListener('pointerleave', hideLater);
+  push.addEventListener('focusin', () => clearTimeout(wait));
+  push.addEventListener('focusout', hideLater);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-push-close], .lk-push a, [data-bell]')) hide();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hide();
+  });
+  if (new URLSearchParams(location.search).has('notice'))
+    setTimeout(() => arrive({ id: Date.now(), ic: 'clock', t: 'Прокси 1400105 закончится через 2 дня', at: 'Только что', href: './proxy.html#1400105' }), 2000);
+}
+
+/* Сообщение справа сверху (телефон — под шапкой): до трёх сразу, под курсором не исчезает.
+   kind: 'ok' — сделано, 'warn' — нужно внимание */
+const WARN = svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>');
+export function toast(text, kind = 'ok') {
+  const box = $('[data-lk-toast]');
+  // Окно лежит поверх страницы: сообщение показываем внутри него
+  const host = $('dialog[open]') || document.body;
+  if (box.parentElement !== host) host.append(box);
+  [...box.children].find((x) => x.dataset.text === text)?.remove();
+  while (box.children.length > 2) box.firstChild.remove();
+  const el = document.createElement('div');
+  el.className = `lk-note is-${kind}`;
+  el.dataset.text = text;
+  el.innerHTML = `${kind === 'ok' ? icon('checkCircle') : WARN}<p></p><button type="button" class="icon-btn icon-btn--plain" aria-label="Скрыть сообщение">${icon('close')}</button>`;
+  $('p', el).textContent = text;
+  box.append(el);
+  el.offsetWidth; // начальное положение для выезда
+  el.classList.add('is-on');
+  let t;
+  const hide = () => {
+    clearTimeout(t);
+    el.classList.remove('is-on');
+    setTimeout(() => el.remove(), 250);
+  };
+  const later = () => (clearTimeout(t), (t = setTimeout(hide, 3000)));
+  $('button', el).addEventListener('click', hide);
+  el.addEventListener('pointerenter', () => clearTimeout(t));
+  el.addEventListener('pointerleave', later);
+  let y = null;
+  el.addEventListener('touchstart', (e) => (y = e.touches[0].clientY), { passive: true });
+  el.addEventListener('touchmove', (e) => y !== null && y - e.touches[0].clientY > 24 && ((y = null), hide()), { passive: true });
+  later();
+}
+// Окно закрыли: сообщения остаются на странице
+document.addEventListener('close', (e) => $('[data-lk-toast]', e.target) && ($('dialog[open]') || document.body).append($('[data-lk-toast]')), true);
+
+export function mountShell(page) {
+  $('[data-lk-top]').innerHTML = LOGO;
+  $('[data-lk-side]').innerHTML =
+    `${LOGO}<a class="btn btn--primary lk-side__buy" href="${BUY}">Купить прокси</a>` +
+    `<nav aria-label="Основное меню">${list(ITEMS, page)}</nav>`;
+
+  mountNotices();
+  const main = ['proxy', 'buy', 'balance'].includes(page) ? page : 'more';
+  const tab = (id, label, ic, attrs, tag = 'button') =>
+    `<${tag} class="lk-tab${main === id ? ' is-current' : ''}" ${tag === 'button' ? 'type="button" ' : ''}${attrs}>${lkIcon(ic)}<span>${label}</span></${tag}>`;
+  $('[data-lk-bottom]').innerHTML =
+    tab('proxy', 'Прокси', 'proxy', 'href="./proxy.html"', 'a') +
+    tab('buy', 'Купить', 'cart', `href="${BUY}"`, 'a') +
+    tab('balance', 'Баланс', 'balance', 'href="./balance.html"', 'a') +
+    tab('more', 'Меню', 'other', 'data-more aria-haspopup="dialog"');
+
+  const sheet = document.createElement('dialog');
+  sheet.className = 'lk-sheet';
+  sheet.setAttribute('aria-label', 'Меню кабинета');
+  sheet.innerHTML =
+    `<div class="lk-sheet__in"><div class="lk-sheet__head"><p><span class="lk-user"><i aria-hidden="true">${EMAIL[0].toUpperCase()}</i><span>${EMAIL}</span></span></p><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></div>` +
+    list(ITEMS, page) +
+    '</div>';
+  document.body.append(sheet);
+
+  document.addEventListener('click', (e) => {
+    const soon = e.target.closest('[data-soon]');
+    if (soon) toast(`Раздел «${soon.dataset.soon}» ещё не готов`, 'warn');
+    // Выход: главная снова покажет «Войти»
+    if (e.target.closest('.is-exit')) {
+      try {
+        localStorage.removeItem('frigate-auth');
+      } catch {
+        /* нечего забывать */
+      }
+    }
+    if (e.target.closest('[data-more]')) sheet.showModal();
+    if (e.target === sheet || e.target.closest('.lk-sheet [data-close]')) sheet.close();
+  });
+  // Окно стало шире телефона — шторка не нужна
+  matchMedia('(min-width: 768px)').addEventListener('change', (e) => e.matches && sheet.close());
+  hydrateIcons();
+}
+
+/* Вкладки страницы: адрес #имя, стрелки с клавиатуры. Возвращает функцию перехода на вкладку */
+export function initTabs(first) {
+  const tabs = [...document.querySelectorAll('[data-tab]')];
+  const select = (name) =>
+    tabs.forEach((t) => {
+      const on = t.dataset.tab === name;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      $(`#panel-${t.dataset.tab}`).hidden = !on;
+    });
+  const fromHash = () => {
+    const name = location.hash.slice(1);
+    return tabs.some((t) => t.dataset.tab === name) ? name : first;
+  };
+  const go = (name) => {
+    select(name);
+    history.replaceState(null, '', `${location.pathname}${location.search}#${name}`);
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => go(t.dataset.tab)));
+  $('[role="tablist"]').addEventListener('keydown', (e) => {
+    const i = tabs.indexOf(document.activeElement);
+    const to = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    tabs[to].focus();
+    go(tabs[to].dataset.tab);
+  });
+  addEventListener('hashchange', () => select(fromHash()));
+  select(fromHash());
+  return go;
+}
+
+/* QR-код: рисунок-образец, настоящий отдаст сервер */
+export function qr(id, label) {
+  const n = 29;
+  const eye = (x, y) => [[0, 0], [n - 7, 0], [0, n - 7]].some(([a, b]) => x >= a - 1 && x < a + 8 && y >= b - 1 && y < b + 8);
+  let d = '';
+  let seed = id;
+  for (let y = 0; y < n; y += 1)
+    for (let x = 0; x < n; x += 1) {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      if (!eye(x, y) && seed > 1073741824) d += `M${x} ${y}h1v1h-1z`;
+    }
+  for (const [a, b] of [[0, 0], [n - 7, 0], [0, n - 7]]) d += `M${a} ${b}h7v7h-7zM${a + 1} ${b + 1}v5h5v-5zM${a + 2} ${b + 2}h3v3h-3z`;
+  return `<svg class="px-qr" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="${label}"><path d="${d}" fill="currentColor"/></svg>`;
+}
+
+/* Выпадающий список у кнопки: на ПК под ней (нет места — над ней), на телефоне шторка */
+let menu;
+export function openMenu(btn, title, options, value, done) {
+  if (!menu) {
+    menu = document.createElement('dialog');
+    menu.className = 'lk-menu';
+    document.body.append(menu);
+    menu.addEventListener('click', (e) => {
+      const o = e.target.closest('[data-opt]');
+      if (o || e.target === menu) menu.close();
+      if (o) menu.done(o.dataset.opt);
+    });
+    menu.addEventListener('keydown', (e) => {
+      const all = [...menu.querySelectorAll('[data-opt]')];
+      const i = all.indexOf(document.activeElement);
+      const to = { ArrowDown: (i + 1) % all.length, ArrowUp: (i + all.length - 1) % all.length, Home: 0, End: all.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      all[to].focus();
+    });
+    menu.addEventListener('close', () => menu.btn?.removeAttribute('aria-expanded'));
+    addEventListener('resize', () => menu.open && menu.close());
+  }
+  menu.btn = btn;
+  menu.done = done;
+  menu.setAttribute('aria-label', title);
+  menu.innerHTML = `<div class="lk-menu__in"><p>${title}</p><ul>${options.map((o) => `<li><button type="button" data-opt="${o}"${o === value ? ' aria-current="true" autofocus' : ''}><span>${o}</span>${o === value ? icon('checkCircle') : ''}</button></li>`).join('')}</ul></div>`;
+  btn.setAttribute('aria-expanded', 'true');
+  menu.showModal();
+  const r = btn.getBoundingClientRect();
+  const h = menu.offsetHeight;
+  const below = r.bottom + 4 + h <= innerHeight - 12;
+  menu.style.setProperty('--top', `${below ? r.bottom + 4 : Math.max(12, r.top - h - 4)}px`);
+  menu.style.setProperty('--right', `${document.documentElement.clientWidth - r.right}px`);
+}

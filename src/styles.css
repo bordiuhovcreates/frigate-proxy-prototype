@@ -36,9 +36,9 @@
 
   /* Цвета (контраст текста — не ниже AA) */
   --c-bg: #ffffff;
-  /* Серый — нейтральный, без голубизны. Плитки и кнопки на белом — заметнее (#f3f4f5);
+  /* Серый — нейтральный, без голубизны. Плитки и кнопки на белом — заметнее (#f6f7f8, светлее по решению владельца 2026-12-04);
      фон серых секций — едва темнее белого, как у Proxy-Seller (#fcfcfc / #f5f6f7) */
-  --c-bg-soft: #f3f4f5;
+  --c-bg-soft: #f6f7f8;
   --c-section-soft: #fafafa;
   --c-surface: #ffffff;
   --c-text: #0e1726;
@@ -2848,7 +2848,6 @@ legend {
 
 .footer nav a:hover {
   color: #fff;
-  text-decoration: underline;
 }
 
 .footer :focus-visible {
@@ -3854,7 +3853,6 @@ body.menu-open {
   overflow: hidden;
   padding: 40px 0 44px;
   background:
-    radial-gradient(900px 460px at 50% -10%, rgb(47 124 17 / 0.4), transparent 70%),
     var(--c-hero);
   color: #fff;
 }
@@ -6220,7 +6218,7 @@ body.dd-open {
   .quickbuy__field:nth-child(n) .dd__popup {
     left: -1px;
     right: auto;
-    width: max(calc(100% + 2px), var(--dd-min, 300px));
+    width: calc(100% + 2px);
     min-width: 0;
   }
 
@@ -6622,7 +6620,6 @@ body.dd-open {
     overflow: hidden;
     border-radius: 24px;
     background:
-      radial-gradient(520px 320px at 100% 0%, rgb(255 255 255 / 0.12), transparent 70%),
       var(--c-primary);
     color: #fff;
   }
@@ -6720,7 +6717,6 @@ body.dd-open {
   .section--green {
     padding-block: 96px;
     background:
-      radial-gradient(900px 480px at 100% 0%, rgb(255 255 255 / 0.1), transparent 70%),
       var(--c-primary);
     color: #fff;
   }
@@ -8429,8 +8425,8 @@ dd {
 
 @media (min-width: 1024px) {
   .section--green .product {
-    /* 569 px = шапка 112 + отступы секции 2 × 100 + заголовок, вкладки и ряд «Сравнить» */
-    min-height: max(var(--lock-h, 0px), min(540px, calc(100svh - 569px)));
+    /* 577 px = шапка 112 + отступы секции 2 × 100 + заголовок, вкладки и ряд «Сравнить» */
+    min-height: max(var(--lock-h, 0px), min(540px, calc(100svh - 577px)));
   }
 
   /* «Бесплатный тест» не сливается с белым: светло-зелёная заливка, при наведении — зелёная */
@@ -8856,7 +8852,6 @@ dd {
 @media (min-width: 1024px) {
   .section--accent {
     background:
-      radial-gradient(900px 480px at 0% 100%, rgb(255 255 255 / 0.08), transparent 70%),
       var(--c-primary);
     color: #fff;
   }
@@ -9248,7 +9243,6 @@ dd {
     padding: 40px;
     border-radius: 24px;
     background:
-      radial-gradient(420px 260px at 100% 0%, rgb(255 255 255 / 0.12), transparent 70%),
       var(--c-primary);
     color: #fff;
   }
@@ -9640,8 +9634,6 @@ dd {
     padding: 56px;
     border-radius: 32px;
     background:
-      radial-gradient(700px 420px at 85% 50%, rgb(255 255 255 / 0.14), transparent 70%),
-      radial-gradient(500px 300px at 0% 100%, rgb(0 0 0 / 0.12), transparent 70%),
       var(--c-primary);
     color: #fff;
   }
@@ -9956,7 +9948,7 @@ dd {
    ========================================================================== */
 @media (min-width: 1024px) {
   :root {
-    --section-y: 100px;
+    --section-y: 120px;
   }
 
   .section--green,
@@ -10006,7 +9998,6 @@ dd {
   /* Старое правило «полоса без фона» не должно перебивать зелёный фон секции */
   .partner-strip.section--accent {
     background:
-      radial-gradient(900px 480px at 100% 0%, rgb(255 255 255 / 0.1), transparent 70%),
       var(--c-primary);
   }
 }
@@ -10294,8 +10285,6 @@ dd {
 @media (min-width: 1024px) {
   .section--dark {
     background:
-      radial-gradient(900px 520px at 100% 0%, rgb(47 124 17 / 0.32), transparent 70%),
-      radial-gradient(700px 420px at 0% 100%, rgb(47 124 17 / 0.16), transparent 70%),
       var(--c-dark);
     color: var(--c-on-dark);
   }
@@ -11371,5 +11360,7184 @@ dd {
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
   .support-card__arrow {
     transition: color 0.2s ease;
+  }
+}
+
+/* ==========================================================================
+   Телефон (до 767 px): страница намертво стоит по горизонтали,
+   первый экран — ровно 100svh вместе с шапкой
+   ========================================================================== */
+@media (max-width: 767px) {
+  html,
+  body {
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+
+  :root {
+    --gutter: 20px;
+  }
+
+  html {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* iOS приближает страницу, если шрифт поля меньше 16px */
+  .qb-stepper input {
+    font-size: 16px;
+  }
+
+  .hero {
+    /* Высота плашки: 54px на низких экранах, больше — на высоких */
+    --qb-row: clamp(50px, calc(11.4svh - 23px), 80px);
+
+    /* 1px — нижняя граница шапки */
+    min-height: calc(100svh - var(--header-h) - 1px);
+    padding-top: clamp(10px, calc(3.6svh - 10px), 24px);
+  }
+
+  .hero h1 {
+    font-size: min(6.5vw, clamp(22px, calc(3.6svh + 2px), 32px));
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .hero .hero__sub {
+    margin-top: clamp(6px, 1.2svh, 12px);
+    font-size: min(4.1vw, clamp(14px, 2.4svh, 16px));
+    line-height: 1.4;
+  }
+
+  .quickbuy {
+    gap: clamp(6px, 1.2svh, 10px);
+    margin-top: clamp(16px, calc(8svh - 29px), 32px);
+  }
+
+  .quickbuy__field,
+  .quickbuy__total {
+    min-height: var(--qb-row);
+    padding: 3px 14px;
+  }
+
+  .quickbuy__field {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .quickbuy__field[hidden] {
+    display: none;
+  }
+
+  .quickbuy__total {
+    align-content: center;
+  }
+
+  .qb-static {
+    margin-top: 1px;
+    min-height: 26px;
+    line-height: 1.2;
+  }
+
+  .quickbuy__label {
+    line-height: 1.3;
+  }
+
+  .quickbuy__sum {
+    margin-top: 0;
+    line-height: 1.2;
+  }
+
+  .dd__button,
+  .quickbuy .dd__button {
+    min-height: 26px;
+    margin-top: 1px;
+  }
+
+  /* Нажимается вся плашка вместе с подписью */
+  .quickbuy .dd,
+  .quickbuy .dd__button {
+    position: static;
+  }
+
+  .quickbuy .dd__button::after {
+    inset: 0;
+  }
+
+  .quickbuy .quickbuy__buy {
+    min-height: clamp(50px, 8.4svh, 60px);
+  }
+
+  .hero__bottom {
+    padding: 8px 0;
+  }
+
+  .hero__bottom .hero__links {
+    gap: 8px;
+  }
+
+  .hero__bottom .hero__link {
+    min-height: clamp(48px, 8.4svh, 60px);
+  }
+}
+
+/* Низкие телефоны (iPhone SE и т. п.): всё равно целиком в экран */
+@media (max-width: 767px) and (max-height: 663px) {
+  .hero {
+    --qb-row: 48px;
+
+    padding-top: 8px;
+  }
+
+  .hero .hero__sub {
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  .quickbuy {
+    margin-top: 16px;
+  }
+
+  .quickbuy__field,
+  .quickbuy__total {
+    padding-block: 1px;
+  }
+
+  .qb-stepper button,
+  .qb-stepper input {
+    height: 44px;
+  }
+
+  .quickbuy .quickbuy__buy {
+    min-height: 48px;
+  }
+
+  .hero__bottom {
+    padding: 6px 0;
+  }
+}
+
+/* Узкие телефоны: колонки не шире экрана, длинные слова переносятся */
+@media (max-width: 389px) {
+  .tasks,
+  .platforms,
+  .product__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .platforms span,
+  .task__title,
+  .stat__value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Размер иконок задан атрибутами — дублируем в CSS, чтобы они участвовали в автоскейле */
+:where(svg[width='20'][height='20']) {
+  width: 20px;
+  height: 20px;
+}
+
+:where(svg[width='36'][height='38']) {
+  width: 36px;
+  height: 38px;
+}
+
+/* Телефон: нижние ссылки — одна стеклянная плашка с полными подписями, как на ПК */
+@media (max-width: 767px) {
+  .hero__bottom .container.hero__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: calc(100% - var(--gutter) * 2);
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  }
+
+  .hero__bottom .hero__links > .hero__link {
+    flex-direction: row;
+    order: 0;
+    gap: 8px;
+    width: 100%;
+    min-height: clamp(36px, 5.6svh, 46px);
+    padding: 0 8px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: min(3.9vw, 15px);
+    white-space: nowrap;
+  }
+
+  .hero__bottom .hero__links > .hero__link + .hero__link {
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .hero__bottom .hero__link [data-icon] svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .hero__bottom .hero__link-full {
+    display: inline;
+  }
+
+  .hero__bottom .hero__link-short {
+    display: none;
+  }
+}
+
+/* Низкие телефоны: та же плашка в две строки — тест и бот рядом, подбор под ними */
+@media (max-width: 767px) and (max-height: 663px) {
+  .hero__bottom .container.hero__links {
+    flex-flow: row wrap;
+  }
+
+  .hero__bottom .hero__links > .hero__link {
+    flex: 1 1 auto;
+    gap: 5px;
+    width: auto;
+    padding: 0 4px;
+    font-size: min(3.2vw, 14px);
+  }
+
+  .hero__bottom .hero__links > [href='#picker'] {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .hero__bottom .hero__links > .hero__link + .hero__link:not([href='#picker']) {
+    border-top: 0;
+    border-left: 1px solid rgb(255 255 255 / 0.08);
+  }
+}
+
+/* Телефон: новая плашка вместе с формой — ровно в 100svh */
+@media (max-width: 767px) {
+  .hero {
+    padding-top: clamp(8px, calc(3.6svh - 14px), 24px);
+  }
+
+  .qb-stepper button,
+  .qb-stepper input {
+    height: 44px;
+  }
+
+  .quickbuy .quickbuy__buy {
+    min-height: clamp(48px, 7.7svh, 60px);
+  }
+
+  .hero__bottom {
+    padding: 6px 0;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 663px) {
+  .hero {
+    padding-top: 6px;
+  }
+
+  .quickbuy {
+    margin-top: 14px;
+  }
+
+  .hero__bottom {
+    padding: 4px 0;
+  }
+
+  .hero__bottom .hero__links > .hero__link:not([href='#picker']) .hero__link-full {
+    display: none;
+  }
+
+  .hero__bottom .hero__links > .hero__link:not([href='#picker']) .hero__link-short {
+    display: inline;
+  }
+
+  .hero__bottom .hero__links > .hero__link {
+    flex: 1 1 0;
+    font-size: min(3.9vw, 14px);
+  }
+}
+
+/* Телефон: плашка ссылок — то же стекло с размытием, что у полей формы */
+@media (max-width: 767px) {
+  .hero__bottom .container.hero__links {
+    position: relative;
+    isolation: isolate;
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.04));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 8px 32px rgb(0 0 0 / 0.25);
+  }
+
+  .hero__bottom .container.hero__links::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+  }
+}
+
+/* Телефон: шапка во всю ширину, но цвет и стекло — как у плашки на ПК.
+   Первый экран под ней: воздух над заголовком и под плашкой ссылок всегда равный */
+@media (max-width: 767px) {
+  .header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    isolation: isolate;
+    border-bottom-color: rgb(255 255 255 / 0.12);
+    background: linear-gradient(180deg, rgb(30 41 58 / 0.82), rgb(18 28 42 / 0.82));
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+
+  .header .cart-btn__count {
+    border-color: rgb(24 34 50);
+  }
+
+  .hero {
+    --hero-air: clamp(10px, calc(5svh - 24px), 28px);
+
+    min-height: 100svh;
+    padding-top: calc(var(--header-h) + 1px + var(--hero-air));
+    padding-bottom: var(--hero-air);
+  }
+
+  .hero::before,
+  .hero::after {
+    content: '';
+    flex: 1 1 0;
+  }
+
+  /* Воздух считаем от букв, а не от межстрочного поля */
+  .hero h1 {
+    margin-top: -0.2em;
+  }
+
+  .hero__bottom {
+    flex: none;
+    padding: clamp(6px, calc(4svh - 20px), 16px) 0 0;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 663px) {
+  .hero {
+    --hero-air: 6px;
+  }
+
+  .hero__bottom {
+    padding: 6px 0 0;
+  }
+}
+
+/* ==========================================================================
+   Меню на телефоне — светлое: строки во всю ширину, разделённые полосками.
+   Шапка над открытым меню тоже становится белой
+   ========================================================================== */
+@media (max-width: 767px) {
+  body.menu-open .header {
+    border-bottom-color: var(--c-border);
+    background: var(--c-surface);
+    color: var(--c-text);
+  }
+
+  body.menu-open .header .logo__mark,
+  body.menu-open .header .cart-btn,
+  body.menu-open .header .burger,
+  body.menu-open .header .header__login {
+    color: var(--c-text);
+  }
+
+  body.menu-open .header .logo__tagline {
+    color: var(--c-muted);
+  }
+
+  body.menu-open .header .cart-btn__count {
+    border-color: var(--c-surface);
+  }
+
+  body.menu-open .header .cart-btn:hover,
+  body.menu-open .header .header__login:hover {
+    background: var(--c-bg-soft);
+  }
+
+  body.menu-open .header .burger,
+  body.menu-open .header .burger:hover {
+    border-radius: var(--radius-sm);
+    background: var(--c-bg-soft);
+  }
+
+  body.menu-open .header :focus-visible {
+    outline-color: var(--c-focus);
+  }
+
+  .header .nav.is-open {
+    top: calc(var(--header-h) + 1px);
+    height: calc(100dvh - var(--header-h) - 1px);
+    padding: 0 0 calc(24px + env(safe-area-inset-bottom));
+    background: var(--c-surface);
+    color: var(--c-text);
+    animation: menu-in 0.2s ease;
+  }
+
+  .nav.is-open .nav__list {
+    gap: 0;
+  }
+
+  .header .nav.is-open .nav__link {
+    justify-content: space-between;
+    min-height: 54px;
+    padding: 0 var(--gutter);
+    border-bottom: 1px solid var(--c-border);
+    color: var(--c-text);
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .header .nav.is-open .nav__link:hover,
+  .header .nav.is-open .nav__link:active,
+  .header .nav.is-open .nav__link[aria-expanded='true'] {
+    background: var(--c-bg-soft);
+    color: var(--c-primary);
+  }
+
+  .header .nav.is-open .nav__dropdown {
+    padding: 0;
+    background: var(--c-section-soft);
+  }
+
+  .header .nav.is-open .nav__dropdown a {
+    min-height: 50px;
+    padding: 0 var(--gutter) 0 calc(var(--gutter) + 16px);
+    border-bottom: 1px solid var(--c-border);
+    border-radius: 0;
+    color: var(--c-muted);
+    font-size: 16px;
+  }
+
+  .header .nav.is-open .nav__dropdown a:hover {
+    color: var(--c-primary);
+  }
+
+  .nav.is-open .nav__mobile-extra {
+    min-height: 60px;
+    margin-top: 0;
+    padding: 0 var(--gutter);
+    border-top: 0;
+    border-bottom: 1px solid var(--c-border);
+  }
+
+  .nav__lang-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .header .nav.is-open .lang {
+    border-color: transparent;
+    border-radius: 12px;
+    background: var(--c-bg-soft);
+  }
+
+  .header .nav.is-open .lang__btn {
+    min-width: 56px;
+    min-height: 40px;
+    border-radius: 9px;
+    color: var(--c-muted);
+    font-size: 15px;
+  }
+
+  .header .nav.is-open .lang__btn[aria-pressed='true'] {
+    background: var(--c-primary);
+    color: #fff;
+  }
+
+  body.menu-open .chat-fab {
+    visibility: hidden;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Корзина видна только с товаром; вход на телефоне — в меню, на ПК — в шапке */
+.cart-btn[hidden] {
+  display: none;
+}
+
+.nav__login {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .header .header__login {
+    display: none;
+  }
+
+  .nav.is-open .nav__login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex: none;
+    min-height: 52px;
+    margin: 24px var(--gutter) 0;
+    border-radius: 12px;
+    background: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .nav.is-open .nav__login:active {
+    background: var(--c-primary);
+    color: #fff;
+  }
+}
+
+/* Телефон: наличие на плашке «Тариф» и кнопка корзины справа от «Купить прокси» */
+.qb-cart {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .quickbuy {
+    --qb-buy-h: clamp(48px, 7.7svh, 60px);
+
+    position: relative;
+  }
+
+  .quickbuy .quickbuy__buy {
+    margin-right: calc(var(--qb-buy-h) + 8px);
+    height: var(--qb-buy-h);
+    min-height: 0;
+  }
+
+  .qb-cart {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: var(--qb-buy-h);
+    height: var(--qb-buy-h);
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.08));
+    color: var(--c-accent-light);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+  }
+
+  .qb-cart svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+
+  .qb-cart.is-done {
+    background: var(--c-primary);
+    color: #fff;
+  }
+
+  .quickbuy.is-farm .quickbuy__buy {
+    margin-right: 0;
+  }
+
+  .quickbuy.is-farm .qb-cart {
+    display: none;
+  }
+
+  /* Наличие — в правом верхнем углу плашки «Тариф», на одной линии с подписью */
+  .qb-stock--mob:not(:empty) {
+    position: absolute;
+    top: calc((max(var(--qb-row), 50px) - 46px) / 2);
+    right: 15px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--c-hero-muted);
+    font-size: 13px;
+    line-height: 17px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .qb-stock--mob::before {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-accent-light);
+    box-shadow: 0 0 0 3px rgb(182 238 160 / 0.18);
+  }
+
+  .qb-stock--mob b {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .qb-stock--mob.is-low::before {
+    background: #f5c26b;
+    box-shadow: 0 0 0 3px rgb(245 194 107 / 0.2);
+  }
+}
+
+@media (min-width: 768px) {
+  .quickbuy .qb-stock--mob {
+    display: none;
+  }
+}
+
+/* Наличие (ПК и телефон): точка с ореолом не прилипает к тексту, слово и число — одна фраза */
+.quickbuy .qb-stock {
+  gap: 5px;
+}
+
+.quickbuy .qb-stock::before {
+  margin-right: 6px;
+}
+
+/* ==========================================================================
+   Оформление заказа и корзина.
+   ПК: слева e-mail и оплата, справа серая панель заказа с суммой и кнопкой.
+   Телефон: шторка — заказ, e-mail, оплата, купон, сумма; кнопка «Оплатить» закреплена внизу
+   ========================================================================== */
+.modal--checkout .modal__head,
+.modal--cart .modal__head {
+  border-bottom: 0;
+}
+
+.modal--checkout .modal__title,
+.modal--cart .modal__title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.modal--checkout .icon-btn,
+.modal--cart .icon-btn {
+  background: var(--c-bg-soft);
+  border-radius: 12px;
+}
+
+.co {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0 20px;
+}
+
+.co[hidden],
+.co [hidden] {
+  display: none;
+}
+
+.co__side {
+  display: contents;
+}
+
+.co__main {
+  display: grid;
+  order: 2;
+  gap: 20px;
+}
+
+.co__summary {
+  order: 1;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--c-bg-soft);
+}
+
+.co__coupon {
+  order: 3;
+}
+
+.co__totals {
+  order: 4;
+}
+
+.co__consent {
+  order: 5;
+}
+
+.co__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  order: 6;
+  margin-inline: -20px;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--c-border);
+  background: var(--c-surface);
+}
+
+.co__field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.co__label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.co__label {
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.co__login,
+.co__edit {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-primary);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  position: relative;
+}
+
+.co__login::after,
+.co__edit::after {
+  content: '';
+  position: absolute;
+  inset: -13px -8px;
+}
+
+.co__login:hover,
+.co__edit:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.co__input {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.co__hint {
+  margin-top: 8px;
+  color: var(--c-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.co .field__error:empty,
+.co .coupon__msg:empty {
+  display: none;
+}
+
+.co__items {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.co__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.co__item-info {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  font-size: 15px;
+}
+
+.co__item-info b {
+  font-weight: 500;
+}
+
+.co__item-info span {
+  color: var(--c-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.co__item-price {
+  flex: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.co__pay {
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.co__pay .pay-option__body {
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  line-height: 1.2;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.co__pay .pay-option__body svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--c-primary);
+}
+
+.co__pay .pay-option input:checked + .pay-option__body {
+  border-color: var(--c-primary);
+  box-shadow: inset 0 0 0 1px var(--c-primary);
+}
+
+.co__details > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px dashed var(--c-border-strong);
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.co__details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.co__details > summary [data-icon] {
+  display: grid;
+  color: var(--c-primary);
+}
+
+.co__details > summary .co__chev {
+  margin-left: auto;
+  color: var(--c-muted);
+  transition: transform 0.2s ease;
+}
+
+.co__details[open] > summary .co__chev {
+  transform: rotate(180deg);
+}
+
+.co__coupon-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.co__coupon-row .input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border-radius: 12px;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.co__coupon-row .input::placeholder {
+  text-transform: none;
+}
+
+.co__apply {
+  flex: none;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-ink);
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.co__apply:hover {
+  background: var(--c-primary);
+  color: #fff;
+}
+
+.co__coupon-ok {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-ink);
+  font-size: 15px;
+}
+
+.co__coupon-ok [data-icon] {
+  display: grid;
+}
+
+.co__coupon-ok .co__edit {
+  margin-left: auto;
+}
+
+.totals {
+  display: grid;
+  gap: 6px;
+}
+
+.totals__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--c-muted);
+  font-size: 15px;
+}
+
+.totals__row--good {
+  color: var(--c-primary);
+}
+
+.totals__row--main {
+  color: var(--c-text);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.totals__row--main span:last-child {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.co__consent .check {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.co__fine {
+  margin-top: 8px;
+  color: var(--c-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Корзина */
+.modal--cart .modal__body {
+  padding: 0 20px;
+}
+
+.cart-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--c-bg-soft);
+}
+
+.cart-row + .cart-row {
+  margin-top: 8px;
+}
+
+.cart-row__info {
+  display: grid;
+  gap: 2px;
+}
+
+.cart-row__info b {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cart-row__info span {
+  color: var(--c-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.cart-row__info .cart-row__coupon {
+  color: var(--c-primary);
+}
+
+.cart-row__remove {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  justify-self: end;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--c-muted);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.cart-row__remove:hover {
+  background: var(--c-surface);
+  color: var(--c-danger);
+}
+
+.cart-step {
+  display: inline-grid;
+  grid-template-columns: 44px 36px 44px;
+  align-items: center;
+  justify-self: start;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--c-surface);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cart-step button {
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--c-text);
+  font-size: 20px;
+}
+
+.cart-step button:hover:not(:disabled) {
+  background: var(--c-primary-soft);
+  color: var(--c-primary-ink);
+}
+
+.cart-step button:disabled {
+  color: var(--c-border-strong);
+}
+
+.cart-row__price {
+  display: grid;
+  font-size: 18px;
+  line-height: 1.25;
+  text-align: right;
+}
+
+.cart-row__price s {
+  color: var(--c-muted);
+  font-size: 14px;
+}
+
+.cart-foot {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 12px;
+  margin: 16px -20px 0;
+  padding: 14px 20px calc(8px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--c-border);
+  background: var(--c-surface);
+}
+
+.cart-foot__more {
+  min-height: 44px;
+  margin-top: -4px;
+  border: 0;
+  background: none;
+  color: var(--c-primary);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cart-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.cart-empty__title {
+  color: var(--c-text);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.modal--cart .modal__body > .btn {
+  margin-block: 12px 20px;
+}
+
+@media (min-width: 768px) {
+  .modal--checkout {
+    width: 1080px;
+    max-width: calc(100vw - 48px);
+    border-radius: 24px;
+  }
+
+  .modal--cart {
+    width: 640px;
+    border-radius: 24px;
+  }
+
+  .modal--checkout .modal__head,
+  .modal--cart .modal__head {
+    padding: 28px 32px 20px 40px;
+  }
+
+  .modal--checkout .modal__title,
+  .modal--cart .modal__title {
+    font-size: 30px;
+  }
+
+  .modal--cart .modal__body {
+    padding-inline: 40px;
+  }
+
+  .co {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 460px;
+    align-items: start;
+    gap: 40px;
+    padding: 0 40px 40px;
+  }
+
+  .co__main {
+    order: 0;
+    gap: 32px;
+  }
+
+  .co__side {
+    display: grid;
+    order: 1;
+    gap: 20px;
+    padding: 28px;
+    border-radius: 20px;
+    background: var(--c-bg-soft);
+  }
+
+  .co__summary {
+    padding: 0;
+    background: none;
+  }
+
+  .co__totals {
+    padding-top: 20px;
+    border-top: 1px solid var(--c-border);
+  }
+
+  .co__footer {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .co__label {
+    font-size: 19px;
+  }
+
+  .co__login,
+  .co__edit,
+  .co__hint,
+  .co__item-info span,
+  .co__consent .check,
+  .co__fine,
+  .cart-row__info span {
+    font-size: 16px;
+  }
+
+  .co__item-info,
+  .co__item-price,
+  .co__details > summary,
+  .co__coupon-ok,
+  .co__apply,
+  .totals__row,
+  .cart-foot__more {
+    font-size: 17px;
+  }
+
+  .co__input,
+  .co__coupon-row .input,
+  .co__pay .pay-option__body {
+    font-size: 18px;
+  }
+
+  .co__input {
+    min-height: 64px;
+    padding-inline: 20px;
+  }
+
+  .co__pay {
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .co__pay .pay-option__body {
+    min-height: 76px;
+    padding: 12px 20px;
+    gap: 14px;
+  }
+
+  .co__pay .pay-option__body svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .co__details > summary,
+  .co__coupon-ok {
+    min-height: 56px;
+    background: var(--c-surface);
+  }
+
+  .co__coupon-ok {
+    background: var(--c-primary-soft);
+  }
+
+  .totals__row--main {
+    font-size: 20px;
+  }
+
+  .totals__row--main span:last-child {
+    font-size: 32px;
+  }
+
+  #checkout-pay,
+  .cart-foot .btn {
+    min-height: 68px;
+    font-size: 21px;
+  }
+
+  .cart-row {
+    padding: 20px 24px;
+  }
+
+  .cart-row__info b {
+    font-size: 20px;
+  }
+
+  .cart-row__price {
+    font-size: 22px;
+  }
+
+  .cart-foot {
+    margin-inline: -40px;
+    padding: 20px 40px 20px;
+  }
+}
+
+/* Окно «Заказ оформлен» и узкие экраны */
+.co__main,
+.co__pay {
+  min-width: 0;
+}
+
+.co__main {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.co__pay {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#checkout-success .success-icon {
+  color: var(--c-primary);
+}
+
+@media (max-width: 359px) {
+  .co__pay .pay-option__body {
+    padding-inline: 8px;
+    gap: 6px;
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 768px) {
+  .modal--checkout:has(#checkout-success:not([hidden])) {
+    width: 640px;
+  }
+
+  #checkout-success {
+    padding: 8px 40px 40px;
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 768px) {
+  #checkout-success h3 {
+    font-size: 26px;
+  }
+
+  #checkout-success .btn {
+    min-height: 64px;
+    font-size: 20px;
+  }
+}
+
+/* Воздух у полей и кнопки в окне оплаты */
+.co .co__input,
+.co .co__pay,
+.co .co__hint,
+.co .co__fine {
+  margin-top: 10px;
+}
+
+@media (min-width: 768px) {
+  .co .co__input,
+  .co .co__pay,
+  .co .co__hint {
+    margin-top: 14px;
+  }
+
+  .co .co__fine {
+    margin-top: 18px;
+  }
+}
+
+@media (max-width: 767px) {
+  .co,
+  .co__main {
+    gap: 16px;
+  }
+}
+
+/* Единые поля: крестик по правому краю контента, пустая корзина */
+.modal--checkout .modal__head,
+.modal--cart .modal__head {
+  padding-right: 20px;
+}
+
+.modal--cart .cart-empty {
+  padding: 12px 0 0;
+}
+
+.cart-empty__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.modal--cart .cart-empty__title {
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+
+.modal--cart .modal__body > .btn {
+  margin-block: 24px calc(20px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .modal--checkout .modal__head,
+  .modal--cart .modal__head {
+    padding-right: 40px;
+  }
+
+  .modal--cart .cart-empty {
+    font-size: 18px;
+  }
+
+  .cart-empty__icon {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 20px;
+    border-radius: 22px;
+  }
+
+  .cart-empty__icon svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .modal--cart .cart-empty__title {
+    margin-bottom: 8px;
+    font-size: 24px;
+  }
+
+  .modal--cart .modal__body > .btn {
+    min-height: 64px;
+    margin-block: 32px 40px;
+    font-size: 20px;
+  }
+}
+
+.co__login-row {
+  color: var(--c-muted);
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  .co__login-row {
+    font-size: 16px;
+  }
+}
+
+/* Способы оплаты: «Ещё 8 способов» раскрывает список под плитками.
+   Свёрнуто — из дополнительных виден только выбранный */
+.co__pay:not(.is-open) .pay-option--extra:not(:has(:checked)) {
+  display: none;
+}
+
+.pay-more {
+  justify-content: space-between;
+  width: 100%;
+  background: var(--c-bg-soft);
+  color: var(--c-text);
+  font-family: inherit;
+  text-align: left;
+}
+
+.co__pay .pay-more {
+  border-color: transparent;
+}
+
+.pay-more:hover {
+  border-color: var(--c-primary);
+}
+
+.pay-more__chev {
+  display: grid;
+  transition: transform 0.2s ease;
+}
+
+.co__pay .pay-more__chev svg {
+  width: 20px;
+  height: 20px;
+}
+
+.co__pay.is-open .pay-more__chev {
+  transform: rotate(180deg);
+}
+
+@media (min-width: 768px) {
+  .co__pay .pay-option--extra .pay-option__body {
+    min-height: 60px;
+  }
+}
+
+@media (max-width: 767px) {
+  .co__pay {
+    scroll-margin-top: 112px;
+  }
+}
+
+/* ---------- Вход, регистрация, сброс пароля ---------- */
+.modal--auth .modal__head {
+  padding-right: 20px;
+  border-bottom: 0;
+}
+
+.modal--auth .modal__title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.modal--auth .icon-btn {
+  border-radius: 12px;
+  background: var(--c-bg-soft);
+}
+
+.modal--auth .modal__body {
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+}
+
+.auth__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.auth__form[hidden] {
+  display: none;
+}
+
+.auth__field .co__label {
+  display: block;
+}
+
+.auth__field .co__input {
+  margin-top: 10px;
+}
+
+.auth__pass {
+  position: relative;
+}
+
+.auth__pass .co__input {
+  padding-right: 56px;
+}
+
+.auth__pass input::-ms-reveal {
+  display: none;
+}
+
+.auth__eye {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--c-muted);
+  cursor: pointer;
+}
+
+.auth__eye:hover {
+  color: var(--c-text);
+}
+
+.auth__eye span {
+  display: grid;
+}
+
+.auth__eye svg {
+  width: 22px;
+  height: 22px;
+}
+
+.auth__eye[aria-pressed='false'] [data-icon='eye'],
+.auth__eye[aria-pressed='true'] [data-icon='eyeOff'] {
+  display: none;
+}
+
+.auth__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth__link:hover {
+  text-decoration: underline;
+}
+
+.auth__forgot {
+  display: block;
+  margin-top: 4px;
+  padding-block: 8px;
+  color: var(--c-muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.auth__forgot:hover {
+  color: var(--c-primary);
+}
+
+.auth__switch,
+.auth__text {
+  color: var(--c-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.auth__switch {
+  text-align: center;
+}
+
+.auth__switch .auth__link {
+  padding-block: 8px;
+}
+
+.auth__or {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--c-muted);
+  font-size: 14px;
+}
+
+.auth__or::before,
+.auth__or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--c-border);
+}
+
+.auth__tid {
+  min-height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: #ffdd2d;
+  color: #1d1d1f;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.auth__tid:hover {
+  background: #fcc521;
+}
+
+.auth__tid:focus-visible,
+.auth__eye:focus-visible,
+.auth__link:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .modal--auth {
+    width: 560px;
+    border-radius: 24px;
+  }
+
+  .modal--auth .modal__head {
+    padding: 28px 40px 20px;
+  }
+
+  .modal--auth .modal__title {
+    font-size: 30px;
+  }
+
+  .modal--auth .modal__body {
+    padding: 0 40px 40px;
+  }
+
+  .auth__form {
+    gap: 22px;
+  }
+
+  .auth__field .co__input {
+    margin-top: 12px;
+    font-size: 18px;
+  }
+
+  .auth__pass .co__input {
+    padding-right: 68px;
+  }
+
+  .auth__eye {
+    right: 8px;
+    bottom: 8px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .auth__eye svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .auth__forgot,
+  .auth__switch,
+  .auth__text,
+  .auth__or,
+  .modal--auth .check,
+  .modal--auth .field__error {
+    font-size: 17px;
+  }
+
+  .modal--auth .btn--xl {
+    min-height: 64px;
+    font-size: 20px;
+  }
+
+  .auth__tid {
+    min-height: 64px;
+    font-size: 20px;
+  }
+}
+
+/* Мобильное меню: все пункты сразу, без «Ещё» */
+@media (max-width: 767px) {
+  .header .nav.is-open .nav__inline-extra {
+    display: block;
+  }
+
+  .header .nav.is-open .nav__more {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 620px) {
+  .header .nav.is-open .nav__link {
+    min-height: 48px;
+  }
+
+  .nav.is-open .nav__login {
+    margin-top: 14px;
+  }
+}
+
+/* Телефон: в шапке по 20 px воздуха над и под логотипом (и при открытом меню).
+   На совсем низких экранах остаётся 64 px, иначе первый экран не влезает */
+@media (max-width: 767px) and (min-height: 600px) {
+  :root {
+    --header-h: 78px;
+  }
+}
+
+/* Место под более высокую шапку: чуть плотнее подзаголовок и плашки, первый экран остаётся 100svh */
+@media (max-width: 767px) and (min-height: 664px) {
+  .hero .hero__sub {
+    line-height: 1.35;
+  }
+
+  .hero .quickbuy {
+    gap: clamp(6px, 1.1svh, 10px);
+    margin-top: clamp(16px, calc(8svh - 33px), 32px);
+  }
+}
+
+/* Сетка окна оплаты: «Ещё/Свернуть» всегда последняя плитка; на ПК низ плиток и серой панели — одна линия */
+.co__pay .pay-option,
+.co__pay .pay-more {
+  min-width: 0;
+  margin: 0;
+}
+
+.co__pay:not(.is-open):has(.pay-option--extra :checked) .pay-more {
+  grid-column: 1 / -1;
+}
+
+.pay-more__pc {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .pay-more__pc {
+    display: inline;
+  }
+
+  .pay-more__mob {
+    display: none;
+  }
+
+  .co__pay:not(.is-open) .pay-option--pc.pay-option--extra:not(:has(:checked)) {
+    display: block;
+  }
+
+  .co__pay:not(.is-open):has(.pay-option--pc :checked) .pay-more {
+    grid-column: auto;
+  }
+
+  .co {
+    align-items: stretch;
+  }
+
+  .co__main {
+    grid-template-rows: auto 1fr;
+  }
+
+  .co__field:has(> .co__pay) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .co .co__pay {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+
+  .co__pay .pay-option--extra .pay-option__body {
+    min-height: 76px;
+  }
+
+  .co__pay.is-open .pay-option__body {
+    min-height: 64px;
+  }
+
+  .co__side {
+    grid-template-rows: auto auto 1fr;
+    align-content: stretch;
+  }
+
+  .co__totals {
+    align-self: end;
+  }
+}
+
+/* ПК: «Купить прокси» в шапке появляется, когда кнопка формы ушла с экрана;
+   на первом экране её место занимает «Войти» */
+@media (min-width: 768px) {
+  .header .header__cta {
+    max-width: 240px;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+      max-width 0.3s ease,
+      padding 0.3s ease,
+      margin 0.3s ease,
+      opacity 0.2s ease,
+      visibility 0.3s,
+      background-color 0.2s ease;
+  }
+
+  .header.header--top .header__cta {
+    max-width: 0;
+    min-width: 0;
+    margin-left: -14px;
+    padding-inline: 0;
+    border-width: 0;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .header .header__login {
+    min-height: 44px;
+    border-radius: 12px;
+    transition:
+      padding 0.3s ease,
+      background-color 0.2s ease;
+  }
+
+  .header.header--top .header__login {
+    padding-inline: 20px;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .header.header--top .header__login:hover {
+    background: var(--c-primary);
+  }
+}
+
+@media (min-width: 1120px) and (max-width: 1439px) {
+  .header.header--top .header__cta {
+    margin-left: -10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header .header__cta,
+  .header .header__login {
+    transition: none;
+  }
+}
+
+/* Между словами — один пробел */
+.header .header__cta {
+  gap: 0;
+}
+
+/* Вопрос и ссылка рядом: заметный отступ, на узких экранах ссылка переносится ровно по центру */
+.auth__switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 10px;
+}
+
+.co__login-row .co__login {
+  margin-left: 6px;
+}
+
+/* Обязательный вход перед оплатой */
+.auth__order {
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--c-bg-soft);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.auth__order[hidden] {
+  display: none;
+}
+
+.auth__order b {
+  font-size: 16px;
+}
+
+.auth__order p {
+  margin-top: 4px;
+}
+
+.co__account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  margin-top: 12px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--c-bg-soft);
+}
+
+.co__account-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.co__account .co__edit {
+  flex: none;
+}
+
+@media (min-width: 768px) {
+  .auth__order,
+  .co__account-name {
+    font-size: 17px;
+  }
+
+  .auth__order b {
+    font-size: 18px;
+  }
+}
+
+/* Шторка списка на телефоне: без полосы прокрутки, строки на равных полях */
+@media (max-width: 767px) {
+  .dd__list {
+    scrollbar-width: none;
+  }
+
+  .dd__list::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Список на ПК: тонкая полоса прокрутки без стрелок, по 8 px воздуха с обеих сторон */
+@media (min-width: 768px) {
+  .dd__list {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+
+  .dd__list::-webkit-scrollbar {
+    width: 12px;
+  }
+
+  .dd__list::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  .dd__list::-webkit-scrollbar-track {
+    margin-block: 12px;
+    background: transparent;
+  }
+
+  .dd__list::-webkit-scrollbar-thumb {
+    border-left: 8px solid transparent;
+    background: rgb(255 255 255 / 0.4);
+    background-clip: padding-box;
+  }
+}
+
+/* «Почему Frigate Proxy» на телефоне: как на ПК — зелёная панель и список всех пунктов.
+   Высота панели постоянная, при переключении ничего не скачет */
+@media (max-width: 767px) {
+  #benefits .features-wrap {
+    display: none;
+  }
+
+  .why {
+    display: grid;
+    gap: 8px;
+  }
+
+  .why__panel {
+    order: -1;
+    display: flex;
+    height: 252px;
+    padding: 20px;
+    overflow: hidden;
+    border-radius: 20px;
+    background:
+      var(--c-primary);
+    color: #fff;
+    touch-action: pan-y;
+  }
+
+  .why__panel-inner {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    animation: reco-in 0.35s ease;
+  }
+
+  .why__panel-num {
+    color: var(--c-accent-light);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .why__panel-title {
+    margin-block: auto;
+    font-size: 26px;
+    line-height: 1.15;
+  }
+
+  .why__panel-text {
+    color: rgb(255 255 255 / 0.92);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .why__cta {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 16px;
+    padding: 0 16px;
+  }
+
+  .why__tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 4px 0;
+    border: 0;
+    border-bottom: 1px solid var(--c-border);
+    background: none;
+    color: var(--c-muted);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .why__tab:last-child {
+    border-bottom-color: transparent;
+  }
+
+  .why__tab[aria-selected='true'] {
+    color: var(--c-text);
+  }
+
+  .why__tab:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .why__num {
+    flex: none;
+    min-width: 28px;
+    color: var(--c-primary);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .why__progress {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .why__progress span {
+    display: block;
+    height: 100%;
+    background: var(--c-primary);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .why__tab[aria-selected='true'] .why__progress span {
+    animation: why-progress 6.5s linear forwards;
+  }
+
+  .why.is-hover .why__progress span,
+  .why.is-focus .why__progress span,
+  .why.is-offscreen .why__progress span {
+    animation-play-state: paused;
+  }
+
+  /* Листают сами: полоска просто отмечает выбранный пункт */
+  .why.is-manual .why__tab[aria-selected='true'] .why__progress span,
+  .why.is-focus .why__tab[aria-selected='true'] .why__progress span {
+    animation: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .why__tab {
+    font-size: 15px;
+  }
+
+  .why__panel-title {
+    font-size: 23px;
+  }
+
+  .why__panel-text {
+    font-size: 15px;
+  }
+}
+
+/* «Для чего вам прокси?» на телефоне: компактные плитки задач и карточка рекомендации постоянной высоты */
+@media (max-width: 767px) {
+  .tasks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .task,
+  .task[aria-pressed='true'] {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    min-height: 60px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--c-bg-soft);
+    box-shadow: none;
+    color: var(--c-text);
+    font-size: 15px;
+    line-height: 1.2;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .task .task__icon,
+  .task[aria-pressed='true'] .task__icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--c-primary);
+  }
+
+  .task[aria-pressed='true'] {
+    background: var(--c-primary);
+    color: #fff;
+  }
+
+  .task[aria-pressed='true'] .task__icon {
+    color: #fff;
+  }
+
+  .task__mark {
+    display: none;
+  }
+
+  .task__title {
+    min-width: 0;
+  }
+
+  .reco {
+    margin-top: 12px;
+    scroll-margin-bottom: 20px;
+  }
+
+  .reco__card {
+    display: flex;
+    flex-direction: column;
+    min-height: 380px;
+    padding: 20px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--c-bg-soft);
+    box-shadow: none;
+    text-align: left;
+  }
+
+  .reco__eyebrow {
+    display: none;
+  }
+
+  .reco__title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  .reco__why {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .reco__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .reco__facts li {
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .reco__alt {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .reco__side {
+    display: grid;
+    gap: 14px;
+    margin-top: auto;
+    padding-top: 16px;
+    text-align: center;
+  }
+
+  .reco__price,
+  .reco__btn-tail {
+    display: none;
+  }
+
+  .reco__btn-price {
+    display: inline;
+    margin-left: 6px;
+  }
+
+  .reco__side .link {
+    justify-self: center;
+  }
+
+  .picker__help {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .task,
+  .task[aria-pressed='true'] {
+    gap: 8px;
+    padding: 8px 10px;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+
+  .reco__why {
+    font-size: 15px;
+  }
+
+  .reco__facts li {
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+
+  .reco__side {
+    gap: 12px;
+  }
+
+  .reco__card .btn--lg {
+    min-height: 52px;
+  }
+}
+
+@media (max-width: 374px) {
+  .task .task__icon,
+  .task[aria-pressed='true'] .task__icon {
+    display: none;
+  }
+
+  .task,
+  .task[aria-pressed='true'] {
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 767px) {
+  .reco__card {
+    min-height: 410px;
+  }
+}
+
+@media (max-width: 349px) {
+  .reco__card {
+    min-height: 480px;
+  }
+}
+
+/* ПК: стрелок у задач нет; галочка — только у выбранной, статичная, одинаковая и при наведении */
+@media (min-width: 768px) {
+  .task .task__mark,
+  .task:hover .task__mark {
+    visibility: hidden;
+    opacity: 1;
+    transition: none;
+  }
+
+  .task .task__mark svg:first-child,
+  .task:hover .task__mark svg:first-child {
+    display: none;
+  }
+
+  .task .task__mark svg:last-child {
+    display: block;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .task[aria-pressed='true'] .task__mark,
+  .task[aria-pressed='true']:hover .task__mark,
+  .task[aria-pressed='true']:active .task__mark {
+    visibility: visible;
+    background: none;
+    color: #fff;
+    transform: none;
+  }
+}
+
+/* Плитки задач на телефоне: значок и текст не липнут к краям и друг к другу */
+@media (max-width: 767px) {
+  .task,
+  .task[aria-pressed='true'] {
+    gap: 10px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+  }
+
+  .task .task__icon,
+  .task[aria-pressed='true'] .task__icon,
+  .task .task__icon svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 389px) {
+  .task,
+  .task[aria-pressed='true'] {
+    font-size: 13px;
+    letter-spacing: -0.03em;
+  }
+}
+
+@media (max-width: 374px) {
+  .task,
+  .task[aria-pressed='true'] {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .task .task__icon,
+  .task[aria-pressed='true'] .task__icon {
+    display: grid;
+  }
+}
+
+@media (max-width: 355px) {
+  .task .task__icon,
+  .task[aria-pressed='true'] .task__icon {
+    display: none;
+  }
+}
+
+@media (max-width: 389px) {
+  .task,
+  .task[aria-pressed='true'] {
+    padding-right: 6px;
+  }
+}
+
+@media (max-width: 374px) {
+  .task,
+  .task[aria-pressed='true'] {
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 355px) {
+  .task,
+  .task[aria-pressed='true'] {
+    font-size: 13px;
+  }
+}
+
+/* «Для чего вам прокси?»: между плитками и до карточки рекомендации — один и тот же отступ */
+@media (min-width: 1024px) {
+  .picker {
+    column-gap: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .reco {
+    margin-top: 8px;
+  }
+}
+
+/* «Для чего вам прокси?» на телефоне — в один экран 390×670 (592 px под шапкой) */
+@media (max-width: 767px) {
+  #picker .section__head {
+    margin-bottom: 16px;
+  }
+
+  #picker .section__lead {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .task,
+  .task[aria-pressed='true'] {
+    min-height: 52px;
+    padding-block: 4px;
+  }
+
+  .reco__card {
+    min-height: 300px;
+  }
+
+  .reco__title {
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .reco__why {
+    margin-top: 8px;
+    line-height: 1.35;
+  }
+
+  .reco__facts {
+    margin-top: 12px;
+  }
+
+  .reco__facts li {
+    padding: 4px 8px;
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+  }
+
+  .reco__alt {
+    margin-top: 10px;
+    line-height: 1.35;
+  }
+
+  /* Сравнение типов — следующий блок, отдельная ссылка не нужна */
+  .reco__side .link {
+    display: none;
+  }
+
+  .reco__side {
+    padding-top: 14px;
+  }
+
+  .reco__card .btn--lg {
+    min-height: 50px;
+  }
+
+  .picker__help {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (max-width: 767px) {
+  .reco__why {
+    font-size: 14px;
+  }
+
+  .reco__card {
+    min-height: 306px;
+  }
+}
+
+@media (max-width: 389px) {
+  .reco__card {
+    min-height: 336px;
+  }
+}
+
+@media (max-width: 349px) {
+  .reco__card {
+    min-height: 400px;
+  }
+}
+
+@media (max-width: 767px) {
+  #picker .section__lead {
+    margin-top: 10px;
+  }
+}
+
+@media (min-width: 390px) and (max-width: 767px) {
+  .reco__card {
+    min-height: 305px;
+  }
+}
+
+/* Корзина: между частями окна один и тот же видимый отступ — 20 px на телефоне, 24 px на ПК */
+@media (max-width: 767px) {
+  .cart-foot {
+    margin-top: 20px;
+    padding-top: 12px;
+  }
+}
+
+@media (min-width: 768px) {
+  .modal--cart .modal__head {
+    padding-bottom: 24px;
+  }
+
+  .cart-row {
+    padding-bottom: 24px;
+  }
+
+  .cart-foot {
+    margin-top: 24px;
+    padding: 14px 40px 26px;
+  }
+
+  .cart-foot__more {
+    margin-top: -2px;
+  }
+}
+
+@media (max-width: 767px) {
+  .cart-list {
+    padding-top: 6px;
+  }
+}
+
+@media (min-width: 768px) {
+  .cart-foot {
+    padding-top: 11px;
+  }
+}
+
+/* Зазор между заголовком и подзаголовком секции — 16 px на ПК, 12 px на телефоне */
+.section .section__head .section__lead,
+.section h2 + .section__lead {
+  margin-top: 16px;
+}
+
+@media (max-width: 767px) {
+  .section .section__head .section__lead,
+  .section h2 + .section__lead,
+  #picker .section__head .section__lead {
+    margin-top: 12px;
+  }
+
+  #picker .section__head {
+    margin-bottom: 14px;
+  }
+}
+
+/* «Типы прокси» на телефоне — зелёная секция, как на ПК, в один экран 390×670 (592 px под шапкой) */
+@media (max-width: 767px) {
+  #compare {
+    margin-block: 48px;
+    background:
+      var(--c-primary);
+    color: #fff;
+  }
+
+  #compare :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+
+  #compare .product :focus-visible,
+  #compare .compare-all__body :focus-visible {
+    outline-color: var(--c-primary);
+  }
+
+  #compare .section__head {
+    margin-bottom: 14px;
+  }
+
+  #compare .section__lead {
+    color: rgb(255 255 255 / 0.85);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  #compare .ptabs {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  #compare .ptab {
+    grid-column: span 2;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 44px;
+    padding: 4px;
+    border: 0;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    font-size: 14px;
+    line-height: 17px;
+    text-align: center;
+  }
+
+  #compare .ptab:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  #compare .ptab[aria-selected='true'] {
+    background: #fff;
+    color: var(--c-ink);
+  }
+
+  #compare .ptab__price {
+    color: rgb(255 255 255 / 0.75);
+    font-size: 12px;
+    line-height: 15px;
+  }
+
+  #compare .ptab[aria-selected='true'] .ptab__price {
+    color: var(--c-primary-ink);
+  }
+
+  .ptab__cut {
+    display: none;
+  }
+
+#compare .product {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 20px;
+    border: 0;
+    border-radius: 20px;
+    color: var(--c-ink);
+    box-shadow: 0 18px 45px rgb(10 40 0 / 0.18);
+  }
+
+  #compare .product__main {
+    display: contents;
+  }
+
+  #compare .product .badge,
+  #compare .product__desc,
+  #compare .product__best svg {
+    display: none;
+  }
+
+  #compare .product__title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+#compare .product__best-title {
+    margin: 0 0 -8px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  #compare .product__best {
+    display: block;
+    margin: 0;
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  #compare .product__best li {
+    display: inline;
+  }
+
+  #compare .product__best li + li::before {
+    content: '· ';
+    color: var(--c-primary);
+    font-weight: 700;
+  }
+
+  #compare .product__stats {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  #compare .stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    grid-column: 1 / -1;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 10px;
+  }
+
+  #compare .stat__label {
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  #compare .stat__value {
+    margin: 0;
+    font-size: 13px;
+    line-height: 16px;
+    text-align: right;
+  }
+
+  #compare .product__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    order: 1;
+    gap: 8px;
+    margin: 2px 0 0;
+  }
+
+  #compare .product__actions .btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 4px 8px;
+    border-radius: 14px;
+    font-size: 15px;
+    line-height: 18px;
+  }
+
+  #compare .product__actions .btn--outline {
+    border-color: transparent;
+    background: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+  }
+
+  #compare .compare-all {
+    margin-top: 12px;
+  }
+
+  #compare .compare-all > summary {
+    width: 100%;
+    min-height: 44px;
+    padding-block: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    font-size: 15px;
+  }
+
+  #compare .compare-all__body {
+    margin-top: 12px;
+    color: var(--c-ink);
+  }
+
+  #compare .ccard {
+    border: 0;
+    border-radius: 20px;
+    padding: 20px;
+  }
+
+  #compare .compare-all__body > .footnote,
+  #compare .compare__hint {
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  #compare .compare__more {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  #compare .section__head {
+    margin-bottom: 12px;
+  }
+
+  #compare .ptabs {
+    margin-bottom: 10px;
+  }
+
+  #compare .section__lead {
+    letter-spacing: -0.02em;
+  }
+
+  #compare .product {
+    gap: 8px;
+  }
+
+  #compare .product__best-title {
+    margin-bottom: -6px;
+  }
+
+  #compare .product:not(:has([data-buy-farm])) .stat:nth-child(-n + 4) {
+    grid-column: auto;
+  }
+
+  #compare .compare-all {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 767px) {
+  .lead-more {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  #compare .product__best li + li::before {
+    content: '\00a0· ';
+  }
+
+  /* У ProxyFarm — два пункта из трёх, чтобы карточка была одной высоты */
+  #compare .product:has([data-buy-farm]) .product__best li:nth-child(2) {
+    display: none;
+  }
+
+#compare .product__stats {
+    grid-template-columns: minmax(0, 168fr) minmax(0, 138fr);
+    gap: 6px 4px;
+  }
+
+  #compare .stat {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+
+  #compare .stat__label {
+    letter-spacing: -0.03em;
+  }
+
+  #compare .stat__value {
+    letter-spacing: -0.02em;
+  }
+
+  #compare .product:has([data-buy-farm]) .stat:nth-child(2),
+  #compare .product:has([data-buy-farm]) .stat:nth-child(4) {
+    grid-column: auto;
+    order: 1;
+  }
+
+  #compare .product__actions {
+    margin-top: 0;
+  }
+
+  #compare .compare-all {
+    margin-top: 8px;
+  }
+}
+
+/* Узкие телефоны: характеристики в один столбец, ничего не зажато */
+@media (max-width: 374px) {
+  #compare .product .product__stats .stat.stat {
+    grid-column: 1 / -1;
+  }
+
+  #compare .stat__label {
+    white-space: normal;
+  }
+}
+
+/* Воздух в карточке: между частями 14 px */
+@media (max-width: 767px) {
+  #compare .section__head {
+    margin-bottom: 14px;
+  }
+
+  #compare .ptabs {
+    margin-bottom: 12px;
+  }
+
+  #compare .product {
+    gap: 14px;
+  }
+
+  #compare .product__best-title {
+    margin-bottom: -12px;
+  }
+
+  #compare .compare-all {
+    margin-top: 10px;
+  }
+}
+
+/* «Типы прокси» на телефоне: соразмерный текст, в плитках по 10 px, вкладки по левому краю, как на ПК */
+@media (max-width: 767px) {
+  #compare .ptab {
+    align-items: flex-start;
+    padding: 4px 10px;
+    font-size: 13px;
+    line-height: 16px;
+    text-align: left;
+  }
+
+  #compare .ptab__price {
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  #compare .product__title {
+    font-size: 18px;
+    line-height: 22px;
+  }
+
+  #compare .product__best-title,
+  #compare .product__best {
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  #compare .stat {
+    min-height: 35px;
+    padding: 10px;
+  }
+
+  #compare .stat__label {
+    font-size: 11px;
+    line-height: 15px;
+    letter-spacing: -0.02em;
+  }
+
+  #compare .stat__value {
+    font-size: 12px;
+    line-height: 15px;
+  }
+
+  #compare .stat .tip {
+    margin-block: -6px;
+  }
+
+  #compare .product__actions .btn {
+    min-height: 44px;
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  #compare .compare-all > summary {
+    font-size: 14px;
+  }
+}
+
+/* Поля плашек на телефоне: большие — 20 px, маленькие — 14 px по бокам (как у задач в «Для чего вам прокси?») */
+@media (max-width: 767px) {
+  #compare .ptab {
+    padding-inline: 14px;
+  }
+
+  #compare .stat {
+    padding-inline: 14px;
+    border-radius: 14px;
+  }
+
+  #compare .product__stats {
+    grid-template-columns: minmax(0, 163fr) minmax(0, 143fr);
+  }
+
+  #compare .stat .tip,
+  #compare .stat .tip__i {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Подсказка «i» на телефоне — окошко по центру */
+.tipbox {
+  width: calc(100vw - 40px);
+  max-width: 350px;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  box-shadow: var(--shadow-lg);
+}
+
+.tipbox::backdrop {
+  background: rgb(14 23 38 / 0.55);
+}
+
+.tipbox[open] {
+  animation: modal-in 0.2s ease;
+}
+
+.tipbox__inner {
+  position: relative;
+  padding: 18px 20px 17px;
+}
+
+.tipbox__title {
+  padding-right: 44px;
+  font-size: 18px;
+  line-height: 22px;
+}
+
+.tipbox__close {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+}
+
+.tipbox__text {
+  margin-top: 12px;
+  color: var(--c-muted);
+  font-size: 15px;
+  line-height: 21px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tipbox[open] {
+    animation: none;
+  }
+}
+
+/* «Типы прокси» на телефоне: поля 20 px во всех плашках (характеристики — строками в одной плашке) */
+@media (max-width: 767px) {
+  #compare .product .product__stats {
+    display: block;
+    padding: 13px 20px;
+    background: var(--c-bg-soft);
+  }
+
+  #compare .product .product__stats .stat {
+    min-height: 22px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  #compare .product:has([data-buy-farm]) .stat {
+    min-height: 30px;
+  }
+
+  #compare .stat__label,
+  #compare .stat__value {
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  #compare .stat .tip {
+    margin-block: 0;
+  }
+}
+
+@media (min-width: 390px) and (max-width: 767px) {
+  #compare .ptab {
+    padding-inline: 20px;
+  }
+
+  #compare .ptab:nth-child(-n + 3) .ptab__name {
+    white-space: nowrap;
+  }
+}
+
+/* Скругление на телефоне одно для всех плашек и кнопок — 10 px */
+@media (max-width: 767px) {
+  #compare .product:has([data-buy-farm]) .stat {
+    min-height: 29px;
+  }
+
+  #compare .product {
+    border-radius: 10px;
+  }
+
+  #compare .ptab {
+    border-radius: 10px;
+  }
+
+  #compare .product .product__stats {
+    border-radius: 10px;
+  }
+
+  #compare .product__actions .btn {
+    border-radius: 10px;
+  }
+
+  #compare .compare-all > summary {
+    border-radius: 10px;
+  }
+
+  #compare .ccard {
+    border-radius: 10px;
+  }
+
+  #benefits .why__panel,
+  #picker .reco__card {
+    border-radius: 10px;
+  }
+
+  #picker .task {
+    border-radius: 10px;
+  }
+
+  #picker .reco__card .btn {
+    border-radius: 10px;
+  }
+
+  .tipbox {
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 767px) {
+  #compare .compare-all__body .btn {
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 767px) {
+  #benefits .feature,
+  #benefits .feature__link {
+    border-radius: 10px;
+  }
+}
+
+/* Характеристики на телефоне: линии между строками, «i» меньше; на высоких экранах воздуха больше */
+@media (max-width: 767px) {
+  #compare .product .product__stats {
+    padding-block: 10px;
+  }
+
+  #compare .product .product__stats .stat {
+    min-height: 25px;
+  }
+
+  #compare .product__stats .stat + .stat {
+    border-top: 1px solid var(--c-border);
+  }
+
+  #compare .product:has([data-buy-farm]) .product__stats .stat {
+    min-height: 32px;
+  }
+
+  #compare .stat .tip,
+  #compare .stat .tip__i {
+    width: 12px;
+    height: 12px;
+  }
+
+  #compare .product__title {
+    line-height: 20px;
+  }
+
+  #compare .ptab {
+    min-height: 42px;
+  }
+
+  #compare .compare-all > summary {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 767px) and (min-height: 740px) {
+  #compare .section__head,
+  #compare .ptabs {
+    margin-bottom: 18px;
+  }
+
+  #compare .product {
+    gap: 18px;
+  }
+
+  #compare .product__best-title {
+    margin-bottom: -14px;
+  }
+
+  #compare .product .product__stats .stat {
+    min-height: 30px;
+  }
+
+  #compare .product:has([data-buy-farm]) .product__stats .stat {
+    min-height: 38px;
+  }
+
+  #compare .compare-all {
+    margin-top: 14px;
+  }
+}
+
+/* «TCP-отпечаток»: рядом строчные буквы, их середина на 1 px ниже, чем у прописных «IP» */
+@media (max-width: 767px) {
+  #compare .product__stats .stat:nth-child(6) .tip {
+    position: relative;
+    top: 1px;
+  }
+}
+
+/* Телефон: строки любого текста примерно равной длины */
+@media (max-width: 767px) {
+  main p,
+  main li,
+  main dd,
+  main dt,
+  main span,
+  #compare .product__best,
+  dialog p,
+  .footer p {
+    text-wrap: balance;
+  }
+}
+
+/* Карточки сравнения на телефоне: «i» 12 px, в одной строке с подписью и по её середине */
+@media (max-width: 767px) {
+  #compare .ccard dt:has(.tip) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    align-self: flex-start;
+    white-space: nowrap;
+  }
+
+  #compare .ccard .tip,
+  #compare .ccard .tip__i {
+    width: 12px;
+    height: 12px;
+  }
+
+  #compare .ccard div:nth-child(6) .tip {
+    position: relative;
+    top: 1px;
+  }
+}
+
+@media (max-width: 767px) {
+  #compare .ccard .tip,
+  #compare .ccard .tip__i {
+    width: 15px;
+    height: 15px;
+  }
+
+  #compare .ccard dl div:last-child {
+    align-items: center;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  /* До кнопки столько же, сколько до краёв карточки */
+  #compare .ccard {
+    gap: 16px;
+  }
+
+  #compare .ccard__head .badge {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  #compare .ccard__title {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 767px) {
+  #compare .ccard dl {
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+
+  #compare .ccard__title {
+    font-size: 16px;
+  }
+
+  #compare .ccard .tip,
+  #compare .ccard .tip__i {
+    width: 14px;
+    height: 14px;
+  }
+
+  #compare .ccard .ccard__head ~ dl div .tip {
+    top: 0.5px;
+  }
+}
+
+/* Строки характеристик: чем выше экран, тем больше воздуха (670 → 25 px, 844 → 35, 956 → 41) */
+@media (max-width: 767px) {
+  #compare {
+    --stat-row: clamp(25px, calc(25px + (100svh - 670px) * 0.056), 42px);
+  }
+
+  #compare .product .product__stats .stat.stat {
+    min-height: var(--stat-row);
+  }
+
+  #compare .product:has([data-buy-farm]) .product__stats .stat.stat {
+    min-height: calc(var(--stat-row) * 1.5 - 6px);
+  }
+}
+
+/* Лента площадок на телефоне и планшете — в монохроме, как на ПК (наведения нет, цвет не включаем) */
+@media (max-width: 1023px) {
+  .marquee__item .marquee__logo {
+    background-color: var(--c-muted) !important;
+  }
+}
+
+/* ==========================================================================
+   «Как это работает» и «Что говорят клиенты» на телефоне — по одному экрану (592 px под шапкой)
+   ========================================================================== */
+.review__avatar,
+.review__src {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  #how .section__head,
+  #reviews .section__head {
+    margin-bottom: 16px;
+  }
+
+  #how .section__lead,
+  #reviews .section__lead {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  /* Шкала времени, как на ПК */
+  #how .steps-track {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 24px;
+    margin-bottom: 14px;
+    color: var(--c-muted);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  #how .steps-track__scale {
+    position: relative;
+    flex: 1;
+  }
+
+  #how .steps-track__bar {
+    display: block;
+    height: 6px;
+    border-radius: 999px;
+    background: rgb(14 23 38 / 0.08);
+    overflow: hidden;
+  }
+
+  #how .steps-track__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--c-primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s ease;
+  }
+
+  #how .steps-track__now {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--c-primary);
+    color: #fff;
+    font-size: 12px;
+    transform: translateX(-50%);
+    transition: left 0.5s ease;
+  }
+
+  #how .steps-track__now[hidden] {
+    display: none;
+  }
+
+  #how .steps {
+    gap: 8px;
+  }
+
+  #how .steps__item {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: center;
+    gap: 4px 0;
+    min-height: 80px;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 10px;
+    background: #fff;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  #how .steps__num,
+  #how .steps__item p .link {
+    display: none;
+  }
+
+  #how .steps__index {
+    display: block;
+    color: var(--c-primary);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  #how .steps__item h3 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 22px;
+  }
+
+  #how .steps__time {
+    display: block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--c-bg-soft);
+    color: var(--c-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+  }
+
+  #how .steps__time::before {
+    content: none;
+  }
+
+  #how .steps__index,
+  #how .steps__time {
+    grid-row: 1;
+  }
+
+  #how .steps__index {
+    grid-column: 1;
+  }
+
+  #how .steps__item h3 {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  #how .steps__time {
+    grid-column: 3;
+  }
+
+  #how .steps__item p {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    margin: 0;
+    color: var(--c-muted);
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  #how .steps__item.is-done .steps__time {
+    background: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+  }
+
+  #how .steps__item.is-active {
+    background: var(--c-primary);
+    color: #fff;
+  }
+
+  #how .steps__item.is-active p,
+  #how .steps__item.is-active .steps__index {
+    color: #fff;
+  }
+
+  #how .steps__item.is-active .steps__time {
+    background: rgb(255 255 255 / 0.16);
+    color: #fff;
+  }
+
+  #how .steps-cta {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  #how .steps-cta .btn {
+    min-height: 48px;
+    padding: 4px 8px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  #how .steps-cta__test {
+    background: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+  }
+
+  /* Отзывы */
+  #reviews .platforms {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  #reviews .platform {
+    gap: 10px;
+    height: 100%;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  #reviews .platform__logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  #reviews .platform__name {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  #reviews .platform__meta {
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  #reviews .carousel {
+    margin-top: 12px;
+  }
+
+  #reviews .carousel__track {
+    gap: 10px;
+    padding-block: 0;
+  }
+
+  #reviews .review {
+    flex: 0 0 100%;
+    gap: 0;
+    padding: 20px;
+    border: 0;
+    border-radius: 10px;
+    background: #fff;
+    scroll-snap-stop: always;
+  }
+
+  #reviews .review__head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  #reviews .review__head .badge {
+    display: none;
+  }
+
+  #reviews .review__avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  #reviews .review__src {
+    display: inline;
+  }
+
+  #reviews .review__name {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  #reviews .review__date {
+    margin-top: 2px;
+    color: var(--c-muted);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  #reviews .review__stars {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+
+  #reviews .review__text {
+    display: -webkit-box;
+    min-height: 80px;
+    margin-top: 10px;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 20px;
+    text-wrap: pretty;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
+  #reviews .review__more {
+    align-self: flex-start;
+    min-height: 0;
+    margin-top: 10px;
+    color: var(--c-primary-ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    text-decoration: none;
+  }
+
+  #reviews .review__more::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+
+  #reviews .review__more {
+    position: relative;
+  }
+
+  #reviews .carousel__nav {
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+
+  #reviews .carousel__nav .icon-btn {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  #reviews .reviews__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  #reviews .reviews__actions .badge {
+    display: none;
+  }
+
+  #reviews .reviews__actions .btn {
+    min-height: 48px;
+    padding: 4px 8px;
+    border-color: transparent;
+    border-radius: 10px;
+    background: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+    font-size: 14px;
+  }
+
+  #reviews .reviews__bonus {
+    display: inline-flex;
+    margin-left: 8px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--c-primary-ink);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 14px;
+  }
+}
+
+/* Отзывы: одна карточка целиком, следующая выглядывает. Вторичная кнопка — светлая заливка, не обводка */
+@media (max-width: 767px) {
+  #reviews .review {
+    flex-basis: calc(100% - 40px);
+  }
+
+  #reviews .platforms {
+    margin-bottom: 0;
+  }
+
+  #reviews .carousel,
+  #reviews .carousel__nav,
+  #reviews .reviews__actions {
+    margin-top: 14px;
+  }
+
+  #compare .compare-all__body .btn--outline {
+    border-color: transparent;
+    background: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+  }
+}
+
+@media (max-width: 374px) {
+  #reviews .platform__meta {
+    white-space: normal;
+  }
+
+  #reviews .platform {
+    padding-inline: 10px;
+  }
+}
+
+/* Отзывы на телефоне листаются свайпом: следующая карточка видна, стрелки и счётчик не нужны */
+@media (max-width: 767px) {
+  #reviews .carousel__nav {
+    display: none;
+  }
+
+  #reviews .review__text {
+    min-height: 120px;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+  }
+
+  #reviews .reviews__actions {
+    margin-top: 16px;
+  }
+}
+
+/* ==========================================================================
+   «Акции и купоны» и «Частые вопросы» на телефоне — по композиции ПК
+   ========================================================================== */
+.promos__track {
+  display: contents;
+}
+
+@media (max-width: 767px) {
+  #promo {
+    margin-block: 48px;
+    background:
+      var(--c-primary);
+    color: #fff;
+  }
+
+  #promo .section__lead {
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  #promo .section__head {
+    margin-bottom: 16px;
+  }
+
+  #promo :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+
+  #promo .promos__track :focus-visible {
+    outline-color: var(--c-ink);
+  }
+
+  #promo .promos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  /* Купоны листаются свайпом: один целиком, следующий выглядывает */
+  #promo .promos__track {
+    display: flex;
+    gap: 16px;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    overflow-x: auto;
+    scroll-padding-inline: 20px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  #promo .promos__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  #promo .promo {
+    position: relative;
+    gap: 0;
+    padding: 20px;
+    border: 0;
+    border-radius: 10px;
+    color: var(--c-text);
+  }
+
+  #promo .promos__track .promo {
+    flex: 0 0 calc(100% - 40px);
+    scroll-snap-align: start;
+  }
+
+  #promo .promo__title {
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  #promo .promos__track .promo__title {
+    min-height: calc(2 * 1.2em);
+  }
+
+  #promo .promo__cond {
+    flex: 1;
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  #promo .promo__perf {
+    position: relative;
+    display: block;
+    flex: none;
+    height: 28px;
+    margin: 4px -20px;
+  }
+
+  #promo .promo__perf::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: 50%;
+    border-top: 2px dashed var(--c-border);
+  }
+
+  #promo .promo__perf::after {
+    content: '';
+    position: absolute;
+    inset: 0 -14px;
+    background:
+      radial-gradient(circle at 14px 50%, var(--c-primary) 13.5px, transparent 14px) left / 28px 28px no-repeat,
+      radial-gradient(circle at 14px 50%, var(--c-primary) 13.5px, transparent 14px) right / 28px 28px no-repeat;
+  }
+
+  #promo .promo__code {
+    flex: none;
+    justify-content: center;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--c-bg-soft);
+    user-select: all;
+  }
+
+  #promo .promo__code code {
+    flex: none;
+    padding: 0;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+  }
+
+  #promo .promo__copy {
+    display: none;
+  }
+
+  #promo .promo__valid {
+    display: flex;
+    flex: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    margin-top: 8px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--c-bg-soft);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  #promo .promo__valid b {
+    color: var(--c-primary-ink);
+    font-weight: 600;
+  }
+
+  #promo .promo__valid--soon {
+    background: var(--c-warn-soft);
+    color: var(--c-warn);
+    font-weight: 600;
+  }
+
+  #promo .promo__valid--soon > span:first-child {
+    color: var(--c-muted);
+  }
+
+  #promo .promo__valid--soon b {
+    color: var(--c-warn);
+  }
+
+  #promo .promo__valid-sep {
+    display: none;
+  }
+
+  #promo .promo .btn {
+    flex: none;
+    min-height: 44px;
+    margin-top: 8px;
+    padding-block: 0;
+    border-color: transparent;
+    border-radius: 10px;
+    background: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+    font-size: 15px;
+  }
+
+  /* Партнёр — спокойная полоса под купонами */
+  #promo .promo--partner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+    align-items: center;
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+  }
+
+  #promo .promo--partner .badge {
+    grid-area: 1 / 2;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.16);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  #promo .promo--partner .promo__title {
+    grid-area: 1 / 1;
+    font-size: 15px;
+  }
+
+  #promo .promo--partner .promo__cond {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    color: rgb(255 255 255 / 0.8);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  #promo .promo--partner .btn {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+  }
+
+  /* --- Частые вопросы: один ряд плашек, под ними зелёная полоса --- */
+  #faq {
+    interpolate-size: allow-keywords;
+  }
+
+  #faq .section__head {
+    margin-bottom: 16px;
+  }
+
+  #faq .section__cta {
+    display: none;
+  }
+
+  #faq .faq {
+    display: grid;
+    gap: 6px;
+    border-top: 0;
+    counter-reset: faq;
+  }
+
+  #faq .faq__item {
+    counter-increment: faq;
+    border: 0;
+    border-radius: 10px;
+    background: var(--c-surface);
+  }
+
+  #faq .faq__item summary {
+    min-height: 46px;
+    gap: 10px;
+    padding: 6px 10px 6px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 17px;
+    text-wrap: balance;
+  }
+
+  #faq .faq__item summary::before {
+    content: '/' counter(faq, decimal-leading-zero);
+    flex: none;
+    min-width: 24px;
+    color: var(--c-primary);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  #faq .faq__item summary::after {
+    width: 30px;
+    height: 30px;
+    margin: 0 0 0 auto;
+    border: 0;
+    border-radius: 999px;
+    background:
+      linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat,
+      var(--c-bg-soft);
+    color: var(--c-primary-ink);
+    -webkit-mask: none;
+    mask: none;
+    transform: none;
+    transition: transform 0.3s ease;
+  }
+
+  #faq .faq__item[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  #faq .faq__item summary:hover {
+    color: inherit;
+  }
+
+  #faq .faq__body {
+    max-width: none;
+    padding: 4px 20px 20px;
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  #faq .faq__body .btn {
+    min-height: 44px;
+    border-color: transparent;
+    border-radius: 10px;
+    background: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+  }
+
+  #faq .faq__item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.3s ease,
+      content-visibility 0.3s allow-discrete;
+  }
+
+  #faq .faq__item[open]::details-content {
+    block-size: auto;
+  }
+
+  #faq .faq-side {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 20px;
+    border-radius: 10px;
+    background:
+      var(--c-primary);
+    color: #fff;
+    text-align: center;
+  }
+
+  #faq .faq-side__title {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 20px;
+  }
+
+  #faq .faq-side__text {
+    display: none;
+    margin-top: 6px;
+    color: rgb(255 255 255 / 0.88);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  #faq .faq-side__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #faq .faq-side__actions .btn {
+    min-height: 44px;
+    padding: 4px 8px;
+    border-color: transparent;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 17px;
+    text-wrap: balance;
+  }
+
+  #faq .faq-side__btn {
+    background: #fff;
+    color: var(--c-primary-ink);
+  }
+
+  #faq .faq-side__more {
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+  }
+
+  #faq .faq-side__btn:focus-visible,
+  #faq .faq-side__more:focus-visible {
+    outline-color: #fff;
+  }
+}
+
+/* Узкие телефоны: плашка срока и кнопки не должны резаться */
+@media (max-width: 374px) {
+  #promo .promos__track .promo {
+    flex-basis: calc(100% - 24px);
+  }
+
+  #promo .promo__valid {
+    height: auto;
+    min-height: 36px;
+    padding-block: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 8px;
+    row-gap: 0;
+    line-height: 17px;
+  }
+
+  #faq .faq-side__actions .btn {
+    font-size: 13px;
+  }
+}
+
+/* Высокие экраны — больше воздуха */
+@media (max-width: 767px) and (min-height: 740px) {
+  #promo .section__head,
+  #faq .section__head {
+    margin-bottom: 20px;
+  }
+
+  #promo .promos {
+    gap: 16px;
+  }
+
+  #promo .promo__perf {
+    margin-block: 8px;
+  }
+
+  #promo .promo__code,
+  #promo .promo .btn {
+    min-height: 48px;
+  }
+
+  #promo .promos__track .promo .btn {
+    margin-top: 12px;
+  }
+
+  #faq .faq-side__text {
+    display: block;
+  }
+}
+
+/* Подгонка «Акций» под один экран 390×670 */
+@media (max-width: 767px) and (max-height: 739px) {
+  #promo .section__head .section__lead {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  #promo .section__head {
+    margin-bottom: 14px;
+  }
+
+  #promo .promo__title {
+    font-size: 18px;
+  }
+
+  #promo .promo--partner .promo__title {
+    font-size: 15px;
+  }
+
+  #promo .promo__valid {
+    height: 34px;
+  }
+
+  #promo .promo--partner .btn {
+    margin-top: 10px;
+  }
+}
+
+@media (min-width: 345px) and (max-width: 374px) {
+  #promo .promo__valid {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    column-gap: 4px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
+
+/* ==========================================================================
+   FAQ: категории-буллеты по центру, вопросы в один столбик (ПК и телефон)
+   ========================================================================== */
+.faq-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.faq__group[hidden] {
+  display: none;
+}
+
+.faq__group {
+  display: grid;
+  counter-reset: faq;
+}
+
+.faq-tab {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.faq-tab[aria-selected='true'] {
+  background: var(--c-primary);
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .faq-tab:hover {
+    background: var(--c-primary);
+    color: #fff;
+  }
+}
+
+@media (min-width: 1024px) {
+  .faq-tabs {
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .faq-tab {
+    min-height: 52px;
+    padding: 0 28px;
+    border-radius: var(--radius);
+    font-size: 16px;
+  }
+
+  #faq .faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .faq__group {
+    gap: 12px;
+  }
+
+  #faq .faq__item summary {
+    min-height: 80px;
+    padding-left: 40px;
+  }
+
+  #faq .faq__body {
+    padding: 0 100px 32px 92px;
+  }
+}
+
+@media (max-width: 767px) {
+  .faq-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 12px;
+  }
+
+  .faq-tab {
+    padding: 0 4px;
+  }
+
+  #faq .faq__group {
+    gap: 8px;
+  }
+
+  #faq .faq__item summary {
+    min-height: 52px;
+  }
+
+  #faq .faq-side__text {
+    display: block;
+  }
+}
+
+@media (max-width: 374px) {
+  #faq .faq-tab {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 767px) and (min-height: 740px) {
+  #faq .faq__item summary {
+    min-height: 60px;
+    font-size: 15px;
+    line-height: 19px;
+  }
+
+  .faq-tab {
+    min-height: 48px;
+  }
+
+  .faq-tabs {
+    margin-bottom: 16px;
+  }
+
+  #faq .faq-side {
+    margin-top: 16px;
+  }
+}
+
+/* Код и срок купона — то же скругление, что у кнопки «Применить» под ними */
+@media (min-width: 1024px) {
+  .section--accent .promo__code,
+  .section--accent .promo__valid {
+    border-radius: var(--radius);
+  }
+}
+
+/* ==========================================================================
+   Прокси-ферма и партнёрская программа на телефоне — по композиции ПК
+   ========================================================================== */
+@media (max-width: 767px) {
+  #farm {
+    margin-block: 48px;
+    background:
+      var(--c-dark);
+    color: var(--c-on-dark);
+  }
+
+  #farm .farm-mob,
+  #partner .partner-strip__inner {
+    display: none;
+  }
+
+  #farm .farm-desk {
+    display: block;
+  }
+
+  #farm .section__head {
+    margin-bottom: 14px;
+  }
+
+  .farm-desk__eyebrow,
+  .pbanner__eyebrow {
+    display: inline-flex;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .farm-desk__eyebrow {
+    margin-bottom: 10px;
+  }
+
+  .pbanner__eyebrow {
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  #farm h2 {
+    font-size: 23px;
+    letter-spacing: -0.03em;
+  }
+
+  #farm .section__head .section__lead {
+    color: var(--c-on-dark-muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .farm-desk__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  /* Три плюса — одной плашкой, видны сразу все; на телефоне короткий текст */
+  .farm-desk__points {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 10px 20px;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.06);
+    list-style: none;
+  }
+
+  .farm-desk__points li {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+
+  .farm-desk__points .farm-desk__full {
+    display: none;
+  }
+
+  .farm-desk__points .farm-desk__short {
+    display: inline;
+  }
+
+  .farm-desk__num {
+    flex: none;
+    color: var(--c-accent-light);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .fcalc {
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+    border-radius: 10px;
+    background: var(--c-surface);
+    color: var(--c-text);
+  }
+
+  .fcalc__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .fcalc__label {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    text-wrap: balance;
+  }
+
+  .fcalc__stepper {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 10px;
+    background: var(--c-bg-soft);
+  }
+
+  .fcalc__stepper button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--c-text);
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .fcalc__stepper button:disabled {
+    color: var(--c-border-strong);
+  }
+
+  .fcalc__stepper input {
+    width: 52px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: var(--c-surface);
+    color: var(--c-text);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .fcalc__stepper input::-webkit-outer-spin-button,
+  .fcalc__stepper input::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+
+  .fcalc__range {
+    --p: 0%;
+    width: 100%;
+    height: 32px;
+    margin: -8px 0 0;
+    background: transparent;
+    touch-action: pan-y;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .fcalc__range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background:
+      linear-gradient(var(--c-primary), var(--c-primary)) left / var(--p) 100% no-repeat,
+      var(--c-bg-soft);
+  }
+
+  .fcalc__range::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--c-bg-soft);
+  }
+
+  .fcalc__range::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--c-primary);
+  }
+
+  .fcalc__range::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    margin-top: -11px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: var(--c-primary);
+    box-shadow: 0 2px 8px rgb(14 23 38 / 0.25);
+    -webkit-appearance: none;
+  }
+
+  .fcalc__range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: var(--c-primary);
+    box-shadow: 0 2px 8px rgb(14 23 38 / 0.25);
+  }
+
+  .fcalc__scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: -14px;
+    color: var(--c-muted);
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .fcalc__plans {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .fcalc__plan {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--c-bg-soft);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .fcalc__plan input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .fcalc__plan-badge {
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+  }
+
+  .fcalc__plan-check {
+    display: none;
+    width: 18px;
+    height: 18px;
+    margin-left: auto;
+    color: #fff;
+  }
+
+  .fcalc__plan-check svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .fcalc__plan:has(input:checked) {
+    background: var(--c-primary);
+    color: #fff;
+  }
+
+  .fcalc__plan:has(input:checked) .fcalc__plan-badge {
+    background: rgb(255 255 255 / 0.16);
+    color: #fff;
+  }
+
+  .fcalc__plan:has(input:checked) .fcalc__plan-check {
+    display: grid;
+  }
+
+  /* Итог: подпись и цена за модем — одной строкой, сумма под ними */
+  .fcalc__total {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--c-border);
+  }
+
+  .fcalc__total-label,
+  .fcalc__unit {
+    color: var(--c-muted);
+    font-size: 13px;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+
+  .fcalc__unit {
+    grid-area: 1 / 2;
+    text-align: right;
+  }
+
+  .fcalc__sum {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .fcalc__sum b {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 34px;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fcalc__sum s {
+    color: var(--c-muted);
+    font-size: 15px;
+  }
+
+  .fcalc__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .fcalc__actions .btn {
+    min-height: 48px;
+    padding: 4px 8px;
+    border-color: transparent;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 18px;
+    text-wrap: balance;
+  }
+
+  .fcalc__buy {
+    background: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+  }
+
+  .fcalc__plan:has(input:focus-visible),
+  .fcalc :focus-visible {
+    outline: 3px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  .farm-desk__more {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+  }
+
+  .farm-desk__link,
+  .pbanner__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    text-decoration: none;
+  }
+
+  /* Область нажатия 44 px, строка не выше текста */
+  .farm-desk__link::before,
+  .pbanner__link::before {
+    content: '';
+    position: absolute;
+    inset: -12px -8px;
+  }
+
+  .farm-desk__link::after,
+  .pbanner__link::after {
+    content: '';
+    width: 14px;
+    height: 14px;
+    background: currentColor;
+    -webkit-mask: var(--arrow-mask) center / contain no-repeat;
+    mask: var(--arrow-mask) center / contain no-repeat;
+  }
+
+  /* --- Партнёрская программа --- */
+  #partner {
+    margin-block: 48px;
+    padding-block: 48px;
+    background:
+      var(--c-primary);
+    color: #fff;
+  }
+
+  #partner .pbanner {
+    display: block;
+    text-align: center;
+  }
+
+  .pbanner__visual {
+    display: none;
+  }
+
+  #partner .pbanner__title {
+    margin-top: 10px;
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .pbanner__text {
+    margin-top: 12px;
+    color: rgb(255 255 255 / 0.88);
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .pbanner__steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pbanner__steps li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 92px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .pbanner__steps li:nth-child(2) {
+    background: rgb(255 255 255 / 0.18);
+  }
+
+  .pbanner__steps b {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 17px;
+    text-wrap: balance;
+  }
+
+  .pbanner__steps li > span:last-child {
+    color: rgb(255 255 255 / 0.8);
+    font-size: 12px;
+    line-height: 15px;
+    text-wrap: balance;
+  }
+
+  .pbanner__steps li.is-result {
+    background: #fff;
+    color: var(--c-primary-ink);
+  }
+
+  .pbanner__steps li.is-result > span:last-child {
+    color: var(--c-primary-ink);
+  }
+
+  .pbanner__steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -16px;
+    width: 14px;
+    height: 14px;
+    background: rgb(255 255 255 / 0.75);
+    -webkit-mask: var(--arrow-mask) center / contain no-repeat;
+    mask: var(--arrow-mask) center / contain no-repeat;
+    transform: translateY(-50%);
+  }
+
+  .pcalc {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .pcalc__q {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .pcalc__chips {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    padding: 6px;
+    border-radius: 10px;
+    background: rgb(0 0 0 / 0.12);
+  }
+
+  .pcalc__chip {
+    position: relative;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.1);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pcalc__chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pcalc__check {
+    display: none;
+    width: 16px;
+    height: 16px;
+    color: var(--c-primary);
+  }
+
+  .pcalc__check svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .pcalc__chip:has(input:checked) {
+    background: #fff;
+    color: var(--c-primary-ink);
+  }
+
+  .pcalc__chip:has(input:checked) .pcalc__check {
+    display: grid;
+  }
+
+  .pcalc__result {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .pcalc__sum {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 40px;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pcalc__note {
+    color: rgb(255 255 255 / 0.8);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .pbanner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 16px 20px;
+    margin-top: 20px;
+  }
+
+  .pbanner__btn {
+    min-height: 48px;
+    padding: 0 20px;
+    border-color: transparent;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--c-primary-ink);
+    font-size: 15px;
+  }
+
+  .pcalc__chip:has(input:focus-visible),
+  #partner :focus-visible,
+  .farm-desk__link:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+/* Узкие телефоны */
+@media (max-width: 374px) {
+  #farm h2 {
+    font-size: 20px;
+  }
+
+  .farm-desk__eyebrow {
+    letter-spacing: 0.02em;
+  }
+
+  .fcalc__plan {
+    padding: 0 8px;
+    font-size: 13px;
+    gap: 4px;
+  }
+
+  .fcalc__plan-check,
+  .fcalc__plan-check svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .fcalc__stepper button {
+    width: 40px;
+  }
+
+  .fcalc__stepper input {
+    width: 44px;
+  }
+
+  .pbanner__steps {
+    gap: 16px;
+  }
+
+  .pbanner__steps li:not(:last-child)::after {
+    right: -15px;
+  }
+
+  .pbanner__steps b {
+    font-size: 13px;
+  }
+
+  .pbanner__steps li > span:last-child {
+    font-size: 11px;
+  }
+
+  .pcalc__chip {
+    flex-direction: row;
+    gap: 2px;
+    font-size: 14px;
+  }
+
+  .pcalc__check,
+  .pcalc__check svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Высокие экраны — больше воздуха */
+@media (max-width: 767px) and (min-height: 740px) {
+  #farm .section__head {
+    margin-bottom: 20px;
+  }
+
+  .farm-desk__grid {
+    gap: 16px;
+  }
+
+  .fcalc {
+    gap: 16px;
+  }
+
+  .farm-desk__more {
+    margin-top: 20px;
+  }
+
+  .pbanner__steps {
+    margin-top: 24px;
+  }
+
+  .pcalc,
+  .pbanner__actions {
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Строка цены с экономией за год — отдельной строкой: высота панели не меняется */
+  .fcalc__total {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .fcalc__unit {
+    grid-area: auto;
+    text-align: left;
+    letter-spacing: -0.01em;
+  }
+
+  .pbanner__steps li {
+    justify-content: flex-start;
+    padding: 12px 8px;
+  }
+}
+
+@media (max-width: 374px) {
+  .fcalc__unit {
+    font-size: 12px;
+    letter-spacing: -0.03em;
+  }
+
+  .fcalc__sum b {
+    font-size: 26px;
+  }
+
+  .pbanner__steps li {
+    padding-inline: 4px;
+  }
+}
+
+@media (max-width: 344px) {
+  .fcalc__unit {
+    font-size: 11px;
+    letter-spacing: -0.04em;
+  }
+
+  .fcalc__actions .btn {
+    font-size: 13px;
+  }
+}
+
+.farm-desk__short {
+  display: none;
+}
+
+@media (max-width: 374px) {
+  .farm-desk__points li {
+    gap: 8px;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
+
+  .farm-desk__points {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 739px) {
+  #farm .section__head {
+    margin-bottom: 12px;
+  }
+
+  .farm-desk__eyebrow {
+    margin-bottom: 8px;
+  }
+
+  #farm .section__head .section__lead {
+    margin-top: 10px;
+  }
+
+  .farm-desk__grid {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 767px) and (min-height: 740px) {
+  .farm-desk__points {
+    gap: 8px;
+    padding-block: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .farm-desk__points .farm-desk__num {
+    min-width: 22px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 739px) {
+  .fcalc {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 344px) {
+  .fcalc__actions .btn {
+    padding-inline: 4px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Срок лицензии на телефоне: ширина плиток не меняется при выборе; слева и справа внутри по 12 px,
+   «−10%» ровно по центру своего бейджа */
+@media (max-width: 767px) {
+  .fcalc__plans {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .fcalc__plan {
+    justify-content: space-between;
+  }
+
+  .fcalc__plan-badge {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    height: 20px;
+    padding: 1px 6px 0;
+    line-height: 1;
+  }
+
+  .fcalc__plan-check {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 344px) {
+  .fcalc__plan {
+    font-size: 12px;
+    gap: 2px;
+  }
+
+  .fcalc__plan-badge {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+}
+
+/* Итог калькулятора — строкой, как остальные: слева за что, справа сумма; старая цена под суммой.
+   Место под старую цену зарезервировано — высота панели не меняется */
+.fcalc__sum s:empty {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .fcalc__total {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: center;
+    column-gap: 20px;
+    min-height: 96px;
+    padding-top: 20px;
+  }
+
+  .fcalc__total-label {
+    align-self: end;
+    color: var(--c-text);
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .fcalc__unit {
+    align-self: start;
+    font-size: 15px;
+  }
+
+  .fcalc__sum {
+    grid-area: 1 / 2 / span 2 / auto;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .fcalc__sum s {
+    line-height: 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  .fcalc__total {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    gap: 2px 8px;
+    min-height: 69px;
+  }
+
+  .fcalc__total-label {
+    align-self: end;
+    color: var(--c-text);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .fcalc__unit {
+    align-self: start;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
+
+  .fcalc__sum {
+    grid-area: 1 / 2 / span 2 / auto;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .fcalc__sum b {
+    font-size: 30px;
+    white-space: nowrap;
+  }
+
+  .fcalc__sum s {
+    font-size: 14px;
+    line-height: 18px;
+  }
+}
+
+@media (max-width: 374px) {
+  .fcalc__sum b {
+    font-size: 24px;
+  }
+
+  .fcalc__total-label {
+    font-size: 14px;
+  }
+
+  .fcalc__unit {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 344px) {
+  .fcalc__sum b {
+    font-size: 20px;
+  }
+
+  .fcalc__total-label {
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+
+  .fcalc__unit {
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Отступы между блоками как у Proxy-Seller: ПК 120 + 120, телефон 64 + 64.
+   Система та же, что на ПК: внутри цветного блока --section-y, снаружи до соседа — два --section-y */
+@media (min-width: 1024px) {
+  .section--green,
+  .section--accent,
+  .partner-strip.section--accent {
+    padding-block: var(--section-y);
+  }
+
+  .footer {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --section-y: 64px;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  main > * {
+    min-width: 0;
+  }
+
+  main > .section,
+  #partner {
+    padding-block: var(--section-y);
+  }
+
+  .section--soft,
+  .section--green,
+  .section--accent,
+  .section--dark,
+  #promo,
+  #farm,
+  #partner,
+  #compare {
+    margin-block: var(--section-y);
+  }
+
+  .trust {
+    padding-top: calc(var(--section-y) * 2);
+    padding-bottom: var(--section-y);
+  }
+
+  .footer {
+    margin-top: var(--section-y);
+  }
+}
+
+@media (max-width: 767px) {
+  /* У ленты логотипов свои 18 px воздуха снизу — вычитаем */
+  .trust {
+    padding-bottom: calc(var(--section-y) - 18px);
+  }
+
+  /* Переход по ссылке на блок: заголовок сразу под шапкой, чтобы блок был виден целиком */
+  main > .section,
+  #partner {
+    scroll-margin-top: -72px;
+  }
+}
+
+/* Шаги партнёрки на телефоне — строками друг под другом: слева действие, справа пояснение, стрелки вниз */
+@media (max-width: 767px) {
+  .pbanner__steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .pbanner__steps li {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 20px;
+    white-space: nowrap;
+  }
+
+  .pbanner__steps b {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .pbanner__steps li > span:last-child {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .pbanner__steps li:not(:last-child)::after {
+    top: auto;
+    right: auto;
+    bottom: -14px;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    transform: translateX(-50%) rotate(90deg);
+  }
+
+  .pbanner__actions {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
+
+  .pbanner__link {
+    gap: 8px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 374px) {
+  .pbanner__steps b,
+  .pbanner__btn,
+  .pbanner__link {
+    font-size: 14px;
+  }
+
+  .pbanner__btn {
+    padding-inline: 14px;
+  }
+
+  .pbanner__steps li {
+    padding-inline: 16px;
+  }
+
+  .pbanner__steps li > span:last-child {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 344px) {
+  .pbanner__actions {
+    flex-wrap: wrap;
+  }
+
+  .pbanner__steps li > span:last-child {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 739px) {
+  .pcalc {
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .pbanner__actions {
+    margin-top: 16px;
+  }
+
+  .pbanner__text {
+    margin-top: 10px;
+  }
+}
+
+/* Сумма не сдвигается при смене срока: старая цена слева от неё (ПК), на телефоне её нет — скидку показывает «−10%» */
+@media (min-width: 1024px) {
+  .fcalc__sum {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .fcalc__sum s {
+    display: none;
+  }
+
+  .fcalc__total {
+    min-height: 56px;
+  }
+}
+
+/* Шаги партнёрки на телефоне: без стрелок (порядок читается сверху вниз, плашки всё ярче), больше воздуха внутри */
+@media (max-width: 767px) {
+  .pbanner__steps {
+    gap: 8px;
+  }
+
+  .pbanner__steps li {
+    min-height: 46px;
+  }
+
+  .pbanner__steps li:not(:last-child)::after {
+    content: none;
+  }
+}
+
+@media (max-width: 767px) and (min-height: 740px) {
+  .pbanner__steps li {
+    min-height: 56px;
+  }
+}
+
+/* Партнёрка на телефоне: текст короче, за счёт этого больше воздуха между частями блока */
+.pbanner__short {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .pbanner__full {
+    display: none;
+  }
+
+  .pbanner__short {
+    display: inline;
+  }
+
+  #partner .pbanner__title {
+    margin-top: 14px;
+  }
+
+  #partner .pbanner__text {
+    margin-top: 12px;
+  }
+
+  #partner .pbanner__steps {
+    margin-top: 22px;
+  }
+
+  #partner .pcalc {
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  #partner .pcalc__chips {
+    padding: 0;
+    background: none;
+  }
+
+  #partner .pcalc__note {
+    margin-top: -4px;
+  }
+
+  #partner .pbanner__actions {
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 767px) and (min-height: 740px) {
+  #partner .pbanner__title {
+    margin-top: 16px;
+  }
+
+  #partner .pbanner__steps,
+  #partner .pcalc,
+  #partner .pbanner__actions {
+    margin-top: 32px;
+  }
+
+  #partner .pcalc {
+    gap: 16px;
+  }
+}
+
+/* Сумма и старая цена — на одной базовой линии со строкой «за модем в месяц» */
+@media (min-width: 1024px), (max-width: 767px) {
+  .fcalc__unit,
+  .fcalc__sum {
+    align-self: last baseline;
+  }
+}
+
+/* ==========================================================================
+   Поддержка и футер на телефоне — по композиции ПК
+   ========================================================================== */
+.fdesk__toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+}
+
+@media (max-width: 767px) {
+  #support .support__buttons {
+    display: none;
+  }
+
+  .support__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--c-primary-soft);
+    color: var(--c-primary-ink);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 18px;
+  }
+
+  .support__live::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-primary);
+    box-shadow: 0 0 0 3px rgb(47 124 17 / 0.18);
+  }
+
+  .support-cards {
+    display: grid;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .support-card {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) auto auto;
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    column-gap: 12px;
+    width: 100%;
+    min-height: 88px;
+    padding: 20px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--c-bg-soft);
+    color: var(--c-text);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+  }
+
+  .support-card__icon {
+    display: grid;
+    grid-area: 1 / 1 / 3 / 2;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--c-primary);
+  }
+
+  .support-card__icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .support-card__name {
+    grid-area: 1 / 2;
+    align-self: end;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 22px;
+  }
+
+  .support-card__sub {
+    grid-area: 2 / 2;
+    align-self: start;
+    margin-top: 2px;
+    color: var(--c-muted);
+    font-size: 13px;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+
+  .support-card__meta {
+    grid-area: 1 / 3 / 3 / 4;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--c-primary-ink);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  .support-card__arrow {
+    grid-area: 1 / 4 / 3 / 5;
+    margin-right: -6px;
+    color: var(--c-muted);
+  }
+
+  .support-card__arrow svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  /* --- Футер: разделы раскрываются, ниже логотип и соцсети, способы оплаты, документы --- */
+  .footer .footer-mob {
+    display: none;
+  }
+
+  .footer .fdesk {
+    display: block;
+    padding-inline: 20px;
+  }
+
+  .footer:has(.fdesk) {
+    padding-top: 24px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .fdesk__cols > nav {
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .fdesk__title {
+    margin: 0;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 18px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .fdesk__toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 52px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .fdesk__toggle::after {
+    content: '';
+    width: 16px;
+    height: 16px;
+    margin-right: -3px;
+    background: var(--c-on-dark-muted);
+    -webkit-mask: var(--arrow-mask) center / contain no-repeat;
+    mask: var(--arrow-mask) center / contain no-repeat;
+    transform: scaleY(1) rotate(90deg);
+  }
+
+  .is-open > .fdesk__title .fdesk__toggle::after {
+    transform: scaleY(-1) rotate(90deg);
+  }
+
+  .footer .fdesk__cols ul {
+    display: none;
+    padding-bottom: 12px;
+  }
+
+  .footer .fdesk__cols .is-open ul {
+    display: grid;
+  }
+
+  .footer .fdesk__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-on-dark-muted);
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    text-decoration: none;
+  }
+
+  .fdesk__mid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px 12px;
+    padding-block: 24px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .fdesk__brand {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+  }
+
+  .fdesk__rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--c-on-dark-muted);
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .fdesk__rating b {
+    color: #fff;
+  }
+
+  .fdesk__social .fdesk__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .fdesk__social-list {
+    display: flex;
+    gap: 8px;
+  }
+
+  .fdesk__social-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .fdesk__social-btn svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+
+  .fdesk__vk {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .fdesk__pay {
+    grid-column: 1 / -1;
+    order: 2;
+    text-align: center;
+  }
+
+  .fdesk__label {
+    margin-bottom: 12px;
+    color: var(--c-on-dark-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .footer .fdesk__pay-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .fdesk__pay-list li {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.06);
+    color: var(--c-on-dark-muted);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .fdesk__bottom {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    padding-top: 16px;
+    text-align: center;
+  }
+
+  .fdesk__copy {
+    order: 2;
+    color: var(--c-on-dark-muted);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .footer .fdesk__legal {
+    display: grid;
+    justify-items: center;
+  }
+
+  .footer .fdesk__legal .fdesk__link {
+    min-height: 32px;
+    font-size: 13px;
+  }
+
+  .footer :focus-visible {
+    outline: 3px solid var(--c-accent-light);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 374px) {
+  .support-card {
+    column-gap: 10px;
+    padding-inline: 16px;
+  }
+
+  .support-card__sub {
+    letter-spacing: -0.02em;
+  }
+
+  .fdesk__mid {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .fdesk__brand {
+    justify-items: center;
+  }
+}
+
+@media (max-width: 767px) and (min-height: 740px) {
+  .support-cards {
+    gap: 12px;
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 767px) {
+  .fdesk__rating {
+    gap: 4px;
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+
+  .fdesk__social-list {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 739px) {
+  .footer:has(.fdesk) {
+    padding-top: 12px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .fdesk__toggle {
+    min-height: 48px;
+  }
+
+  .fdesk__mid {
+    row-gap: 20px;
+    padding-block: 20px;
+  }
+}
+
+@media (max-width: 344px) {
+  .support-card {
+    grid-template-rows: auto auto;
+    align-content: center;
+    padding-block: 14px;
+  }
+
+  .support-card__sub {
+    white-space: normal;
+  }
+}
+
+/* Футер на телефоне: без рейтинга (он есть в «Отзывах»), логотип по центру ряда соцсетей */
+@media (max-width: 767px) {
+  .fdesk__rating {
+    display: none;
+  }
+}
+
+@media (min-width: 346px) and (max-width: 767px) {
+  .fdesk__mid {
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: stretch;
+    row-gap: 24px;
+    padding-block: 24px;
+  }
+
+  .fdesk__brand {
+    justify-items: start;
+  }
+}
+
+/* ==========================================================================
+   Бесплатный тест: окно в стиле входа и оплаты. Под поля заложена строка ошибки — высота не меняется
+   ========================================================================== */
+.modal--test .modal__head {
+  padding-bottom: 8px;
+}
+
+.test {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.test[hidden],
+.test [hidden] {
+  display: none;
+}
+
+.test__lead {
+  color: var(--c-muted);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.test__field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.test .co__label {
+  display: block;
+}
+
+.test .co__input {
+  margin-top: 8px;
+}
+
+.test .co__account {
+  margin-top: 8px;
+}
+
+.test .field__error {
+  min-height: 20px;
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.test .check {
+  margin: 0;
+}
+
+.test .test-types {
+  margin-top: 8px;
+}
+
+.test .test-type__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 84px;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--c-bg-soft);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.test .test-type__body b {
+  padding-right: 24px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.test .test-type__body small {
+  margin-top: auto;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.test-type__check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: none;
+}
+
+.test-type__check svg {
+  width: 20px;
+  height: 20px;
+}
+
+.test .test-type input:checked + .test-type__body {
+  background: var(--c-primary);
+  color: #fff;
+}
+
+.test .test-type input:checked + .test-type__body small {
+  color: inherit;
+}
+
+.test .test-type input:checked + .test-type__body .test-type__check {
+  display: grid;
+}
+
+@media (hover: hover) {
+  .test .test-type:hover .test-type__body {
+    background: var(--c-primary);
+    color: #fff;
+  }
+
+  .test .test-type:hover .test-type__body small {
+    color: inherit;
+  }
+}
+
+#test-success .success-icon {
+  color: var(--c-primary);
+}
+
+#test-success .btn {
+  margin-top: 10px;
+}
+
+#test-success[hidden] {
+  display: none;
+}
+
+@media (max-width: 359px) {
+  .test .test-type__body {
+    padding: 12px;
+  }
+
+  .test .test-type__body b {
+    font-size: 14px;
+  }
+
+  .test .check {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 768px) {
+  .modal--test {
+    width: 640px;
+  }
+
+  .modal--test .modal__head {
+    padding-bottom: 12px;
+  }
+
+  .test {
+    gap: 24px;
+  }
+
+  .test__lead {
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .test .co__label {
+    font-size: 18px;
+  }
+
+  .test .test-types {
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .test .test-type__body {
+    min-height: 92px;
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  .test .test-type__body b {
+    font-size: 18px;
+    line-height: 22px;
+  }
+
+  .test .test-type__body small {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .test-type__check {
+    top: 18px;
+    right: 18px;
+  }
+
+  .test-type__check svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .test .co__input,
+  .test .co__account {
+    min-height: 64px;
+    margin-top: 12px;
+    font-size: 18px;
+  }
+
+  .test .field__error {
+    min-height: 26px;
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  #test-success {
+    padding: 8px 40px 40px;
+    font-size: 18px;
+  }
+
+  #test-success h3 {
+    font-size: 26px;
+  }
+}
+
+.test .field__error:empty {
+  display: block;
+}
+
+.test #test-consent-err {
+  margin-top: 0;
+}
+
+@media (max-width: 767px) {
+  .test {
+    gap: 12px;
+  }
+
+  .test .test-types {
+    grid-auto-rows: 1fr;
+  }
+
+  .test .test-type__body {
+    min-height: 0;
+    padding: 12px 14px;
+    gap: 2px;
+  }
+
+  .test .field__error {
+    margin-top: 4px;
+  }
+
+  .test .btn--xl {
+    min-height: 56px;
+    font-size: 18px;
+  }
+
+  .test #test-guest:not([hidden]) + .btn--xl {
+    margin-top: -4px;
+  }
+}
+
+@media (min-width: 768px) {
+  .test #test-guest:not([hidden]) + .btn--xl {
+    margin-top: -12px;
+  }
+
+  .test .check {
+    margin-top: 4px;
+  }
+}
+
+/* Окно чтения отзыва: автор в шапке, текст в серой плашке */
+.modal--review .modal__head {
+  gap: 12px;
+}
+
+.rview__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.rview__who {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal--review .modal__title {
+  font-size: 19px;
+  line-height: 24px;
+}
+
+.rview__meta {
+  margin-top: 2px;
+  color: var(--c-muted);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.rview {
+  padding: 20px;
+  border-radius: 10px;
+  background: var(--c-bg-soft);
+}
+
+.rview__stars svg {
+  width: 20px;
+  height: 20px;
+}
+
+.rview__text {
+  margin: 12px 0 -3px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+@media (min-width: 768px) {
+  .modal--review {
+    width: 640px;
+  }
+
+  .modal--review .modal__head {
+    gap: 16px;
+    padding: 40px 40px 24px;
+  }
+
+  .rview__avatar {
+    width: 64px;
+    height: 64px;
+    font-size: 20px;
+  }
+
+  .modal--review .modal__title {
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .rview__meta {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .rview {
+    padding: 32px;
+    border-radius: 12px;
+  }
+
+  .rview__stars svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .rview__text {
+    margin-top: 16px;
+    font-size: 18px;
+    line-height: 28px;
+  }
+}
+
+.rview__stars {
+  color: var(--c-star);
+}
+
+/* Бесплатный тест: полные названия типов; на телефоне галочка — в нижнем углу, чтобы название не ломалось */
+@media (max-width: 767px) {
+  .test .test-type__body b {
+    padding-right: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .test .test-type__body small {
+    padding-right: 24px;
+  }
+
+  .test-type__check {
+    top: auto;
+    bottom: 12px;
+  }
+}
+
+@media (min-width: 768px) {
+  .test .test-type__body b {
+    padding-right: 28px;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+
+  .test .test-types {
+    grid-auto-rows: 1fr;
+  }
+}
+
+.test .test-type__body b span {
+  display: block;
+  white-space: nowrap;
+}
+
+@media (max-width: 359px) {
+  .test .test-type__body b {
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Оставить отзыв: выбор площадки */
+.leave__lead {
+  margin-bottom: 16px;
+  color: var(--c-muted);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.leave {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leave__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: var(--c-bg-soft);
+  color: var(--c-text);
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.leave__item .platform__logo {
+  flex: none;
+}
+
+.leave__name {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.leave__arrow {
+  width: 20px;
+  height: 20px;
+  margin-right: -6px;
+  background: currentColor;
+  -webkit-mask: var(--arrow-mask) center / contain no-repeat;
+  mask: var(--arrow-mask) center / contain no-repeat;
+}
+
+@media (hover: hover) {
+  .leave__item:hover {
+    background: var(--c-primary);
+    color: #fff;
+  }
+}
+
+.leave__item:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.modal--leave .modal__head {
+  padding-bottom: 8px;
+}
+
+@media (min-width: 768px) {
+  .modal--leave .modal__head {
+    padding-bottom: 12px;
+  }
+
+  .leave__lead {
+    margin-bottom: 24px;
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .leave {
+    gap: 12px;
+  }
+
+  .leave__item {
+    min-height: 84px;
+    border-radius: 12px;
+  }
+
+  .leave__name {
+    font-size: 19px;
+  }
+}
+
+/* Бесплатный тест: локация */
+.test-loc {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.test-sel {
+  position: relative;
+  display: block;
+  border-radius: 10px;
+  background: var(--c-bg-soft);
+}
+
+.test-sel__label {
+  position: absolute;
+  top: 8px;
+  left: 14px;
+  color: var(--c-muted);
+  font-size: 12px;
+  line-height: 16px;
+  pointer-events: none;
+}
+
+.test-sel select {
+  width: 100%;
+  height: 56px;
+  padding: 22px 40px 6px 14px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--c-text);
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+
+.test-sel select:disabled {
+  color: var(--c-muted);
+  font-weight: 500;
+  opacity: 1;
+  cursor: default;
+}
+
+.test-sel option,
+.test-sel optgroup {
+  color: var(--c-text);
+  background: #fff;
+}
+
+.test-sel option:disabled {
+  color: var(--c-muted);
+}
+
+.test-sel::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  background: var(--c-muted);
+  -webkit-mask: var(--arrow-mask) center / contain no-repeat;
+  mask: var(--arrow-mask) center / contain no-repeat;
+  transform: rotate(90deg);
+  pointer-events: none;
+}
+
+.test-sel:has(select:disabled)::after {
+  display: none;
+}
+
+.test-sel select:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .test-sel:not(:has(select:disabled)):hover {
+    background: var(--c-primary-soft);
+  }
+}
+
+.test__note {
+  color: var(--c-muted);
+  font-size: 14px;
+  line-height: 18px;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .test-loc {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .test-sel {
+    border-radius: 12px;
+  }
+
+  .test-sel__label {
+    top: 12px;
+    left: 20px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .test-sel select {
+    height: 72px;
+    padding: 30px 48px 10px 20px;
+    font-size: 17px;
+  }
+
+  .test-sel::after {
+    right: 20px;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+  }
+
+  .test__note {
+    margin-bottom: -8px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+}
+
+.test .btn--xl {
+  margin-top: 0;
+}
+
+#auth-order-text,
+#test-success-text {
+  white-space: pre-line;
+}
+
+@media (max-width: 767px) {
+  .test .test__note {
+    margin-bottom: 0;
+  }
+}
+
+/* Бесплатный тест: описание у всех типов в одну строку, галочка — в верхнем углу */
+.test .test-type__body small {
+  padding-right: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .test .test-type__body {
+    gap: 6px;
+  }
+
+  .test-type__check {
+    top: 11px;
+    bottom: auto;
+  }
+}
+
+@media (max-width: 359px) {
+  .test .test-type__body small {
+    font-size: 12px;
+    letter-spacing: -0.03em;
+  }
+
+  .test .test-type__check {
+    top: 12px;
+    right: 8px;
+  }
+
+  .test .test-type__check svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.test .test-types {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 359px) {
+  .test .test-type__body {
+    padding-inline: 10px;
+  }
+
+  .test .test-type__body small {
+    font-size: 11px;
+  }
+
+  .test__note {
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* «Типы прокси»: ссылки рядом больше нет — кнопка сравнения ровно по центру */
+@media (min-width: 1024px) {
+  .section--green .compare-all {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .section--green .compare-all[open] {
+    justify-self: stretch;
+  }
+}
+
+/* ==========================================================================
+   ПК: шапка без плашки. Первый экран — меню прямо на фоне; при прокрутке внутри
+   него под шапкой сплошной цвет фона; со второго экрана — белая полоса.
+   Как у Proxy-Seller, переход 0,3 с
+   ========================================================================== */
+@media (min-width: 768px) {
+  :root {
+    --header-gap: 0px;
+    --header-bar: 88px;
+  }
+
+  .header {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .header::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .header.header--moved {
+    background: var(--c-hero);
+  }
+
+  .header.header--light {
+    background: var(--c-surface);
+    color: var(--c-text);
+    box-shadow: 0 1px 0 var(--c-border);
+  }
+
+  .header :is(.logo__mark, .logo__tagline, .nav__link, .header__login, .cart-btn, .lang, .lang__btn) {
+    transition: color 0.3s ease, background-color 0.2s ease, border-color 0.3s ease, padding 0.3s ease;
+  }
+
+  .header.header--light :is(.nav__link, .header__login, .cart-btn) {
+    color: var(--c-text);
+  }
+
+  .header.header--light .logo__mark {
+    color: var(--c-primary);
+  }
+
+  .header.header--light .logo__tagline,
+  .header.header--light .lang__btn {
+    color: var(--c-muted);
+  }
+
+  .header.header--light .lang {
+    border-color: var(--c-border);
+  }
+
+  .header.header--light .lang__btn[aria-pressed='true'] {
+    background: #eff0f2;
+    color: var(--c-text);
+  }
+
+  .header.header--light :is(.nav__link, .header__login, .cart-btn):hover,
+  .header.header--light .nav__link[aria-expanded='true'] {
+    background: var(--c-bg-soft);
+    color: var(--c-text);
+  }
+
+  .header.header--light .cart-btn__count {
+    border-color: var(--c-surface);
+  }
+
+  .header.header--light :focus-visible {
+    outline-color: var(--c-focus);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .header * {
+    transition: none !important;
+  }
+}
+
+/* Фон первого экрана: чисто под шапкой, тихо за текстом и формой, активнее по краям */
+.hero__canvas {
+  --hero-mask:
+    radial-gradient(ellipse 52% 60% at 50% 52%, transparent 40%, rgb(0 0 0 / 0.35) 75%, #000 100%),
+    linear-gradient(transparent calc(var(--header-h) * 0.9), #000 calc(var(--header-h) + 100px));
+  -webkit-mask: var(--hero-mask);
+  -webkit-mask-composite: source-in;
+  mask: var(--hero-mask);
+  mask-composite: intersect;
+}
+
+/* Форма: квадратик вокруг стрелки при наведении на плашку, фокусе и раскрытии */
+.dd__chevron {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -7px -7px -7px 0;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.dd__chevron svg {
+  transition: transform 0.2s ease;
+}
+
+.dd__button[aria-expanded='true'] .dd__chevron {
+  transform: none;
+}
+
+.dd__button[aria-expanded='true'] .dd__chevron svg {
+  transform: rotate(180deg);
+}
+
+.dd__button[aria-expanded='true'] .dd__chevron,
+.dd__button:focus-visible .dd__chevron {
+  background: rgb(255 255 255 / 0.1);
+}
+
+@media (hover: hover) {
+  .quickbuy__field:hover .dd__button:not(:disabled) .dd__chevron {
+    background: rgb(255 255 255 / 0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd__chevron,
+  .dd__chevron svg {
+    transition: none;
+  }
+}
+
+/* Списки ровно по ширине плашки: в узких меньше полей, чтобы пункты читались целиком */
+@media (min-width: 768px) {
+  .quickbuy__field:is(:nth-child(2), :nth-child(4)) .dd__option {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+
+  .quickbuy__field:is(:nth-child(2), :nth-child(4)) .dd__opt-label {
+    overflow: visible;
+  }
+
+  .quickbuy__field:nth-child(2) .dd__option[aria-disabled='true'] svg {
+    display: none;
+  }
+}
+
+/* ПК: ссылки первого экрана — прямо на фоне, без плашки */
+@media (min-width: 768px) {
+  .hero__bottom .hero__links {
+    padding: 6px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .hero__bottom .hero__links::before {
+    content: none;
+  }
+}
+
+/* Рейтинг на первом экране — прямо на фоне, без плашки; при наведении подчёркивается, как ссылки */
+.hero__rating,
+.hero__rating:hover {
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(currentColor, currentColor) right calc(50% + 14px) / 0 1px no-repeat;
+  background-position: right 14px bottom 5px;
+  transition: background-size 0.3s ease;
+}
+
+@media (hover: hover) {
+  .hero__rating:hover {
+    background-position: left 14px bottom 5px;
+    background-size: calc(100% - 28px) 1px;
+  }
+}
+
+/* Телефон: ссылки первого экрана тоже прямо на фоне, без плашки и линий */
+@media (max-width: 767px) {
+  .hero__bottom .container.hero__links {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+
+  .hero__bottom .container.hero__links::before {
+    content: none;
+  }
+
+  .hero__bottom .hero__links > .hero__link.hero__link {
+    border-color: transparent;
+  }
+}
+
+/* Низкие телефоны: короткие названия, тест и бот в первой строке, подбор под ними */
+@media (max-width: 767px) and (max-height: 663px) {
+  .hero__bottom .hero__links > .hero__link.hero__link[href='#picker'] .hero__link-full {
+    display: none;
+  }
+
+  .hero__bottom .hero__links > .hero__link.hero__link[href='#picker'] .hero__link-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero__bottom .hero__links > .hero__link.hero__link.hero__link.hero__link {
+    border: 0;
+  }
+}
+
+/* Телефон: шапка как на ПК — без стекла: на первом экране прямо на фоне, дальше белая полоса */
+@media (max-width: 767px) {
+  .header {
+    border-bottom-color: transparent;
+    background: transparent;
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  }
+
+  .header::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .header.header--moved {
+    background: var(--c-hero);
+  }
+
+  .header.header--light {
+    border-bottom-color: var(--c-border);
+    background: var(--c-surface);
+    color: var(--c-text);
+  }
+
+  .header :is(.logo__mark, .logo__tagline, .cart-btn, .burger) {
+    transition: color 0.3s ease, background-color 0.2s ease;
+  }
+
+  .header.header--light :is(.logo__mark, .cart-btn, .burger) {
+    color: var(--c-text);
+  }
+
+  .header.header--light .logo__tagline {
+    color: var(--c-muted);
+  }
+
+  .header.header--light .cart-btn__count {
+    border-color: var(--c-surface);
+  }
+
+  .header.header--light :focus-visible {
+    outline-color: var(--c-focus);
+  }
+}
+
+/* ПК: первый экран по центру между шапкой и низом окна — воздух над рейтингом и под ссылками равный;
+   в плашках формы содержимое посередине, поля слева у всех 24 px */
+@media (min-width: 1024px) {
+  .hero {
+    padding-top: var(--header-h);
+  }
+
+  .hero::before,
+  .hero::after {
+    content: '';
+    flex: 1 1 0;
+  }
+
+  .hero .hero__bottom {
+    flex: none;
+    padding: clamp(20px, 5vh, 56px) 0 0;
+    margin-bottom: -11px;
+  }
+
+  .hero h1 {
+    margin-top: clamp(12px, 2.2vh, 24px);
+  }
+
+  .hero .quickbuy {
+    margin-top: clamp(24px, 5.2vh, 56px);
+  }
+
+  .quickbuy .quickbuy__field {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 28px 19px;
+  }
+
+  .quickbuy .quickbuy__field[hidden] {
+    display: none;
+  }
+
+  .quickbuy .quickbuy__total {
+    padding: 25px 24px 29px;
+  }
+}
+
+/* Поле в фокусе: одна ровная линия по краю, без второй рамки с просветом */
+.input.input:focus-visible,
+select.input:focus-visible,
+textarea.input:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  border-color: var(--c-primary);
+  box-shadow: inset 0 0 0 1px var(--c-primary);
+}
+.input.input[aria-invalid='true']:focus-visible {
+  border-color: var(--c-danger);
+  box-shadow: inset 0 0 0 1px var(--c-danger);
+}
+
+/* Полосы прокрутки: тонкие светлые, на всём сайте и в кабинете */
+html {
+  scrollbar-color: #d3d7db transparent;
+}
+
+/* Шапка: список «Прокси-ферма» — ПО и сборка */
+.nav__farm {
+  position: relative;
+}
+
+.nav__dropdown--farm a {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.nav__dropdown--farm b {
+  font-weight: 600;
+}
+
+.nav__dropdown--farm span {
+  color: var(--c-muted);
+  font-size: 14px;
+}
+
+@media (max-width: 767px) {
+  .header .nav.is-open .nav__dropdown--farm a {
+    align-content: center;
+    min-height: 56px;
+    color: var(--c-text);
+  }
+
+  .header .nav.is-open .nav__link[aria-expanded='true'] {
+    border-bottom-color: transparent;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 620px) {
+  .header .nav.is-open .nav__dropdown--farm a {
+    gap: 2px;
+    min-height: 48px;
+  }
+}
+
+/* Шапка ПК: больше воздуха между пунктами меню */
+@media (min-width: 1120px) {
+  .header .nav__link {
+    padding-inline: 22px;
+  }
+}
+
+@media (max-width: 767px) {
+  .header .nav.is-open .nav__dropdown--farm {
+    min-width: 0;
+  }
+
+  .header .nav.is-open .nav__dropdown--farm a {
+    display: grid;
+    justify-items: start;
+    padding-block: 8px;
+    white-space: normal;
+  }
+}
+
+/* Список «Прокси-ферма» на ПК: ширина — как у пункта меню; на первом экране тёмный, как списки формы */
+@media (min-width: 768px) {
+  .nav__dropdown--farm {
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
+    border-radius: 10px;
+  }
+
+  .nav__dropdown--farm a {
+    padding: 12px;
+    border-radius: 8px;
+    white-space: normal;
+  }
+
+  .nav__dropdown--farm span {
+    text-wrap: balance;
+  }
+
+  .header--top .nav__dropdown {
+    border-color: rgb(255 255 255 / 0.12);
+    background: #1b2733;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2), 0 16px 38px rgb(0 0 0 / 0.55);
+  }
+
+  .header.header--top .nav__dropdown a {
+    color: #fff;
+  }
+
+  .header.header--top .nav__dropdown a:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .header--top .nav__dropdown--farm span {
+    color: rgb(255 255 255 / 0.66);
+  }
+}
+
+/* ПК: «Купить прокси» в меню не дублирует форму и кнопку шапки; на телефоне пункт остаётся */
+@media (min-width: 768px) {
+  .header .nav__buy {
+    display: none;
   }
 }

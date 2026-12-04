@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Как защитить ChatGPT и Codex от утечки IP при отключении VPN на Windows — Frigate Proxy</title>
+    <meta name="description" content="Как заблокировать прямой выход ChatGPT и Codex при отключении VPN на Windows: маршруты v2rayN, защита Frigate AppGuard, отдельная настройка DNS и проверка." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <link rel="stylesheet" href="/src/blog.css" />
+  </head>
+  <body class="ct ab bl bl-post">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="../" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="../#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="../proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="../farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="../faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="../blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="../about.html">О нас</a></li>
+            <li><a class="nav__link" href="../contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="../blog.html">Блог</a></li>
+                <li><a href="../about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="../"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="../" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="../#picker">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main ab-main" tabindex="-1">
+      <div class="bl-progress" aria-hidden="true"><i id="bl-bar"></i></div>
+      <div class="ct-in">
+        <nav class="bl-crumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span aria-hidden="true">›</span><a href="../blog.html">Блог</a><span aria-hidden="true">›</span><a href="../blog.html#VPN%20%D0%B8%20%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D1%8B">VPN и серверы</a></nav>
+        <h1>Как защитить ChatGPT и Codex от утечки IP при отключении VPN на Windows</h1>
+        <p class="bl-meta bl-meta--head"><time datetime="2026-11-27">27 ноября 2026</time><span>21 мин чтения</span></p>
+        <div class="bl-layout">
+          <details class="bl-toc" id="bl-toc"><summary>Содержание</summary><ol><li><a href="#what-we-configure">Защита от утечки IP: что делают v2rayN и Frigate AppGuard</a></li><li><a href="#downloads">Шаг 1. Подготовьте профиль и скачайте AppGuard</a></li><li><a href="#auto-setup">Шаг 2. Настройте отдельную копию v2rayN через мастер</a></li><li><a href="#wizard-options">Шаг 3. Выберите опции и нажмите «Применить и проверить»</a></li><li><a href="#programs-dns">Шаг 4. Проверьте найденные программы и настройте DNS Windows</a></li><li><a href="#local-access">Шаг 5. При необходимости разрешите локальный доступ</a></li><li><a href="#apply-guard">Шаг 6. Примените защиту AppGuard и проверьте обзор</a></li><li><a href="#existing-client">Если v2rayN уже скачан или настроен</a></li><li><a href="#add-after-setup">Как добавить сайт или приложение после установки</a></li><li><a href="#connection-test">Проверьте, что выбранное приложение не выходит напрямую</a></li><li><a href="#faq">Частые вопросы</a></li></ol></details>
+          <article class="bl-art">
+            <div class="bl-cover bl-ban bl-ban--green" aria-hidden="true"><i data-icon="ban"></i><b>Защита от утечки IP</b></div>
+            <div class="bl-content" id="bl-content">
+<p><strong>Как защитить ChatGPT и Codex от утечки IP при отключении VPN на Windows?</strong> Нужно настроить не только маршруты через VPN, но и блокировку прямого выхода для выбранных программ. В этой инструкции используем v2rayN для маршрутизации и Frigate AppGuard для правил брандмауэра Windows: при выключенном туннеле защищённое приложение должно получить ошибку соединения, а не подключиться через обычный интернет с вашим IP.</p>
+<p>Главная задача руководства — <strong>защита от прямого выхода при отключении VPN</strong>, которую также называют <strong>kill switch для отдельных приложений</strong>. Рабочий профиль подключения у вас уже должен быть. Разберём импорт профиля, маршруты, блокировку EXE и проверку результата; DNS настроим и проверим отдельно. Полную защиту от всех видов IP- и DNS-утечек один такой тест не подтверждает.</p>
+<p>Пример рассчитан на <strong>Windows 11 x64, v2rayN 7.25.6 и Frigate AppGuard 0.4.0 RC 36</strong>. У вас уже должен быть рабочий VPN-профиль. Покупку VPS и установку VPN-сервера здесь не разбираем. RC 36 — предварительная сборка. Основные кадры взяты из ролика v7, записанного на RC 35; загрузка и локальный доступ показаны для RC 36. Порядок действий и названия кнопок сверены с руководством из архива RC 36.</p>
+<h2 id="what-we-configure">Защита от утечки IP: что делают v2rayN и Frigate AppGuard</h2>
+<p>Здесь работают три отдельные настройки:</p>
+<ul>
+<li><strong>Маршрутизация v2rayN.</strong> Клиент использует ядро Xray и режим <strong>TUN</strong> — виртуальный сетевой адаптер, через который трафик приложений попадает в обработчик маршрутов. Правило <code>proxy</code> означает «отправить совпавшее соединение через выбранный VPN-узел», а <code>direct</code> — «подключиться напрямую».</li>
+<li><strong>Защита приложений AppGuard.</strong> Мастер находит исполняемые файлы EXE из списка маршрутизации и создаёт для них собственные исходящие блокирующие правила брандмауэра Windows. Они ограничивают прямой выход через интерфейсы, кроме выбранного TUN. Если TUN выключится, защищённая программа должна получить ошибку соединения, а не перейти на обычный интернет.</li>
+<li><strong>Системный DNS.</strong> DNS переводит имя сайта, например <code>chatgpt.com</code>, в IP-адрес. Приложение может запросить этот адрес ещё до подключения к сайту. Поэтому маршрут через VPN и блокировка EXE сами по себе не заменяют настройку DNS.</li>
+</ul>
+<p>Системный прокси и TUN — разные способы подключения. Программа может не использовать прокси Windows, но её сетевой трафик всё ещё можно направить через TUN и правила v2rayN. При этом <strong>наличие имени EXE в маршруте ещё не означает, что AppGuard уже нашёл файл и применил блокировку</strong>: этот результат проверим отдельно.</p>
+<p>Если вам нужна серверная схема SOCKS5 и privoxy для отдельных инструментов, она разобрана в статье <a href="../proksi-dlya-ii-claude-chatgpt.html" target="_blank" rel="noopener noreferrer">«Прокси для ИИ: Claude Code и ChatGPT»</a>. Здесь настраиваем клиент и защиту выбранных программ на Windows.</p>
+<h2 id="downloads">Шаг 1. Подготовьте профиль и скачайте AppGuard</h2>
+<p>Подготовьте Windows x64, доступ для подтверждения запроса прав администратора UAC и один из источников подключения: <strong>VLESS-ссылку, HTTPS-подписку с совместимым узлом VLESS или настроенный узел из другой копии v2rayN</strong>. Не публикуйте ссылку подключения и не показывайте её целиком на скриншотах.</p>
+<p>Если профиля пока нет, <a href="https://proksik.su/vpn/" target="_blank" rel="noopener noreferrer">сервис «Проксик»</a> помогает настроить VPN на вашем VPS и получить профиль подключения. Подготовка сервера также описана в <a href="../kak-podnyat-svoj-vpn.html" target="_blank" rel="noopener noreferrer">отдельной инструкции по своему VPN</a>. К этому руководству возвращайтесь с готовым рабочим профилем.</p>
+<ol>
+<li>Откройте <a href="https://github.com/FrigateTools/frigate-appguard/releases/tag/v0.4.0-rc.36" target="_blank" rel="noopener noreferrer">выпуск AppGuard RC 36 на GitHub</a>.</li>
+<li>Разверните <strong>Assets</strong> и скачайте <code>Frigate-AppGuard-0.4.0-rc.36-windows-x64.zip</code>. Архивы <strong>Source code</strong> для обычной установки не нужны.</li>
+<li>Нажмите по скачанному ZIP правой кнопкой мыши → <strong>Извлечь все</strong>. Выберите постоянную папку: перемещать распакованное приложение после настройки не стоит.</li>
+<li>Из распакованной папки запустите <code>Frigate-AppGuard-Setup.exe</code>. Это готовый мастер; вручную создавать скрипты и задачи в Планировщике не нужно.</li>
+</ol>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/02-appguard-download.png" alt="Assets выпуска Frigate AppGuard RC 36: ZIP для Windows x64" width="1103" height="483" decoding="async"><figcaption>В Assets релиза нужен архив приложения для Windows x64, затем — распаковка и запуск Frigate-AppGuard-Setup.exe.</figcaption></figure>
+<p><strong>Как получить v2rayN — выберите один вариант.</strong></p>
+<ul>
+<li><strong>Клиента ещё нет — основной сценарий статьи.</strong> AppGuard сам скачает, распакует и настроит отдельную копию v2rayN. Вручную загружать второй архив не требуется.</li>
+<li><strong>Хотите распаковать клиент самостоятельно.</strong> Откройте <a href="https://github.com/2dust/v2rayN/releases" target="_blank" rel="noopener noreferrer">официальные выпуски v2rayN</a>. Для повторения демонстрации используйте <a href="https://github.com/2dust/v2rayN/releases/tag/7.25.6" target="_blank" rel="noopener noreferrer">версию 7.25.6</a> и ZIP для Windows x64. Полностью распакуйте архив в постоянную папку и запускайте <code>v2rayN.exe</code> как портативный клиент. В AppGuard затем выбирайте настройку установленной копии — она описана ниже.</li>
+</ul>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/01-v2rayn-download.png" alt="Официальный ZIP v2rayN 7.25.6 для Windows x64" width="1196" height="288" decoding="async"><figcaption>Для ручного скачивания выбирайте ZIP v2rayN для Windows x64, а не архив другой архитектуры или исходников.</figcaption></figure>
+<p>Для будущего сравнения IP можно заранее, до установки защиты и при выключенном TUN, записать адрес обычного подключения в Edge и через <code>curl.exe</code>. Команда и порядок проверки приведены в последнем шаге. На время этого контрольного замера закройте ИИ-приложения, которые должны работать только через VPN.</p>
+<h2 id="auto-setup">Шаг 2. Настройте отдельную копию v2rayN через мастер</h2>
+<ol>
+<li>В AppGuard нажмите <strong>Настроить AppGuard</strong>.</li>
+<li>Выберите <strong>Настроить v2rayN автоматически</strong>, затем <strong>Установить отдельный клиент AppGuard</strong>.</li>
+<li>Проверьте указанную мастером папку и нажмите <strong>Продолжить</strong>. Откроются параметры VPN и маршрутизации.</li>
+<li>Вставьте свою VLESS-ссылку либо HTTPS-подписку в поле загрузки и нажмите <strong>Загрузить ссылку</strong>. В списке <strong>Узел VPN</strong> выберите нужное подключение. Для переноса из прежнего клиента используйте <strong>Импорт узлов из другого v2rayN.exe</strong> и укажите его файл.</li>
+<li>Проверьте, что выбран именно ваш рабочий узел. При ошибке импорта прочитайте сообщение мастера: не каждый формат или параметр VLESS поддерживается этой сборкой.</li>
+</ol>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/03-auto-new-client.png" alt="Мастер AppGuard: установка отдельной копии v2rayN" width="921" height="518" decoding="async"><figcaption>На чистом ПК выбираем отдельный клиент AppGuard; уже установленную копию пока не используем.</figcaption></figure>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/04-vpn-profile.png" alt="Поле VLESS или HTTPS-подписки и выбор узла VPN; рабочие данные скрыты" width="1440" height="565" decoding="async"><figcaption>После загрузки ссылки или подписки в списке «Узел VPN» должно появиться выбранное подключение. Саму ссылку на иллюстрации скрываем.</figcaption></figure>
+<p>Теперь нажмите <strong>Добавить ChatGPT и Codex</strong>. Проверьте два поля.</p>
+<p>В <strong>Приложения через VPN</strong> должны быть имена:</p>
+<pre tabindex="0" role="region" aria-label="Приложения пресета ChatGPT и Codex"><code>ChatGPT.exe, codex.exe</code></pre>
+<p>В <strong>Домены через VPN</strong> — пять доменов, которые охватываются вместе с поддоменами:</p>
+<pre tabindex="0" role="region" aria-label="Домены пресета ChatGPT и Codex"><code>chatgpt.com, openai.com, oaistatic.com, oaiusercontent.com, oaistatsig.com</code></pre>
+<p>Кнопка дополняет списки, сохраняя пользовательские записи. Это <strong>список маршрутизации</strong>. Подтверждение правил брандмауэра для реально найденных EXE появится после сохранения настроек AppGuard.</p>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/05-chatgpt-codex-preset.png" alt="Пресет ChatGPT и Codex: два EXE и пять доменов с поддоменами" width="1440" height="654" decoding="async"><figcaption>Кнопка «Добавить ChatGPT и Codex» заполняет приложения и домены. На этом шаге задаются маршруты, а не подтверждается блокировка EXE.</figcaption></figure>
+<h2 id="wizard-options">Шаг 3. Выберите опции и нажмите «Применить и проверить»</h2>
+<p>В этом же окне есть дополнительные переключатели. Для первого запуска разберите их по одному:</p>
+<ul>
+<li><strong>Перенаправлять приложения из списка через общий SOCKS5 AppGuard (TCP).</strong> Дополнительный экспериментальный режим с отдельным локальным обработчиком TCP-соединений. В демонстрации он выключен. Для основного сценария оставьте галочку снятой: маршруты выбранных приложений будут работать через TUN. DNS этот переключатель отдельно не защищает.</li>
+<li><strong>Блокировать UDP/443 для выбранных приложений (QUIC).</strong> В ролике эта галочка включена. Она закрывает для выбранных программ этот вариант соединения. QUIC используется, в частности, для HTTP/3; браузер обычно переключается на HTTPS по TCP. Если программе необходим QUIC, эту опцию нужно учитывать при выборе режима. Сама галочка не является полной защитой от утечки IP или DNS.</li>
+<li><strong>Через VPN для всех программ: Google, сети провайдеров и списки GFW.</strong> Расширяет маршруты по общим спискам, поэтому затрагивает и другие приложения. Для выборочной настройки из ролика оставьте её выключенной.</li>
+<li><strong>Автозапуск через 15 секунд после входа в Windows.</strong> Включите, если отдельная управляемая копия v2rayN должна запускаться после входа пользователя. Задержка относится к демонстрируемой сборке. Для уже установленного внешнего клиента мастер сохраняет его текущий способ запуска.</li>
+<li><strong>Установить Xray 26.11.9 для доменной DNS-защиты.</strong> Для новой управляемой установки оставьте установку совместимого ядра включённой, если будете пользоваться DNS AppGuard. Для существующего клиента проверьте его версию Xray: системному DNS-модулю нужна 26.11.9 или новее.</li>
+</ul>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/06-auto-options.png" alt="Опции автонастройки: блокировка UDP/443 (QUIC) включена, общий SOCKS5 и общие маршруты выключены" width="1440" height="684" decoding="async"><figcaption>Опции автонастройки решают разные задачи: дополнительный TCP-обработчик, QUIC, общие маршруты, автозапуск и совместимое ядро Xray.</figcaption></figure>
+<ol>
+<li>Проверьте выбранный узел, приложения, домены и дополнительные опции.</li>
+<li>Нажмите <strong>Применить и проверить</strong>. Мастер запишет настройки клиента и запустит проверку.</li>
+<li>Если появится окно <strong>Закройте v2rayN</strong>, найдите значок клиента в трее Windows, при необходимости раскрыв скрытые значки. Нажмите по нему правой кнопкой мыши → <strong>Выход</strong>. Закрытие окна крестиком может оставить клиент в трее.</li>
+<li>Вернитесь в мастер и нажмите <strong>Проверить снова</strong>. Дождитесь запуска выбранной копии и завершения проверки конфигурации.</li>
+</ol>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/07-tun-check.png" alt="Проверка клиента v2rayN и обнаруженного адаптера Xray TUN" width="1440" height="975" decoding="async"><figcaption>После автонастройки мастер обнаружил выбранный клиент и адаптер Xray TUN. Защиту AppGuard применяем отдельным действием.</figcaption></figure>
+<p><strong>Ожидаемый результат:</strong> мастер подтвердил выбранный клиент и адаптер TUN, профиль готов к работе. На шаге <strong>Проверка клиента</strong> AppGuard проверьте путь к нужной копии v2rayN, её конфиг и обнаруженный TUN. Если проверка не прошла, исправьте указанную проблему перед установкой защиты.</p>
+<h2 id="programs-dns">Шаг 4. Проверьте найденные программы и настройте DNS Windows</h2>
+<h3>Укажите реальные файлы приложений</h3>
+<ol>
+<li>Откройте шаг <strong>Программы</strong>. Найдите <code>ChatGPT.exe</code> и <code>codex.exe</code> в списке.</li>
+<li>Нажмите <strong>Синхронизировать с v2rayN</strong>, если список в клиенте менялся.</li>
+<li>Если путь не определился, выделите строку → <strong>Выбрать EXE</strong> и укажите установленный файл с тем же именем. Для разных установок одного приложения мастер позволяет выбрать несколько соответствующих файлов.</li>
+<li>Убедитесь, что путь относится к копии, которой вы пользуетесь. Если нужного имени в списке вообще нет, сначала добавьте его в правило <code>proxy</code> v2rayN или через автонастройку — порядок есть ниже.</li>
+</ol>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/16-sync-programs.png" alt="Список EXE в AppGuard и кнопка синхронизации программ с v2rayN" width="1405" height="919" decoding="async"><figcaption>Брандмауэру нужен полный путь к EXE. Строка с ненайденным файлом не подтверждает защиту этого приложения.</figcaption></figure>
+<p>Мастер может разрешить сохранить настройки и без одного из EXE. Это удобно, если приложение ещё не установлено, но <strong>до обнаружения файла и подтверждения правила считать его защищённым нельзя</strong>.</p>
+<h3>Выберите один из трёх режимов DNS</h3>
+<p>Откройте <strong>Домены</strong> → <strong>Режим DNS Windows</strong>. Это отдельная настройка для программ, которые используют системное разрешение имён:</p>
+<ul>
+<li><strong>Выключено.</strong> После применения Windows использует обычное разрешение имён; собственные DNS-правила AppGuard удаляются. Защита EXE остаётся отдельной настройкой. Выбирайте этот вариант, если пока не хотите менять системный DNS.</li>
+<li><strong>Только выбранные домены.</strong> Системные запросы для имён из списка и их поддоменов направляются через VPN. Остальные имена используют обычные настройки Windows. Это режим из ролика и основной вариант инструкции. Проверьте пять доменов пресета и при необходимости нажмите <strong>Синхронизировать с v2rayN</strong>.</li>
+<li><strong>Весь системный DNS через VPN.</strong> Через локальный обработчик AppGuard и VPN проходят все новые системные DNS-запросы. Режим влияет и на другие программы, пользующиеся DNS Windows. При недоступном VPN новые имена могут перестать разрешаться на всём ПК, хотя закэшированные адреса и существующие соединения ещё могут работать.</li>
+</ul>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/08-dns-windows.png" alt="Выбор одного из трёх режимов системного DNS Windows в AppGuard" width="1181" height="976" decoding="async"><figcaption>Раскройте список «DNS Windows» и выберите «Только выбранные домены». Настройка относится к системному DNS Windows, а не только к одному ИИ-приложению.</figcaption></figure>
+<p><strong>Если выбран общий режим и VPN-узел задан доменом:</strong> появится поле <strong>IP узла VPN</strong>. В RC 36 пустое поле заполняется по активному профилю с помощью DNS Windows, с предпочтением IPv4. Проверьте полученный фактический адрес сервера. При неудачном определении введите его вручную <strong>без порта</strong>; ручное значение сохраняется. Для узла, уже заданного IP-адресом, поле не требуется.</p>
+<p>Эта привязка нужна, чтобы локальный обработчик мог разрешить имя самого VPN-сервера, не ожидая рабочего туннеля. При смене адреса узла обновите её. После применения общего режима мастер может показать <strong>Перезапустите v2rayN</strong>: выйдите из клиента через трей и запустите его снова, чтобы основной Xray перечитал настройки DNS.</p>
+<p>У приложения может быть собственный DNS или DoH — DNS-запросы по HTTPS. Они не равны системному DNS Windows. Кроме того, ответы остаются в кэше. Поэтому настройку DNS проверяем отдельно от внешнего IP; успешное открытие одного сайта не доказывает отсутствие DNS-утечек.</p>
+<p><strong>Примечание о браузерах.</strong> Экспериментальные DNS-модули Edge и Chrome задают браузерные политики и требуют отдельной проверки. В ролике они выключены. Для основной настройки ChatGPT и Codex включать их не требуется.</p>
+<h2 id="local-access">Шаг 5. При необходимости разрешите локальный доступ</h2>
+<p>Этот шаг необязателен. Он нужен, если конкретное защищённое приложение должно напрямую обращаться к службе в вашей локальной сети. Пример из демонстрации — <code>ChatGPT.exe</code> и панель <code>192.168.88.14:8443</code>. Используйте этот адрес только если такая панель действительно есть в вашей LAN; иначе пропустите пример.</p>
+<p><strong>В автонастройке v2rayN</strong> в поле <strong>Локальный доступ</strong> вводится одна строка:</p>
+<pre tabindex="0" role="region" aria-label="Пример локального исключения в автонастройке"><code>ChatGPT.exe 192.168.88.14:8443</code></pre>
+<p><strong>В отдельном разделе AppGuard «Локальный доступ»</strong> нажмите <strong>Добавить</strong>, выберите процесс <code>ChatGPT.exe</code> и в столбце IPv4 укажите <code>192.168.88.14</code> <strong>без порта</strong>. Изменения сохраните на шаге применения.</p>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/09-local-access-rc36.png" alt="AppGuard RC 36: локальное исключение ChatGPT.exe для IPv4 192.168.88.14 без порта" width="1055" height="701" decoding="async"><figcaption>В «Локальном доступе» AppGuard указываются процесс и IPv4 без порта. Для этой иллюстрации используем исправленный интерфейс RC 36.</figcaption></figure>
+<p>Здесь согласуются две настройки с разной областью действия:</p>
+<ul>
+<li><strong>Маршрут v2rayN:</strong> прямое соединение с IP по TCP-порту 8443.</li>
+<li><strong>Исключение AppGuard:</strong> доступ выбранного EXE к этому IPv4 <strong>на всех портах</strong>. Это не разрешение для всех приложений и не исключение только для 8443.</li>
+</ul>
+<p>Если задаёте маршрут вручную, откройте v2rayN → <strong>Settings → Routing Settings</strong> → активный профиль <strong>AI Apps - Proxy (Frigate)</strong> → <strong>Add Rule</strong>. Укажите:</p>
+<ul>
+<li><strong>IP / IP CIDR:</strong> <code>192.168.88.14/32</code>;</li>
+<li><strong>Port:</strong> <code>8443</code>;</li>
+<li><strong>Network:</strong> <code>tcp</code>;</li>
+<li><strong>outboundTag:</strong> <code>direct</code>.</li>
+</ul>
+<p>Поля Domain и Process для этого адресного маршрута оставьте пустыми. Такое правило v2rayN применяется ко всем совпавшим соединениям с этим IP и портом; исключение брандмауэра AppGuard остаётся привязанным к выбранному EXE. Подтвердите правило, переместите его <strong>выше общих правил proxy</strong> и сохраните профиль. Правило AppGuard для нужного процесса и IPv4 задаётся отдельно. Если соединение по-прежнему не проходит, проверьте доступность самой локальной службы и её собственные ограничения.</p>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/25-routing-lan-direct.png" alt="Маршрут v2rayN: direct, TCP, порт 8443 и IP 192.168.88.14/32" width="885" height="690" decoding="async"><figcaption>В маршруте direct видны IP с маской /32, TCP и порт 8443. После подтверждения переместите это правило выше общих правил proxy.</figcaption></figure>
+<h2 id="apply-guard">Шаг 6. Примените защиту AppGuard и проверьте обзор</h2>
+<ol>
+<li>Нажмите <strong>К применению</strong> или выберите <strong>Применение</strong> слева.</li>
+<li>Прочитайте итоговый план: путь к клиенту, выбранный TUN, список EXE, локальные исключения и режим DNS.</li>
+<li>Галочка <strong>Разрешить включение выключенных профилей Windows Firewall</strong> даёт мастеру право включить их, если они отключены. Это не отключение брандмауэра и не разрешение произвольного входящего доступа. Проверьте состояние профилей; при выключенном нужном профиле защита требует его включения.</li>
+<li>При первой настройке нажмите <strong>Установить AppGuard</strong>, при изменении действующей — <strong>Сохранить настройки</strong>. Подтвердите UAC под той же учётной записью Windows, для которой настраиваете приложение.</li>
+<li>Дождитесь шага <strong>Результат</strong>. Прочитайте предупреждения, затем нажмите <strong>К обзору → Обновить</strong>.</li>
+</ol>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/10-apply-protection.png" alt="Итоговый план и кнопка Установить AppGuard для применения защиты" width="1417" height="1001" decoding="async"><figcaption>Переход к следующему экрану не сохраняет защиту. Для записи нужен отдельный щелчок «Установить AppGuard» или «Сохранить настройки» и подтверждение Windows.</figcaption></figure>
+<p>В <strong>Обзоре защиты</strong> найдите нужное приложение. Статус <strong>Правило блокировки активно</strong> означает подтверждённое правило для найденного файла. <strong>Файл EXE не найден</strong> означает, что путь пока не обнаружен или устарел. Вернитесь в <strong>Программы</strong>, укажите EXE и снова сохраните настройки.</p>
+<p>Нажмите <strong>Проверить VPN</strong>: AppGuard выполнит тестовый запрос по диагностическому маршруту клиента и покажет внешний IP и время проверки. Это полезная проверка выбранного узла, но <strong>она не подтверждает сетевые запросы всех приложений и работу их блокировки</strong>. Практический тест — в последнем шаге.</p>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/19-protection-overview.png" alt="Обзор защиты AppGuard с подтверждённым правилом блокировки chrome.exe" width="1440" height="971" decoding="async"><figcaption>В обзоре отдельно проверяем активные правила EXE и результат «Проверить VPN». Успешный диагностический запрос не заменяет проверку приложения.</figcaption></figure>
+<p>При вопросах откройте <strong>Журнал событий</strong>: там видны изменения и ошибки применения. В <strong>О программе → Руководство</strong> доступна локальная инструкция со скриншотами. После обновления защищаемой программы сверяйте путь к новой копии EXE — правило для старого файла не доказывает защиту нового.</p>
+<h2 id="existing-client">Если v2rayN уже скачан или настроен</h2>
+<p>Вместо установки второй копии откройте AppGuard → <strong>Настроить AppGuard → Настроить v2rayN автоматически → Настроить установленный v2rayN</strong>. Проверьте показанную папку. Если это другая копия, нажмите <strong>Выбрать установленный v2rayN.exe</strong> и укажите нужный файл, затем <strong>Продолжить</strong>.</p>
+<p>Мастер использует именно выбранную копию. Сверьте её узел, прежние ручные маршруты и списки программ. При окне <strong>Закройте v2rayN</strong> полностью выйдите из клиента через трей и нажмите <strong>Проверить снова</strong>. Остальные поля, проверка TUN и применение AppGuard совпадают с основным сценарием. Не запускайте одновременно две копии с TUN ради этой настройки.</p>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/11-auto-existing.png" alt="Автонастройка уже установленной копии v2rayN в AppGuard" width="1436" height="720" decoding="async"><figcaption>Для существующей копии проверяем путь к v2rayN.exe. Наличие другой распакованной папки не означает, что запущен именно этот клиент.</figcaption></figure>
+<h2 id="add-after-setup">Как добавить сайт или приложение после установки</h2>
+<p>Выберите один из двух способов. После изменения маршрутов в обоих случаях нужно обновить списки AppGuard, сохранить защиту и проверить результат.</p>
+<h3>Способ 1. Изменить активные правила v2rayN вручную</h3>
+<ol>
+<li>Откройте v2rayN → <strong>Settings → Routing Settings</strong>. Откройте используемый профиль <strong>AI Apps - Proxy (Frigate)</strong>.</li>
+<li>Чтобы добавить сайт, откройте правило <strong>Domains via VPN</strong>. В поле <strong>Domain</strong> добавьте <code>domain:example.com</code>, сохранив прежние записи. Это формат примера: замените <code>example.com</code> своим доменом. Запись охватывает его поддомены.</li>
+<li>В этом правиле проверьте <strong>outboundTag = proxy</strong>. Для корректного импорта доменов в AppGuard не добавляйте в ту же строку дополнительные условия Process, IP, Port или Protocol.</li>
+<li>Чтобы добавить приложение, откройте отдельное правило <strong>Apps via VPN</strong>. В поле <strong>Process</strong> добавьте имя нужного EXE, например <code>msedge.exe</code>, сохранив остальные имена. Проверьте <strong>outboundTag = proxy</strong>.</li>
+<li>Подтвердите изменения правил и сохраните профиль. Убедитесь, что он выбран активным в v2rayN.</li>
+<li>В AppGuard откройте <strong>Программы → Синхронизировать с v2rayN</strong>. Для ненайденного приложения нажмите <strong>Выбрать EXE</strong> и укажите его файл.</li>
+<li>Откройте <strong>Домены → Синхронизировать с v2rayN</strong>. Проверьте новый домен и выбранный режим DNS Windows.</li>
+<li>Нажмите <strong>К применению → Сохранить настройки</strong>, подтвердите UAC. Вернитесь в обзор, обновите его и найдите активное правило нужного EXE.</li>
+</ol>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/12-routing-settings.png" alt="Пункт Настройки маршрутизации в меню v2rayN" width="749" height="790" decoding="async"><figcaption>Открываем настройки маршрутизации в меню v2rayN, затем выбираем активный профиль.</figcaption></figure>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/13-routing-rules.png" alt="Список правил профиля AI Apps - Proxy (Frigate): LAN, Apps via VPN и Domains via VPN" width="1318" height="922" decoding="async"><figcaption>В активном профиле AI Apps - Proxy (Frigate) приложения и домены находятся в двух разных правилах: Apps via VPN и Domains via VPN.</figcaption></figure>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/14-routing-domains.png" alt="Поле Domain правила Domains via VPN: domain:example.com и outboundTag proxy" width="1440" height="906" decoding="async"><figcaption>Для сайта заполняем Domain и проверяем outboundTag = proxy. Дополнительные условия в этой строке мешают импорту доменного списка.</figcaption></figure>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/15-routing-processes.png" alt="Поле Process правила Apps via VPN: имена EXE и outboundTag proxy" width="1440" height="877" decoding="async"><figcaption>Для приложения заполняем Process в Apps via VPN. Доменное правило не заменяет правило по EXE и его блокировку в AppGuard.</figcaption></figure>
+<p><strong>Не путайте два DNS-списка.</strong> Синхронизация AppGuard обновляет его системную DNS-защиту. Чтобы после ручного добавления домена обновить также собственный доменный DNS-конфиг Xray, повторите автонастройку клиента с полным актуальным списком <strong>Домены через VPN</strong>, как во втором способе.</p>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/17-sync-domains.png" alt="Домен example.com в AppGuard после синхронизации доменов с v2rayN" width="1408" height="906" decoding="async"><figcaption>После синхронизации в AppGuard появился example.com. Проверьте режим DNS и сохраните настройки; собственный DNS-конфиг Xray обновляется повторной автонастройкой.</figcaption></figure>
+<h3>Способ 2. Повторить автонастройку для выбранного клиента</h3>
+<ol>
+<li>В AppGuard откройте <strong>Настройки → Автонастройка v2rayN</strong> и выберите <strong>Настроить установленный v2rayN</strong>.</li>
+<li>Проверьте путь к используемому клиенту, нажмите <strong>Продолжить</strong> и оставьте нужный узел VPN.</li>
+<li>В <strong>Приложения через VPN</strong> добавьте новые имена EXE, в <strong>Домены через VPN</strong> — новые домены. Сверьте весь список: прежние ручные добавления тоже должны быть учтены. Не заменяйте его одним новым именем.</li>
+<li>Нажмите <strong>Применить и проверить</strong>. Если мастер попросит закрыть v2rayN, выберите <strong>Выход</strong> в трее клиента, затем <strong>Проверить снова</strong> в окне мастера.</li>
+<li>После запуска клиента проверьте в AppGuard списки <strong>Программы</strong> и <strong>Домены</strong>, пути EXE и режим DNS. При необходимости синхронизируйте их с v2rayN.</li>
+<li>Нажмите <strong>К применению → Сохранить настройки</strong>, подтвердите UAC, обновите обзор. Убедитесь, что для добавленного файла появилось активное правило.</li>
+</ol>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/23-repeat-auto-fields.png" alt="Повторная автонастройка v2rayN: списки EXE и доменов для дополнения" width="1316" height="1002" decoding="async"><figcaption>При повторной автонастройке сохраняем нужный узел и полный список прежних и новых приложений и доменов.</figcaption></figure>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/18-close-v2rayn.png" alt="Запрос закрыть v2rayN через трей и кнопка Проверить снова" width="1322" height="493" decoding="async"><figcaption>Крестик окна может только свернуть v2rayN. Для продолжения мастера нужен «Выход» из трея, затем «Проверить снова».</figcaption></figure>
+<h2 id="connection-test">Проверьте, что выбранное приложение не выходит напрямую</h2>
+<p>В демонстрации v7 проверяли <strong>Edge и curl</strong>. Получены три результата:</p>
+<div  role="region" aria-label="Сравнение трёх состояний VPN" tabindex="0"><div class="bl-table" tabindex="0"><table>
+<thead><tr><th scope="col">Состояние</th><th scope="col">Edge и curl</th><th scope="col">Что проверено</th></tr></thead>
+<tbody>
+<tr><th scope="row">Защита выключена, TUN выключен</th><td>Показали IP обычного подключения</td><td>Исходный адрес для сравнения</td></tr>
+<tr><th scope="row">Защита и TUN включены</th><td>Показали IP VPN</td><td>Запросы этих программ прошли через VPN</td></tr>
+<tr><th scope="row">Защита включена, TUN выключен</th><td>Получили ошибку подключения</td><td>Прямой выход этих программ в данном тесте заблокирован</td></tr>
+</tbody>
+</table></div></div>
+<p>После проверки TUN и защита были восстановлены. Эти результаты не являются проверкой ChatGPT, Codex, Claude Code, IPv6 или отсутствия DNS-утечек.</p>
+<h3>Как повторить проверку на своём ПК</h3>
+<ol>
+<li>Добавьте <code>msedge.exe</code> и <code>curl.exe</code> в <strong>Apps via VPN</strong> либо в список приложений автонастройки. В AppGuard синхронизируйте программы и проверьте их полные пути. Для поиска curl откройте <strong>Пуск → Терминал</strong> и выполните <code>where.exe curl</code>; укажите тот файл, который будете запускать.</li>
+<li>Сохраните AppGuard. В обзоре должны быть подтверждены правила обоих EXE, а TUN должен работать.</li>
+<li>В Edge откройте <a href="https://api.ipify.org/" target="_blank" rel="noopener noreferrer">страницу проверки внешнего IP</a>. В терминале выполните команду ниже. Оба результата сравните с IP VPN и обычным адресом, записанным до установки защиты.</li>
+<li>Оставьте AppGuard активным, но выключите переключатель <strong>TUN</strong> в v2rayN. Не отключайте брандмауэр Windows и не убирайте EXE из защиты.</li>
+<li>Повторно выполните curl, а в Edge откройте новое соединение со страницей проверки. Чтобы не принять старую страницу за новый ответ, полностью завершите Edge, включая фоновые процессы, и запустите его снова. Ожидаемый результат для обоих защищённых EXE — ошибка соединения.</li>
+<li>Включите TUN обратно. Проверьте обзор AppGuard и повторите запросы: они должны снова работать через VPN.</li>
+</ol>
+<pre tabindex="0" role="region" aria-label="Проверка IP через curl в Windows"><code>curl.exe --noproxy "*" --max-time 8 https://api.ipify.org/</code></pre>
+<p>Параметр <code>--noproxy "*"</code> исключает влияние отдельного HTTP-прокси на этот тест, но не отключает TUN и брандмауэр. Команда должна запускать именно тот EXE, путь которого подтверждён в AppGuard. Если при выключенном TUN появляется обычный IP, блокировка для проверяемого файла не подтверждена: перепроверьте путь, активное правило и состояние профилей Windows Firewall.</p>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/20-test-regular-ip.png" alt="Результаты Edge и curl без TUN и защиты: IP обычного подключения частично скрыт" width="1440" height="693" decoding="async"><figcaption>Контрольный замер без TUN и защиты: Edge и curl показывают адрес обычного подключения. Ненужный публичный IP на иллюстрации скрыт.</figcaption></figure>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/21-test-vpn-ip.png" alt="Результаты Edge и curl с работающими TUN и защитой: IP VPN частично скрыт" width="1440" height="744" decoding="async"><figcaption>При включённых TUN и защите новые запросы Edge и curl показывают адрес VPN. Это проверка именно этих двух программ.</figcaption></figure>
+<figure ><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/appguard-windows-20261126/22-test-vpn-off.png" alt="При выключенном VPN и активной защите Edge сообщает о блокировке, curl — об ошибке подключения" width="1440" height="665" decoding="async"><figcaption>При выключенном TUN и активной защите новые подключения Edge и curl завершаются ошибкой. После теста туннель и защита восстановлены.</figcaption></figure>
+<h3>Что проверить у ChatGPT, Codex и других ИИ-приложений</h3>
+<p>Для каждого приложения убедитесь, что его <strong>фактический сетевой EXE</strong> входит в правило <code>proxy</code>, найден AppGuard и имеет активное правило блокировки. Если запросы делает дочерний процесс или другой исполняемый файл, одна запись с названием основного окна не доказывает его защиту. Claude Code и другие инструменты добавляются отдельно по их реальным сетевым процессам.</p>
+<p>При работающем TUN выполните новое сетевое действие в приложении — например, отправьте новый запрос. Затем выключите TUN при активной защите и повторите действие. Зафиксируйте результат, восстановите TUN и повторите проверку. Если программа продолжает показывать ранее полученный ответ, это ещё не новое сетевое подключение. Успех Edge и curl не переносится автоматически на другие программы.</p>
+<h3>DNS проверяйте отдельно</h3>
+<p>Сначала убедитесь, что нужное имя входит в выбранный режим DNS AppGuard, а программа действительно использует DNS Windows. Для проверки свежих ответов можно очистить системный кэш командой <code>Clear-DnsClientCache</code> в Windows PowerShell от администратора, затем выполнить <code>Resolve-DnsName chatgpt.com</code>. У приложения при этом может оставаться собственный кэш.</p>
+<p>Для доказательства маршрута DNS нужен отдельный захват трафика на физическом интерфейсе или роутере — с работающим и недоступным VPN и контрольным DNS-запросом. Сравнение внешнего IP этого не измеряет. Само выключение TUN также не доказывает отказ всех DNS-маршрутов: у DNS-обработчика может сохраняться отдельное соединение через VPN. Собственный DoH приложения, IPv6 и поведение после перезагрузки требуют самостоятельной проверки.</p>
+<h2 id="faq">Частые вопросы</h2>
+<h3>AppGuard выдаёт VPN-профиль?</h3>
+<p>Нет. Нужен свой совместимый профиль. AppGuard помогает настроить клиент и ограничения Windows; подготовить VPN на своём VPS можно через <a href="https://proksik.su/vpn/" target="_blank" rel="noopener noreferrer">сервис «Проксик»</a>.</p>
+<h3>Достаточно добавить ChatGPT.exe в v2rayN?</h3>
+<p>Это задаёт маршрут. Для ограничения прямого выхода нужен найденный полный путь к EXE, сохранённые настройки AppGuard и подтверждённое правило блокировки. После этого требуется практический тест приложения.</p>
+<h3>Режим «Только выбранные домены» влияет только на ChatGPT?</h3>
+<p>Нет. Он относится к системным DNS-запросам для этих имён от любых программ. Собственный DNS или DoH приложения может работать иначе.</p>
+<h3>Почему VPN проверяется успешно, а приложение не подключается?</h3>
+<p>Кнопка проверяет диагностический маршрут. У приложения могут быть другие EXE, маршруты, DNS, параметры входа или ошибка сервиса. Сначала сверяйте его правило proxy, фактический путь и статус AppGuard, затем проверяйте новый запрос.</p>
+<h3>После настройки перестали открываться новые сайты. Как вернуть обычный системный DNS?</h3>
+<p>Если был включён общий режим и VPN недоступен, откройте AppGuard → <strong>Настройки → Выключить DNS AppGuard</strong>. Затем проверьте состояние и при необходимости перезапустите v2rayN по сообщению мастера. Это не снимает автоматически отдельные правила защиты EXE.</p>
+<h3>Как разрешить программе локальную панель только на 8443?</h3>
+<p>Маршрут v2rayN можно ограничить TCP-портом 8443. Но исключение AppGuard для пары EXE и IPv4 охватывает все порты этого адреса. Не описывайте его как ограниченное одним портом разрешение.</p>
+<p>Для защиты от прямого выхода при отключении VPN согласуйте маршруты, найденные EXE и режим DNS, затем проверьте новые соединения с включённым и выключенным TUN. Само наличие VPN-профиля или записи ChatGPT.exe в маршруте не подтверждает блокировку: результат нужно проверить для каждого защищаемого приложения. Другие инструкции по прокси и VPN собраны в <a href="../blog.html" target="_blank" rel="noopener noreferrer">блоге Frigate Proxy</a>.</p>
+            </div>
+            <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
+          </article>
+        </div>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../codex-na-servere-chatgpt-windows-ssh-proksi-linux.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261130-cover.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-30">30 ноября 2026</time><span>26 мин чтения</span></span><h3>Codex на сервере: ChatGPT на Windows, SSH и настройка прокси на Linux</h3><span class="bl-text">Как подключить Codex на Linux-сервере к ChatGPT на Windows по SSH. Настройка одного прокси, VPN и двух независимых защит от прямого сетевого выхода.</span></span></a></li><li><a class="bl-card" href="../kak-nastroit-amneziawg-na-svoem-servere.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/amneziawg-vps-guide-20261116.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-16">16 ноября 2026</time><span>11 мин чтения</span></span><h3>Как настроить AmneziaWG на своём сервере: пошаговое руководство</h3><span class="bl-text">Пошаговая настройка AmneziaWG на VPS через сервис Proksik: требования к серверу, UDP-порт, профили .conf, подключение телефона и проверка VPN.</span></span></a></li><li><a class="bl-card" href="../proksik-obzor-nastrojka-proksi-i-vpn-na-vps.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksik-proxy-vpn-vps-20261021.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-10-21">21 октября 2026</time><span>8 мин чтения</span></span><h3>Обзор Proksik: автоматическая настройка прокси и VPN на VPS</h3><span class="bl-text">Обзор Proksik: автоматическая настройка IPv6-прокси на 3proxy и VPN на Xray. Возможности сервиса, требования к VPS, стоимость и ограничения перед установкой.</span></span></a></li></ul></section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="../mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="../mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="../server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="../#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="../available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="../blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="../updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="../contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="../" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="../#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/blog.js"></script>
+  </body>
+</html>

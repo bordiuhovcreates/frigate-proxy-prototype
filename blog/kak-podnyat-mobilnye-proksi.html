@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Как поднять свои мобильные прокси — Frigate Proxy</title>
+    <meta name="description" content="Пошаговая инструкция по созданию фермы мобильных прокси на USB-модемах ZTE MF289. Настройка 3proxy, ротация IP по ссылке и таймеру." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <link rel="stylesheet" href="/src/blog.css" />
+  </head>
+  <body class="ct ab bl bl-post">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="../" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="../#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="../proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="../farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="../faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="../blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="../about.html">О нас</a></li>
+            <li><a class="nav__link" href="../contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="../blog.html">Блог</a></li>
+                <li><a href="../about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="../"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="../" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="../#picker">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main ab-main" tabindex="-1">
+      <div class="bl-progress" aria-hidden="true"><i id="bl-bar"></i></div>
+      <div class="ct-in">
+        <nav class="bl-crumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span aria-hidden="true">›</span><a href="../blog.html">Блог</a><span aria-hidden="true">›</span><a href="../blog.html#%D0%A1%D0%B2%D0%BE%D1%8F%20%D1%84%D0%B5%D1%80%D0%BC%D0%B0">Своя ферма</a></nav>
+        <h1>Как поднять свои мобильные прокси</h1>
+        <p class="bl-meta bl-meta--head"><time datetime="2023-05-10">10 мая 2023</time><span>6 мин чтения</span></p>
+        <div class="bl-layout">
+          <details class="bl-toc" id="bl-toc"><summary>Содержание</summary><ol><li><a href="#podnimaem-mobilnye-proksi-s-ispolzovaniem-marshrutizatora-mi">Поднимаем мобильные прокси с использованием маршрутизатора Mikrotik</a></li><li><a href="#videoobzor-fermy-po-mobilnym-proksi">Видеообзор «фермы» по мобильным прокси</a></li><li><a href="#dopolnitelnaya-informaciya">Дополнительная информация</a></li></ol></details>
+          <article class="bl-art">
+            <div class="bl-cover bl-ban bl-ban--dark" aria-hidden="true"><i data-icon="bolt"></i><b>Своя ферма</b></div>
+            <div class="bl-content" id="bl-content">
+<h2 id="podnimaem-mobilnye-proksi-s-ispolzovaniem-marshrutizatora-mi">Поднимаем мобильные прокси с использованием маршрутизатора Mikrotik</h2>
+<p>Предоставляю услугу по поднятию мобильных прокси на вашем оборудовании.</p>
+<p><img loading="lazy" decoding="async" src="https://pp.userapi.com/c840725/v840725230/738e9/XAD-PVYH9N8.jpg" alt="Схема поднятия мобильных прокси" width="972" height="300"></p>
+<p>Схема поднятия мобильных прокси</p>
+<p><img loading="lazy" decoding="async" src="https://pp.userapi.com/c841625/v841625052/60b63/5UknV23UPlQ.jpg" alt="Оборудование для мобильных прокси: маршрутизатор Mikrotik и USB модем Huawei" width="1009" height="864"></p>
+<p><cite ><strong>Оборудование и дополнительные компоненты</strong></cite></p>
+<p >- Маршрутизатор Mikrotik. На примере&nbsp;<a title="https://www.dns-shop.ru/product/a318645b295c30b1/marsrutizator-mikrotik-rb2011uias-2hnd-in/" href="https://vk.com/away.php?to=https%3A%2F%2Fwww.dns-shop.ru%2Fproduct%2Fa318645b295c30b1%2Fmarsrutizator-mikrotik-rb2011uias-2hnd-in%2F&amp;cc_key=" target="_blank">Mikrotik RB2011UiAS-2HnD-IN</a>&nbsp;1шт (можно использовать и более дешёвую версию-например&nbsp;<a title="https://www.dns-shop.ru/product/95937726075f3330/marsrutizator-mikrotik-rb951ui-2nd/" href="https://vk.com/away.php?to=https%3A%2F%2Fwww.dns-shop.ru%2Fproduct%2F95937726075f3330%2Fmarsrutizator-mikrotik-rb951ui-2nd%2F&amp;cc_key=" target="_blank">Mikrotik RB951Ui-2nD</a>)</p>
+<p>- Маршрутизатор&nbsp;<a title="https://www.dns-shop.ru/product/c75bd23e40b2526f/marsrutizator-tp-link-tl-mr3020/" href="https://vk.com/away.php?to=https%3A%2F%2Fwww.dns-shop.ru%2Fproduct%2Fc75bd23e40b2526f%2Fmarsrutizator-tp-link-tl-mr3020%2F&amp;cc_key=" target="_blank">TP-LINK TL-MR3020</a>&nbsp;шт. (из расчёта один мобильный прокси на один 4G модем).&nbsp;<a title="https://www.dns-shop.ru/product/c75bd23e40b2526f/marsrutizator-tp-link-tl-mr3020/" href="https://vk.com/away.php?to=https%3A%2F%2Fwww.dns-shop.ru%2Fproduct%2Fc75bd23e40b2526f%2Fmarsrutizator-tp-link-tl-mr3020%2F&amp;cc_key=" target="_blank">TP-LINK TL-MR3020</a>&nbsp;снят с производства!</p>
+<p>- 4G модем&nbsp;<a title="https://www.dns-shop.ru/product/6c2ba33c579c3330/4g-lte-modem-huawei-e3372h-153/" href="https://vk.com/away.php?to=https%3A%2F%2Fwww.dns-shop.ru%2Fproduct%2F6c2ba33c579c3330%2F4g-lte-modem-huawei-e3372h-153%2F&amp;cc_key=" target="_blank">Huawei E3372h</a>. (из расчёта один мобильный прокси на один 4G модем)</p>
+<p>- Компьютер на базе Windows (Подойдёт и ноутбук)</p>
+<p>- Витая пара 2 шт.</p>
+<p>-&nbsp;<a title="https://www.citilink.ru/catalog/computers_and_notebooks/net_equipment/switches/355352/" href="https://vk.com/away.php?to=https%3A%2F%2Fwww.citilink.ru%2Fcatalog%2Fcomputers_and_notebooks%2Fnet_equipment%2Fswitches%2F355352%2F&amp;cc_key=" target="_blank">Свитч</a>&nbsp;на 24 порта -если планируете поднять до 24 моб прокси (можно использовать&nbsp;<a title="https://www.citilink.ru/catalog/computers_and_notebooks/net_equipment/switches/555370/" href="https://vk.com/away.php?to=https%3A%2F%2Fwww.citilink.ru%2Fcatalog%2Fcomputers_and_notebooks%2Fnet_equipment%2Fswitches%2F555370%2F&amp;cc_key=" target="_blank">свитч</a>&nbsp;и на 8 портов)</p>
+<p>- Наличие статического ip адреса от поставщика интернета (если требуется доступ к прокси из интернета)</p>
+<p>Стоимость оборудования:</p>
+<p>Mikrotik RB951Ui-2nD 1шт 3000 руб</p>
+<p>TP-LINK TL-MR3020 1300 руб</p>
+<p>4G модем Huawei E3372 2500 руб (можно найти на авито по 1600 оптом от 10 шт)</p>
+<p>Из расчёта 8 портов (кол-во lan портов на свитче) получится 8 мобильных прокси (можно использовать свитч на 24 портов и более если хотите поднять более 8 мобильных прокси) при минимальных вложениях.</p>
+<p>3000 + 1300*8 + 1600*8 = 26200 руб (3275 руб/шт)</p>
+<p>Тариф и услуга по настройке не берутся в расчёт.</p>
+<p>Дальнейшая оплата моб прокси по тарифу вашего оператора (300-1000 руб в мес)</p>
+<p >Как видно из наших расчётов, добиться можно первоначальных вложений 3275 руб/шт (+тариф), которое приравнивается к&nbsp;<strong>ежемесячной</strong>&nbsp;оплате аренды приватного канала.</p>
+<p><cite ><strong>Примерный вариант «станции» мобильных прокси</strong></cite></p>
+<p><cite ><img loading="lazy" decoding="async" src="https://pp.userapi.com/c841625/v841625052/60c34/GeCYiVj0js0.jpg" alt="Примерный вариант станции мобильных прокси — фото 1" width="1183" height="898"></cite></p>
+<p><cite ><img loading="lazy" decoding="async" src="https://sun1-4.userapi.com/c830609/v830609472/cdd83/VvL7vuqNapI.jpg" alt="Примерный вариант станции мобильных прокси — фото 2" width="807" height="604"></cite></p>
+<p><cite ><img loading="lazy" decoding="async" src="https://pp.userapi.com/c846524/v846524359/3f15c/Vvv9zTCDa44.jpg" alt="Примерный вариант станции мобильных прокси — фото 3" width="810" height="1080"></cite></p>
+<p >Требования для итернет подключения:</p>
+<p>Для использования прокси из вне (из интернета удалённо), например если используете облачные сервисы или софт установлен на отдельном сервере, требуется статический «белый» ip адрес.</p>
+<p>Можете уточнить у своего провайдера или воспользоваться&nbsp;<a title="https://yandex.ru/search/?lr=48&amp;msid=1517580651.55741.20935.12737&amp;text=?4??4??1? ?4??4??4??4??4??5? ?4??4??4??4??4??4??4??4??4??4??1? ?4??4??1? ?4??4??4??4??4??4??4??4??4??4??4??1? ip ?4??4??4??4??1?" href="https://vk.com/away.php?to=https%3A%2F%2Fyandex.ru%2Fsearch%2F%3Flr%3D48%26msid%3D1517580651.55741.20935.12737%26text%3D%EA%E0%EA%2520%F3%E7%ED%E0%F2%FC%2520%F1%F2%E0%F2%E8%F7%E5%F1%EA%E8%E9%2520%E8%EB%E8%2520%E4%E8%ED%E0%EC%E8%F7%E5%F1%EA%E8%E9%2520ip%2520%E0%E4%F0%E5%F1&amp;cc_key=" target="_blank">инструкциями</a></p>
+<p >Если же вы планируете использовать прокси локально, т.е использовать их на том же компьютере что и поднимем прокси (на другом компе что находится в этой же локальной сети), то вам не нужен статический адрес.</p>
+<p><cite ><cite ><strong>Схема подключения оборудования для поднятия мобильных прокси</strong></cite></cite></p>
+<p><img loading="lazy" decoding="async" src="https://sun1-7.userapi.com/c831508/v831508542/165c10/arBG3n72xm4.jpg" alt="Схема подключения оборудования для поднятия мобильных прокси" width="800" height="500"></p>
+<p><cite ><strong>Часто задаваемые вопросы</strong></cite></p>
+<p ><strong>Как осуществляется порядок настройки прокси?</strong></p>
+<blockquote ><em>После обращения ко мне и уточнения деталей, касающиеся оборудования -Вы приобретаете его.&nbsp;<br>После я скидываю инструкцию по подключению маршрутизаторов и коммутаторов, прошивки модемов и их разлочки, если это требуется.<br>Обговариваем время для настройки. Удалённую настройку произвожу через teamviewer и skype</em></blockquote>
+<p ><strong>Как производится смена ip адреса?</strong></p>
+<blockquote >Смена ip адреса производится путём обращения к веб интерфейсу по API.<br>На данный момент реализована смена ip адреса по интервалу, указанную вами. Переподключение осуществляется шаблоном ZennoPoster. Так же имеется прога EXE под виндовс!</blockquote>
+<p ><strong>Можно ли использовать другие модели 3G/4Gмодемов?</strong></p>
+<blockquote >Я лично настраиваю на 4G модеме&nbsp;<a title="https://orenburg.shop.megafon.ru/modems/88427.html" href="https://vk.com/away.php?to=https%3A%2F%2Forenburg.shop.megafon.ru%2Fmodems%2F88427.html&amp;cc_key=" target="_blank">Huawei E3372</a>&nbsp;и с другими модемами не работал. Если Вы хотите поэкспериментировать, то можем попробовать и ваши варианты. Главным критерием -является наличие прошивки HiLink с Web интерфейсом!</blockquote>
+<p ><strong>На сколько стабильна система, нет ли зависаний?</strong></p>
+<blockquote >Система зарекомендовала себя как более чем стабильная. Зависаний не наблюдается.</blockquote>
+<p ><strong>Какова скорость на мобильных прокси?</strong></p>
+<blockquote >Всё зависит от уровня сигнала, который при желании можно улучшить или усилить. У меня лично скорость колеблется от 3 до 10 Мбит/с</blockquote>
+<p ><strong>Для чего используют мобильные прокси?</strong></p>
+<blockquote >В основном для ботов соц. сетей. Накрутки подписок и лайков, собирании сотошей с биткоин-кранов и т.п</blockquote>
+<p ><strong>Зависит ли качество прокси (трастовость) от гео позиции?</strong></p>
+<blockquote >Безусловно! При тестировании мы выявили, при работе в соц сети instagram, то что один прокси определённой гео позиции держит 30 аккаунтов и не более, а прокси другой гео позиции держит 100 аккаутов.</blockquote>
+<p ><strong>Какой компьютер нужен для этих целей и нужен ли отдельный?</strong></p>
+<blockquote >Для этих целей сгодится обычный компьютер (даже тот на котором работает вы-прокси ни каким образом не будут мешать вашей работе), без повышенных требований к мощностям. Главное чтобы тянул ОС Windows10 и был не большой запас по ОЗУ. Вполне подойдёт ноутбук для поднятия 10 прокси<br>Но если вы планируете большое количество (от 50 прокси), то придётся собрать системник помощнее.<br>Имейте в виду тот момент, что компьютер, на котором поднимаем прокси, должен быть&nbsp;<strong>постоянно включён</strong>, если вам нужен постоянный доступ к прокси! Для этого переведите ваш компьютер в режим производительности на максимум и отключите спящий режим!</blockquote>
+<p ><strong>Какова цена за ваши услуги?</strong></p>
+<blockquote >Базовая цена настройки составляет 5000 руб. Остальные нюансы обговариваются при обращении в&nbsp;<a title="https://vk.com/borisbaktashev" href="https://vk.com/borisbaktashev">ЛС</a>.</blockquote>
+<p ><strong>Смогу ли я продавать эти прокси?</strong></p>
+<blockquote >Без условно (прокси с авторизацией)! Вы сможете распоряжаться ими как угодно. Есть возможность разделения доступов на сайты (соц. сети) и Вы можете реализовывать прокси разным клиентам для разных целей. Единственное в чём есть ограничение — это пропускная способность модема.&nbsp;<br>А так же Вы можете использовать эти прокси под свои цели, а доступы к другим сайтам продать.</blockquote>
+<p><cite ><strong>Пример работы мобильных прокси</strong></cite></p>
+<p >И на последок привожу скрин примера работы софта на подписку в instagram на одном из мобильной прокси, поднятым по этой схеме.&nbsp;<br>В работе 100 акков на 1 моб. прокси .<br>Аккаунты использовались — исключительно бруты.</p>
+<p ><strong>Хороший магазин брутов по ссылке http://brutalin.deer.io/</strong></p>
+<p ><img loading="lazy" decoding="async" src="https://pp.userapi.com/c841425/v841425921/65124/zmSZKz9tw2o.jpg" alt="Пример работы мобильных прокси на 100 аккаунтов Instagram" width="1143" height="933"></p>
+<p ><strong>По работе с инстаграм вопросов не задавать. Тесты производились не мной!</strong></p>
+<p><strong>Вопросы по мобильным прокси и их настройки пишите на мой телеграм&nbsp;<a title="https://t.me/residentmobile" href="https://vk.com/away.php?to=https%3A%2F%2Ft.me%2Fresidentmobile&amp;cc_key=" target="_blank">@residentmobile</a></strong></p>
+<p>Кому всё это кажется геморойно или танцы с бубном, то Вы можете купить уже готовые прокси по ссылке&nbsp;<a title="https://airsocks.in/r/5971b2a1a4d96" href="https://vk.com/away.php?to=https%3A%2F%2Fairsocks.in%2Fr%2F5971b2a1a4d96&amp;cc_key=" target="_blank">https://airsocks.in</a></p>
+<p>На данный момент работают нормально приватные каналы (индивидуальные динамические прокси каналы) по 2800 руб в мес</p>
+<p >Тестировать shared прокси и тем более тестовые не имеет смысла!</p>
+<p ><cite >Софт по Windows для рекконекта модема и смена ip адреса&nbsp;<br>Master Modems</cite></p>
+<p ><cite ><img loading="lazy" decoding="async" src="https://sun1-6.userapi.com/c840537/v840537477/79b38/3N5scOYJ7eE.jpg" alt="Программа Master Modems для управления модемами и смены IP адреса" width="646" height="839"></cite></p>
+<p ><cite >Софт может быть установлен на том ПК где поднимаем прокси или удалённо на любом ПК.&nbsp;<br>В текстовом файле задаются прокси от всех модемов, время смены ip адреса в минутках и режим работы модема (UMTS или LTE)<br>Соответственно софт работает в следующем режиме: под прокси определённого модема идёт обращение к веб интерфейсу этого же модема.&nbsp;<br>Управление веб интерфейсом осуществляется по web API.</cite></p>
+<h2 id="videoobzor-fermy-po-mobilnym-proksi">Видеообзор «фермы» по мобильным прокси</h2>
+<p><iframe loading="lazy" title="Видео" allowfullscreen src="https://www.youtube.com/embed/DmEd5wqEctc" width="560" height="315" frameborder="0" allowfullscreen="allowfullscreen"></iframe></p>
+<p >Всё описанное выше — ручная настройка: конфиги 3proxy, собственные скрипты ротации и мониторинг, который придётся написать самому. Если ферму нужно не собрать один раз, а эксплуатировать, посмотрите наш <a href="https://frigate-proxy.ru/ru/proxy-farm">софт для прокси фермы</a> — веб-панель, в которой модемы, прокси, ротация IP, клиенты и лимиты настраиваются мышкой.</p>
+<h2 id="dopolnitelnaya-informaciya">Дополнительная информация</h2>
+<p >Настройка возможна как на ОС Windows, так и на Linux!</p>
+<p>В зависимости от того какой вы хотите видеть Passive OS Fingerprint (POF), настраиваю на той или иной системе!</p>
+<p>Так же можно комбинировать 2 варианта настройки. Настроить часть модемов на Windows, а на другой части модемов поднять на Linux, использовав виртуальный сервер на VMware Workstation.</p>
+<p>Так же на Linux есть возможность подмены POF на Linux 2.2.x-3.x [generic] (generic tunnel or VPN, MTU: 1440)- что по своей сути и означает Android.</p>
+<p >Чтобы убедиться в этом-перейдите с мобильного телефона Android, подключившись к интернету через симку, по адресу&nbsp;<a title="https://whoer.net/" href="https://vk.com/away.php?to=https%3A%2F%2Fwhoer.net%2F&amp;cc_key=" target="_blank">https://whoer.net/</a>(расширенная версия)</p>
+<p ><img loading="lazy" decoding="async" src="https://pp.userapi.com/c848520/v848520395/9b7d1/vwQQZ1VTuWY.jpg" alt="Проверка отпечатка ОС на whoer.net — мобильный прокси определяется как Android" width="548" height="261"></p>
+<p >Думаю вскоре появится возможность подмены и на др. ОС</p>
+<p>Ценник по настройке на linux отличается от базовой настройки. Все вопросы можете задать в ЛС&nbsp;<a title="https://vk.com/borisbaktashev" href="https://vk.com/borisbaktashev">https://vk.com/borisbaktashev</a></p>
+<p ><strong>Смена ip по запросу (по ссылке) так же могу настроить дополнительно!</strong></p>
+<p ><strong>Вопросы по мобильным прокси и их настройки пишите на мой телеграм&nbsp;<a title="https://t.me/residentmobile" href="https://vk.com/away.php?to=https%3A%2F%2Ft.me%2Fresidentmobile&amp;cc_key=" target="_blank">@residentmobile</a></strong></p>
+            </div>
+            <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Прокси-ферма ProxyFarm</h2><p>Панель управления своей фермой мобильных прокси</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../?tariff=farm">Купить лицензию</a><a class="btn btn--lg ab-ask__more" href="../proxy-farm.html">Подробнее</a></div></aside>
+          </article>
+        </div>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../obzor-proxyfarm-upravlenie-proksi-fermoj.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proxyfarm-review-mobile-proxy-farm-20261029.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-10-29">29 октября 2026</time><span>8 мин чтения</span></span><h3>Обзор ProxyFarm: как управлять мобильной прокси-фермой</h3><span class="bl-text">Обзор ProxyFarm: подключение модемов и LTE-роутеров, создание прокси, ротация IP, лимиты трафика и выдача доступа клиентам через веб-панель.</span></span></a></li><li><a class="bl-card" href="../kak-podnyat-samomu-mobilnyj-proksi.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-samomu-mobilnyj-proksi.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-06-19">19 июня 2026</time><span>7 мин чтения</span></span><h3>Как поднять мобильный прокси на Windows через USB-модемы: пошаговая инструкция</h3><span class="bl-text">Пошаговая инструкция: как поднять мобильный прокси на Windows с несколькими USB 4G-модемами Huawei и 3proxy. Настройка сети, конфиг, ротация IP.</span></span></a></li><li><a class="bl-card" href="../delaem-mobilnye-proksi-iz-telefona.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/delaem-mobilnye-proksi-iz-telefona.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-06-19">19 июня 2026</time><span>15 мин чтения</span></span><h3>Как создать мобильный прокси из Android-телефона своими руками</h3><span class="bl-text">Как сделать мобильный прокси из Android-телефона: ВПН-туннель до VPS, SOCKS5 через Every Proxy, проброс портов и проверка. Чем прокси на телефоне отличается от ВПН.</span></span></a></li></ul></section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="../mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="../mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="../server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="../#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="../available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="../blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="../updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="../contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="../" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="../#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/blog.js"></script>
+  </body>
+</html>

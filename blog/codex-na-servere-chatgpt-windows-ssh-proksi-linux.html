@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Codex на сервере: ChatGPT на Windows, SSH и настройка прокси на Linux — Frigate Proxy</title>
+    <meta name="description" content="Как подключить Codex на Linux-сервере к ChatGPT на Windows по SSH. Настройка одного прокси, VPN и двух независимых защит от прямого сетевого выхода." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <link rel="stylesheet" href="/src/blog.css" />
+  </head>
+  <body class="ct ab bl bl-post">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="../" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="../#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="../proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="../farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="../faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="../blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="../about.html">О нас</a></li>
+            <li><a class="nav__link" href="../contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="../blog.html">Блог</a></li>
+                <li><a href="../about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="../"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="../" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="../#picker">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main ab-main" tabindex="-1">
+      <div class="bl-progress" aria-hidden="true"><i id="bl-bar"></i></div>
+      <div class="ct-in">
+        <nav class="bl-crumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span aria-hidden="true">›</span><a href="../blog.html">Блог</a><span aria-hidden="true">›</span><a href="../blog.html#VPN%20%D0%B8%20%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D1%8B">VPN и серверы</a></nav>
+        <h1>Codex на сервере: ChatGPT на Windows, SSH и настройка прокси на Linux</h1>
+        <p class="bl-meta bl-meta--head"><time datetime="2026-11-30">30 ноября 2026</time><span>26 мин чтения</span></p>
+        <div class="bl-layout">
+          <details class="bl-toc" id="bl-toc"><summary>Содержание</summary><ol><li><a href="#scheme">Как устроена связка: три компьютера и две защиты</a></li><li><a href="#prepare">Перед началом: что понадобится и где вводить команды</a></li><li><a href="#windows">Шаг 1. Настройте Windows: ChatGPT через VPN</a></li><li><a href="#ssh-prepare">Шаг 2. Войдите на сервер из Windows по SSH</a></li><li><a href="#linux-proxy">Шаг 3. Подключите прокси и установите Codex на Linux</a></li><li><a href="#linux-filters">Шаг 4. Администратор Linux: запретите Codex выходить в обход прокси</a></li><li><a href="#login">Шаг 5. Войдите в аккаунт Codex</a></li><li><a href="#ssh-connect">Шаг 6. Добавьте SSH-подключение в ChatGPT</a></li><li><a href="#projects">Шаг 7. Выберите папку проекта на Linux</a></li><li><a href="#check-ip">Шаг 8. Проверьте маршруты и выполните первую задачу</a></li><li><a href="#workflow">Как пользоваться после настройки</a></li><li><a href="#troubleshooting">Если не работает: с какого шага начать проверку</a></li><li><a href="#faq">Частые вопросы о Codex на сервере через SSH</a></li></ol></details>
+          <article class="bl-art">
+            <div class="bl-cover bl-ban bl-ban--green" aria-hidden="true"><i data-icon="terminal"></i><b>Codex + SSH</b></div>
+            <div class="bl-content" id="bl-content">
+<p><strong>Кому нужна эта настройка.</strong> Эта инструкция рассчитана на случаи, когда ваше рабочее место на Windows и/или Linux-сервер с проектом, где будет работать Codex, находятся в РФ или другой стране, где ChatGPT и Codex недоступны.</p><p>Если ограничен только Windows-ПК, маршрут настраивают на Windows; если только сервер проекта — на Linux. Если оба находятся в таких регионах, нужны оба маршрута. Когда сервисы доступны напрямую с обеих сторон, VPN и прокси для этой связки не обязательны. Фильтры защищают от прямого выхода при сбое выбранного маршрута.</p>
+<p>В результате вы сможете открыть ChatGPT на Windows, выбрать проект на Linux-сервере и дать задачу: например, найти ошибку в коде. Codex выполнит работу на сервере, а результат вы увидите в приложении. Скачивать весь проект на Windows для этого не нужно.</p>
+<p><strong>Что настроим:</strong> сначала доступ Windows к ChatGPT, затем вход на Linux по SSH, прокси для Codex и запрет прямых соединений в обход него. После проверок подключим папку проекта в приложении. Настройка фильтров Linux — работа администратора; ниже она выделена отдельно.</p>
+<p><strong>Хотите поручить настройку агенту?</strong> <a href="https://frigate-proxy.ru/static/downloads/codex-linux-agent-prompt-ru.md" target="_blank" rel="noopener noreferrer">Откройте готовый промпт (.md)</a>, заполните параметры и передайте его вместе с архивом фильтров.</p>
+<h2 id="scheme">Как устроена связка: три компьютера и две защиты</h2>
+<p>Здесь важно различать три устройства. <strong>VPS</strong> — арендованный виртуальный сервер; в нашей схеме зарубежный VPS нужен для выхода в интернет, а код сайта хранится на другом Linux-сервере.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261129-scheme.svg" alt="Схема: ChatGPT на Windows использует VPN, Codex на Linux — прокси на том же VPS; управление проектом идёт по SSH" width="1280" height="780"><figcaption>Два подключения к ИИ-сервису выходят через общий IPv4. SSH связывает приложение с сервером проекта и выполняет другую задачу.</figcaption></figure>
+<ol><li><strong>Windows-ПК:</strong> вы ставите задачи в приложении ChatGPT. Его соединения идут через VPN — защищённый сетевой туннель до зарубежного VPS.</li><li><strong>Linux-сервер с проектом:</strong> здесь Codex читает и меняет файлы. К ИИ-сервису он обращается через прокси — посредника на том же зарубежном VPS.</li><li><strong>Зарубежный VPS:</strong> на нём работают VPN и прокси с одним постоянным исходящим IPv4. Это адрес, который видит внешний сервис.</li></ol>
+<p><strong>SSH</strong> — защищённое соединение между Windows и сервером проекта. Через него приложение запускает Codex и получает результаты. SSH не передаёт серверу ваш Windows VPN: у каждого компьютера свой выход в интернет.</p>
+<p><strong>Зачем две защиты?</strong> Маршрут указывает программе, куда отправлять запросы. Сетевой фильтр запрещает ей выйти напрямую, если она проигнорирует этот маршрут. На Windows за это отвечают правила брандмауэра и AppGuard, на Linux — отдельные фильтры для Codex. Сбой VPN на ПК и сбой прокси на сервере проверяются независимо.</p>
+<h2 id="prepare">Перед началом: что понадобится и где вводить команды</h2>
+<ul><li>Приложение ChatGPT на Windows с пунктом SSH-подключений и аккаунт с доступом к Codex.</li><li>Linux-сервер с отдельной папкой проекта для разработки и доступом администратора через SSH или консоль хостинга.</li><li>Обычный пользователь <code>developer</code> с домашней папкой <code>/home/developer</code> и правом работать с этой папкой проекта. Не используйте для Codex учётную запись <code>root</code>.</li><li>Рабочие VPN и HTTP-прокси с поддержкой CONNECT на зарубежном VPS. CONNECT позволяет передавать HTTPS-запросы через HTTP-прокси.</li><li>На Linux — Bash, curl, Python 3, редактор nano, Node.js и npm. Node.js запускает выбранную установку Codex, npm устанавливает её.</li></ul>
+<p>VPN и прокси можно настроить через <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer"><strong>сервис Proksik</strong></a>. Выберите постоянный IPv4, поддерживаемый ИИ-сервисом регион и совместимые сценарии на одном VPS. Ротация адреса здесь не нужна. Один IP удобен для проверки, но не гарантирует доступность аккаунта.</p>
+<p><strong>Сначала получите свои значения.</strong> Адреса ниже вымышленные и не работают. Во всех командах заменяйте их согласованно:</p>
+<ul><li><code>198.51.100.20</code> — IP сервера с проектом; <code>22</code> — его SSH-порт.</li><li><code>203.0.113.10</code> — IP зарубежного прокси; <code>3128</code> — порт HTTP-прокси. Это другой сервер и другой порт.</li><li><code>developer</code> — пользователь сервера; <code>/srv/www/project-dev</code> — ваша папка разработки.</li><li><code>project-linux</code> — удобное имя SSH-подключения на Windows. Его можно оставить таким же.</li></ul>
+<p><strong>Кто выполняет команды.</strong> На Windows откройте «Пуск», найдите PowerShell и запустите его. После команды <code>ssh</code> это же окно станет терминалом Linux: последующие команды выполняются уже на сервере. <code>exit</code> возвращает вас в PowerShell. Пометка «администратор Linux» означает отдельную административную сессию; не выдавайте <code>developer</code> полный доступ sudo ради прохождения инструкции.</p>
+<p><code>~</code> и <code>$HOME</code> обозначают домашнюю папку текущего пользователя. Копируйте каждый блок целиком, включая строки <code>EOF</code>: они обозначают конец записываемого файла. Выполняйте блоки по очереди. При ошибке остановитесь и исправьте её, прежде чем идти дальше.</p>
+<p><strong>Передайте администратору:</strong> подготовить пользователя и доступ к папке разработки, установить перечисленные программы и проверить Node.js/npm в обычном системном PATH — списке папок поиска команд. Установка Node только внутри интерактивного nvm для этого примера недостаточна. Ниже фильтры проверены на Ubuntu 22.04.5; на другой системе администратор сначала проверяет совместимость.</p>
+<h2 id="windows">Шаг 1. Настройте Windows: ChatGPT через VPN</h2>
+<p>Раздельное туннелирование означает, что VPN используют только выбранные приложения. На Windows у нас настроено раздельное туннелирование в v2rayN: маршрут по умолчанию — <code>direct</code>, а трафик приложения ChatGPT попадает под правило <code>proxy</code>. Нужно проверить фактические имена процессов вашей версии приложения: ориентироваться только на название ярлыка недостаточно.</p>
+<p>Подробные шаги, ограничения правил и защиту от прямого выхода при отключении VPN мы уже разобрали в инструкции <a href="../vpn-dlya-chatgpt-i-codex-na-windows-v2rayn-appguard.html" target="_blank" rel="noopener noreferrer"><strong>«Как защитить ChatGPT и Codex от утечки IP при отключении VPN на Windows»</strong></a>. Здесь используем её результат, а не повторяем настройку Windows целиком.</p>
+<p>В этой статье Windows запускает интерфейс ChatGPT, а Codex работает на Linux. Поэтому список защищаемых Windows-программ подбирайте под своё использование: локальный Codex не требуется только ради подключения к удалённому проекту.</p>
+<p>SSH до сервера проекта может идти напрямую, если его доступность и ваши правила это позволяют. Если SSH использует отдельный клиентский процесс и для него нужен прямой маршрут, проверьте это отдельно. В SSH-файрволе учитывается адрес, с которого фактически приходит SSH, а не автоматически адрес зарубежного прокси.</p>
+<p><strong>Проверка этапа:</strong> ChatGPT работает через VPN, а при отключении VPN защищённое приложение не переключается на прямой интернет. Проверку выполняйте по инструкции выше.</p>
+<h2 id="ssh-prepare">Шаг 2. Войдите на сервер из Windows по SSH</h2>
+<p><strong>Где: PowerShell на Windows.</strong> Сначала проверим обычный вход на сервер, без ChatGPT. Это позволит отдельно проверить адрес, ключ и пользователя.</p>
+<p>SSH-ключ состоит из двух файлов: публичного и приватного. Публичный разрешает вход на сервер, приватный подтверждает, что подключаетесь именно вы. Если отдельного ключа ещё нет, создайте его командой ниже. Если файл с таким именем уже существует, не соглашайтесь на перезапись.</p>
+<pre><code>New-Item -ItemType Directory -Force "$env:USERPROFILE\.ssh" | Out-Null
+ssh-keygen -t ed25519 -f "$env:USERPROFILE\.ssh\codex_remote_ed25519"</code></pre>
+<p>При запросе парольной фразы можно защитить ею приватный ключ; тогда её потребуется вводить или использовать SSH-агент. После команды рядом появятся <code>codex_remote_ed25519</code> и <code>codex_remote_ed25519.pub</code>.</p>
+<p><strong>Действие администратора Linux:</strong> через уже рабочий вход или консоль хостинга добавить содержимое файла <code>.pub</code> отдельной строкой в <code>/home/developer/.ssh/authorized_keys</code>. Существующие строки сохранить. Каталог <code>.ssh</code> должен принадлежать <code>developer</code> с правами <code>700</code>, файл — тому же пользователю с правами <code>600</code>. Приватный ключ остаётся на Windows; его передавать не нужно.</p>
+<p>На Windows откройте в Блокноте файл <code>%USERPROFILE%\.ssh\config</code>. Если его нет, создайте файл с именем <code>config</code> без расширения <code>.txt</code>. Добавьте блок, заменив IP, SSH-порт и при необходимости пользователя:</p>
+<pre><code>Host project-linux
+    HostName 198.51.100.20
+    User developer
+    Port 22
+    IdentityFile ~/.ssh/codex_remote_ed25519
+    IdentitiesOnly yes</code></pre>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261129-01-openssh-config.png" alt="Учебный профиль project-linux в OpenSSH config на Windows" width="1250" height="494"><figcaption>Учебная иллюстрация OpenSSH config. Адрес, пользователь и имя ключа приведены для примера.</figcaption></figure>
+<p><code>Host</code> задаёт имя подключения, <code>HostName</code> — адрес сервера, <code>User</code> — пользователя. <code>IdentityFile</code> указывает на приватный файл <strong>без .pub</strong>. Сохраните файл и выполните в PowerShell:</p>
+<pre><code>ssh -F "$env:USERPROFILE\.ssh\config" -o ConnectTimeout=15 project-linux</code></pre>
+<p>При первом входе SSH показывает отпечаток ключа сервера. Сверьте его с администратором или консолью хостинга и только после совпадения подтвердите подключение. Затем выполните в этом же окне, уже на Linux:</p>
+<pre><code>whoami
+pwd
+node --version
+npm --version</code></pre>
+<p><strong>Ожидаемый результат:</strong> <code>whoami</code> выводит <code>developer</code>, после свежего входа <code>pwd</code> обычно показывает <code>/home/developer</code>, последние команды выводят версии. На нашем стенде использовался Node.js 22. Если видите <code>root</code>, войдите нужным пользователем. Если команда не найдена, вернитесь к подготовке сервера. Пока Codex запускать не нужно.</p>
+<h2 id="linux-proxy">Шаг 3. Подключите прокси и установите Codex на Linux</h2>
+<p><strong>Настройка с ИИ-агентом:</strong> <a href="https://frigate-proxy.ru/static/downloads/codex-linux-agent-prompt-ru.md" target="_blank" rel="noopener noreferrer">готовый промпт (.md)</a> для шагов 3–5. Ниже — ручной порядок и проверки.</p>
+<p><strong>Где: Linux, SSH-сеанс пользователя developer.</strong> Прокси должен принимать HTTP CONNECT по постоянному числовому IPv4. В основном примере используется авторизация по IP: в настройках прокси разрешите внешний исходящий IP <strong>сервера с проектом</strong>, а не Windows-ПК. Если сервер находится за NAT, нужен адрес, с которым он выходит в интернет; уточните его у администратора.</p>
+<h3>3.1. Сохраните адрес прокси</h3>
+<p>Блок создаёт закрытую папку и файл настроек. Замените <code>203.0.113.10:3128</code> своим IP и HTTP-портом до выполнения:</p>
+<pre><code>install -d -m 700 "$HOME/.config/codex-network"
+umask 077
+cat &gt; "$HOME/.config/codex-network/proxy.env" &lt;&lt;'EOF'
+CODEX_PROXY_URL='http://203.0.113.10:3128'
+EOF
+chmod 600 "$HOME/.config/codex-network/proxy.env"</code></pre>
+<p>Если ошибок нет, отсутствие вывода нормально. Права <code>700</code> и <code>600</code> закрывают папку и файл от других обычных пользователей. Запись <code>http://</code> здесь верна: HTTPS-запросы проходят внутри CONNECT. Используйте <code>https://</code> только если сам прокси принимает TLS и вам выдан именно такой адрес.</p>
+<p>Если нужен логин и пароль, внесите выданный URL вручную в этот файл с правильным URL-кодированием специальных символов. Не публикуйте его в скриншотах и репозитории. Дальнейшая проверочная команда администратора рассчитана на вариант с IP-авторизацией.</p>
+<h3>3.2. Убедитесь, что прокси работает</h3>
+<pre><code>. "$HOME/.config/codex-network/proxy.env"
+curl --fail --silent --show-error --max-time 20 --noproxy "" --proxy "$CODEX_PROXY_URL" https://api.ipify.org
+printf '\n'</code></pre>
+<p>Первая строка читает настройки, <code>curl</code> запрашивает у сервиса проверки ваш внешний IP через указанный прокси. <strong>Должен появиться IPv4 зарубежного VPS.</strong> Сохраните его для сравнения с Windows. Ошибка <code>407</code> означает проблему авторизации; таймаут — что ответ не получен вовремя. При любой ошибке сначала проверьте адрес, порт и список разрешённых IP.</p>
+<h3>3.3. Установите Codex и файл запуска через прокси</h3>
+<p>Оставайтесь в том же SSH-сеансе. Если открыли новый, снова выполните первую строку предыдущего блока. Следующий блок устанавливает Codex в домашнюю папку пользователя и создаёт скрипт — файл с командами запуска. Для уже существующей настройки сначала сохраните и разберите её с администратором.</p>
+<pre><code>npm --proxy "$CODEX_PROXY_URL" --https-proxy "$CODEX_PROXY_URL" install --global --prefix "$HOME/.local/share/codex-cli" @openai/codex
+install -d -m 700 "$HOME/.local/libexec"
+cat &gt; "$HOME/.local/libexec/codex-proxy" &lt;&lt;'EOF'
+#!/bin/sh
+set -eu
+. "$HOME/.config/codex-network/proxy.env"
+: "${CODEX_PROXY_URL:?Set CODEX_PROXY_URL in proxy.env}"
+case "$CODEX_PROXY_URL" in
+  http://*|https://*) ;;
+  *) echo 'Use an HTTP CONNECT proxy URL' &gt;&amp;2; exit 1 ;;
+esac
+export HTTP_PROXY="$CODEX_PROXY_URL" HTTPS_PROXY="$CODEX_PROXY_URL"
+export http_proxy="$CODEX_PROXY_URL" https_proxy="$CODEX_PROXY_URL"
+export ALL_PROXY="$CODEX_PROXY_URL" all_proxy="$CODEX_PROXY_URL"
+export WS_PROXY="$CODEX_PROXY_URL" WSS_PROXY="$CODEX_PROXY_URL"
+export ws_proxy="$CODEX_PROXY_URL" wss_proxy="$CODEX_PROXY_URL"
+export NO_PROXY='localhost,127.0.0.1,::1'
+export no_proxy="$NO_PROXY"
+exec "$HOME/.local/share/codex-cli/bin/codex" "$@"
+EOF
+chmod 700 "$HOME/.local/libexec/codex-proxy"</code></pre>
+<p>Большая часть блока — содержимое файла <code>codex-proxy</code>. Он сообщает Codex адрес прокси через переменные окружения — настройки, которые программа получает при запуске. Эти настройки относятся к Codex и наследующим их инструментам, а не ко всему сайту или серверу.</p>
+<p><strong>На этом этапе прокси настроен, но прямой выход ещё не запрещён.</strong> Не используйте внутренний <code>codex-proxy</code> как итоговую команду. Следующий шаг добавит внешнюю команду <code>codex</code>, которая сначала включит защиту.</p>
+<h2 id="linux-filters">Шаг 4. Администратор Linux: запретите Codex выходить в обход прокси</h2>
+<p><strong>Где: отдельная сессия администратора на сервере проекта.</strong> Этот раздел не выполняют на зарубежном VPS или в PowerShell. Если вы не администрируете Linux, передайте его администратору вместе с адресом прокси. Обычному пользователю не нужно разбираться в коде фильтра, но нужно понимать и проверить результат.</p><p><strong>Зачем это нужно.</strong> Настройка прокси — просьба программе использовать определённый маршрут. Некоторые инструменты могут её проигнорировать. Здесь ограничение проверяет ядро Linux: для запущенного через защищённую команду Codex разрешён только выбранный сетевой выход.</p><p>Для этого создаётся <strong>cgroup</strong> — группа процессов Codex и его обычных дочерних инструментов. <strong>systemd</strong> управляет этой группой, а две небольшие <strong>BPF-программы</strong> проверяют пакеты: <code>egress</code> — исходящие, <code>ingress</code> — ответы. Ниже они собираются из готового исходника, писать их с нуля не потребуется.</p><h3>Что будет разрешено и запрещено</h3><ul><li>Разрешено подключение к вашему HTTP-прокси; в примере это <code>203.0.113.10:3128</code>, а также ответы от него.</li><li>Предусмотрен локальный прокси на <code>127.0.0.1:8118</code> или <code>[::1]:8118</code>. Это обращение внутри того же Linux-сервера; для основного варианта с готовым HTTP-прокси оно не требуется.</li><li>Запрещены остальные прямые соединения из этой группы: внешний HTTPS, UDP, DNS, внешний IPv6, другие локальные TCP-порты и новые входящие соединения.</li></ul><p><strong>SSH и сайт продолжают работать по своим правилам:</strong> фильтр применяется к группе Codex, а не ко всему серверу. SSH обслуживает отдельная служба <code>sshd</code>. При этом утилиты, которые Codex запускает внутри группы, тоже ограничены: если они не умеют работать через прокси, их сетевые запросы могут перестать работать.</p><h3>4.1. Проверьте систему и установите инструменты</h3>
+<p>Пример рассчитан на обычный Ubuntu/Debian-сервер с systemd версии 249 или новее, cgroup v2 и доступным eBPF. В контейнере или на VPS с ограниченным ядром этих возможностей может не быть. Отдельный пользователь примера — <code>developer</code> с домашней папкой <code>/home/developer</code>. Он получает доступ только к проекту разработки, без общего разрешения запускать команды через sudo.</p>
+<p><strong>Проверено на стенде:</strong> Ubuntu 22.04.5, ядро 5.15, systemd 249, Codex 0.160.0. Фильтры загружались, прямые TCP/DNS/IPv6 блокировались, без полной защиты Codex не запускался. Восстановление проверено после холодного старта. Запрос к модели с аккаунтом в этот тест не входил.</p>
+<pre><code>systemd --version
+findmnt --noheadings --output FSTYPE /sys/fs/cgroup
+bpftool version</code></pre>
+<p>Ожидаем <code>cgroup2</code> во второй команде. Если <code>bpftool</code> пока не найден, установите пакеты ниже и повторите проверку. Они нужны для сборки и загрузки фильтров. Если нет <code>cgroup2</code> или поддержки BPF, не продолжайте: администратор должен подобрать совместимое окружение. На Ubuntu пакет linux-tools должен соответствовать запущенному ядру:</p>
+<pre><code>sudo apt update
+sudo apt install clang libbpf-dev gcc jq linux-tools-common "linux-tools-$(uname -r)"</code></pre>
+<p>Node.js и npm должны быть доступны этому пользователю и в обычном системном <code>PATH</code>. Если Node установлен только через интерактивный nvm, отдельно настройте его доступность для такого запуска.</p>
+<h3>4.2. Скачайте файлы и впишите адрес прокси</h3>
+<p><a href="https://frigate-proxy.ru/static/downloads/codex-linux-network-guard-v1-20261129.tar.gz" target="_blank" rel="noopener noreferrer"><strong>Исходники Linux-фильтров и команды запуска</strong></a> включают BPF-код, загрузчик, проверку cgroup и шаблон sudoers. Это пример для новой настройки: не заменяйте им уже действующий защищённый запуск без сравнения конфигураций.</p><p>Скачайте архив и передайте его по SFTP в домашнюю папку администратора на сервере проекта. Распакуйте его командами:</p><pre><code>mkdir -p "$HOME/codex-network-setup"
+tar -xzf "$HOME/codex-linux-network-guard-v1-20261129.tar.gz" -C "$HOME/codex-network-setup"
+cd "$HOME/codex-network-setup/codex-linux-network-guard-v1"</code></pre>
+<p>В распакованном каталоге прочитайте <code>README_RU.md</code> и откройте <code>nano guard.bpf.c</code>. Замените <code>PROXY_IPV4</code> и <code>PROXY_PORT</code>. Чтобы перевести свой IPv4 в формат числа для фильтра, выполните:</p>
+<pre><code>python3 -c 'import ipaddress; print(hex(int(ipaddress.IPv4Address("203.0.113.10"))))'</code></pre>
+<p>IPv4 здесь записывается в другом формате, но означает тот же адрес прокси. Для адреса примера получится <code>0xcb00710a</code>. В C-исходнике после числа оставлен суффикс <code>u</code>. Не используйте имя домена вместо IP в этом правиле: фильтр сравнивает адрес пакета, а прямые DNS-запросы в минимальной политике запрещены.</p>
+<p><code>PROXY_PORT</code> — тот же порт, что в <code>proxy.env</code>. Сохраните файл в nano: <strong>Ctrl+O → Enter → Ctrl+X</strong>. IP и порт в файле настроек и фильтре должны совпадать, иначе защита заблокирует нужный прокси.</p><h3>4.3. Соберите и установите фильтры</h3>
+<p>Сборка превращает исходный текст в два файла <code>.o</code>, которые сможет загрузить ядро. Из папки распакованных исходников выполните:</p>
+<pre><code>clang -O2 -g -target bpf -I "/usr/include/$(gcc -dumpmachine)" -c guard.bpf.c -o egress.bpf.o
+clang -O2 -g -target bpf -I "/usr/include/$(gcc -dumpmachine)" -DFILTER_INGRESS -c guard.bpf.c -o ingress.bpf.o</code></pre>
+<p>Первая команда собирает <code>egress</code>, вторая — <code>ingress</code> из того же исходника. Администратор устанавливает только просмотренные файлы в каталоги, недоступные для записи пользователю <code>developer</code>:</p>
+<pre><code>sudo install -d -o root -g root -m 755 /usr/local/lib/codex-guard /usr/local/libexec
+sudo install -o root -g root -m 644 egress.bpf.o ingress.bpf.o packet_probes.py /usr/local/lib/codex-guard/
+sudo install -o root -g root -m 755 codex-guard-load codex-guard-run /usr/local/sbin/
+sudo install -o root -g root -m 755 codex-guard-enter codex-guard-verify codex-guard-probe /usr/local/libexec/</code></pre>
+<h3>4.4. Установите защищённую команду codex</h3><p>Для подключения фильтра нужны права администратора. Файл <code>sudoers</code> даст пользователю право вызвать только подготовленный загрузчик. После настройки фильтров он вернёт обычные права и запустит Codex от <code>developer</code>.</p>
+<p>Откройте <code>codex-guard.sudoers.example</code> через <code>visudo</code> — редактор с проверкой синтаксиса разрешений. Сначала выполните команду редактирования, затем проверку. Только если она успешна, выполняйте установку и последнюю проверку. Замените заглушку <code>your_command_here</code> на точный путь <code>/usr/local/sbin/codex-guard-run</code>, сохранив указанную в шаблоне метку запуска без пароля. Разрешение относится только к этому root-owned helper, а не ко всем командам systemd-run или оболочке root.</p>
+<pre><code>sudo visudo -f ./codex-guard.sudoers.example
+sudo visudo -cf ./codex-guard.sudoers.example
+sudo install -o root -g root -m 440 codex-guard.sudoers.example /etc/sudoers.d/codex-guard
+sudo visudo -c</code></pre>
+<p>Загрузчик рассчитан на <code>developer</code> и <code>/home/developer</code>. При другом пользователе администратор должен согласованно изменить helper и sudoers до установки. Сам Codex запускается без прав root.</p>
+<p>В каталоге <code>/usr/local/bin</code> устанавливается внешняя команда <code>codex</code> из архива. Если такая команда уже существует, сначала разберите текущую установку; не затирайте её автоматически. Для новой установки:</p>
+<pre><code>if [ -e /usr/local/bin/codex ] || [ -L /usr/local/bin/codex ]; then
+    printf 'Existing Codex launcher: review it before making changes\n' &gt;&amp;2
+else
+    sudo install -o root -g root -m 755 codex /usr/local/bin/codex
+fi</code></pre>
+<p>Проверьте, что публичная команда <code>codex</code> ведёт на <code>/usr/local/bin/codex</code>: внутренний файл с одними настройками прокси защиту не включает.</p>
+<h3>4.5. Проверьте: через прокси работает, напрямую — нет</h3>
+<p>Загрузчик проверяет, что оба фильтра действительно подключились. Если хотя бы одного нет, Codex не запускается. Проверка не ограничивается наличием строки настройки.</p>
+<p>Администратор может выполнить проверочные команды в отдельном временном scope с той же политикой. Ниже сначала загружаются только объекты примера, затем запускается проверка через прокси:</p>
+<pre><code>sudo /usr/local/sbin/codex-guard-load
+sudo systemd-run --scope --quiet --collect --property=BPFProgram=egress:/sys/fs/bpf/codex-guide-v1/egress --property=BPFProgram=ingress:/sys/fs/bpf/codex-guide-v1/ingress -- /usr/local/libexec/codex-guard-probe proxy http://203.0.113.10:3128</code></pre>
+<p>Замените endpoint в команде тем же адресом, который задан в C-фильтре. Ожидается IPv4 VPS. Затем выполните <strong>прямую</strong> проверку в той же конфигурации scope:</p>
+<pre><code>sudo systemd-run --scope --quiet --collect --property=BPFProgram=egress:/sys/fs/bpf/codex-guide-v1/egress --property=BPFProgram=ingress:/sys/fs/bpf/codex-guide-v1/ingress -- /usr/local/libexec/codex-guard-probe direct</code></pre>
+<p>Проверочный скрипт должен сообщить <code>No direct connection:</code> с причиной отказа. Это ожидаемый результат: прямого соединения нет. Сообщение <code>FAILED: direct traffic was not blocked</code> означает, что защита не прошла проверку; подключать Codex к рабочему процессу пока нельзя. В README есть отдельная UDP/DNS-проверка и проверка IPv6. Выполняйте отрицательные тесты там, где соответствующий путь без фильтра заведомо доступен: отсутствие IPv6 у VPS само по себе не доказывает работу BPF.</p>
+<p>Проверьте и отказ прокси: запрос через неработающий endpoint должен завершиться ошибкой, а попытка прямого выхода в защищённой группе — остаться заблокированной. Не останавливайте ради проверки общий Privoxy или прокси, которыми пользуются другие задачи.</p>
+<h3>Что важно знать после установки</h3>
+<p>После перезагрузки фильтры исчезают из памяти. Загрузчик восстанавливает их из установленных файлов и проверяет подключение. Если восстановить защиту не удалось, Codex не запускается.</p>
+<p>Для смены IP или порта прокси обратитесь к администратору: нужно обновить настройки и оба фильтра по README, завершить свои старые задачи и проверить новый запуск. Простое редактирование файла не меняет уже работающий фильтр.</p>
+<p>Если инструменту внутри Codex нужен другой адрес или локальный порт, администратор добавляет точечное исключение и повторяет проверки. Разрешение порта 443 для всего интернета снова откроет прямой выход.</p>
+<p>Защита относится к этой команде запуска и её обычным дочерним процессам. Она не ограничивает все процессы пользователя, Unix-сокеты, файлы или облачные инструменты и не защищает от обхода со стороны root. Песочница Codex и права доступа к проекту остаются отдельными средствами защиты.</p>
+<p>Механизм описан в <a href="https://www.freedesktop.org/software/systemd/man/249/systemd.resource-control.html" target="_blank" rel="noopener noreferrer">документации systemd по BPFProgram</a> и <a href="https://docs.kernel.org/bpf/libbpf/program_types.html" target="_blank" rel="noopener noreferrer">документации ядра Linux по cgroup BPF</a>. Две сетевые изоляции проверяются независимо: отключение Windows VPN не проверяет Linux-фильтр, и наоборот.</p>
+<h2 id="login">Шаг 5. Войдите в аккаунт Codex</h2>
+<p><strong>Где: Linux, пользователь developer.</strong> Административный этап завершён. Откройте новый SSH-сеанс и проверьте команду из login-shell пользователя:</p>
+<pre><code>command -v codex
+codex --version</code></pre>
+<p>Ожидается <code>/usr/local/bin/codex</code>. Если раньше в PATH добавляли другой Codex, исправьте порядок путей в файле запуска login-shell, например <code>~/.profile</code> или <code>~/.bash_profile</code>. Внутренний <code>codex-proxy</code> не заменяет внешнюю команду с фильтрами.</p>
+<pre><code>codex login --device-auth
+codex login status</code></pre>
+<p>Если вход по коду устройства доступен вашему аккаунту, откройте выданную ссылку в браузере на Windows и завершите вход. Для браузера также проверьте маршрут, если он нужен для авторизации: правило только для ChatGPT на другой процесс не распространяется. Способы входа и доступность зависят от аккаунта и настроек рабочего пространства — <a href="https://learn.chatgpt.com/docs/auth" target="_blank" rel="noopener noreferrer">официальная инструкция OpenAI по авторизации</a>.</p>
+<p><code>login status</code> подтверждает наличие авторизации, но не доказывает, что запрос к модели уже прошёл через нужный IP. Для этого нужна отдельная проверка маршрута и простая задача после подключения.</p>
+<h2 id="ssh-connect">Шаг 6. Добавьте SSH-подключение в ChatGPT</h2>
+<p><strong>Где: сначала Linux в сеансе developer, затем приложение на Windows.</strong> Перед открытием настроек проверим, что приложение сможет найти защищённый Codex:</p>
+<pre><code>bash -lc 'command -v codex; codex --version'</code></pre>
+<p>Должны появиться <code>/usr/local/bin/codex</code> и версия Codex. Проверка запускает оболочку так, как это требуется удалённому подключению. Если путь другой или запуск завершился ошибкой, сначала исправьте настройку с администратором.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261129-03-ssh-codex-check.png" alt="Результат проверки Codex через SSH: /usr/local/bin/codex и codex-cli 0.160.0" width="1250" height="353"><figcaption>Редакционная визуализация вывода свежей проверки через PowerShell: найден /usr/local/bin/codex, версия — codex-cli 0.160.0. В рабочем подключении alias называется frigate. Проверка выполнена при включённом TUN.</figcaption></figure>
+<h3>Выберите этот alias в ChatGPT</h3>
+<p>Откройте в ChatGPT <strong>Настройки → Подключения → SSH</strong> (<code>Settings → Connections → SSH</code>), выберите хост из OpenSSH config и подключите папку проекта. В нашем случае выбирали <code>frigate</code>; в учебном примере это <code>project-linux</code>. Не подменяйте профиль голым IP: так можно потерять параметры пользователя, порта и ключа, заданные для alias.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261129-04-chatgpt-ssh-host.png" alt="Настройки ChatGPT: Подключения, вкладка SSH, frigate со статусом Подключено" width="1504" height="983"><figcaption>Настройки → Подключения → SSH в приложении на Windows. Рабочий профиль frigate подключён; кнопка «Добавить» создаёт новое подключение.</figcaption></figure>
+<p>Приложение запускает удалённый Codex через SSH и login-shell пользователя, поэтому проверка <code>PATH</code> важна. Названия элементов могут отличаться между версиями приложения. Порядок подключения описан в <a href="https://learn.chatgpt.com/docs/remote-connections#connect-to-an-ssh-host" target="_blank" rel="noopener noreferrer">официальном руководстве по SSH-подключениям</a>.</p>
+<p>В форме <strong>«Изменить подключение»</strong> в нашей версии приложения можно явно указать <strong>путь к идентификационному файлу</strong>. Это путь к приватному SSH-ключу на Windows. Проверьте, что указанный файл соответствует выбранному профилю OpenSSH config. На снимке редактируется существующее подключение, а не создаётся новое.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261129-04c-chatgpt-ssh-edit.png" alt="Форма Изменить подключение в ChatGPT: хост frigate, порт 22, Идентификатор и путь к приватному SSH-ключу" width="526" height="530"><figcaption>Форма редактирования существующего SSH-профиля. В этой версии приложения есть поле пути к идентификационному файлу. Указывается приватный ключ без .pub; имя Windows-профиля скрыто.</figcaption></figure>
+<h3>Если SSH зависает при включённом TUN</h3>
+<p>TUN — режим, в котором v2rayN перехватывает сетевой трафик. Следующее исключение нужно только при описанной ниже проблеме с SSH.</p>
+<p>На нашем Windows-ПК была конкретная проблема: TCP-соединение до сервера открывалось, но SSH останавливался на обмене приветствиями (<code>banner exchange</code>), ещё до проверки ключа. С выключенным TUN подключение работало. В этом случае помогло исключение адреса сервера из TUN.</p>
+<ol><li>В v2rayN откройте <strong>Settings → Tun Mode settings → Route Exclude Address</strong>.</li><li>Добавьте IPv4 <strong>сервера с проектом</strong> с маской <code>/32</code>. Для учебного адреса из статьи: <code>198.51.100.20/32</code>.</li><li>Нажмите <strong>Confirm</strong>, выключите и снова включите TUN, затем повторите SSH-подключение.</li></ol>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261129-02-v2rayn-tun-exclude.png" alt="Настройки TUN v2rayN: Route Exclude Address и маска /32" width="988" height="695"><figcaption>Настройки v2rayN: исключение адреса из TUN. Реальный IP скрыт; для учебного примера введите 198.51.100.20/32. Остальные значения окна не являются универсальной рекомендацией — здесь меняем только исключение адреса.</figcaption></figure>
+<p><code>/32</code> исключает из TUN весь трафик к одному IPv4, а не только SSH на порту 22. Это отдельная настройка TUN; она не является правилом в <code>Routing Settings</code> или исключением AppGuard. Добавляйте её, если до сервера действительно нужен прямой маршрут и он доступен из вашей сети. Если SSH не работает и без TUN, сначала проверьте адрес, порт и доступ на самом сервере.</p>
+<p><strong>Исключение TUN не отменяет Windows Firewall.</strong> Если для <code>ssh.exe</code> задан запрет прямого выхода, одного <code>/32</code> недостаточно: нужно согласовать правило брандмауэра с выбранным маршрутом. Порядок настройки защиты Windows вынесен в отдельную статью выше.</p>
+<p>Укажите папку разработки, например <code>/srv/www/project-dev</code>. Не открывайте сетевой порт app-server для этой настройки: соединение организует приложение через SSH. Доступ к веб-сайту и доступ Codex к проекту — разные вещи.</p>
+<h2 id="projects">Шаг 7. Выберите папку проекта на Linux</h2><p><strong>Где: приложение ChatGPT на Windows.</strong> Теперь укажите папку, с файлами которой будет работать Codex. Выбирайте источник SSH: локальный источник откроет файлы Windows. Имена на скриншотах — наши примеры, вам нужна своя папка разработки.</p><ol><li>Откройте меню <strong>«…» → «Проекты»</strong> и нажмите <strong>«Создать»</strong>.</li><li>Введите имя проекта. В той же форме откройте выбор исходной папки, выберите источник SSH и подключение <code>project-linux</code>. У нас оно называется <code>frigate</code>.</li><li>Укажите папку на Linux, например <code>/srv/www/project-dev</code>, и создайте проект. Пользователь <code>developer</code> должен иметь доступ к этой папке.</li><li>Откройте чат внутри созданного проекта. Перед задачей убедитесь, что выбраны нужные сервер и папка.</li></ol><figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261129-06-projects-menu.png" alt="Меню боковой панели Codex: многоточие и пункт Проекты" width="371" height="454"><figcaption>В боковой панели Codex откройте меню «…» и выберите «Проекты».</figcaption></figure>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261129-07-projects-list-create.png" alt="Список проектов frigate, my-part и proksik с кнопкой Создать" width="1716" height="401"><figcaption>Список локальных и удалённых проектов. Кнопка «+ Создать» находится справа вверху. <a href="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261129-07-projects-list-create.png" target="_blank" rel="noopener noreferrer">Открыть в исходном размере</a>.</figcaption></figure>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261129-08-project-create-source.png" alt="Диалог Создать проект: Название проекта и Исходные папки с выбором Этот компьютер или frigate" width="655" height="414"><figcaption>Один диалог создания проекта: задайте название и выберите источник папки — этот компьютер или подключённый SSH-хост frigate.</figcaption></figure>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261129-05-remote-project.png" alt="ChatGPT: запрос выполнить pwd и результат с каталогом dev.frigate-proxy.ru на Linux" width="1005" height="349"><figcaption>Реальный ответ на команду pwd: /var/www/www-root/data/www/dev.frigate-proxy.ru — папка нашего сайта для разработки. Имя хоста на этом кадре не видно; подключение к frigate показано выше. В учебном примере папка проекта — /srv/www/project-dev.</figcaption></figure><p>Источник и папка выбираются в одной форме создания проекта. Если видите путь вида <code>C:\…</code>, это локальная папка Windows. Для этой инструкции нужен путь Linux вида <code>/srv/…</code> и выбранное SSH-подключение. Не выбирайте папку рабочего сайта вместо подготовленной копии для разработки.</p>
+<h2 id="check-ip">Шаг 8. Проверьте маршруты и выполните первую задачу</h2>
+<p>Проверяем два исходящих пути по отдельности и сравниваем именно IPv4.</p>
+<ol><li><strong>Windows:</strong> используйте проверку исходящего IP, для которой точно действует тот же VPN-маршрут, что для ChatGPT. Если приложение не умеет показать IP, можно временно включить правило <code>proxy</code> для отдельного проверочного клиента, измерить IPv4 и убрать временное правило. Обычный браузер при нашем раздельном туннелировании идёт напрямую и сам по себе не проверяет маршрут ChatGPT.</li><li><strong>Linux:</strong> повторите приведённый выше <code>curl</code> с явным <code>--proxy</code>. Сверьте результат с IPv4 Windows-проверки и настройкой выхода на VPS.</li><li><strong>Удалённый Codex:</strong> проверьте запуск под тем же пользователем через login-shell, затем откройте тестовый проект в приложении и попросите прочитать README без изменений. Если нужен строгий контроль маршрута самого процесса, подтвердите его соединения средствами наблюдения на сервере.</li></ol>
+<p>Проверочный <code>curl</code> подтверждает свой маршрут, но не подменяет проверку окружения и соединений Codex. Если адреса различаются, проверьте IPv6 в VPN, другой профиль Windows, ротацию прокси, несколько публичных адресов VPS и NAT. Одинаковый сервер не гарантирует одинаковый исходящий адрес при разных сетевых настройках.</p>
+<p><strong>Прокси-переменные не являются kill switch.</strong> Программа может их игнорировать; инструменты, браузеры и внешние подключения имеют собственные настройки. SSH также не использует HTTP-прокси автоматически. Для запрета прямого выхода нужны отдельные ограничения с проверкой отказа. В разделе о Linux-фильтрах выше ограничения задаёт ядро для cgroup Codex. Проверяйте и прокси-маршрут, и фактическое подключение фильтров: эти проверки решают разные задачи.</p>
+<p><strong>Первая задача без изменения файлов:</strong> «Покажи текущую папку проекта, перечисли файлы верхнего уровня и кратко объясни структуру. Ничего не изменяй». Проверьте, что показана именно папка Linux, выбранная на предыдущем шаге. Успешный ответ проверяет рабочую связку; разрешённый маршрут и запрет обхода подтверждаются отдельными сетевыми тестами выше.</p>
+<h2 id="workflow">Как пользоваться после настройки</h2>
+<p>В ChatGPT выбираем Linux-хост и проект разработки, описываем задачу, читаем предложенные изменения и запускаем проверки на сервере. Зависимости, файлы и команды находятся в окружении Linux; весь сайт не нужно переносить на Windows ради каждой правки.</p>
+<p>Первая задача может быть такой:</p>
+<blockquote><p>Прочитай README и инструкции проекта. Объясни структуру сайта, ничего не изменяй. Покажи, в какой папке работаешь и какие проверки можно запустить.</p></blockquote>
+<p>Затем даём небольшую задачу с понятным результатом: исправить конкретный блок, проверить страницу, подготовить тест. Изменения держим в Git и просматриваем diff. На рабочий сайт доставляем их отдельным деплоем после ревью — SSH-доступ не отменяет этот порядок.</p>
+<h2 id="troubleshooting">Если не работает: с какого шага начать проверку</h2>
+<ul>
+<li><strong>SSH не подключается.</strong> Проверьте адрес, порт, пользователя, ключ и разрешённый исходящий IP Windows. Если TCP открывается, а SSH зависает на приветствии только при включённом TUN, проверьте описанное выше исключение адреса сервера. Настройка прокси на Linux не исправляет входящее SSH-соединение.</li>
+<li><strong>В терминале Codex работает, а в приложении нет.</strong> Сравните пользователя и <code>PATH</code> login-shell. Alias из интерактивной оболочки или другая установка Codex могут обходить вашу команду запуска.</li>
+<li><strong>Прокси возвращает 407 или SOCKS-ошибку.</strong> Проверьте авторизацию, разрешённый адрес Linux и соответствие протокола. HTTP CONNECT и SOCKS5 нельзя путать по одному номеру порта.</li>
+<li><strong>При проверке подключения отказ, таймаут или ошибка сертификата.</strong> Проверьте доступность прокси и VPS, системное время и доверенные сертификаты. Не отключайте проверку TLS ради успешного теста.</li>
+<li><strong>Codex отвечает, но npm, Git или браузер не работают.</strong> Разберите настройки конкретного инструмента и его сетевые разрешения. Доступ Codex к модели не означает автоматический доступ каждого инструмента в интернет.</li>
+<li><strong>У Windows и Linux разные IP.</strong> Сравнивайте один протокол адресации, фиксированный профиль VPN и конкретный прокси. Убедитесь, что проверка Windows действительно шла через нужное правило.</li>
+</ul>
+<h2 id="faq">Частые вопросы о Codex на сервере через SSH</h2>
+<h3>Что делать, если есть только SOCKS5</h3>
+<p>Можно оставить нашу схему с Privoxy на <code>127.0.0.1:8118</code>, а в <code>CODEX_PROXY_URL</code> указать этот локальный HTTP-вход. Но сначала нужно настроить и проверить пересылку в SOCKS5. Не подставляйте <code>socks5://</code> в приведённую команду запуска: руководство рассчитано на HTTP CONNECT. У <a href="https://www.privoxy.org/user-manual/config.html#SOCKS" target="_blank" rel="noopener noreferrer">Privoxy есть отдельные параметры SOCKS-пересылки</a>; и <code>forward-socks5</code>, и <code>forward-socks5t</code> разрешают имена на удалённой стороне. Буква <code>t</code> сама по себе не является переключателем удалённого DNS.</p>
+<h3>Нужно ли ставить VPN на Linux-сервер с сайтом?</h3>
+<p>Для описанного маршрута достаточно прокси для Codex. Глобальный VPN на сервере не требуется: не меняем основной маршрут веб-сервера и всех его служб ради одного приложения.</p>
+<h3>Можно ли обойтись одним зарубежным VPS?</h3>
+<p>Да, VPN Windows и прокси Linux могут работать на одном VPS. Проверьте свободные порты, настройку исходящего IPv4 и доступ к прокси. Этот VPS не обязан быть сервером, на котором размещён сам сайт.</p>
+<h3>Достаточно ли включить VPN на Windows, чтобы заработал удалённый Codex?</h3>
+<p>Нет. VPN на вашем ПК обслуживает трафик ПК. Удалённый процесс на Linux использует сеть Linux; ему настраиваем отдельный прокси.</p>
+<h3>Это способ обойти ограничения аккаунта?</h3>
+<p>Статья описывает маршруты соединений и удалённую разработку. Условия использования, доступность продукта и ограничения аккаунта продолжают действовать независимо от выбранного IP.</p>
+<p>Если нужно сначала разобраться с выбором подключения, посмотрите материал <a href="../proksi-dlya-ii-claude-chatgpt.html" target="_blank" rel="noopener noreferrer">о прокси для ChatGPT, Claude и ИИ-инструментов</a>. За настройкой личного VPN и IPv4-прокси на VPS можно обратиться к <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer"><strong>сервису Proksik</strong></a>, а Windows-часть собрать по <a href="../vpn-dlya-chatgpt-i-codex-na-windows-v2rayn-appguard.html" target="_blank" rel="noopener noreferrer">инструкции по раздельному туннелированию и защите приложений</a>.</p>
+<p><strong>Критерий готовности:</strong> SSH входит под нужным пользователем; Windows-защита проверена; прокси на Linux возвращает ожидаемый IP; прямой запрос из защищённой группы блокируется; команда <code>codex</code> запускает именно защищённый вариант; ChatGPT открывает нужную папку и выполняет первую задачу. Если один из пунктов не выполнен, настройка ещё не закончена.</p>
+            </div>
+            <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
+          </article>
+        </div>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../vpn-dlya-chatgpt-i-codex-na-windows-v2rayn-appguard.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/appguard-vpn-chatgpt-codex-windows-20261126.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-27">27 ноября 2026</time><span>21 мин чтения</span></span><h3>Как защитить ChatGPT и Codex от утечки IP при отключении VPN на Windows</h3><span class="bl-text">Как заблокировать прямой выход ChatGPT и Codex при отключении VPN на Windows: маршруты v2rayN, защита Frigate AppGuard, отдельная настройка DNS и проверка.</span></span></a></li><li><a class="bl-card" href="../kak-nastroit-amneziawg-na-svoem-servere.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/amneziawg-vps-guide-20261116.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-16">16 ноября 2026</time><span>11 мин чтения</span></span><h3>Как настроить AmneziaWG на своём сервере: пошаговое руководство</h3><span class="bl-text">Пошаговая настройка AmneziaWG на VPS через сервис Proksik: требования к серверу, UDP-порт, профили .conf, подключение телефона и проверка VPN.</span></span></a></li><li><a class="bl-card" href="../proksik-obzor-nastrojka-proksi-i-vpn-na-vps.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksik-proxy-vpn-vps-20261021.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-10-21">21 октября 2026</time><span>8 мин чтения</span></span><h3>Обзор Proksik: автоматическая настройка прокси и VPN на VPS</h3><span class="bl-text">Обзор Proksik: автоматическая настройка IPv6-прокси на 3proxy и VPN на Xray. Возможности сервиса, требования к VPS, стоимость и ограничения перед установкой.</span></span></a></li></ul></section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="../mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="../mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="../server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="../#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="../available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="../blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="../updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="../contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="../" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="../#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/blog.js"></script>
+  </body>
+</html>

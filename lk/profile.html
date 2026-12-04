@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Профиль — Frigate Proxy</title>
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/lk/lk.css" />
+    <link rel="stylesheet" href="/src/lk/balance.css" />
+    <link rel="stylesheet" href="/src/lk/proxy.css" />
+  </head>
+  <body class="lk">
+    <a class="skip-link" href="#lk-main">Перейти к содержимому</a>
+
+    <!-- Каркас: меню слева на ПК, верхняя и нижняя панели на телефоне. Содержимое вставляет src/lk/shell.js -->
+    <header class="lk-top" data-lk-top></header>
+    <aside class="lk-side" data-lk-side></aside>
+
+    <main class="lk-main" id="lk-main" tabindex="-1">
+      <h1 class="lk-title">Профиль</h1>
+
+      <div class="lk-tabs" role="tablist" aria-label="Разделы профиля">
+        <button type="button" class="lk-tabs__tab" role="tab" id="tab-personal" aria-controls="panel-personal" data-tab="personal">Личные данные</button>
+        <button type="button" class="lk-tabs__tab" role="tab" id="tab-notify" aria-controls="panel-notify" data-tab="notify">Уведомления</button>
+        <button type="button" class="lk-tabs__tab" role="tab" id="tab-billing" aria-controls="panel-billing" data-tab="billing">Реквизиты и&nbsp;счёт</button>
+      </div>
+
+      <div class="lk-grid" role="tabpanel" id="panel-personal" aria-labelledby="tab-personal">
+        <section class="lk-card lk-card--wide lk-stack" aria-label="Данные для входа">
+          <!-- Строки и формы лежат в одной ячейке: высота карточки одинаковая в любом состоянии -->
+          <div class="lk-pane" data-pane="rows">
+            <h2 class="lk-card__title">Данные для входа</h2>
+            <div class="pf-rows">
+              <div class="pf-row"><p class="pf-row__label">E-mail</p><p class="pf-row__value"><span>user@example.com</span><i class="pf-mark" data-status="email"></i></p><button type="button" class="pf-act" data-email-confirm>Подтвердить e-mail</button><a class="pf-act" data-email-change href="../#support">Изменить e-mail</a></div>
+              <div class="pf-row"><p class="pf-row__label">Телефон</p><p class="pf-row__value"><span data-phone>+7&nbsp;900&nbsp;000-00-00</span><i class="pf-mark" data-status="phone"></i></p><button type="button" class="pf-act" data-open="phone"></button></div>
+              <div class="pf-row"><p class="pf-row__label">Пароль</p><p class="pf-row__value"><span>••••••••••</span></p><button type="button" class="pf-act" data-open="pass">Изменить пароль</button></div>
+            </div>
+          </div>
+
+          <form class="lk-pane pf-form" data-pane="pass" novalidate aria-label="Смена пароля">
+            <h2 class="lk-card__title">Смена пароля</h2>
+            <div class="pf-form__fields">
+              <div class="pf-field">
+                <label for="pf-cur">Текущий пароль</label>
+                <div class="auth__pass"><input class="input co__input" type="password" id="pf-cur" autocomplete="current-password" aria-describedby="pf-cur-err" /><button type="button" class="auth__eye" data-eye aria-pressed="false" aria-controls="pf-cur" aria-label="Показать пароль"><span data-icon="eyeOff"></span><span data-icon="eye"></span></button></div>
+                <p class="field__error" id="pf-cur-err"></p>
+              </div>
+              <div class="pf-field">
+                <label for="pf-new">Новый пароль</label>
+                <div class="auth__pass"><input class="input co__input" type="password" id="pf-new" autocomplete="new-password" placeholder="Не короче 8 символов" aria-describedby="pf-new-err" /><button type="button" class="auth__eye" data-eye aria-pressed="false" aria-controls="pf-new" aria-label="Показать пароль"><span data-icon="eyeOff"></span><span data-icon="eye"></span></button></div>
+                <p class="field__error" id="pf-new-err"></p>
+              </div>
+              <div class="pf-field">
+                <label for="pf-rep">Повторите пароль</label>
+                <div class="auth__pass"><input class="input co__input" type="password" id="pf-rep" autocomplete="new-password" aria-describedby="pf-rep-err" /><button type="button" class="auth__eye" data-eye aria-pressed="false" aria-controls="pf-rep" aria-label="Показать пароль"><span data-icon="eyeOff"></span><span data-icon="eye"></span></button></div>
+                <p class="field__error" id="pf-rep-err"></p>
+              </div>
+            </div>
+            <div class="pf-form__actions">
+              <button type="submit" class="btn btn--primary">Сохранить</button>
+              <button type="button" class="btn lk-btn2" data-cancel>Отмена</button>
+            </div>
+          </form>
+
+          <form class="lk-pane pf-form" data-pane="phone" novalidate aria-label="Подтверждение телефона">
+            <h2 class="lk-card__title" data-phone-title></h2>
+            <div class="pf-form__fields pf-form__fields--one">
+              <p class="lk-text" data-phone-text></p>
+              <div class="pf-field">
+                <label for="pf-code" data-phone-label></label>
+                <input class="input co__input" type="text" id="pf-code" inputmode="numeric" aria-describedby="pf-code-err" />
+                <p class="field__error" id="pf-code-err"></p>
+              </div>
+            </div>
+            <div class="pf-form__actions">
+              <button type="submit" class="btn btn--primary" data-phone-submit></button>
+              <button type="button" class="btn lk-btn2" data-cancel>Отмена</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="lk-card pf-id" aria-labelledby="pf-id-title">
+          <h2 class="lk-card__title" id="pf-id-title">Подтверждение через T‑ID</h2>
+          <p class="lk-text pf-id__text">Открывает тарифы для&nbsp;платёжных сайтов и&nbsp;Авито. Без&nbsp;загрузки документов, за&nbsp;минуту. Из&nbsp;Т‑Банка получим только ФИО, дату рождения и&nbsp;номер телефона, с&nbsp;вашего согласия.</p>
+          <p class="pf-id__note" data-id-note role="status"></p>
+          <button type="button" class="btn btn--primary pf-id__btn" data-tid></button>
+        </section>
+
+        <section class="lk-card pf-id" aria-labelledby="pf-pass-id-title">
+          <h2 class="lk-card__title" id="pf-pass-id-title">Паспорт и&nbsp;селфи</h2>
+          <p class="lk-text pf-id__text">МТС проверяет первую страницу паспорта РФ и&nbsp;селфи. Номер телефона подтверждается на&nbsp;нашем сайте. Проверка привязывается к&nbsp;аккаунту и&nbsp;его номеру: при&nbsp;смене номера её&nbsp;нужно пройти заново.</p>
+          <div class="pf-swap">
+          <label class="pf-id__note pf-consent" data-mts-consent>
+            <input type="checkbox" data-mts-check />
+            <span class="pf-consent__box" data-icon="check"></span>
+            <span>Согласен перейти в&nbsp;МТС для&nbsp;проверки и&nbsp;передать результат в&nbsp;мой аккаунт. Условия обработки данных покажет МТС перед проверкой.</span>
+          </label>
+          <p class="pf-id__note is-ok" data-mts-ok role="status"></p>
+          </div>
+          <button type="button" class="btn btn--primary pf-id__btn" data-mts>Проверить паспорт и&nbsp;селфи</button>
+        </section>
+      </div>
+
+      <div class="lk-grid" role="tabpanel" id="panel-notify" aria-labelledby="tab-notify" hidden>
+        <section class="lk-card lk-card--wide" aria-labelledby="nt-title">
+          <h2 class="lk-card__title" id="nt-title">Уведомления и&nbsp;коды входа</h2>
+          <div class="pf-rows">
+            <div class="pf-row nt-row"><p class="pf-row__label">Telegram</p><p class="pf-row__value"><span>Уведомления</span><small data-tg-id>ID 1000000000</small></p><button type="button" class="nt-switch" role="switch" aria-checked="true" aria-label="Уведомления в Telegram" data-switch="Уведомления в Telegram"></button></div>
+            <div class="pf-row nt-row"><p class="pf-row__label">Telegram</p><p class="pf-row__value"><span>Коды входа</span><small>через бота</small></p><button type="button" class="pf-act" aria-haspopup="dialog" data-bot="tg">Подключить бота</button></div>
+            <div class="pf-row nt-row"><p class="pf-row__label">MAX</p><p class="pf-row__value"><span>Коды входа</span><small>без&nbsp;СМС и&nbsp;Telegram</small></p><button type="button" class="pf-act" aria-haspopup="dialog" data-bot="max">Подключить бота</button></div>
+          </div>
+        </section>
+
+        <section class="lk-card pf-id" aria-labelledby="nt-group-title">
+          <h2 class="lk-card__title" id="nt-group-title">Telegram-группа</h2>
+          <ol class="lk-text nt-steps">
+            <li>Добавьте бота <a class="nt-link" href="https://t.me/frigate_proxy_magaz_bot" target="_blank" rel="noopener">@frigate_proxy_magaz_bot</a> в&nbsp;группу.</li>
+            <li>Получите команду кнопкой ниже.</li>
+            <li>Отправьте команду в&nbsp;группу.</li>
+          </ol>
+          <p class="pf-id__note nt-code" data-group-note role="status">Здесь появится команда.</p>
+          <button type="button" class="btn btn--primary pf-id__btn" data-group>Получить команду</button>
+        </section>
+
+        <section class="lk-card pf-id" aria-labelledby="nt-promo-title">
+          <h2 class="lk-card__title" id="nt-promo-title">Скидка 5&nbsp;% за&nbsp;подписку на&nbsp;Telegram-канал</h2>
+          <p class="lk-text pf-id__text">Вы&nbsp;подписаны на&nbsp;канал. Введите промокод при&nbsp;оформлении заказа, скидка применится автоматически.</p>
+          <p class="pf-id__note nt-code"><b data-promo>TG0000DEMO</b></p>
+          <button type="button" class="btn lk-btn2 pf-id__btn" data-copy-promo>Скопировать промокод</button>
+        </section>
+      </div>
+
+      <div class="lk-grid" role="tabpanel" id="panel-billing" aria-labelledby="tab-billing" hidden>
+        <form class="lk-card bl-card" data-req novalidate aria-labelledby="bl-req-title">
+          <h2 class="lk-card__title" id="bl-req-title">Реквизиты</h2>
+          <div class="bl-fields">
+            <div class="pf-field">
+              <label for="bl-inn">ИНН (название подставим сами)</label>
+              <div class="bl-find"><input class="input co__input" id="bl-inn" inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр" aria-describedby="bl-inn-err" /><button type="button" class="btn lk-btn2" data-find>Заполнить</button></div>
+              <p class="field__error" id="bl-inn-err"></p>
+            </div>
+            <div class="pf-field">
+              <label for="bl-name">Название организации или ФИО&nbsp;ИП</label>
+              <input class="input co__input" id="bl-name" autocomplete="organization" placeholder="ООО Компания или Иванов Иван Иванович" aria-describedby="bl-name-err" />
+              <p class="field__error" id="bl-name-err"></p>
+            </div>
+            <div class="pf-field">
+              <label for="bl-kpp">КПП (только для&nbsp;юрлиц)</label>
+              <input class="input co__input" id="bl-kpp" inputmode="numeric" maxlength="9" placeholder="Необязательно" aria-describedby="bl-kpp-err" />
+              <p class="field__error" id="bl-kpp-err"></p>
+            </div>
+          </div>
+          <button type="submit" class="btn btn--primary pf-id__btn">Сохранить реквизиты</button>
+        </form>
+
+        <form class="lk-card bl-card" data-bill novalidate aria-labelledby="bl-bill-title">
+          <h2 class="lk-card__title" id="bl-bill-title">Счёт</h2>
+          <div class="bl-fields">
+            <div class="pf-field">
+              <label for="bl-sum">Сумма, ₽</label>
+              <div class="bl-sum"><button type="button" class="btn lk-btn2" data-step="-1000" aria-label="Меньше на 1000 ₽">−</button><input class="input co__input" id="bl-sum" inputmode="numeric" value="5000" aria-describedby="bl-sum-err" /><button type="button" class="btn lk-btn2" data-step="1000" aria-label="Больше на 1000 ₽">+</button></div>
+              <p class="field__error" id="bl-sum-err"></p>
+            </div>
+            <dl class="bl-facts">
+              <div><dt>Минимум</dt><dd>5&nbsp;000&nbsp;₽</dd></div>
+              <div><dt>Комиссия</dt><dd>6&nbsp;%</dd></div>
+            </dl>
+          </div>
+          <p class="pf-id__note" data-bill-note role="status"></p>
+          <button type="submit" class="btn btn--primary pf-id__btn" data-bill-btn>Сформировать счёт</button>
+        </form>
+      </div>
+    </main>
+
+    <dialog class="ba-dialog px-dialog" data-bot-dialog aria-labelledby="nt-d-title"></dialog>
+
+    <nav class="lk-bottom" data-lk-bottom aria-label="Основное меню"></nav>
+    <div class="lk-toast" data-lk-toast role="status"></div>
+
+    <script type="module" src="/src/lk/profile.js"></script>
+  </body>
+</html>

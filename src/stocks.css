@@ -1,0 +1,51 @@
+/* Страница «Акции». Шапка и ширина — contacts.css, блок вопросов — about.css */
+.st-list { display: grid; gap: 24px; margin-top: 48px; }
+.st-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; padding: 40px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+.st-head { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; padding: 40px; border-radius: 10px; background: var(--c-bg-soft); text-align: center; }
+.st-badge { margin: 0; padding: 12px 24px; border-radius: 999px; background: var(--c-primary-soft); color: var(--c-primary-ink); font-size: 14px; font-weight: 600; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.04em; }
+.st-head h2 { max-width: 520px; margin: 0; font-size: 34px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.st-head b { color: var(--c-primary-ink); font-weight: 700; }
+.st-head h2 > b { display: inline-block; }
+.st-head h2:has(span) > b { display: block; margin: 8px 0; font-size: 120px; line-height: 1; font-variant-numeric: tabular-nums; }
+.st-head span { display: block; }
+.st-body { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px; }
+.st-body > p, .st-gifts { margin: 0; color: var(--c-muted); font-size: 18px; line-height: 1.5; text-wrap: pretty; }
+.st-body strong { color: var(--c-text); font-weight: 600; }
+.st-gifts { padding-left: 20px; color: var(--c-text); font-weight: 600; }
+.st-terms { align-self: stretch; margin-top: 8px; padding: 20px; border-radius: 10px; background: var(--c-bg-soft); }
+.st-terms h3 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.2; }
+.st-terms ul { display: grid; gap: 8px; margin: 16px 0 0; padding: 0 0 0 20px; font-size: 16px; line-height: 1.4; text-wrap: pretty; }
+.st-terms li::marker, .st-gifts li::marker { color: var(--c-primary); }
+.st-coupon { display: flex; align-self: stretch; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 12px 12px 20px; border-radius: 10px; background: var(--c-primary-soft); color: var(--c-primary-ink); }
+.st-coupon p { margin: 0; font-size: 18px; }
+.st-coupon b { font-weight: 700; user-select: all; }
+/* ширина кнопки постоянная: «Скопировано» не сдвигает строку */
+.st-copy { flex: none; width: 180px; min-height: 48px; border: 0; border-radius: 10px; background: var(--c-surface); color: var(--c-primary-ink); font: inherit; font-size: 16px; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.st-go { margin-top: 8px; padding-inline: 32px; }
+.st-or { margin: 20px 0 0; color: var(--c-muted); font-size: 16px; }
+.st-links { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
+.st-links .btn { min-width: 220px; }
+@media (hover: hover) {
+  .st-copy:hover { background: var(--c-primary); color: #fff; }
+}
+@media (max-width: 767px) {
+  .st-list { gap: 12px; margin-top: 24px; }
+  .st-card { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px; }
+  .st-head { gap: 16px; padding: 20px; }
+  .st-badge { padding: 8px 16px; font-size: 12px; }
+  .st-head h2 { font-size: 20px; }
+  .st-head h2:has(span) > b { margin: 4px 0; font-size: 64px; }
+  .st-body { align-items: stretch; gap: 12px; }
+  .st-body > p, .st-gifts { font-size: 15px; text-align: center; text-wrap: balance; }
+  .st-gifts { padding: 0; list-style-position: inside; }
+  .st-terms { margin-top: 4px; }
+  .st-terms h3 { font-size: 16px; text-align: center; }
+  .st-terms ul { margin-top: 12px; padding-left: 16px; font-size: 14px; text-wrap: balance; }
+  .st-coupon { flex-direction: column; gap: 12px; padding: 20px; }
+  .st-coupon p { font-size: 16px; }
+  .st-copy { width: 100%; min-height: 44px; font-size: 15px; }
+  .st-go { width: 100%; min-height: 48px; margin-top: 4px; padding-inline: 20px; }
+  .st-or { margin-top: 12px; }
+  .st-links { flex-direction: column; margin-top: 12px; }
+  .st-links .btn { width: 100%; min-height: 48px; }
+}

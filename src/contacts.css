@@ -1,0 +1,69 @@
+/* Страница «Контакты» */
+.ct-main { padding: calc(var(--header-h) + 72px) 40px 120px; }
+.ct-in { width: 100%; max-width: 1520px; margin: 0 auto; }
+.ct-in h1, .ct-lead { margin: 0; text-align: center; text-wrap: balance; }
+.ct-lead { margin-top: 16px; color: var(--c-muted); font-size: 20px; line-height: 1.4; }
+.ct-grid { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 24px; margin-top: 48px; }
+.ct-form { padding: 40px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+.ct-form h2 { margin: 0 0 28px; font-size: 24px; font-weight: 600; line-height: 1.2; }
+.ct-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ct-form .field { display: block; margin: 0; }
+.ct-form .field__label { display: block; margin-bottom: 8px; font-size: 15px; }
+.ct-form .input { width: 100%; min-height: 56px; padding: 0 20px; border-radius: 10px; font-size: 16px; }
+.ct-form textarea.input { display: block; height: 132px; padding: 16px 20px; line-height: 1.4; resize: none; }
+.ct-form .field__error { display: block; min-height: 24px; margin: 0; font-size: 14px; line-height: 24px; }
+.ct-form .check { font-size: 16px; }
+.ct-form .btn { min-width: 220px; margin-top: 8px; }
+.ct-ways { display: grid; grid-auto-rows: 1fr; gap: 16px; }
+.ct-way { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-content: center; align-items: center; gap: 8px 20px; padding: 20px 32px; border: 0; border-radius: 10px; background: var(--c-bg-soft); color: var(--c-text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.ct-way i { display: grid; place-items: center; grid-row: 1 / 3; width: 56px; height: 56px; border-radius: 10px; background: #fff; color: var(--c-primary-ink); font-size: 18px; font-style: normal; font-weight: 700; transition: inherit; }
+.ct-way i span { display: grid; }
+.ct-way i svg { width: 24px; height: 24px; }
+.ct-way b { align-self: end; font-size: 20px; font-weight: 600; line-height: 1.2; }
+.ct-way > span { align-self: start; color: var(--c-muted); font-size: 16px; line-height: 1.2; transition: inherit; }
+@media (hover: hover) {
+  .ct-way:hover { background: var(--c-primary); color: #fff; }
+  .ct-way:hover i { background: rgb(255 255 255 / 0.16); color: #fff; }
+  .ct-way:hover > span { color: #fff; }
+}
+@media (min-width: 768px) {
+  .ct .header .header__cta { visibility: visible; }
+}
+@media (max-width: 767px) {
+  .ct-main { padding: calc(var(--header-h) + 32px) 20px 64px; }
+  .ct-lead { margin-top: 12px; font-size: 16px; }
+  .ct-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 24px; }
+  .ct-form { padding: 20px; }
+  .ct-form h2 { margin-bottom: 20px; font-size: 20px; }
+  .ct-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ct-form .input { min-height: 48px; padding: 0 16px; }
+  .ct-form textarea.input { height: 112px; padding: 12px 16px; }
+  .ct-form .check { font-size: 15px; }
+  .ct-form .btn { width: 100%; min-height: 48px; }
+  .ct-ways { gap: 8px; }
+  .ct-way { grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; padding: 14px 20px; }
+  .ct-way i { width: 44px; height: 44px; font-size: 15px; }
+  .ct-way i svg { width: 20px; height: 20px; }
+  .ct-way b { font-size: 16px; }
+  .ct-way > span { font-size: 14px; }
+}
+/* Шапка белая и на телефоне */
+@media (max-width: 767px) {
+  .ct .header { background: var(--c-surface); color: var(--c-text); box-shadow: 0 1px 0 var(--c-border); }
+  .ct .header :is(.logo__name, .logo__mark, .burger) { color: var(--c-text); }
+  .ct .header .logo__tagline { color: var(--c-muted); }
+  .ct .header .burger, .ct .header .burger:hover { border-radius: 10px; background: var(--c-bg-soft); }
+}
+/* Карточки — как в «Поддержке» кабинета */
+.ct-way { grid-template-columns: 56px minmax(0, 1fr) 20px; padding-inline: 40px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+.ct-way i { background: var(--c-primary-soft); }
+.ct-way em { grid-area: 1 / 3 / 3 / 4; display: grid; color: var(--c-muted); transition: color 0.2s, transform 0.2s; }
+.ct-way em svg { width: 20px; height: 20px; }
+@media (hover: hover) {
+  .ct-way:hover { background: var(--c-primary); box-shadow: none; }
+  .ct-way:hover em { color: #fff; transform: translateX(3px); }
+}
+@media (max-width: 767px) {
+  .ct-way { grid-template-columns: 44px minmax(0, 1fr) 16px; padding-inline: 20px; }
+  .ct-way em svg { width: 16px; height: 16px; }
+}

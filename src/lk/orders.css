@@ -1,0 +1,54 @@
+/* ЛК: «Заказы». Карточка, фильтр и поиск — proxy.css, страницы и окно — balance.css */
+.or-filter b { margin-left: 8px; font-weight: 500; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.or-filter [aria-pressed='true'] b { opacity: 0.8; }
+
+.or-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 16px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.or-table th { height: 44px; padding: 0 16px 0 0; border-bottom: 1px solid var(--c-border); color: var(--c-muted); font-size: 14px; font-weight: 400; text-align: left; white-space: nowrap; }
+.or-table td { height: var(--row, 72px); padding: 0 16px 0 0; border-bottom: 1px solid #eef0f1; }
+.or-table tr:last-child td { border-bottom: 0; }
+.or-table :is(th, td):nth-child(1) { width: 190px; }
+.or-table :is(th, td):nth-child(3) { width: 130px; }
+.or-table :is(th, td):nth-child(4) { width: 140px; white-space: nowrap; }
+.or-table :is(th, td):nth-child(5) { width: 170px; }
+.or-table :is(th, td):nth-child(6) { width: 170px; padding: 0; text-align: right; }
+.or-table :is(b, td:nth-child(4)) { font-weight: 600; }
+.or-pay { min-height: 44px; padding: 0 20px; font-size: 16px; }
+.or-none { color: var(--c-muted); }
+
+@media (max-width: 767px) {
+  .or-filter { grid-template-columns: auto auto auto; }
+  .or-filter b { display: none; }
+  .or-table, .or-table tbody { display: block; }
+  .or-table thead { display: none; }
+  .or-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 14px 0; border-top: 1px solid var(--c-border); }
+  .or-table tr:first-child { border-top: 0; }
+  .or-table td, .or-table td:nth-child(n) { width: auto; height: auto; padding: 0; border: 0; min-width: 0; }
+  .or-table td:nth-child(1) { grid-area: 2 / 1; color: var(--c-muted); font-size: 14px; }
+  .or-table td:nth-child(1) b { font-weight: 400; }
+  .or-table td:nth-child(1) b::before { content: 'Заказ '; }
+  .or-table td:nth-child(2) { grid-area: 1 / 1; font-weight: 600; }
+  .or-table td:nth-child(3) { display: none; }
+  .or-table td:nth-child(4) { grid-area: 1 / 2; align-self: start; text-align: right; }
+  .or-table td:nth-child(5) { grid-area: 3 / 1; }
+  .or-table td:nth-child(6) { grid-area: 3 / 2; min-height: 44px; display: flex; align-items: center; justify-content: flex-end; }
+  .or-table small { font-weight: 400; }
+  .or-table .pf-act { grid-area: auto; }
+  .or-none { font-size: 14px; }
+  .px .or-qty { display: inline; }
+}
+@media (min-width: 768px) {
+  .or-qty { display: none; }
+}
+@media (max-width: 359px) {
+  .or-filter .ba-chip { font-size: 13px; }
+  .or-table :is(.pf-act, .or-pay) { font-size: 14px; }
+}
+
+/* Телефон: номер и дата в одной строке */
+@media (max-width: 767px) {
+  .or-table td:nth-child(1) { grid-area: 2 / 1 / 3 / 3; white-space: nowrap; }
+  .or-table td:nth-child(1) small { display: inline; margin: 0; }
+  .or-table td:nth-child(1) small::before { content: ' · '; }
+  .or-table tr { row-gap: 4px; padding: 14px 0 8px; }
+  .or-table tr:last-child { padding-bottom: 0; }
+}

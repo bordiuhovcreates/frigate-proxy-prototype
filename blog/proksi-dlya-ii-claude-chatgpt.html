@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Прокси для ИИ: как мы подключили Claude Code и ChatGPT — Frigate Proxy</title>
+    <meta name="description" content="Как поднять прокси для Claude Code и ChatGPT: свой SOCKS5 на зарубежном VPS, privoxy как переходник, проверка утечки DNS и реальные цифры нагрузки." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <link rel="stylesheet" href="/src/blog.css" />
+  </head>
+  <body class="ct ab bl bl-post">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="../" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="../#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="../proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="../farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="../faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="../blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="../about.html">О нас</a></li>
+            <li><a class="nav__link" href="../contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="../blog.html">Блог</a></li>
+                <li><a href="../about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="../"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="../" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="../#picker">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main ab-main" tabindex="-1">
+      <div class="bl-progress" aria-hidden="true"><i id="bl-bar"></i></div>
+      <div class="ct-in">
+        <nav class="bl-crumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span aria-hidden="true">›</span><a href="../blog.html">Блог</a><span aria-hidden="true">›</span><a href="../blog.html#%D0%9F%D1%80%D0%BE%D0%BA%D1%81%D0%B8%20%D0%B4%D0%BB%D1%8F%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87">Прокси для задач</a></nav>
+        <h1>Прокси для ИИ: как мы подключили Claude Code и ChatGPT</h1>
+        <p class="bl-meta bl-meta--head"><time datetime="2026-09-19">19 сентября 2026</time><span>17 мин чтения</span></p>
+        <div class="bl-layout">
+          <details class="bl-toc" id="bl-toc"><summary>Содержание</summary><ol><li><a href="#chto-imenno-blokiruetsya-proveryaem-a-ne-ugadyvaem">Что именно блокируется: проверяем, а не угадываем</a></li><li><a href="#pochemu-ne-vpn-na-ves-kompyuter">Почему не VPN на весь компьютер</a></li><li><a href="#shema-celikom">Схема целиком</a></li><li><a href="#shag-1-server-za-predelami-rf">Шаг 1. Сервер за пределами РФ</a></li><li><a href="#shag-2-socks5-server-dante">Шаг 2. SOCKS5-сервер: dante</a></li><li><a href="#shag-3-avtozapusk-kotoryy-ne-perezhivaet-perezagruzku">Шаг 3. Автозапуск, который не переживает перезагрузку</a></li><li><a href="#shag-4-perehodnik-na-svoey-storone-privoxy">Шаг 4. Переходник на своей стороне: privoxy</a></li><li><a href="#shag-5-podklyuchaem-claude-code-i-ostalnye-instrumenty">Шаг 5. Подключаем Claude Code и остальные инструменты</a></li><li><a href="#shag-6-proverka-chto-dolzhno-otvetit">Шаг 6. Проверка: что должно ответить</a></li><li><a href="#chtoby-proksi-ne-stal-vyhodom-dlya-chuzhogo-koda">Чтобы прокси не стал выходом для чужого кода</a></li><li><a href="#skolko-nagruzki-eto-derzhit">Сколько нагрузки это держит</a></li><li><a href="#chatgpt-v-brauzere-pochemu-server-zdes-ne-pomogaet">ChatGPT в браузере: почему сервер здесь не помогает</a></li><li><a href="#chto-vybrat-pod-svoyu-zadachu">Что выбрать под свою задачу</a></li><li><a href="#chastye-oshibki">Частые ошибки</a></li><li><a href="#chastye-voprosy">Частые вопросы</a></li><li><a href="#korotko">Коротко</a></li></ol></details>
+          <article class="bl-art">
+            <div class="bl-cover bl-ban bl-ban--soft" aria-hidden="true"><i data-icon="chat"></i><b>Прокси для ИИ</b></div>
+            <div class="bl-content" id="bl-content">
+<p>Эта статья — не обзор сервисов, а разбор рабочей схемы. Мы держим на своём сервере <strong>Claude Code</strong>, двух ИИ-агентов техподдержки и контейнер с графовой памятью. Все они обращаются к API Anthropic и OpenAI, и все ходят туда через прокси для ИИ, который мы подняли сами. Ниже — как именно это устроено, что проверять и где схема ломается.</p>
+<p>Сразу оговорим главное: <strong>прокси для ИИ — это две разные задачи</strong>, и путать их дорого. Доступ к API из кода и доступ к веб-интерфейсу ChatGPT в браузере закрываются разными способами. Схема, которая идеально работает для первой задачи, для второй не работает вовсе — и мы это измерили.</p>
+<h2 id="chto-imenno-blokiruetsya-proveryaem-a-ne-ugadyvaem">Что именно блокируется: проверяем, а не угадываем</h2>
+<p>Прежде чем что-то настраивать, стоит посмотреть, как выглядит отказ. Мы дёрнули эндпоинты с российского сервера напрямую и через свой прокси. Вот реальные коды ответов:</p>
+<div class="bl-table" tabindex="0"><table>
+<tbody><tr><th>Адрес</th><th>Напрямую из РФ</th><th>Через наш прокси</th><th>Что это значит</th></tr>
+<tr><td><code>api.anthropic.com</code></td><td>403</td><td>405 <code>Method Not Allowed</code></td><td>Прокси работает: 405 — это ответ самого API на GET вместо POST</td></tr>
+<tr><td><code>api.openai.com/v1/models</code></td><td>403</td><td>401 <code>Missing bearer authentication</code></td><td>Прокси работает: API просит ключ, значит запрос дошёл</td></tr>
+<tr><td><code>chatgpt.com</code></td><td>403</td><td>403 <code>cf-mitigated: challenge</code></td><td>Прокси НЕ помог: сработала защита Cloudflare</td></tr>
+</tbody></table></div>
+<p>Разберём, почему это важно. <strong>403 напрямую</strong> — отказ по географии: запрос отклонён до всякой авторизации, просто потому что пришёл с российского адреса. <strong>405 и 401 через прокси</strong> — это успех, хотя коды и выглядят как ошибки: сервер API нас принял и ответил по делу. Именно так и выглядит правильно настроенный прокси для Claude Code или прокси для OpenAI — не «200 OK», а внятная ошибка приложения вместо глухого отказа.</p>
+<p>А вот третья строка — та самая ловушка, на которой спотыкается почти любой самодельный прокси для ChatGPT. Заголовок <code>cf-mitigated: challenge</code> означает, что Cloudflare не заблокировал нас по стране, а выдал проверку: «докажи, что ты браузер живого человека». Датацентровый IP зарубежного VPS эту проверку проходит плохо, и веб-интерфейс ChatGPT через такой прокси остаётся недоступным. Для API это не помеха вообще, для браузера — стена. К этому вернёмся в конце.</p>
+<h2 id="pochemu-ne-vpn-na-ves-kompyuter">Почему не VPN на весь компьютер</h2>
+<p>Самый частый совет — «включи VPN». Для разработки он плохо подходит, и вот почему.</p>
+<ul>
+<li><strong>Под прокси нужен один процесс, а не вся машина.</strong> Когда через туннель уходит весь трафик, туда же уезжают запросы к вашей БД, к внутренним сервисам, к панели хостинга. Часть из них отвалится по белым спискам IP, часть просто станет медленнее.</li>
+<li><strong>Сервер — не ноутбук.</strong> На боевом сервере глобальный VPN означает, что сайт начнёт отвечать клиентам через чужой адрес или не отвечать вовсе. Нам нужно было ровно обратное: сайт работает как раньше, а к ИИ-сервисам ходят только конкретные инструменты.</li>
+<li><strong>Автозапуск.</strong> Кроны и systemd-юниты поднимаются раньше, чем графический VPN-клиент, и молча падают с ошибкой сети.</li>
+<li><strong>Диагностика.</strong> При глобальном туннеле невозможно ответить на вопрос «этот запрос ушёл через прокси или напрямую» — а без ответа на него утечки не ловятся.</li>
+</ul>
+<p>Поэтому мы сделали адресный выход: прокси знают только те процессы, которым он нужен. Остальная система его даже не видит — этот запрет мы прописали отдельно, о нём ниже.</p>
+<h2 id="shema-celikom">Схема целиком</h2>
+<p>Прокси для нейросетей у нас собран из двух звеньев. Цепочка выглядит так:</p>
+<pre><code>claude / ИИ-агенты / контейнер с памятью
+   → privoxy на 127.0.0.1:8118        (локальный переходник HTTP → SOCKS5)
+   → SOCKS5 на зарубежном VPS :3128   (свой, доступ по белому списку IP)
+   → api.anthropic.com / api.openai.com</code></pre>
+<p>Два звена вместо одного — не усложнение ради усложнения. У каждого своя роль:</p>
+<ul>
+<li><strong>SOCKS5 на зарубежном сервере</strong> даёт не-российский адрес. Это то, за чем всё затевалось.</li>
+<li><strong>privoxy на localhost</strong> — переходник. Инструменты настраиваются переменными <code>HTTPS_PROXY</code> и <code>HTTP_PROXY</code>, то есть ждут HTTP-прокси, а наш апстрим — SOCKS5. privoxy принимает HTTP-запрос и отдаёт его в SOCKS. Заодно он избавляет от необходимости прописывать адрес и порт VPS в десяти местах: сменится апстрим — правим одну строку в одном конфиге.</li>
+</ul>
+<p>Дальше — по шагам, ровно в том порядке, в каком это делали мы.</p>
+<h2 id="shag-1-server-za-predelami-rf">Шаг 1. Сервер за пределами РФ</h2>
+<p>Нужен самый простой VPS. Требования скромные: <strong>1 ядро, 1 ГБ памяти, статический IPv4</strong>. SOCKS5-прокси почти не потребляет ресурсов — он только переливает байты; у нас на этой машине живут ещё две службы, и нагрузки не видно.</p>
+<p>Что действительно важно при выборе:</p>
+<ul>
+<li><strong>Локация.</strong> Европа даёт отклик в пределах десятых долей секунды до API — нам хватает. Проверяйте, что провайдер вообще пускает трафик к нужным сервисам.</li>
+<li><strong>Выделенный IP, не общий NAT.</strong> Прокси на общем адресе рискует поймать чужую репутацию.</li>
+<li><strong>Оплата из России.</strong> Банальность, но половина зарубежных хостеров отсекается именно здесь.</li>
+</ul>
+<p>Мы берём серверы у <a href="https://aeza.ru/?ref=429978" target="_blank" rel="nofollow sponsored">Aeza</a> — там есть европейские локации, оплата картой РФ и почасовая тарификация, то есть эксперимент с прокси можно свернуть без потерь. <em>Ссылка партнёрская; цена по ней для вас та же.</em> Конкретные тарифы не приводим намеренно — они меняются чаще, чем обновляются статьи, смотрите актуальные на сайте.</p>
+<p>После заказа вам выдадут IP и пароль root. Дальше все команды выполняются на сервере, адрес в примерах — из документационного диапазона, подставляйте свой:</p>
+<pre><code>ssh root@203.0.113.10</code></pre>
+<h2 id="shag-2-socks5-server-dante">Шаг 2. SOCKS5-сервер: dante</h2>
+<p>Мы используем <code>dante</code> — он умеет именно SOCKS5, стабилен и не требует настройки TLS. Установка:</p>
+<pre><code>apt update &amp;&amp; apt install -y dante-server</code></pre>
+<p>Теперь конфиг <code>/etc/danted.conf</code>. Вот он целиком, с нашей боевой логикой доступа:</p>
+<pre><code>logoutput: /var/log/danted.log
+internal: eth0 port = 3128
+external: eth0
+method: none
+user.privileged: root
+user.notprivileged: nobody
+client pass {
+        from: 203.0.113.50/32 to: 0.0.0.0/0
+        log: connect disconnect error
+}
+client block {
+        from: 0.0.0.0/0 to: 0.0.0.0/0
+        log: connect error
+}
+pass {
+        from: 203.0.113.50/32 to: 0.0.0.0/0
+        protocol: tcp udp
+}
+block {
+        from: 0.0.0.0/0 to: 0.0.0.0/0
+        log: connect error
+}</code></pre>
+<p>Здесь <code>203.0.113.50</code> — адрес машины, с которой вы будете ходить (ваш сервер или домашний IP). Разберём неочевидное.</p>
+<h3>Почему <code>method: none</code> — и почему это не дыра</h3>
+<p><code>method: none</code> означает «без логина и пароля». Звучит пугающе, но защита здесь построена иначе: <strong>пускаем строго по IP</strong>, всё остальное — <code>block</code>. Для схемы «сервер ходит к серверу» это надёжнее пароля: пароль может утечь в git, в лог или в чужой транскрипт, а белый список не утекает никуда.</p>
+<p>Чего делать <strong>нельзя</strong>: оставить <code>method: none</code> и не настроить <code>block</code>. Открытый SOCKS5 находят сканерами за часы, и дальше через ваш адрес пойдёт чужой спам и брутфорс — с предсказуемым письмом от хостера. Мы видели, как из-за этого блокировали сервер целиком, вместе с данными на нём.</p>
+<h3>Ловушка: две версии dante с несовместимыми конфигами</h3>
+<p>Это стоило нам часа. В старых дистрибутивах (у нас на этой машине Ubuntu 16.04 и <code>dante 1.1.19</code>) синтаксис <strong>другой</strong>, чем во всех примерах из интернета, написанных под ветку 1.4:</p>
+<div class="bl-table" tabindex="0"><table>
+<tbody><tr><th>Смысл</th><th>Старый синтаксис (1.1.x)</th><th>Новый (1.4.x)</th></tr>
+<tr><td>Метод аутентификации</td><td><code>method: none</code></td><td><code>socksmethod: none</code></td></tr>
+<tr><td>Правило пропуска</td><td><code>pass { }</code></td><td><code>socks pass { }</code></td></tr>
+</tbody></table></div>
+<p>Конфиг «не той» версии не принимается вовсе. Поэтому перед запуском всегда проверяйте его разбором, а не надеждой:</p>
+<pre><code>danted -V -f /etc/danted.conf</code></pre>
+<p>Команда либо промолчит, либо укажет строку с ошибкой. И только после этого — запуск.</p>
+<h3>Файрвол: белый список нужен в двух местах</h3>
+<p>Правила внутри dante — первый рубеж, но не единственный. Продублируйте их в файрволе:</p>
+<pre><code>iptables -A INPUT -p tcp --dport 3128 -s 203.0.113.50 -j ACCEPT
+iptables -A INPUT -p tcp --dport 3128 -j DROP</code></pre>
+<p>Зачем два раза одно и то же: конфиг демона можно случайно перезаписать при обновлении пакета, файрвол — отдельный слой. У нас правила лежат в скрипте, который вызывается при загрузке; <strong>проверьте, что ваши правила переживают перезагрузку</strong> — иначе первый же ребут откроет порт всему интернету, и вы об этом не узнаете.</p>
+<h2 id="shag-3-avtozapusk-kotoryy-ne-perezhivaet-perezagruzku">Шаг 3. Автозапуск, который не переживает перезагрузку</h2>
+<p>Отдельный раздел, потому что ошибка здесь тихая и вылезает через недели — в момент внеплановой перезагрузки.</p>
+<p>Пакетный init-скрипт dante в старых системах объявляет зависимости так, что демон стартует <strong>раньше, чем сетевая карта получает адрес</strong>. В конфиге указано <code>internal: eth0</code> — привязываться не к чему, и служба падает. Проверить это «после ребута» уже поздно: прокси просто нет, а ИИ-инструменты отваливаются без объяснений.</p>
+<p>Мы заменили init-скрипт на свой юнит <code>/etc/systemd/system/danted.service</code>:</p>
+<pre><code>[Unit]
+Description=Dante SOCKS5 server
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=forking
+PIDFile=/var/run/danted.pid
+ExecStart=/usr/sbin/danted -D -f /etc/danted.conf
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target</code></pre>
+<p>Ключевые строки — <code>After=network-online.target</code> (ждём сеть) и <code>Restart=on-failure</code> (поднимаемся сами). Включаем и проверяем, что перезапуск действительно работает:</p>
+<pre><code>systemctl daemon-reload
+systemctl enable --now danted
+kill -9 $(cat /var/run/danted.pid)
+sleep 7; systemctl is-active danted    # ждём: active</code></pre>
+<p>Если старый init-скрипт остался включённым, отключите его, иначе две службы будут драться за порт.</p>
+<h2 id="shag-4-perehodnik-na-svoey-storone-privoxy">Шаг 4. Переходник на своей стороне: privoxy</h2>
+<p>Возвращаемся на машину, где живёт Claude Code. Ставим privoxy:</p>
+<pre><code>apt install -y privoxy</code></pre>
+<p>И приводим <code>/etc/privoxy/config</code> ровно к двум значимым строкам — у нас в бою так и есть:</p>
+<pre><code>listen-address  127.0.0.1:8118
+forward-socks5t  /  203.0.113.10:3128  .</code></pre>
+<p>Разберём обе, в них весь смысл шага.</p>
+<h3><code>listen-address 127.0.0.1:8118</code></h3>
+<p>Только петлевой интерфейс. Если написать <code>0.0.0.0:8118</code>, вы получите открытый HTTP-прокси, доступный всему интернету, — то же самое, от чего защищались на предыдущем шаге, но уже на своей машине.</p>
+<h3><code>forward-socks5t</code> — буква <code>t</code> не опечатка</h3>
+<p>Это самое ценное место статьи. Есть два похожих варианта: <code>forward-socks5</code> и <code>forward-socks5t</code>.</p>
+<p>При <code>socks5</code> privoxy <strong>сам резолвит доменное имя локально</strong> и в SOCKS отправляет уже готовый IP. Соединение работает, всё выглядит правильно — но список всех сервисов, куда вы обращаетесь, уходит открытыми DNS-запросами к резолверу хостера или к публичному DNS. Трафик спрятан, а маршрут посещений виден со стороны.</p>
+<p>При <code>socks5t</code> имя передаётся в SOCKS как имя и резолвится <strong>на зарубежном VPS</strong>. Утечки нет.</p>
+<p>Проверяется это замером, а не верой. Смотрим счётчик DNS-транзакций до и после проксированного запроса:</p>
+<pre><code>resolvectl statistics | grep -i 'Total Transactions'
+curl -x http://127.0.0.1:8118 -o /dev/null -s https://api.anthropic.com/v1/messages
+resolvectl statistics | grep -i 'Total Transactions'</code></pre>
+<p>У нас прирост <strong>ровно 0</strong> — локальный резолвер не потревожен, имя ушло в туннель. Если счётчик подрос, у вас <code>socks5</code> без <code>t</code>. Это, пожалуй, самая распространённая незамеченная ошибка в самодельных прокси для нейросетей.</p>
+<h2 id="shag-5-podklyuchaem-claude-code-i-ostalnye-instrumenty">Шаг 5. Подключаем Claude Code и остальные инструменты</h2>
+<p>Осталось сказать инструментам, где искать выход. Прокси для Claude Code включается переменными окружения — своего формата настроек тут не нужно.</p>
+<p>Claude Code читает стандартные переменные окружения. Проверить прокси можно сразу, одной командой:</p>
+<pre><code>HTTPS_PROXY=http://127.0.0.1:8118 HTTP_PROXY=http://127.0.0.1:8118 claude</code></pre>
+<p>Чтобы не печатать это каждый раз, мы завели алиас в <code>~/.bashrc</code>. Заодно — ограничение памяти, потому что длинные сессии умеют раздуваться и выселять с сервера соседние службы:</p>
+<pre><code>alias claude='HTTPS_PROXY=http://127.0.0.1:8118 HTTP_PROXY=http://127.0.0.1:8118 systemd-run --scope -q -p MemoryHigh=1800M -p MemoryMax=2500M -p MemorySwapMax=1G claude'</code></pre>
+<p>Второй способ — блок <code>env</code> в файле настроек Claude Code, он действует независимо от оболочки. Выбирайте один и знайте, какой у вас: иначе будете искать, почему прокси «то есть, то нет».</p>
+<h3>Где алиас не сработает</h3>
+<p>Алиас живёт только в интерактивной оболочке. <strong>Кроны, systemd-юниты и докер-контейнеры его не видят</strong> — и это ровно та ситуация, в которой мы потеряли время дважды. Если ИИ-инструмент запускается по расписанию или как служба, переменные нужно прописать явно:</p>
+<pre><code>[Service]
+Environment=HTTPS_PROXY=http://127.0.0.1:8118
+Environment=HTTP_PROXY=http://127.0.0.1:8118</code></pre>
+<p>Обратная сторона той же монеты: переменная <code>NO_PROXY=*</code>, прописанная в юните «на всякий случай», молча отключает прокси у всего, что этот юнит запускает. У нас так однажды перестали уходить служебные сообщения.</p>
+<h2 id="shag-6-proverka-chto-dolzhno-otvetit">Шаг 6. Проверка: что должно ответить</h2>
+<p>Финальный чек-лист: убеждаемся, что прокси для Claude Code и прокси для OpenAI действительно поднялись. Выполняйте на машине с privoxy:</p>
+<pre><code># 1. Выходной адрес — должен быть адресом VPS, а не вашим
+curl -x http://127.0.0.1:8118 https://api.ipify.org
+# 2. API Anthropic — ждём 405 (это успех, см. начало статьи)
+curl -x http://127.0.0.1:8118 -o /dev/null -w '%{http_code}\n' https://api.anthropic.com/v1/messages
+# 3. API OpenAI — ждём 401
+curl -x http://127.0.0.1:8118 -o /dev/null -w '%{http_code}\n' https://api.openai.com/v1/models</code></pre>
+<h3>⚠️ Флаг, который делает проверку бессмысленной</h3>
+<p>Никогда не проверяйте прокси с <code>--noproxy '*'</code>. Этот флаг отключает <strong>и тот прокси, который вы указали ключом <code>-x</code></strong>: запрос уходит напрямую, а результат выглядит успешным. Мы попались на это при отладке и полчаса радовались работающему туннелю, которого не было.</p>
+<p>Если в оболочке остались унаследованные переменные, снимайте их явно при проверке:</p>
+<pre><code>env -u HTTP_PROXY -u HTTPS_PROXY curl -x http://127.0.0.1:8118 https://api.ipify.org</code></pre>
+<h2 id="chtoby-proksi-ne-stal-vyhodom-dlya-chuzhogo-koda">Чтобы прокси не стал выходом для чужого кода</h2>
+<p>На сервере с сайтом есть уязвимость целого класса: если в PHP найдут SSRF или загрузку файлов, злоумышленник получит готовый выход в интернет с чужого адреса — ваш же прокси. Поэтому мы запретили веб-пользователю ходить на порт privoxy:</p>
+<pre><code>-A ufw-before-output -o lo -p tcp --dport 8118 -m owner --uid-owner www-data -j REJECT</code></pre>
+<p>Правило ставится <strong>до</strong> общего разрешения на loopback, иначе не сработает. Смысл: прокси доступен только root-инструментам, а код сайта его не видит вообще. Заодно это отсекает скучный сценарий, когда прокси начинает использовать чужой скрипт, оказавшийся на сервере.</p>
+<h2 id="skolko-nagruzki-eto-derzhit">Сколько нагрузки это держит</h2>
+<p>Цифры из нашего лога, чтобы было с чем сравнивать. Через один такой SOCKS5 на самом дешёвом VPS проходит:</p>
+<div class="bl-table" tabindex="0"><table>
+<tbody><tr><th>Дата</th><th>Соединений за сутки</th></tr>
+<tr><td>16 сентября</td><td>29 395</td></tr>
+<tr><td>17 сентября</td><td>18 268</td></tr>
+<tr><td>18 сентября</td><td>26 618</td></tr>
+</tbody></table></div>
+<p>Это трафик Claude Code, двух ИИ-агентов, контейнера с памятью и синхронизации по расписанию — то есть <strong>порядка 20–30 тысяч соединений в сутки на одном ядре</strong>, без заметной нагрузки. Вывод практический: под задачи разработки нет смысла брать мощный сервер, узким местом станет что угодно раньше, чем прокси.</p>
+<p>Отклик до API через европейский VPS у нас <strong>0,2–0,4 секунды</strong>. На фоне времени, которое модель думает над ответом, этой задержки не видно.</p>
+<h2 id="chatgpt-v-brauzere-pochemu-server-zdes-ne-pomogaet">ChatGPT в браузере: почему сервер здесь не помогает</h2>
+<p>Возвращаемся к третьей строке первой таблицы. Свой SOCKS5 на VPS полностью решает задачу <strong>для API</strong>: Claude Code, OpenAI API, ИИ-агенты, скрипты. Но если вы откроете через него веб-интерфейс ChatGPT, вы получите <code>403</code> с заголовком <code>cf-mitigated: challenge</code> — проверку Cloudflare.</p>
+<p>То есть прокси для ChatGPT в браузере — это отдельная история, и дешёвый VPS её не закрывает. Причина не в стране, а в типе адреса. Датацентровые IP видны как серверные, и защита от ботов относится к ним иначе, чем к адресам живых пользователей. Добавьте сюда, что один адрес VPS обычно уже примелькался: с него ходят и другие клиенты хостера.</p>
+<p>Для браузерных сценариев нужен адрес, который выглядит как пользовательский, — <a href="https://frigate-proxy.ru/ru/type/mobile">мобильный прокси</a> оператора сотовой связи или резидентный. Мобильный вариант устроен так, что за одним адресом сидят десятки живых абонентов, поэтому к нему и относятся как к живому. В наличии сейчас есть зарубежные локации — Эстония, Великобритания, Испания, Латвия, Казахстан; на странице каталога видно остатки по городам. Если нужен адрес, не разделяемый ни с кем, смотрите <a href="https://frigate-proxy.ru/ru/type/mobile_elite">элитные мобильные</a>.</p>
+<p>Когда таких адресов нужно много и постоянно, дешевле поставить свою ферму: об этом отдельно — <a href="https://frigate-proxy.ru/ru/proxy-farm">ProxyFarm</a>.</p>
+<h2 id="chto-vybrat-pod-svoyu-zadachu">Что выбрать под свою задачу</h2>
+<div class="bl-table" tabindex="0"><table>
+<tbody><tr><th>Задача</th><th>Что подходит</th><th>Почему</th></tr>
+<tr><td>Claude Code, API Anthropic и OpenAI, скрипты</td><td>Свой SOCKS5 на зарубежном VPS</td><td>API проверку на «живого пользователя» не делает; стоит дёшево, держит десятки тысяч соединений</td></tr>
+<tr><td>Веб-интерфейс ChatGPT, один аккаунт</td><td>Мобильный или резидентный прокси</td><td>Датацентровый адрес ловит challenge Cloudflare</td></tr>
+<tr><td>Несколько аккаунтов ИИ-сервисов</td><td>Отдельный мобильный прокси на аккаунт</td><td>Общий адрес связывает аккаунты между собой</td></tr>
+<tr><td>Парсинг с ИИ-обработкой, объёмы</td><td>Своя ферма мобильных прокси</td><td>На потоке аренда дороже железа</td></tr>
+</tbody></table></div>
+<h2 id="chastye-oshibki">Частые ошибки</h2>
+<ul>
+<li><strong><code>socks5</code> вместо <code>socks5t</code></strong> — туннель есть, DNS течёт. Проверяется приростом счётчика транзакций.</li>
+<li><strong>Проверка с <code>--noproxy '*'</code></strong> — отключает и проверяемый прокси. Запрос идёт напрямую и «работает».</li>
+<li><strong>Белый список в одном месте.</strong> Либо конфиг демона, либо файрвол — оба слоя нужны, потому что каждый по отдельности легко потерять.</li>
+<li><strong>Конфиг под другую ветку dante.</strong> <code>socksmethod</code> в версии 1.1.x не примется. Всегда <code>danted -V -f</code> перед запуском.</li>
+<li><strong>Автозапуск не проверен ребутом.</strong> Служба, поднявшаяся раньше сети, падает молча.</li>
+<li><strong>Алиас вместо переменных в юните.</strong> Всё, что запускается по расписанию, прокси не увидит.</li>
+<li><strong>Перезапуск privoxy на ходу.</strong> Рвёт все текущие соединения: запрос «в моменте» упадёт. Делайте это в паузе.</li>
+<li><strong>Ожидание кода 200.</strong> Для API правильный ответ — 401 или 405. Требование «двухсотки» заставляет чинить то, что уже работает.</li>
+</ul>
+<h2 id="chastye-voprosy">Частые вопросы</h2>
+<h3>Можно ли обойтись без privoxy и указать SOCKS5 напрямую?</h3>
+<p>Если инструмент умеет SOCKS — да. Но большинство настраивается через <code>HTTPS_PROXY</code>, где ожидается HTTP-прокси, поэтому переходник оказывается проще, чем подгонка каждого клиента. Плюс адрес апстрима остаётся в одном файле: при смене VPS правите одну строку, а не десять мест.</p>
+<h3>Подойдут ли бесплатные прокси из списков?</h3>
+<p>Для ИИ-сервисов — нет. Такой адрес уже засвечен сотнями пользователей, а сам прокси видит весь ваш трафик, включая ключи API в заголовках. Ключ от API — это ваши деньги; отдавать его незнакомому узлу не стоит.</p>
+<h3>Сколько ждать задержки?</h3>
+<p>Через европейский VPS у нас 0,2–0,4 секунды до API. Заметно это только на очень частых мелких запросах; в работе Claude Code не ощущается.</p>
+<h3>Мобильный прокси подойдёт для API?</h3>
+<p>Подойдёт, но это лишние деньги: API не проверяет «живость» адреса. Мобильные берите под браузерные сценарии, где решает репутация IP.</p>
+<h3>Чем отличается прокси для ChatGPT от прокси для Claude Code?</h3>
+<p>Требованиями к адресу. Прокси для Claude Code обслуживает только API, и ему достаточно любого не-российского IP — подойдёт дешёвый VPS. Прокси для ChatGPT в браузере проходит ещё и проверку на «живость» адреса, поэтому датацентровый IP там не годится. Если вы работаете с ChatGPT через API, а не через сайт, разницы нет: хватит той же схемы, что и для Claude Code.</p>
+<h3>Как понять, что прокси перестал работать?</h3>
+<p>Симптом — инструмент внезапно получает 403 там, где раньше работал. Первое, что проверять: не сменился ли IP вашей машины. Доступ у нас открыт по белому списку, и смена адреса выключает прокси молча, без сообщений.</p>
+<h3>Можно ли на том же сервере держать ещё что-то?</h3>
+<p>Да. У нас на этой машине рядом с SOCKS5 работают другие службы, и прокси им не мешает: он почти не потребляет ресурсов. Разделяйте только порты и следите, чтобы правила файрвола не перетирали друг друга.</p>
+<h2 id="korotko">Коротко</h2>
+<ul>
+<li><strong>API и браузер — разные задачи.</strong> Прокси для нейросетей под API и под веб-интерфейс устроены по-разному: для Claude Code и OpenAI API хватает своего SOCKS5 на дешёвом зарубежном VPS; для веб-ChatGPT нужен мобильный или резидентный адрес, иначе Cloudflare выдаёт challenge.</li>
+<li><strong>Правильный ответ проверки — не 200.</strong> 405 у Anthropic и 401 у OpenAI означают, что прокси работает.</li>
+<li><strong>Буква <code>t</code> в <code>socks5t</code> решает, течёт ли ваш DNS.</strong> Проверяется приростом счётчика транзакций: норма — ноль.</li>
+<li><strong>Белый список в двух местах и проверка ребутом.</strong> Открытый прокси находят за часы, а служба, стартующая раньше сети, падает молча.</li>
+<li><strong>Прокси — только тем процессам, которым он нужен.</strong> Веб-пользователю доступ на порт закрыт: иначе SSRF в сайте превращается в готовый выход в интернет.</li>
+</ul>
+<p>Если нужен адрес, который выглядит как пользовательский, — <a href="https://frigate-proxy.ru/ru/type/mobile">мобильные прокси Frigate Proxy</a> с оплатой в рублях и заменой при проблемах. А про то, как поднять личный туннель для остального трафика, мы писали отдельно: <a href="../kak-podnyat-svoj-vpn.html">как поднять свой VPN</a>.</p>
+            </div>
+            <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
+          </article>
+        </div>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../kak-podnyat-svoj-proksi-dlya-telegram.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-proksi-dlya-telegram.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-21">21 сентября 2026</time><span>20 мин чтения</span></span><h3>Как поднять свой прокси для Telegram: MTProto на своём сервере</h3><span class="bl-text">Как поднять свой прокси для телеграм на VPS: готовые команды mtg, свой домен для маскировки, отдельный порт вместо 443 и подключение на Android, iPhone и ПК.</span></span></a></li><li><a class="bl-card" href="../proksi-dlya-antidetekt-brauzera.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksi-dlya-antidetekt-brauzera.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-08-10">10 августа 2026</time><span>22 мин чтения</span></span><h3>Прокси для антидетект-браузера: что показали логи 3,4 млрд запросов</h3><span class="bl-text">Какие прокси нужны антидетект-браузеру: разбор по логам 3,4 млрд запросов. Чем пользуются на самом деле, почему браузера мало и что проверить перед покупкой.</span></span></a></li><li><a class="bl-card" href="../kak-smotret-netflix-v-rossii.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-smotret-netflix-v-rossii.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-07-04">4 июля 2026</time><span>8 мин чтения</span></span><h3>Как смотреть Netflix в России в 2026 году: настройка SmartDNS и оплата</h3><span class="bl-text">Пошаговая инструкция: как смотреть Netflix в России через SmartDNS на VPS gohost.kz. Настройка dnsmasq и sniproxy в Docker, подключение Samsung Smart TV, оплата подписки.</span></span></a></li></ul></section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="../mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="../mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="../server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="../#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="../available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="../blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="../updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="../contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="../" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="../#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/blog.js"></script>
+  </body>
+</html>

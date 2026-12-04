@@ -3,6 +3,8 @@ const PATHS = {
   cart: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
   telegram: '<path d="M21.2 4.6 2.9 11.7c-.8.3-.8 1.4 0 1.7l4.5 1.5 1.7 5.3c.2.7 1.1.9 1.6.4l2.5-2.4 4.7 3.4c.6.4 1.4.1 1.6-.6l3.2-14.9c.2-1-.7-1.8-1.5-1.5z"/><path d="m7.4 14.9 9.8-6.6-6.8 8.1"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6.5 7l.8 13h9.4l.8-13M10 11v5M14 11v5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   send: '<path d="M4 12 20 4l-6 16-3-7z"/><path d="m11 13 9-9"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
@@ -27,6 +29,14 @@ const PATHS = {
   crypto: '<circle cx="12" cy="12" r="9"/><path d="M9.5 7.5h4a2 2 0 0 1 0 4h-4zm0 4h4.5a2 2 0 0 1 0 4H9.5zM9.5 7.5v8M11 6v1.5M11 15.5V17"/>',
   login: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l4 4-4 4"/><path d="M14 12H3"/>',
   ban: '<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/>',
+  terminal: '<path d="M8 8V3h8v5"/><rect x="5" y="8" width="14" height="13" rx="2"/><path d="M8.5 12h7M9 16h.01M12 16h.01M15 16h.01"/>',
+  yoomoney: '<circle cx="12" cy="12" r="9"/><path d="M8.2 8.5v7M8.2 12h2.3"/><circle cx="13.6" cy="12" r="3.1"/>',
+  sberpay: '<path d="M20.2 8.2A9 9 0 1 1 17 4.5"/><path d="m8 11 4 3 8.5-7"/>',
+  webmoney: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.6 4 5.6 4 9s-1 6.4-4 9c-3-2.6-4-5.6-4-9s1-6.4 4-9z"/>',
+  fkwallet: '<path d="M4 20V5h7M4 12h6M13 5v15M20 5l-6.5 7.5L20 20"/>',
+  volet: '<circle cx="12" cy="12" r="9"/><path d="m8 8.5 4 7.5 4-7.5"/>',
   more: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
 };
 

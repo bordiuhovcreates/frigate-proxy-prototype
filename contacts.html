@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Контакты — Frigate Proxy</title>
+    <meta name="description" content="Свяжитесь с Frigate Proxy: форма, чат, Telegram, ВКонтакте и e-mail." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+  </head>
+  <body class="ct">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="./" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="./#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="./proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="./farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="./faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="./blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="./about.html">О нас</a></li>
+            <li><a class="nav__link" href="./contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="./blog.html">Блог</a></li>
+                <li><a href="./about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="./"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="./" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="./#picker">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main" tabindex="-1">
+      <div class="ct-in">
+        <h1>Контакты</h1>
+        <p class="ct-lead">Напишите нам, и мы поможем в кратчайшие сроки</p>
+        <div class="ct-grid">
+          <form class="ct-form" data-form novalidate>
+            <h2>Отправить сообщение</h2>
+            <div class="ct-row">
+              <div class="field"><label class="field__label" for="ct-name">Имя</label><input class="input" id="ct-name" placeholder="Ваше имя" autocomplete="name" aria-describedby="ct-name-err" /><p class="field__error" id="ct-name-err"></p></div>
+              <div class="field"><label class="field__label" for="ct-email">E-mail</label><input class="input" id="ct-email" type="email" placeholder="you@example.com" autocomplete="email" aria-describedby="ct-email-err" /><p class="field__error" id="ct-email-err"></p></div>
+            </div>
+            <div class="field"><label class="field__label" for="ct-text">Сообщение</label><textarea class="input" id="ct-text" placeholder="Введите сообщение" aria-describedby="ct-text-err"></textarea><p class="field__error" id="ct-text-err"></p></div>
+            <label class="check"><input type="checkbox" id="ct-ok" aria-describedby="ct-ok-err" /><span>Согласен на <a class="link" href="./privacy.html" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
+            <p class="field__error" id="ct-ok-err"></p>
+            <button type="submit" class="btn btn--primary btn--lg">Отправить</button>
+          </form>
+          <div class="ct-ways">
+            <button class="ct-way" type="button" data-chat-open><i><span data-icon="chat"></span></i><b>Онлайн-чат</b><span>Самый быстрый ответ</span><em data-icon="arrowRight"></em></button>
+            <a class="ct-way" href="https://t.me/frigate_support_bot" target="_blank" rel="noopener"><i><span data-icon="telegram"></span></i><b>Telegram</b><span>@frigate_support_bot</span><em data-icon="arrowRight"></em></a>
+            <a class="ct-way" href="https://vk.com/frigateproxy" target="_blank" rel="noopener"><i>VK</i><b>ВКонтакте</b><span>Наше сообщество</span><em data-icon="arrowRight"></em></a>
+            <a class="ct-way" href="mailto:support@frigate-proxy.ru"><i><span data-icon="mail"></span></i><b>E-mail</b><span>support@frigate-proxy.ru</span><em data-icon="arrowRight"></em></a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="./mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="./mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="./mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="./server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="./#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="./available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="./proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="./partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="./stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="./lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="./about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="./blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="./updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="./contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="./faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="./privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="./terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="./" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="./#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="./privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="./terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/page.js"></script>
+  </body>
+</html>

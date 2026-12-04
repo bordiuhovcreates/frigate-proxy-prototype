@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Баланс — Frigate Proxy</title>
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/lk/lk.css" />
+    <link rel="stylesheet" href="/src/lk/balance.css" />
+  </head>
+  <body class="lk ba">
+    <a class="skip-link" href="#lk-main">Перейти к содержимому</a>
+    <header class="lk-top" data-lk-top></header>
+    <aside class="lk-side" data-lk-side></aside>
+
+    <main class="lk-main" id="lk-main" tabindex="-1">
+      <h1 class="lk-title">Баланс</h1>
+
+      <section class="lk-card ba-card" aria-label="Баланс и пополнение">
+        <div>
+          <p class="ba-card__label">На счёте</p>
+          <p class="ba-sum" data-balance></p>
+        </div>
+        <div class="ba-card__actions">
+          <a class="btn lk-btn2" href="./profile.html#billing">Счёт для компании</a>
+          <button type="button" class="btn btn--primary" data-open-topup aria-haspopup="dialog">Пополнить баланс</button>
+        </div>
+      </section>
+
+      <section class="lk-card ba-history" aria-labelledby="ba-h-title">
+        <div class="ba-history__head">
+          <h2 class="lk-card__title" id="ba-h-title">История операций</h2>
+          <div class="ba-period" role="group" aria-label="Период" data-period></div>
+        </div>
+        <div class="ba-table-wrap" tabindex="0" role="region" aria-label="Список операций">
+          <table class="ba-table">
+            <thead>
+              <tr><th scope="col">№</th><th scope="col">Дата</th><th scope="col">Тип</th><th scope="col">Детали</th><th scope="col">Сумма</th><th scope="col">Баланс</th></tr>
+            </thead>
+            <tbody data-rows></tbody>
+          </table>
+          <div class="ba-empty" data-empty hidden>
+            <p></p>
+            <button type="button" class="btn lk-btn2" data-open-topup aria-haspopup="dialog">Пополнить баланс</button>
+          </div>
+        </div>
+        <nav class="ba-pager" aria-label="Страницы истории" data-pager>
+          <p class="ba-pager__count" aria-live="polite" data-count></p>
+          <div class="ba-pager__pages" data-pages></div>
+        </nav>
+      </section>
+    </main>
+
+    <!-- Пополнение: на ПК окно, на телефоне шторка с закреплённым низом -->
+    <dialog class="ba-dialog" data-dialog aria-labelledby="ba-d-title">
+      <form class="ba-form" data-topup novalidate>
+        <header class="ba-form__head">
+          <h2 class="lk-card__title" id="ba-d-title">Пополнение баланса</h2>
+          <button type="button" class="icon-btn icon-btn--plain" data-close-topup aria-label="Закрыть"><span data-icon="close"></span></button>
+        </header>
+        <div class="ba-form__body">
+          <div class="pf-field">
+            <label for="ba-sum">Сумма, ₽</label>
+            <div class="ba-amount__row">
+              <input class="input co__input" id="ba-sum" inputmode="numeric" maxlength="7" value="500" autocomplete="off" aria-describedby="ba-sum-err" />
+              <div class="ba-chips" data-chips></div>
+            </div>
+            <p class="field__error" id="ba-sum-err"></p>
+          </div>
+          <fieldset class="ba-set">
+            <legend>Способ оплаты</legend>
+            <div class="ba-methods" data-methods></div>
+          </fieldset>
+        </div>
+        <footer class="ba-form__foot">
+          <dl class="ba-total">
+            <div><dt>Зачислим</dt><dd data-t-sum></dd></div>
+            <div><dt>Комиссия</dt><dd data-t-fee></dd></div>
+            <div class="ba-total__main"><dt>К&nbsp;оплате</dt><dd data-t-total></dd></div>
+          </dl>
+          <label class="pf-consent ba-consent" data-consent>
+            <input type="checkbox" data-agree />
+            <span class="pf-consent__box" data-icon="check"></span>
+            <span>Прочитал «Вопросы и&nbsp;ответы» и&nbsp;согласен с&nbsp;условиями использования. Возврат средств после покупки не&nbsp;предусмотрен.</span>
+          </label>
+          <button type="submit" class="btn btn--primary pf-id__btn" data-pay></button>
+        </footer>
+      </form>
+    </dialog>
+
+    <nav class="lk-bottom" data-lk-bottom aria-label="Основное меню"></nav>
+    <div class="lk-toast" data-lk-toast role="status"></div>
+    <script type="module" src="/src/lk/balance.js"></script>
+  </body>
+</html>

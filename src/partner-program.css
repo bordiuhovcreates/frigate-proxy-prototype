@@ -1,0 +1,24 @@
+/* Страница «Партнёрская программа». Шапка и ширина — contacts.css, блоки — about.css */
+.pp-facts { margin-top: 48px; }
+.pp-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 48px 0 0; padding: 0; list-style: none; }
+.pp-steps li { padding: 40px; border-radius: 10px; background: var(--c-bg-soft); }
+.pp-steps i { display: block; color: var(--c-primary-ink); font-size: 20px; font-style: normal; font-weight: 600; line-height: 1; }
+.pp-steps h3 { margin: 24px 0 0; font-size: 24px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.pp-steps p { margin: 12px 0 0; color: var(--c-muted); font-size: 18px; line-height: 1.5; text-wrap: balance; }
+.pp-rules { margin-top: 0; }
+.pp-rules ul { margin: 24px 0 0; padding: 0; list-style: none; }
+.pp-rules li { padding: 16px 0; border-top: 1px solid var(--c-border); font-size: 18px; line-height: 1.4; text-wrap: balance; }
+.pp-rules li:last-child { padding-bottom: 0; }
+.pp-note { max-width: 760px; margin: 32px auto 0; color: var(--c-muted); font-size: 16px; line-height: 1.5; text-wrap: balance; }
+@media (max-width: 767px) {
+  .pp-facts { margin-top: 24px; }
+  .pp-steps { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 24px; }
+  .pp-steps li { padding: 20px; }
+  .pp-steps i { font-size: 16px; }
+  .pp-steps h3 { margin-top: 12px; font-size: 18px; }
+  .pp-steps p { margin-top: 8px; font-size: 15px; }
+  .pp-rules { margin-top: 0; }
+  .pp-rules ul { margin-top: 16px; }
+  .pp-rules li { padding: 12px 0; font-size: 15px; }
+  .pp-note { margin-top: 20px; font-size: 14px; }
+}

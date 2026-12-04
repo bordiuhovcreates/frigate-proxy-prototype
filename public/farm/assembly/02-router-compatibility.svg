@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1152pt" height="648pt" viewBox="0 0 1152 648" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-10-25T19:33:50.958377</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 648
+L 1152 648
+L 1152 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 40.68 204.12
+L 376.92 204.12
+Q 384.12 204.12 384.12 196.92
+L 384.12 127.08
+Q 384.12 119.88 376.92 119.88
+L 40.68 119.88
+Q 33.48 119.88 33.48 127.08
+L 33.48 196.92
+Q 33.48 204.12 40.68 204.12
+z
+" clip-path="url(#p256fd0de12)" style="fill: #f0f5f9; stroke: #b8c9d7; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 390.799512 162
+Q 424.797857 162 457.007347 162
+" clip-path="url(#p256fd0de12)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 452.207347 159.6
+L 457.007347 162
+L 452.207347 164.4
+z
+" clip-path="url(#p256fd0de12)" style="fill: #25658d; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 472.68 204.12
+L 708.12 204.12
+Q 715.32 204.12 715.32 196.92
+L 715.32 127.08
+Q 715.32 119.88 708.12 119.88
+L 472.68 119.88
+Q 465.48 119.88 465.48 127.08
+L 465.48 196.92
+Q 465.48 204.12 472.68 204.12
+z
+" clip-path="url(#p256fd0de12)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 40.68 315.72
+L 376.92 315.72
+Q 384.12 315.72 384.12 308.52
+L 384.12 238.68
+Q 384.12 231.48 376.92 231.48
+L 40.68 231.48
+Q 33.48 231.48 33.48 238.68
+L 33.48 308.52
+Q 33.48 315.72 40.68 315.72
+z
+" clip-path="url(#p256fd0de12)" style="fill: #f0f5f9; stroke: #b8c9d7; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 390.799512 273.6
+Q 424.797857 273.6 457.007347 273.6
+" clip-path="url(#p256fd0de12)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 452.207347 271.2
+L 457.007347 273.6
+L 452.207347 276
+z
+" clip-path="url(#p256fd0de12)" style="fill: #25658d; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 472.68 315.72
+L 708.12 315.72
+Q 715.32 315.72 715.32 308.52
+L 715.32 238.68
+Q 715.32 231.48 708.12 231.48
+L 472.68 231.48
+Q 465.48 231.48 465.48 238.68
+L 465.48 308.52
+Q 465.48 315.72 472.68 315.72
+z
+" clip-path="url(#p256fd0de12)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 40.68 427.32
+L 376.92 427.32
+Q 384.12 427.32 384.12 420.12
+L 384.12 350.28
+Q 384.12 343.08 376.92 343.08
+L 40.68 343.08
+Q 33.48 343.08 33.48 350.28
+L 33.48 420.12
+Q 33.48 427.32 40.68 427.32
+z
+" clip-path="url(#p256fd0de12)" style="fill: #f0f5f9; stroke: #b8c9d7; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 390.799512 385.2
+Q 424.797857 385.2 457.007347 385.2
+" clip-path="url(#p256fd0de12)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 452.207347 382.8
+L 457.007347 385.2
+L 452.207347 387.6
+z
+" clip-path="url(#p256fd0de12)" style="fill: #25658d; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 472.68 427.32
+L 708.12 427.32
+Q 715.32 427.32 715.32 420.12
+L 715.32 350.28
+Q 715.32 343.08 708.12 343.08
+L 472.68 343.08
+Q 465.48 343.08 465.48 350.28
+L 465.48 420.12
+Q 465.48 427.32 472.68 427.32
+z
+" clip-path="url(#p256fd0de12)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 40.68 538.92
+L 376.92 538.92
+Q 384.12 538.92 384.12 531.72
+L 384.12 461.88
+Q 384.12 454.68 376.92 454.68
+L 40.68 454.68
+Q 33.48 454.68 33.48 461.88
+L 33.48 531.72
+Q 33.48 538.92 40.68 538.92
+z
+" clip-path="url(#p256fd0de12)" style="fill: #f0f5f9; stroke: #b8c9d7; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 390.799512 496.8
+Q 424.797857 496.8 457.007347 496.8
+" clip-path="url(#p256fd0de12)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 452.207347 494.4
+L 457.007347 496.8
+L 452.207347 499.2
+z
+" clip-path="url(#p256fd0de12)" style="fill: #25658d; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 472.68 538.92
+L 708.12 538.92
+Q 715.32 538.92 715.32 531.72
+L 715.32 461.88
+Q 715.32 454.68 708.12 454.68
+L 472.68 454.68
+Q 465.48 454.68 465.48 461.88
+L 465.48 531.72
+Q 465.48 538.92 472.68 538.92
+z
+" clip-path="url(#p256fd0de12)" style="fill: #e6f3ee; stroke: #91b6a9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 779.600391 331.2
+Q 806.4008 331.2 831.412356 331.2
+" clip-path="url(#p256fd0de12)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 826.612356 328.8
+L 831.412356 331.2
+L 826.612356 333.6
+z
+" clip-path="url(#p256fd0de12)" style="fill: #25658d; stroke: #25658d; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 847.08 456.12
+L 1104.12 456.12
+Q 1111.32 456.12 1111.32 448.92
+L 1111.32 206.28
+Q 1111.32 199.08 1104.12 199.08
+L 847.08 199.08
+Q 839.88 199.08 839.88 206.28
+L 839.88 448.92
+Q 839.88 456.12 847.08 456.12
+z
+" clip-path="url(#p256fd0de12)" style="fill: #edf2f7; stroke: #b8c9d7; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 720 162
+L 777.6 162
+" clip-path="url(#p256fd0de12)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 720 273.6
+L 777.6 273.6
+" clip-path="url(#p256fd0de12)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 720 385.2
+L 777.6 385.2
+" clip-path="url(#p256fd0de12)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 720 496.8
+L 777.6 496.8
+" clip-path="url(#p256fd0de12)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 777.6 496.8
+L 777.6 162
+" clip-path="url(#p256fd0de12)" style="fill: none; stroke: #25658d; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 23px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #22374a" x="36" y="36" transform="rotate(-0 36 36)">Одна конструкция — четыре варианта роутеров</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #637586" x="36" y="66.24" transform="rotate(-0 36 66.24)">Под конкретную плату меняется лоток. Питание 12 В и остальные узлы фермы остаются общими.</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #637586" x="36" y="626.4" transform="rotate(-0 36 626.4)">Прокси-ферма • технические материалы для сайта • 25.10.2026</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #637586" x="1116" y="626.4" transform="rotate(-0 1116 626.4)">Функциональная схема, без масштаба</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="208.8" y="155.326563" transform="rotate(-0 208.8 155.326563)">Tandem 4GL-OEM-11</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="208.8" y="181.980312" transform="rotate(-0 208.8 181.980312)">Cat.4 • 1 SIM • 1 × Ethernet 100 Мбит/с</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="590.4" y="155.211797" transform="rotate(-0 590.4 155.211797)">Лоток GL</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="590.4" y="181.309219" transform="rotate(-0 590.4 181.309219)">Посадка и доступ к разъёмам</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="208.8" y="266.926562" transform="rotate(-0 208.8 266.926562)">Tandem 4GS-OEM-11</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="208.8" y="293.580312" transform="rotate(-0 208.8 293.580312)">Cat.4 • 2 SIM • 1 × Ethernet 100 Мбит/с</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="590.4" y="266.811797" transform="rotate(-0 590.4 266.811797)">Лоток GS</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="590.4" y="292.909219" transform="rotate(-0 590.4 292.909219)">Посадка и доступ к разъёмам</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="208.8" y="378.526563" transform="rotate(-0 208.8 378.526563)">Tandem 4GT-OEM-11</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="208.8" y="405.180312" transform="rotate(-0 208.8 405.180312)">Cat.6 • 2 SIM • 1 × Ethernet 100 Мбит/с</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="590.4" y="378.411797" transform="rotate(-0 590.4 378.411797)">Лоток GT</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="590.4" y="404.509219" transform="rotate(-0 590.4 404.509219)">Посадка и доступ к разъёмам</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="208.8" y="490.126562" transform="rotate(-0 208.8 490.126562)">Tandem 4GT2-OEM-1</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="208.8" y="516.780313" transform="rotate(-0 208.8 516.780313)">Cat.6 • 2 SIM • 2 × Ethernet 100 Мбит/с</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="590.4" y="490.011797" transform="rotate(-0 590.4 490.011797)">Лоток GT2</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="590.4" y="516.109219" transform="rotate(-0 590.4 516.109219)">Посадка и доступ к разъёмам</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #22374a" x="975.6" y="320.333438" transform="rotate(-0 975.6 320.333438)">Общая башня</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637586" x="975.6" y="347.180312" transform="rotate(-0 975.6 347.180312)">10 посадочных мест</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #637586" transform="translate(934.866406 377.374219)">База и питание</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #637586" transform="translate(906.471094 391.405469)">Колонна и направляющие</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #637586" transform="translate(919.510156 406.820312)">Охлаждение и пенал</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #637586" x="36" y="585.871094" transform="rotate(-0 36 585.871094)">Совместимость компоновки подтверждена владельцем проекта. Схема не означает, что все варианты лотков уже изготовлены.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p256fd0de12">
+   <rect x="0" y="0" width="1152" height="648"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Сборка прокси-фермы на 10 роутеров Tandem — Frigate Proxy</title>
+    <meta name="description" content="Мобильная прокси-ферма на 10 роутеров Tandem: корпус, комплектующие и ПО ProxyFarm включены. Гарантия на сборку — 1 год. Стоимость уточняйте по контактам." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <link rel="stylesheet" href="/src/farm-page.css" />
+    <link rel="stylesheet" href="/src/farm-assembly.css" />
+  </head>
+  <body class="ct ab pf fa">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="./" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="./#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="./proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="./farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="./faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="./blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="./about.html">О нас</a></li>
+            <li><a class="nav__link" href="./contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="./blog.html">Блог</a></li>
+                <li><a href="./about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="./"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="./" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="./#picker">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main pf-main" tabindex="-1">
+<div class="ct-in">
+<p class="pf-eyebrow">Конструкция мобильной прокси-фермы</p>
+<h1>Мобильная <span class="fa-nw">прокси-ферма</span> на 10 <span class="fa-nw">LTE-роутеров</span></h1>
+<p class="ct-lead">Выдвижные лотки, отдельная секция питания и доступ к каждому узлу конструкции</p>
+<div class="fa-hero">
+  <div class="fa-hero__text">
+    <h2>Сборка с программным обеспечением ProxyFarm</h2>
+    <p>Все комплектующие и ПО <a class="link" href="./proxy-farm.html">ProxyFarm</a> входят в стоимость. Роутеры размещаются на отдельных лотках, соединения — в боковом пенале, источник питания — в базе.</p>
+    <p>Выберите подходящую модель Tandem или обратитесь к нам: разработаем конструкцию под ваши роутеры. Стоимость уточняйте по контактам.</p>
+    <div class="fa-btns"><a class="btn btn--primary btn--lg" href="#order">Узнать стоимость и комплектацию</a><a class="btn btn--lg ab-ask__more" href="#viewer">Посмотреть в 3D</a></div>
+    <ul class="fa-stats"><li><b>10</b><span>отдельных лотков</span></li><li><b>4</b><span>модели Tandem</span></li><li><b>2 × 5</b><span>лотков в колонне</span></li></ul>
+  </div>
+  <figure class="fa-hero__pic">
+    <img src="./farm/assembly/assembly-tower.jpg" width="540" height="680" alt="Визуализация чёрной башни прокси-фермы на десять лотков" />
+    <figcaption>Визуализация конструкции · одна самостоятельная башня</figcaption>
+    <a class="btn btn--lg ab-ask__more fa-hero__3d" href="#viewer" data-3d-open>Рассмотреть устройство</a>
+  </figure>
+</div>
+<nav class="pf-toc" id="toc" aria-label="Разделы страницы"><ol><li><a href="#construction">Конструкция</a></li><li><a href="#viewer">3D</a></li><li><a href="#routers">Модели Tandem</a></li><li><a href="#antennas">Антенны</a></li><li><a href="#schemes">Схемы</a></li><li><a href="#order">Комплектация</a></li></ol></nav>
+<section class="ab-sec pf-sec" id="construction" aria-labelledby="construction-h"><p class="pf-eyebrow">01 / Устройство</p><h2 id="construction-h">У каждого узла — своё место.</h2><p class="ct-lead">Роутеры размещаются на отдельных носителях, соединения — в боковом пенале, источник питания — в базе. Конструкция организует оборудование и доступ к нему.</p><ul class="pf-cards pf-cards--3 pf-num fa-num"><li><h3>Доступ к одному роутеру</h3><p>Выдвижной лоток открывает доступ к плате и разъёмам. Чтобы добраться до выбранного роутера, не нужно разбирать всю колонну.</p></li><li><h3>Проводка за съёмными панелями</h3><p>Боковой пенал отведён под Ethernet-коммутацию, клеммы и кабельные трассы. Съёмные панели дают доступ к соединениям.</p></li><li><h3>Воздух проходит через колонну</h3><p>Нижний вентилятор подаёт воздух, верхний выводит его через крышку. У секции питания отдельная вентиляция.</p></li></ul><ul class="pf-checks"><li><span data-icon="check"></span>Корпус: чёрный PETG, FDM-печать</li><li><span data-icon="check"></span>Несущие соединения: винты и металлические термовтулки</li></ul></section>
+<section class="ab-sec pf-sec" id="viewer" aria-labelledby="viewer-h"><p class="pf-eyebrow">02 / Интерактивная модель</p><h2 id="viewer-h">Рассмотрите конструкцию со всех сторон.</h2><p class="ct-lead">Вращайте модель, приближайте детали и нажимайте на метки. В каталоге — 37 описаний узлов, включая внутренние элементы.</p><div class="fa-viewer">
+  <img src="./farm/assembly/assembly-tower.jpg" width="540" height="680" loading="lazy" alt="Статичный вид прокси-фермы; интерактивная модель загружается по кнопке" />
+  <div class="fa-viewer__text">
+    <p class="fa-tag">3D</p>
+    <h3>Внутри продуман каждый отсек.</h3>
+    <p>Модель загрузится после нажатия. Размер файла — около 2,5 МБ.</p>
+    <button type="button" class="btn btn--primary btn--lg" data-3d-open>Открыть 3D-модель</button>
+    <div class="fa-parts"><button type="button" class="btn btn--lg ab-ask__more" data-3d-open="tray_01">Лоток роутера</button><button type="button" class="btn btn--lg ab-ask__more" data-3d-open="base">Питание</button><button type="button" class="btn btn--lg ab-ask__more" data-3d-open="inlet">Охлаждение</button><button type="button" class="btn btn--lg ab-ask__more" data-3d-open="penal_panel_1">Боковой отсек</button></div>
+  </div>
+  <div class="v3" hidden>
+    <div class="v3__stage">
+      <model-viewer id="v3-model" src="./farm/3d/proxy-farm.glb" poster="./farm/assembly/assembly-tower.jpg" alt="Визуализация башни прокси-фермы на десять лотков" camera-controls touch-action="pan-y" disable-tap camera-orbit="-35deg 77deg 1.6m" camera-target="0m 0.36m 0m" min-camera-orbit="auto 8deg 0.28m" max-camera-orbit="auto 170deg 2.4m" field-of-view="34deg" shadow-intensity="1" shadow-softness="0.8" environment-image="neutral" exposure="1" interaction-prompt="none"></model-viewer>
+      <div class="v3__status" role="status"><span class="v3__status-text">Загрузка… 0%</span><span class="v3__bar"><i></i></span></div>
+      <p class="v3__hint">Мышь или палец — вращение · колесо или щипок — приближение</p>
+      <div class="v3__ctrl" role="toolbar" aria-label="Управление 3D-моделью">
+        <button type="button" class="v3-zoom" data-v3="in" aria-label="Приблизить" title="Приблизить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="v3-zoom" data-v3="out" aria-label="Отдалить" title="Отдалить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button type="button" data-v3="reset" aria-label="Сбросить вид" title="Сбросить вид"><span data-icon="refresh"></span></button>
+        <button type="button" data-v3="rotate" aria-label="Вращать" title="Вращать" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 4 0 0 0 9 4h3"/><path d="M12.5 13.5 15 16l-2.5 2.5"/><path d="M21 12a9 4 0 0 0-7.5-3.9"/><path d="M12 3v6"/></svg></button>
+        <button type="button" data-v3="labels" aria-label="Скрыть подписи" title="Скрыть подписи" aria-pressed="true"><span data-icon="eye"></span><span data-icon="eyeOff"></span></button>
+        <button type="button" data-v3="full" aria-label="Полный экран" title="Полный экран" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      </div>
+    </div>
+    <div class="v3__panel">
+      <p class="v3__label" id="v3-label">Детали устройства · <span id="v3-count">37</span></p>
+      <div class="v3-pick">
+        <button type="button" class="v3-pick__btn" id="v3-pick" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="v3-label v3-pick-val"><span id="v3-pick-val">Выберите деталь или метку</span><span data-icon="chevron"></span></button>
+        <div class="v3-pick__pop" hidden>
+          <label class="v3-pick__search"><span data-icon="search"></span><input type="text" role="combobox" aria-expanded="true" aria-controls="v3-list" aria-autocomplete="list" autocomplete="off" placeholder="Название или номер" aria-label="Найти деталь" /></label>
+          <ul class="v3-pick__list" id="v3-list" role="listbox" aria-label="Детали устройства"></ul>
+          <p class="v3-pick__none" hidden>Ничего не нашлось</p>
+        </div>
+      </div>
+      <div class="v3-quick" aria-label="Быстрый выбор узла"><button type="button" data-part="tray_01">Лоток роутера</button><button type="button" data-part="base">Питание</button><button type="button" data-part="inlet">Охлаждение</button><button type="button" data-part="penal_panel_1">Боковой отсек</button></div>
+      <div class="v3-card" id="v3-card">
+        <p class="v3-card__empty">Нажмите на номер на модели. В списке также есть внутренние узлы: в собранном корпусе они закрыты панелями.</p>
+        <div class="v3-card__body" hidden>
+          <p class="v3-card__group"></p>
+          <h3 class="v3-card__title" aria-live="polite"></h3>
+          <p class="v3-card__text"></p>
+          <p class="v3-card__note"></p>
+        </div>
+        <div class="v3-card__nav">
+          <button type="button" class="v3-card__step" data-step="-1" aria-label="Предыдущая деталь"><span data-icon="arrowLeft"></span></button>
+          <button type="button" class="v3-card__look">Показать на модели</button>
+          <button type="button" class="v3-card__step" data-step="1" aria-label="Следующая деталь"><span data-icon="arrowRight"></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="pf-note">В 3D показан исходный вариант лотка. Четыре точные геометрические версии в модель ещё не добавлены. Это визуализация корпуса, не фотография готовой поставки; покупные компоненты показаны упрощённо.</p></section>
+<section class="ab-sec pf-sec" id="routers" aria-labelledby="routers-h"><p class="pf-eyebrow">03 / Tandem</p><h2 id="routers-h">Четыре модели. Меняется только лоток.</h2><p class="ct-lead">Под выбранную плату используется соответствующий лоток. Колонна, база, боковой пенал, питание и остальные узлы фермы сохраняют общую конструкцию.</p><ul class="pf-cards pf-cards--4 fa-models"><li><span class="fa-tag">Cat.4</span><h3>Tandem 4GL-OEM-11</h3><p>1 × Mini-SIM</p><p>1 × Ethernet 10/100</p><p class="fa-own">Свой вариант лотка</p><a class="fa-more" href="https://www.micro-drive.ru/products/tandem-4gl-oem-11/" target="_blank" rel="noopener"><span class="link__text">Характеристики производителя</span></a></li><li><span class="fa-tag">Cat.4</span><h3>Tandem 4GS-OEM-11</h3><p>2 × Micro-SIM</p><p>1 × Ethernet 10/100</p><p class="fa-own">Свой вариант лотка</p><a class="fa-more" href="https://www.micro-drive.ru/products/tandem-4gs-oem-11/" target="_blank" rel="noopener"><span class="link__text">Характеристики производителя</span></a></li><li><span class="fa-tag">Cat.6</span><h3>Tandem 4GT-OEM-11</h3><p>2 × Micro-SIM</p><p>1 × Ethernet 10/100</p><p class="fa-own">Свой вариант лотка</p><a class="fa-more" href="https://www.micro-drive.ru/products/tandem-4gt-oem-11/" target="_blank" rel="noopener"><span class="link__text">Характеристики производителя</span></a></li><li><span class="fa-tag">Cat.6</span><h3>Tandem 4GT2-OEM-1</h3><p>2 × Micro-SIM</p><p>2 × Ethernet 10/100</p><p class="fa-own">Свой вариант лотка</p><a class="fa-more" href="https://www.micro-drive.ru/products/tandem-4gt2-oem-1/" target="_blank" rel="noopener"><span class="link__text">Характеристики производителя</span></a></li></ul><h3 class="pf-sub">Сравнение роутеров MICRODRIVE Tandem</h3><table class="pf-table fa-table"><caption class="sr-only">Сравнение роутеров MICRODRIVE Tandem</caption><thead><tr><th scope="col">Модель</th><th scope="col">LTE</th><th scope="col">LTE DL/UL, Мбит/с</th><th scope="col">SIM</th><th scope="col">Ethernet</th></tr></thead><tbody><tr><th scope="row">Tandem 4GL-OEM-11</th><td data-label="LTE">Cat.4</td><td data-label="LTE DL/UL, Мбит/с">150 / 50</td><td data-label="SIM">1 × Mini-SIM</td><td data-label="Ethernet">1 × 10/100</td></tr><tr><th scope="row">Tandem 4GS-OEM-11</th><td data-label="LTE">Cat.4</td><td data-label="LTE DL/UL, Мбит/с">150 / 50</td><td data-label="SIM">2 × Micro-SIM</td><td data-label="Ethernet">1 × 10/100</td></tr><tr><th scope="row">Tandem 4GT-OEM-11</th><td data-label="LTE">Cat.6</td><td data-label="LTE DL/UL, Мбит/с">300 / 50</td><td data-label="SIM">2 × Micro-SIM</td><td data-label="Ethernet">1 × 10/100</td></tr><tr><th scope="row">Tandem 4GT2-OEM-1</th><td data-label="LTE">Cat.6</td><td data-label="LTE DL/UL, Мбит/с">300 / 50</td><td data-label="SIM">2 × Micro-SIM</td><td data-label="Ethernet">2 × 10/100</td></tr></tbody></table><p class="pf-note">150/300 Мбит/с — теоретическая скорость LTE-модема, а не измеренная скорость прокси. Каждый Ethernet-порт роутера — 10/100 Мбит/с. Два SIM-слота не означают два одновременно работающих LTE-модема. В этой сборке питание роутеров — 12 В через DC, без Passive PoE.</p></section>
+<section class="ab-sec pf-sec" id="antennas" aria-labelledby="antennas-h"><h2 id="antennas-h">Антенны MICRODRIVE A-500LTE</h2><p class="ct-lead">Антенны установлены в лотках для роутеров: по две на каждый роутер, всего 20 на ферму. Они расположены в разных плоскостях — такое размещение выбрано для улучшения приёма сигнала и уменьшения взаимного влияния антенн.</p><ul class="pf-cards pf-cards--3 fa-center"><li><h3>Тип антенны</h3><p>Всенаправленная широкополосная PCB-антенна для сетей 3G и 4G.</p></li><li><h3>Коэффициент усиления</h3><p class="fa-big">5 dBi</p></li><li><h3>Частотные диапазоны</h3><p>824–960 МГц<br />1710–2170 МГц<br />2300–2690 МГц</p></li></ul>
+<div class="pf-btns"><a class="btn btn--lg ab-ask__more" href="#viewer" data-3d-open="tray_01">Посмотреть лоток в 3D</a></div></section>
+<section class="ab-sec pf-sec" aria-labelledby="custom-h"><div class="pf-demo"><h2 id="custom-h">Разработаем конструкцию под ваши роутеры</h2>
+<p>Используете другую модель? Разработаем конструкцию с учётом ваших роутеров: размещения плат, креплений и доступа к разъёмам.</p>
+<p>Пришлите модель роутера, его размеры и нужное количество устройств. Обсудим компоновку и стоимость разработки.</p>
+<div class="pf-btns"><a class="btn btn--primary btn--lg" href="https://t.me/frigate_admin" target="_blank" rel="noopener">Обсудить конструкцию</a></div></div></section>
+<section class="ab-sec pf-sec" id="schemes" aria-labelledby="schemes-h"><p class="pf-eyebrow">04 / Технические схемы</p><h2 id="schemes-h">От корпуса до подключения.</h2><p class="ct-lead">Четыре схемы объясняют компоновку, совместимость, путь данных и распределение питания. Нажмите на изображение, чтобы рассмотреть его в полном размере.</p><ul class="fa-schemes"><li><a href="./farm/assembly/01-construction.svg" data-zoom="Устройство башни"><img src="./farm/assembly/01-construction.svg" width="1152" height="648" loading="lazy" alt="Устройство башни" /><span class="fa-schemes__text"><b>Устройство башни</b><span>Две секции по пять лотков, боковой пенал, отдельная база питания и цоколь мини-ПК.</span></span></a></li><li><a href="./farm/assembly/02-router-compatibility.svg" data-zoom="Совместимость Tandem"><img src="./farm/assembly/02-router-compatibility.svg" width="1152" height="648" loading="lazy" alt="Совместимость Tandem" /><span class="fa-schemes__text"><b>Совместимость Tandem</b><span>Четыре платы и соответствующие им лотки. Общая конструкция остальных узлов.</span></span></a></li><li><a href="./farm/assembly/03-data-path.svg" data-zoom="Путь данных"><img src="./farm/assembly/03-data-path.svg" width="1152" height="648" loading="lazy" alt="Путь данных" /><span class="fa-schemes__text"><b>Путь данных</b><span>Роли управляющего компьютера, Ethernet-коммутаторов и LTE-роутеров. Программная схема определяется настройкой ПО.</span></span></a></li><li><a href="./farm/assembly/04-power-distribution.svg" data-zoom="Распределение питания"><img src="./farm/assembly/04-power-distribution.svg" width="1152" height="648" loading="lazy" alt="Распределение питания" /><span class="fa-schemes__text"><b>Распределение питания</b><span>Ветви питания роутеров и вспомогательных потребителей. Питание мини-ПК отмечено отдельно.</span></span></a></li></ul><p class="pf-note">Схемы функциональные: они объясняют роли узлов и не заменяют монтажную документацию. Для удалённого доступа при CGNAT может потребоваться внешний сервер, VPN или другая согласованная схема.</p></section>
+<section class="ab-sec pf-sec" id="minipc" aria-labelledby="minipc-h"><h2 id="minipc-h">Мини-ПК GenMachine MINI PC</h2><p class="ct-lead">В комплект входит мини-ПК GenMachine на AMD Ryzen 5 7530U. Он размещается в нижнем отсеке фермы и включён в стоимость сборки.</p><ul class="ab-facts fa-facts"><li><span>Процессор</span><b>AMD Ryzen&nbsp;5&nbsp;7530U</b></li><li><span>Оперативная память</span><b>8 ГБ RAM</b></li><li><span>Накопитель</span><b>SSD 256 ГБ</b></li><li><span>Графика</span><b>AMD Radeon Vega 7</b></li></ul></section>
+<section class="ab-sec pf-sec" id="inside" aria-label="Охлаждение, питание и коммутация"><ul class="pf-cards pf-cards--2 fa-inside">
+<li><span class="fa-tag">Охлаждение</span><h2>Приток снизу. Выход сверху.</h2><p>Два ARCTIC P12 PWM PST диаметром 120 мм формируют поток через колонну. Регулятор PWM задаёт обороты. Приточный фильтр размещён в съёмной рамке.</p><p>Вентиляция секции питания организована отдельно: Noctua NF-A6x25 FLX, 60 мм. Мини-ПК не включён в единый последовательный воздушный канал колонны.</p></li>
+<li><span class="fa-tag">Питание и коммутация</span><h2>Соединения внутри конструкции.</h2><p>В состав входят Mean Well LRS-75-12, предохранители ветвей, клеммы WAGO и преобразователь MP1584 для коммутаторов.</p><p>Два TP-Link TL-SG108 объединяют роутеры с мини-ПК GenMachine MINI PC. Он входит в комплект и размещается в нижнем цоколе.</p></li></ul></section>
+<section class="ab-sec pf-sec" id="order" aria-labelledby="order-h"><p class="pf-eyebrow">05 / Комплектация и заказ</p><h2 id="order-h">Все компоненты и ProxyFarm — в стоимости.</h2><p class="ct-lead">Корпус, оборудование и ПО ProxyFarm входят в стоимость сборки. Свяжитесь с нами, чтобы узнать цену и согласовать модель роутеров.</p><div class="fa-order">
+  <div class="fa-order__price"><b>Стоимость — по запросу</b><div class="fa-btns"><a class="btn btn--primary btn--lg" href="https://t.me/frigate_admin" target="_blank" rel="noopener">Узнать стоимость</a><a class="btn btn--lg fa-white" href="./contacts.html">Все контакты</a></div></div>
+  <div class="fa-order__list"><h3>Входит в стоимость</h3><ul><li><span data-icon="check"></span>Корпус, 10 лотков, панели и крепёж</li><li><span data-icon="check"></span>10 роутеров выбранной модели Tandem и 20 антенн MICRODRIVE A-500LTE</li><li><span data-icon="check"></span>Два коммутатора TP-Link TL-SG108 и мини-ПК GenMachine MINI PC</li><li><span data-icon="check"></span>Питание, охлаждение, проводка и остальные компоненты сборки</li><li><span data-icon="check"></span><a class="link" href="./proxy-farm.html">Программное обеспечение ProxyFarm</a></li></ul></div>
+</div>
+<ul class="pf-cards pf-cards--3 fa-center fa-terms"><li><h3>Оплата</h3><p>100% предоплата. Стоимость сборки уточняйте по контактам.</p></li><li><h3>Гарантия</h3><p>На сборку — 1 год. На мини-ПК действует гарантия завода-изготовителя.</p></li><li><h3>Доставка</h3><p>Транспортными компаниями «Деловые линии» или СДЭК. Доставка оплачивается клиентом отдельно.</p></li></ul></section>
+<section class="ab-sec pf-sec" id="faq" aria-labelledby="faq-h"><p class="pf-eyebrow">FAQ</p><h2 id="faq-h">Перед выбором сборки</h2><div class="pf-acc pf-faq"><details name="fa-faq" open><summary>Один лоток подходит ко всем четырём моделям?</summary><div><p>Нет. У каждой платы свой вариант лотка с учётом контура, креплений и доступа к разъёмам. Остальная конструкция фермы общая.</p></div></details><details name="fa-faq"><summary>Входит ли в стоимость программное обеспечение?</summary><div><p>Да. Программное обеспечение <a class="link" href="./proxy-farm.html">ProxyFarm</a> входит в стоимость вместе со всеми компонентами сборки. Возможности панели описаны на отдельной странице.</p></div></details><details name="fa-faq"><summary>Можно ли заменить роутер?</summary><div><p>Да. Лоток выдвигается, поэтому роутер можно заменить без разборки всей колонны.</p></div></details><details name="fa-faq"><summary>Какие размеры у фермы и какая скорость интернета?</summary><div><p>Размеры сборки уточняйте у нас перед заказом. Скорость интернета зависит от выбранных роутеров, мобильного оператора и качества сигнала в месте установки.</p></div></details></div></section>
+<section class="ab-sec pf-sec" id="software" aria-labelledby="software-h"><div class="pf-demo"><p class="pf-eyebrow fa-eyebrow">ProxyFarm</p><h2 id="software-h">Ищете программное обеспечение?</h2>
+<p>Управление прокси-фермой, интерфейс панели и условия лицензирования — на странице ProxyFarm.</p>
+<div class="pf-btns"><a class="btn btn--primary btn--lg" href="./proxy-farm.html">ПО прокси фермы</a></div></div></section>
+</div>
+<dialog class="fa-zoom" id="zoom" aria-labelledby="zoom-h"><div class="fa-zoom__head"><b id="zoom-h"></b><button type="button" class="fa-zoom__close" aria-label="Закрыть" data-icon="close"></button></div><div class="fa-zoom__body" tabindex="0"><img alt="" width="1152" height="648" /></div></dialog>
+<a class="pf-up" href="#toc" hidden>Разделы</a>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="./mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="./mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="./mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="./server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="./#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="./available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="./proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="./partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="./stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="./lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="./about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="./blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="./updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="./contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="./faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="./privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="./terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="./" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="./#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="./privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="./terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/farm-assembly.js"></script>
+  </body>
+</html>

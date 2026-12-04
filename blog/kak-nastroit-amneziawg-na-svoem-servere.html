@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Как настроить AmneziaWG на своём сервере: пошаговое руководство — Frigate Proxy</title>
+    <meta name="description" content="Пошаговая настройка AmneziaWG на VPS через сервис Proksik: требования к серверу, UDP-порт, профили .conf, подключение телефона и проверка VPN." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <link rel="stylesheet" href="/src/blog.css" />
+  </head>
+  <body class="ct ab bl bl-post">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="../" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="../#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="../proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="../farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="../faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="../blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="../about.html">О нас</a></li>
+            <li><a class="nav__link" href="../contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="../blog.html">Блог</a></li>
+                <li><a href="../about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="../"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="../" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="../#picker">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main ab-main" tabindex="-1">
+      <div class="bl-progress" aria-hidden="true"><i id="bl-bar"></i></div>
+      <div class="ct-in">
+        <nav class="bl-crumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span aria-hidden="true">›</span><a href="../blog.html">Блог</a><span aria-hidden="true">›</span><a href="../blog.html#VPN%20%D0%B8%20%D1%81%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D1%8B">VPN и серверы</a></nav>
+        <h1>Как настроить AmneziaWG на своём сервере: пошаговое руководство</h1>
+        <p class="bl-meta bl-meta--head"><time datetime="2026-11-16">16 ноября 2026</time><span>11 мин чтения</span></p>
+        <div class="bl-layout">
+          <details class="bl-toc" id="bl-toc"><summary>Содержание</summary><ol><li><a href="#chto-takoe-amneziawg-i-chem-on-otlichaetsya-ot-wireguard">Что такое AmneziaWG и чем он отличается от WireGuard</a></li><li><a href="#chto-ponadobitsya-dlya-nastroyki-amneziawg-na-vps">Что понадобится для настройки AmneziaWG на VPS</a></li><li><a href="#shag-1-podgotovte-server-i-dostup-k-nemu">Шаг 1. Подготовьте сервер и доступ к нему</a></li><li><a href="#shag-2-otkroyte-master-amneziawg-v-servise-proksik">Шаг 2. Откройте мастер AmneziaWG в сервисе Proksik</a></li><li><a href="#shag-3-ukazhite-ipv4-servera-i-parametry-ssh">Шаг 3. Укажите IPv4 сервера и параметры SSH</a></li><li><a href="#shag-4-vyberite-udp-port-i-kolichestvo-profiley">Шаг 4. Выберите UDP-порт и количество профилей</a></li><li><a href="#shag-5-proverte-plan-i-podtverdite-ustanovku">Шаг 5. Проверьте план и подтвердите установку</a></li><li><a href="#shag-6-skachayte-konfiguraciyu-i-podklyuchite-ustroystvo">Шаг 6. Скачайте конфигурацию и подключите устройство</a></li><li><a href="#shag-7-proverte-ip-sayty-i-obe-seti">Шаг 7. Проверьте IP, сайты и обе сети</a></li><li><a href="#chto-proverit-esli-amneziawg-ne-rabotaet">Что проверить, если AmneziaWG не работает</a></li><li><a href="#amneziawg-ili-vless-websocket-tls">AmneziaWG или VLESS + WebSocket + TLS</a></li><li><a href="#chastye-voprosy-o-nastroyke-amneziawg">Частые вопросы о настройке AmneziaWG</a></li></ol></details>
+          <article class="bl-art">
+            <div class="bl-cover bl-ban bl-ban--green" aria-hidden="true"><i data-icon="globe"></i><b>AmneziaWG</b></div>
+            <div class="bl-content" id="bl-content">
+<p><strong>Чтобы настроить AmneziaWG на своём сервере, нужны VPS с Ubuntu, доступ root и открытый UDP-порт.</strong> Через мастер <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервиса Proksik</a> вы указываете параметры сервера, проверяете план установки и получаете отдельный файл подключения для каждого устройства. Домен и TLS-сертификат для этой схемы не требуются.</p>
+<p>Ниже пройдём весь путь: от выбора VPS до подключения телефона или компьютера. Инструкция относится к <strong>AmneziaWG 3.1 в <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервисе Proksik</a></strong>. Скриншоты сняты с <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">proksik.su</a> 16 ноября 2026 года; адрес <code>203.0.113.10</code> на них — учебный пример, вместо него нужно указать IPv4 своего VPS.</p>
+<h2 id="chto-takoe-amneziawg-i-chem-on-otlichaetsya-ot-wireguard">Что такое AmneziaWG и чем он отличается от WireGuard</h2>
+<p>AmneziaWG — протокол на основе WireGuard с дополнительной маскировкой трафика. Он меняет узнаваемые признаки пакетов, чтобы затруднить определение VPN при анализе соединения. Шифрование и маскировка решают разные задачи: первое защищает содержимое, второе усложняет распознавание протокола. Подробнее — в <a href="https://docs.amnezia.org/documentation/amnezia-wg/" target="_blank" rel="noopener noreferrer">документации AmneziaWG</a>.</p>
+<p>Для подключения нужен клиент с поддержкой AmneziaWG 3.1. Обычное приложение WireGuard для профиля из этой инструкции не подходит. И ещё один важный момент: маскировка не гарантирует доступность VPN во всех сетях. AmneziaWG работает по UDP, а оператор или хостинг может ограничивать этот трафик.</p>
+<h2 id="chto-ponadobitsya-dlya-nastroyki-amneziawg-na-vps">Что понадобится для настройки AmneziaWG на VPS</h2>
+<p>Для установки через <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервис Proksik</a> подготовьте сервер со следующими параметрами:</p>
+<ul>
+<li><strong>Ubuntu 22.04 или 24.04 LTS, amd64.</strong> Это поддерживаемые системы данного мастера.</li>
+<li><strong>Публичный IPv4, назначенный интерфейсу VPS.</strong> Адрес только внутри приватной сети или сервер за NAT без подходящего входящего доступа не соответствует этой схеме.</li>
+<li><strong>SSH-доступ root.</strong> Нужны IP сервера, SSH-порт и возможность передать доступ через защищённую форму установки.</li>
+<li><strong>От 512 МБ общей ОЗУ, 256 МБ доступной памяти и 512 МБ свободного диска.</strong> Это пороги проверки установщика <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервиса Proksik</a>, а не обещание определённой скорости.</li>
+<li><strong>Работающий TUN и доступный UDP-порт.</strong> По умолчанию мастер использует UDP 51820.</li>
+</ul>
+<p>Используйте отдельный VPS без существующих VPN и конфликтующих маршрутов. В частности, установщик использует подсеть <code>10.203.0.0/24</code>. Если сервер уже обслуживает важные приложения, лучше не совмещать первую настройку VPN с их рабочим окружением.</p>
+<h2 id="shag-1-podgotovte-server-i-dostup-k-nemu">Шаг 1. Подготовьте сервер и доступ к нему</h2>
+<p>В панели хостинга установите поддерживаемую Ubuntu и запишите публичный IPv4. Убедитесь, что можете подключиться к серверу по SSH. В обычной конфигурации SSH использует TCP-порт 22; если вы меняли его, в мастере нужно указать фактический порт.</p>
+<p>Отдельно проверьте сетевой экран в панели хостинга: разрешите входящий <strong>UDP</strong> на выбранный порт AmneziaWG. Открытый TCP 51820 не заменяет UDP 51820. Правила внутри Ubuntu и firewall хостинга — два разных уровня; доступ должен быть разрешён на обоих.</p>
+<p>Покупать домен, создавать DNS-запись, выбирать SNI и выпускать сертификат для AmneziaWG не нужно. Если вы ещё выбираете схему собственного VPN, сначала можно прочитать <a href="../kak-podnyat-svoj-vpn.html" target="_blank" rel="noopener noreferrer">общую инструкцию по своему VPN</a>.</p>
+<h2 id="shag-2-otkroyte-master-amneziawg-v-servise-proksik">Шаг 2. Откройте мастер AmneziaWG в <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервисе Proksik</a></h2>
+<p>Перейдите на <a href="https://proksik.su/amneziawg/" target="_blank" rel="noopener noreferrer">страницу AmneziaWG в сервисе Proksik</a> и нажмите «Настроить AmneziaWG». Можно сразу открыть <a href="https://proksik.su/#/configure/amneziawg" target="_blank" rel="noopener noreferrer">мастер настройки</a>. На этапе «Услуга» должен быть выбран пункт «VPN AmneziaWG».</p>
+<figure ><figcaption>Страница сервиса объясняет схему подключения и ведёт в мастер. Аренду VPS вы оплачиваете своему хостингу; <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервис Proksik</a> настраивает этот сервер.</figcaption><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/amneziawg-proksik-overview-20261116.png" width="1650" height="468" decoding="async" alt="Страница AmneziaWG на proksik.su: описание VPN на своём VPS и переход к настройке"></figure>
+<p>В мастере пять этапов: «Услуга», «VPS», «Параметры», «План», «Результат». Вначале вы вносите данные сервера и необходимые параметры настройки. Само открытие мастера ничего на VPS не устанавливает.</p>
+<h2 id="shag-3-ukazhite-ipv4-servera-i-parametry-ssh">Шаг 3. Укажите IPv4 сервера и параметры SSH</h2>
+<p>На этапе «VPS» заполните поля:</p>
+<ul>
+<li><strong>Название плана.</strong> Необязательная подпись, например «Личный VPN». Пароли и ключи в название не вставляйте.</li>
+<li><strong>Публичный IPv4 VPS.</strong> Возьмите адрес из панели хостинга.</li>
+<li><strong>Порт SSH.</strong> Обычно 22. Это порт управления сервером, а не порт VPN.</li>
+<li><strong>Пользователь SSH.</strong> Для этой установки нужен <code>root</code>.</li>
+</ul>
+<figure ><figcaption>На скриншоте указан учебный IP. Пароль здесь не вводится: SSH-доступ передаётся отдельно на этапе установки после проверки отпечатка сервера.</figcaption><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/amneziawg-proksik-vps-20261116.png" width="1226" height="968" decoding="async" alt="Этап VPS в сервисе Proksik: название плана, учебный IPv4 203.0.113.10, SSH-порт 22 и пользователь root"></figure>
+<p>Не перепутайте две пары параметров: <strong>IPv4 + TCP-порт SSH</strong> нужны <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервису Proksik</a> для настройки сервера, а <strong>IPv4 + UDP-порт AmneziaWG</strong> будут использовать телефон и компьютер для VPN.</p>
+<h2 id="shag-4-vyberite-udp-port-i-kolichestvo-profiley">Шаг 4. Выберите UDP-порт и количество профилей</h2>
+<p>На этапе «Параметры» задайте число профилей — от 1 до 10. Для телефона и ноутбука выберите два: мастер создаст разные ключи и отдельные файлы <code>.conf</code>. Один профиль используйте на одном устройстве, особенно если устройства будут подключаться одновременно.</p>
+<p>По умолчанию выбран UDP-порт <code>51820</code>. Мастер принимает значения от 1024 до 65535. Проверьте, что выбранный порт свободен и разрешён в firewall хостинга. TCP 443 для этой установки не требуется.</p>
+<figure ><figcaption>Два устройства — два профиля. UDP-порт выбирается до установки и должен совпадать с разрешённым портом в панели хостинга.</figcaption><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/amneziawg-proksik-parameters-20261116.png" width="1226" height="414" decoding="async" alt="Параметры AmneziaWG в сервисе Proksik: два профиля для устройств и UDP-порт 51820"></figure>
+<p><strong>Продумайте эти значения заранее.</strong> Повторное применение той же конфигурации сохраняет ключи. Однако в текущей реализации <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервиса Proksik</a> изменение порта или количества профилей после установки требует отдельного VPS. Кнопка повторной установки не предназначена для произвольной смены этих параметров.</p>
+<h2 id="shag-5-proverte-plan-i-podtverdite-ustanovku">Шаг 5. Проверьте план и подтвердите установку</h2>
+<p>Пройдите проверку CAPTCHA, если она показана, и нажмите «Сформировать план». Для сохранения и запуска установки войдите в кабинет <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервиса Proksik</a>. Перед подтверждением сверяйте IP, услугу AmneziaWG, UDP-порт и число профилей.</p>
+<p>Далее переходите к установке через кабинет. Проверьте SSH-отпечаток сервера и передайте доступ через защищённую форму. Установщик проверит ОС, память, свободное место, TUN, занятость порта и существующие настройки. Если проверка сообщает о конфликте, сначала устраните его; не подтверждайте изменения наугад.</p>
+<p>После вашего подтверждения <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервис Proksik</a> установит AmneziaWG-Go, добавит службу, сетевой интерфейс и правила маршрутизации. Собирать программу вручную, устанавливать Docker или менять ядро для этой схемы не нужно.</p>
+<p>Дождитесь результата проверки. <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">Сервис Proksik</a> проверяет не только запуск службы: независимый клиент устанавливает туннель и выполняет HTTPS-запрос через него. Если установка завершилась ошибкой, изучите указанный этап и сообщение, прежде чем запускать её повторно.</p>
+<h2 id="shag-6-skachayte-konfiguraciyu-i-podklyuchite-ustroystvo">Шаг 6. Скачайте конфигурацию и подключите устройство</h2>
+<p>Для одного профиля скачайте <code>.conf</code>. Для нескольких профилей получите ZIP и распакуйте его: каждому устройству предназначен свой файл. В выдаче также доступны QR-коды профилей, если удобнее импортировать конфигурацию камерой.</p>
+<p>Установите актуальное приложение с поддержкой <strong>AmneziaWG 3.1</strong>. Ссылки для Android, Windows, iOS и macOS собраны в <a href="https://docs.amnezia.org/documentation/alternative-clients/" target="_blank" rel="noopener noreferrer">официальном списке приложений</a>; совместимость версий описана в <a href="https://docs.amnezia.org/faq/" target="_blank" rel="noopener noreferrer">FAQ Amnezia</a>.</p>
+<ol>
+<li>Сохраните профиль на устройство, для которого он создан.</li>
+<li>Откройте в совместимом приложении добавление подключения или импорт из файла.</li>
+<li>Выберите <code>.conf</code>; при импорте ZIP сначала распакуйте архив.</li>
+<li>Если приложение поддерживает импорт по QR, отсканируйте код своего профиля вместо передачи файла.</li>
+<li>Разрешите приложению создать VPN-подключение и включите его.</li>
+</ol>
+<p>Подписи кнопок различаются между приложениями и ОС. Для подключения нужен готовый профиль, а не пароль root от VPS. Файл и QR-код содержат данные доступа к VPN — не публикуйте их и не отправляйте в открытые чаты.</p>
+<p><strong>Скачайте профили сразу.</strong> Выдача файлов в <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервисе Proksik</a> доступна 24 часа с момента создания задания. Это срок скачивания, а не срок работы VPN: сохранённый профиль продолжает действовать на настроенном и оплаченном VPS.</p>
+<h2 id="shag-7-proverte-ip-sayty-i-obe-seti">Шаг 7. Проверьте IP, сайты и обе сети</h2>
+<p>Надпись «Подключено» ещё не доказывает, что весь нужный трафик проходит через туннель. Проверьте результат по порядку:</p>
+<ol>
+<li>До включения VPN посмотрите свой внешний IPv4 через сервис проверки IP.</li>
+<li>Включите AmneziaWG и повторите проверку. В этой схеме выходным адресом должен стать публичный IPv4 VPS.</li>
+<li>Откройте несколько HTTPS-сайтов по доменным именам. Это дополнительно проверяет разрешение имён и передачу данных.</li>
+<li>Скачайте небольшой файл или некоторое время пользуйтесь сайтом: единичный успешный запрос не показывает устойчивость соединения.</li>
+<li>На телефоне повторите проверку сначала через Wi‑Fi, затем с выключенным Wi‑Fi через мобильную сеть.</li>
+</ol>
+<p>В текущей конфигурации <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервиса Proksik</a> интернет-трафик выходит через IPv4 VPS. IPv6 также направляется в туннель, но отдельного IPv6-выхода в этой версии нет. Поэтому доступность ресурсов только по IPv6 не является ожидаемым результатом этой установки.</p>
+<p>В нашей проверке установщика для релиза от 15 ноября 2026 года на отдельной виртуальной машине Ubuntu 22.04 работали два профиля, HTTPS через туннель и подключение после перезапуска сервера. Это проверка установки, а не замер скорости у мобильных операторов. Ваш телефон, приложение и сеть требуют отдельной проверки.</p>
+<h2 id="chto-proverit-esli-amneziawg-ne-rabotaet">Что проверить, если AmneziaWG не работает</h2>
+<h3>Профиль не импортируется</h3>
+<p>Проверьте поддержку версии 3.1 в приложении и обновите его из официального источника. Импортируйте файл <code>.conf</code>, а не ZIP целиком. Не переносите параметры из готового профиля в обычный WireGuard вручную: набор настроек у протоколов отличается.</p>
+<h3>Через Wi‑Fi работает, через мобильную сеть — нет</h3>
+<p>Сравните один и тот же профиль на одном устройстве в обеих сетях. Если различается только сеть, проверьте, пропускает ли она выбранный UDP-трафик. Успех через Wi‑Fi не исключает ограничений мобильного оператора. Смена клиента или порта иногда помогает диагностике, но не гарантирует решение; ограничения смены порта в <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервисе Proksik</a> описаны выше.</p>
+<h3>Приложение подключается, но сайты не открываются</h3>
+<p>Проверьте исходящий интернет на VPS, правила UDP у хостинга и результат проверки установки. Если внешний IP определяется, а домены не открываются, отдельно проверьте DNS. Если небольшие запросы проходят, а передача данных зависает, сохраните описание сети и симптомов для диагностики маршрута и MTU — не меняйте параметры на случайные значения.</p>
+<h3>На двух устройствах соединение ведёт себя нестабильно</h3>
+<p>Убедитесь, что устройства не используют один и тот же профиль одновременно. Раздайте им разные файлы из архива. Повторный импорт одного файла под новым названием не создаёт второй независимый ключ.</p>
+<h2 id="amneziawg-ili-vless-websocket-tls">AmneziaWG или VLESS + WebSocket + TLS</h2>
+<p>Для первого VPN без домена AmneziaWG проще по составу настройки. Но выбор зависит от сети и совместимых клиентов, а не только от названия протокола.</p>
+<div class="bl-table" tabindex="0"><table><thead><tr><th scope="col">Что сравниваем</th><th scope="col">AmneziaWG в <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервисе Proksik</a></th><th scope="col">VLESS + WebSocket + TLS в <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервисе Proksik</a></th></tr></thead><tbody>
+<tr><th scope="row">Соединение с VPS</th><td>UDP, выбранный порт</td><td>TCP 443 с TLS</td></tr>
+<tr><th scope="row">Домен и сертификат</th><td>Не нужны</td><td>Нужны домен и действующий сертификат</td></tr>
+<tr><th scope="row">Подключение устройства</th><td>Профиль .conf для клиента с поддержкой 3.1</td><td>Клиент с поддержкой VLESS, WebSocket и TLS</td></tr>
+<tr><th scope="row">Когда стоит проверить</th><td>Нужен свой VPN без домена, сеть пропускает UDP</td><td>Нужна другая схема подключения, в частности при проблемах с UDP</td></tr>
+<tr><th scope="row">Скорость и доступность</th><td colspan="2">Измеряются на вашем VPS и в ваших сетях. Сравнительного замера скорости для этих двух установок у нас нет.</td></tr>
+</tbody></table></div>
+<p>Это сравнение именно со связкой <strong>VLESS + WebSocket + TLS</strong>, а не с VLESS + REALITY. Работа WS + TLS через Wi‑Fi и мобильную сеть была подтверждена в нашем отдельном тесте 20 октября 2026 года; на другие сети этот результат автоматически не переносится.</p>
+<p>При этом в актуальной <a href="https://xtls.github.io/en/config/transports/websocket" target="_blank" rel="noopener noreferrer">документации Xray</a> разработчики рекомендуют XHTTP вместо WebSocket из-за узнаваемых признаков последнего. Поэтому считать WS + TLS универсальной защитой от распознавания тоже нельзя.</p>
+<h2 id="chastye-voprosy-o-nastroyke-amneziawg">Частые вопросы о настройке AmneziaWG</h2>
+<h3>Нужно ли покупать готовую подписку Amnezia?</h3>
+<p>Для описанной установки используется ваш VPS и созданные на нём профили. Это другой сценарий, чем покупка доступа к готовым серверам. <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">Сервис Proksik</a> помогает настроить ваш VPS и не является официальным продуктом команды Amnezia. Актуальные условия <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервиса Proksik</a> смотрите на его сайте.</p>
+<h3>Будет ли VPN работать без открытого сайта <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервиса Proksik</a>?</h3>
+<p>Да. После установки приложение подключается к вашему VPS. Открытый браузер с <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">сервисом Proksik</a> для передачи трафика не нужен.</p>
+<h3>Можно ли подключить роутер?</h3>
+<p>Если его ПО поддерживает именно AmneziaWG 3.1 и нужный формат профиля. Наличие обычного WireGuard в меню роутера ещё не подтверждает совместимость. Эта инструкция показывает настройку VPS; настройку конкретного роутера проверяйте отдельно.</p>
+<h3>Обязательно ли уметь работать с терминалом?</h3>
+<p>Установку выполняет мастер. Вам всё равно нужно понимать, где взять IP VPS, проверить SSH-доступ и открыть UDP-порт в панели хостинга. Вручную копировать серверные ключи и собирать конфигурацию из отдельных параметров не требуется.</p>
+<h3>Есть ли вариант через Telegram?</h3>
+<p>Да, настройка доступна также в <a href="https://t.me/proksik_setup_bot" target="_blank" rel="noopener noreferrer">Telegram-боте сервиса Proksik</a>. В этой статье показан браузерный мастер; общая схема остаётся той же: параметры VPS, план, подтверждение установки и получение профилей.</p>
+<p>Готовы перейти к настройке? <a href="https://proksik.su/#/configure/amneziawg" target="_blank" rel="noopener noreferrer">Откройте мастер AmneziaWG</a>. Другие возможности сервиса разобраны в <a href="../proksik-obzor-nastrojka-proksi-i-vpn-na-vps.html" target="_blank" rel="noopener noreferrer">обзоре сервиса Proksik</a>.</p>
+            </div>
+            <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
+          </article>
+        </div>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../codex-na-servere-chatgpt-windows-ssh-proksi-linux.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/codex-ssh-windows-linux-20261130-cover.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-30">30 ноября 2026</time><span>26 мин чтения</span></span><h3>Codex на сервере: ChatGPT на Windows, SSH и настройка прокси на Linux</h3><span class="bl-text">Как подключить Codex на Linux-сервере к ChatGPT на Windows по SSH. Настройка одного прокси, VPN и двух независимых защит от прямого сетевого выхода.</span></span></a></li><li><a class="bl-card" href="../vpn-dlya-chatgpt-i-codex-na-windows-v2rayn-appguard.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/appguard-vpn-chatgpt-codex-windows-20261126.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-11-27">27 ноября 2026</time><span>21 мин чтения</span></span><h3>Как защитить ChatGPT и Codex от утечки IP при отключении VPN на Windows</h3><span class="bl-text">Как заблокировать прямой выход ChatGPT и Codex при отключении VPN на Windows: маршруты v2rayN, защита Frigate AppGuard, отдельная настройка DNS и проверка.</span></span></a></li><li><a class="bl-card" href="../proksik-obzor-nastrojka-proksi-i-vpn-na-vps.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksik-proxy-vpn-vps-20261021.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">VPN и серверы</span><time datetime="2026-10-21">21 октября 2026</time><span>8 мин чтения</span></span><h3>Обзор Proksik: автоматическая настройка прокси и VPN на VPS</h3><span class="bl-text">Обзор Proksik: автоматическая настройка IPv6-прокси на 3proxy и VPN на Xray. Возможности сервиса, требования к VPS, стоимость и ограничения перед установкой.</span></span></a></li></ul></section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="../mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="../mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="../server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="../#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="../available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="../blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="../updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="../contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="../" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="../#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/blog.js"></script>
+  </body>
+</html>

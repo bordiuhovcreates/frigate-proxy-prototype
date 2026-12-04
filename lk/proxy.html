@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Мои прокси — Frigate Proxy</title>
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/lk/lk.css" />
+    <link rel="stylesheet" href="/src/lk/balance.css" />
+    <link rel="stylesheet" href="/src/lk/proxy.css" />
+  </head>
+  <body class="lk px">
+    <a class="skip-link" href="#lk-main">Перейти к содержимому</a>
+    <header class="lk-top" data-lk-top></header>
+    <aside class="lk-side" data-lk-side></aside>
+
+    <main class="lk-main" id="lk-main" tabindex="-1">
+      <div class="px-list" data-list>
+        <h1 class="lk-title">Мои прокси</h1>
+        <div class="px-tiles" role="group" aria-label="Быстрый отбор" data-tiles></div>
+        <section class="lk-card px-card" aria-label="Список прокси">
+          <div class="px-bar">
+            <div class="px-bar__filter" data-bar-filter>
+              <div class="px-types" role="group" aria-label="Тип прокси" data-types></div>
+              <label class="px-search">
+                <span data-icon="search"></span>
+                <input class="input" type="search" placeholder="ID, город, комментарий" aria-label="Поиск по номеру прокси, заказу, городу и комментарию" data-search />
+              </label>
+            </div>
+          </div>
+          <label class="px-all pf-consent"><input type="checkbox" data-all aria-label="Выделить все прокси" /><span class="pf-consent__box" data-icon="check"></span><span>Выделить все</span></label>
+          <div class="px-wrap">
+            <table class="px-tbl">
+              <thead>
+                <tr>
+                  <th scope="col" class="c-check"><label class="px-check pf-consent"><input type="checkbox" data-all aria-label="Выделить все прокси" /><span class="pf-consent__box" data-icon="check"></span></label></th>
+                  <th scope="col" class="c-addr">ID</th><th scope="col" class="c-type">Тип</th><th scope="col" class="c-geo">Локация</th><th scope="col" class="c-date">Действует до</th><th scope="col" class="c-auto">Автопродление</th><th scope="col" class="c-note">Комментарий</th><th scope="col" class="c-more"><span class="pf-sr">Открыть</span></th>
+                </tr>
+              </thead>
+              <tbody data-rows></tbody>
+            </table>
+            <div class="ba-empty" data-empty hidden><p></p><a class="btn btn--primary" href="../#quickbuy">Купить прокси</a><button type="button" class="btn lk-btn2" data-reset>Показать все</button></div>
+          </div>
+          <div class="px-foot">
+            <div class="px-bar__actions" data-bar-actions>
+              <p class="px-count" role="status"><b data-sel-count></b><button type="button" class="pf-act" data-clear>Снять</button></p>
+              <div class="px-bulk" data-bulk></div>
+            </div>
+          <nav class="ba-pager" aria-label="Страницы списка" data-pager>
+            <p class="ba-pager__count" aria-live="polite" data-count></p>
+            <div class="ba-pager__pages" data-pages></div>
+          </nav>
+          </div>
+        </section>
+      </div>
+      <div class="px-detail" data-detail hidden></div>
+    </main>
+
+    <dialog class="ba-dialog px-dialog" data-dialog aria-labelledby="px-d-title"></dialog>
+
+    <nav class="lk-bottom" data-lk-bottom aria-label="Основное меню"></nav>
+    <div class="lk-toast" data-lk-toast role="status"></div>
+    <script type="module" src="/src/lk/proxy.js"></script>
+  </body>
+</html>

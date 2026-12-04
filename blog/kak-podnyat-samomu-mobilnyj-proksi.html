@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Как поднять мобильный прокси на Windows через USB-модемы: пошаговая инструкция — Frigate Proxy</title>
+    <meta name="description" content="Пошаговая инструкция: как поднять мобильный прокси на Windows с несколькими USB 4G-модемами Huawei и 3proxy. Настройка сети, конфиг, ротация IP." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <link rel="stylesheet" href="/src/blog.css" />
+  </head>
+  <body class="ct ab bl bl-post">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="../" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="../#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="../proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="../farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="../faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="../blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="../about.html">О нас</a></li>
+            <li><a class="nav__link" href="../contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="../blog.html">Блог</a></li>
+                <li><a href="../about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="../"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="../" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="../#picker">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main ab-main" tabindex="-1">
+      <div class="bl-progress" aria-hidden="true"><i id="bl-bar"></i></div>
+      <div class="ct-in">
+        <nav class="bl-crumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span aria-hidden="true">›</span><a href="../blog.html">Блог</a><span aria-hidden="true">›</span><a href="../blog.html#%D0%A1%D0%B2%D0%BE%D1%8F%20%D1%84%D0%B5%D1%80%D0%BC%D0%B0">Своя ферма</a></nav>
+        <h1>Как поднять мобильный прокси на Windows через USB-модемы: пошаговая инструкция</h1>
+        <p class="bl-meta bl-meta--head"><time datetime="2026-06-19">19 июня 2026</time><span>7 мин чтения</span></p>
+        <div class="bl-layout">
+          <details class="bl-toc" id="bl-toc"><summary>Содержание</summary><ol><li><a href="#chto-potrebuetsya-dlya-sborki">Что потребуется для сборки</a></li><li><a href="#shag-1-nastroyka-modemov-naznachenie-unikalnyh-ip-adresov">Шаг 1. Настройка модемов — назначение уникальных IP-адресов</a></li><li><a href="#shag-2-podklyuchenie-vseh-modemov-i-proverka-setevyh-interfe">Шаг 2. Подключение всех модемов и проверка сетевых интерфейсов</a></li><li><a href="#shag-3-nastroyka-osnovnogo-podklyucheniya-i-metriki-marshrut">Шаг 3. Настройка основного подключения и метрики маршрутов</a></li><li><a href="#shag-4-ustanovka-i-nastroyka-3proxy-na-windows">Шаг 4. Установка и настройка 3proxy на Windows</a></li><li><a href="#shag-5-zapusk-3proxy-kak-sistemnoy-sluzhby-windows">Шаг 5. Запуск 3proxy как системной службы Windows</a></li><li><a href="#shag-6-proverka-rabotosposobnosti-proksi">Шаг 6. Проверка работоспособности прокси</a></li><li><a href="#shag-7-otkrytie-portov-v-brandmauere-windows">Шаг 7. Открытие портов в брандмауэре Windows</a></li><li><a href="#shag-8-avtomaticheskaya-rotaciya-ip-adresov">Шаг 8. Автоматическая ротация IP-адресов</a></li><li><a href="#kogda-samodelnogo-proksi-ne-hvataet">Когда самодельного прокси не хватает</a></li></ol></details>
+          <article class="bl-art">
+            <div class="bl-cover bl-ban bl-ban--dark" aria-hidden="true"><i data-icon="bolt"></i><b>Мобильный прокси</b></div>
+            <div class="bl-content" id="bl-content">
+<p>Собственный пул мобильных прокси на базе Windows — это не только экономия по сравнению с арендой готовых решений, но и полный контроль над инфраструктурой: вы сами выбираете операторов, регионы и тарифы. Такой подход особенно востребован в задачах парсинга, арбитража трафика и автоматизации, где нужны чистые, не «засвеченные» адреса. В этой статье разберём, как развернуть несколько независимых прокси-каналов на одном ПК с Windows, используя 4G-модемы Huawei и прокси-сервер 3proxy.</p>
+<p>Один компьютер под управлением Windows 7 или Windows 10 способен обслуживать до 15 одновременно подключённых USB-модемов — именно столько портов операционная система уверенно распознаёт как отдельные сетевые интерфейсы. Если нужно больше каналов, просто добавьте второй ПК и повторите настройку.</p>
+<h2 id="chto-potrebuetsya-dlya-sborki">Что потребуется для сборки</h2>
+<ul>
+  <li>Компьютер с Windows 7 или Windows 10 (32 или 64 бит)</li>
+  <li>4G-модемы Huawei E3372h или, если бюджет ограничен, 3G-модемы Huawei E3531</li>
+  <li>USB-хаб с внешним питанием от сети (не от USB-порта компьютера)</li>
+  <li>SIM-карты с подключённым мобильным интернетом</li>
+  <li>Роутер с проводным интернетом и статическим IP (для проброса портов во внешнюю сеть)</li>
+</ul>
+<p>Ключевое требование к модемам: они должны быть прошиты модифицированной прошивкой, которая позволяет изменять IP-адрес DHCP-шлюза в веб-интерфейсе устройства. Без этой возможности развести несколько модемов по разным подсетям не получится.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/win-modems-huawei-dhcp-webinterface.jpg" alt="Веб-интерфейс модема Huawei с настройками DHCP-шлюза"></figure>
+<p>Наличие функции смены DHCP-шлюза проверяйте в первую очередь. Если в вашей прошивке её нет — найдите и установите модифицированную версию для Huawei E3372h.</p>
+<p>Также рекомендуем взять USB-удлинители длиной 0,5–1 метр, чтобы разнести модемы на расстояние друг от друга: это снижает нагрев и уменьшает радиопомехи между антеннами.</p>
+<h2 id="shag-1-nastroyka-modemov-naznachenie-unikalnyh-ip-adresov">Шаг 1. Настройка модемов — назначение уникальных IP-адресов</h2>
+<p>Подключайте модемы к компьютеру по одному. Для каждого модема открывайте его веб-интерфейс (обычно 192.168.8.1) и в разделе «Настройки» → «Система» → «DHCP» меняйте IP-адрес шлюза.</p>
+<p>Схема адресации может быть любой, главное — чтобы подсети не пересекались:</p>
+<ul>
+  <li>Модем 1: шлюз 192.168.2.1</li>
+  <li>Модем 2: шлюз 192.168.3.1</li>
+  <li>Модем 3: шлюз 192.168.4.1</li>
+  <li>…и так далее по возрастанию</li>
+</ul>
+<p>После настройки подпишите модемы маркером или наклейками — в дальнейшем это сэкономит время при диагностике.</p>
+<h2 id="shag-2-podklyuchenie-vseh-modemov-i-proverka-setevyh-interfe">Шаг 2. Подключение всех модемов и проверка сетевых интерфейсов</h2>
+<p>Подключите все настроенные модемы через USB-хаб. Windows определит каждый из них как отдельный сетевой адаптер NDIS — они появятся в разделе «Сетевые подключения» как Ethernet-интерфейсы.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/win-modems-network-adapters-list.jpg" alt="Список сетевых подключений Windows — основной интерфейс и три модема"></figure>
+<p>Пример того, как выглядит список подключений при трёх модемах:</p>
+<ul>
+  <li>Ethernet 21 — основное проводное подключение, локальный IP 192.168.88.3</li>
+  <li>Ethernet 20 — первый модем, шлюз 192.168.2.1</li>
+  <li>Ethernet 23 — второй модем, шлюз 192.168.3.1</li>
+  <li>Ethernet 24 — третий модем, шлюз 192.168.4.1</li>
+</ul>
+<h2 id="shag-3-nastroyka-osnovnogo-podklyucheniya-i-metriki-marshrut">Шаг 3. Настройка основного подключения и метрики маршрутов</h2>
+<p>После подключения модемов важно убедиться, что трафик самого компьютера идёт через основное проводное соединение, а не через один из модемов. Откройте любой сайт проверки IP — если отображается адрес от SIM-карты, нужно исправить приоритет маршрутов.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/win-modems-ethernet-properties.jpg" alt="Свойства основного сетевого подключения в Windows"></figure>
+<p>Откройте свойства основного Ethernet-интерфейса (правая кнопка → «Свойства» → «Протокол интернета версии 4» → «Свойства»). Задайте статический локальный IP компьютера, например:</p>
+<ul>
+  <li>IP-адрес: 192.168.88.3</li>
+  <li>Маска подсети: 255.255.255.0</li>
+  <li>Основной шлюз и DNS: 192.168.88.1 (IP вашего роутера)</li>
+</ul>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/win-modems-static-ip-settings.jpg" alt="Настройка статического IP и шлюза для основного сетевого адаптера"></figure>
+<p>Затем нажмите «Дополнительно» и в поле «Метрика интерфейса» выставьте минимальное значение (например, 1). Это гарантирует, что система будет отдавать предпочтение основному маршруту при выборе шлюза по умолчанию.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/win-modems-interface-metric.jpg" alt="Настройка метрики интерфейса в дополнительных параметрах TCP/IP"></figure>
+<p>После сохранения настроек снова проверьте IP на стороннем сервисе — должен отображаться адрес провайдера роутера. Если изменения не вступили в силу, перезагрузите компьютер.</p>
+<h2 id="shag-4-ustanovka-i-nastroyka-3proxy-na-windows">Шаг 4. Установка и настройка 3proxy на Windows</h2>
+<p>Скачайте актуальный стабильный релиз 3proxy с официального сайта <a href="https://3proxy.ru/download/stable/" target="_blank" rel="noopener noreferrer">3proxy.ru</a> или с <a href="https://github.com/3proxy/3proxy/releases/tag/0.9.6" target="_blank" rel="noopener noreferrer">GitHub (версия 0.9.6)</a>. Выбирайте версию в соответствии с разрядностью вашей операционной системы: win32 для 32-битной, win64 для 64-битной.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/win-modems-3proxy-download-page.jpg" alt="Страница загрузки 3proxy — выбор версии для Windows"></figure>
+<p>Распакуйте архив в корень диска C: и переименуйте папку в <code>3proxy</code>. В результате путь к исполняемому файлу будет:</p>
+<ul>
+  <li>64-битная версия: <code>C:\3proxy\bin64\3proxy.exe</code></li>
+  <li>32-битная версия: <code>C:\3proxy\bin\3proxy.exe</code></li>
+</ul>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/win-modems-3proxy-folder-structure.jpg" alt="Папка 3proxy в корне диска C после распаковки архива"></figure>
+<p>В папке <code>bin64</code> (или <code>bin</code> для 32-бит) создайте текстовый файл <code>3proxy.txt</code> — это конфигурационный файл прокси-сервера. Вставьте в него следующее содержимое:</p>
+<pre>monitor C:\3proxy\bin64\3proxy.txt
+maxconn 500
+nscache 65536
+timeouts 1 5 30 60 180 1800 15 60
+#log C:\3proxy\log\3proxy.log D
+#logformat "- +_L%t.%. %N.%p %E %U %C:%c %R:%r %O %I %h %T"
+#rotate 180
+auth strong
+users login1:CL:pass1
+allow login1
+proxy -n -a -p8062 -i192.168.88.3 -e192.168.2.100
+proxy -n -a -p8063 -i192.168.88.3 -e192.168.3.100
+proxy -n -a -p8064 -i192.168.88.3 -e192.168.4.100
+flush</pre>
+<p>Разбор параметров конфигурации:</p>
+<ul>
+  <li><code>192.168.88.3</code> — статический локальный IP компьютера (интерфейс приёма соединений)</li>
+  <li><code>192.168.2.100</code> — IP первого модема (через него идёт исходящий трафик первого прокси)</li>
+  <li><code>192.168.3.100</code> — IP второго модема</li>
+  <li><code>192.168.4.100</code> — IP третьего модема</li>
+  <li><code>-p8062</code>, <code>-p8063</code>, <code>-p8064</code> — порты, на которых слушает каждый прокси</li>
+  <li><code>login1</code> / <code>pass1</code> — логин и пароль (логин прописывается в двух местах: в директиве <code>users</code> и в директиве <code>allow</code>)</li>
+</ul>
+<p>Строки логирования закомментированы знаком <code>#</code>. Если планируете предоставлять прокси третьим лицам — создайте папку <code>C:\3proxy\log</code> и уберите символы <code>#</code> перед этими строками.</p>
+<p>Обратите внимание: путь в первой строке <code>monitor</code> должен совпадать с реальным расположением конфига. Для 32-битной версии замените <code>bin64</code> на <code>bin</code>.</p>
+<h2 id="shag-5-zapusk-3proxy-kak-sistemnoy-sluzhby-windows">Шаг 5. Запуск 3proxy как системной службы Windows</h2>
+<p>Откройте командную строку с правами администратора (Win + R → <code>cmd</code> → Ctrl+Shift+Enter) и выполните команду установки службы.</p>
+<p>Для 64-битной версии:</p>
+<pre>C:\3proxy\bin64\3proxy.exe --install C:\3proxy\bin64\3proxy.txt</pre>
+<p>Для 32-битной версии:</p>
+<pre>C:\3proxy\bin\3proxy.exe --install C:\3proxy\bin\3proxy.txt</pre>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/win-modems-3proxy-install-service.jpg" alt="Командная строка Windows — установка 3proxy как системной службы"></figure>
+<p>После успешной установки служба запустится автоматически и будет стартовать вместе с Windows.</p>
+<h2 id="shag-6-proverka-rabotosposobnosti-proksi">Шаг 6. Проверка работоспособности прокси</h2>
+<p>Готовые прокси с параметрами подключения выглядят следующим образом:</p>
+<pre>192.168.88.3:8062:login1:pass1
+192.168.88.3:8063:login1:pass1
+192.168.88.3:8064:login1:pass1</pre>
+<p>Для проверки наличия интернета через каждый модем используйте команду <code>ping</code> с указанием исходящего интерфейса. Откройте командную строку и поочерёдно выполните:</p>
+<pre>ping -S 192.168.2.100 vk.com
+ping -S 192.168.3.100 vk.com
+ping -S 192.168.4.100 vk.com</pre>
+<p>Если пинги идут — модем подключён к сети и исходящий трафик через него работает. При отсутствии ответов проверяйте: тариф SIM-карты, уровень сигнала, профиль подключения в настройках модема.</p>
+<h2 id="shag-7-otkrytie-portov-v-brandmauere-windows">Шаг 7. Открытие портов в брандмауэре Windows</h2>
+<p>По умолчанию Windows Firewall блокирует входящие соединения на нестандартные порты. Чтобы прокси были доступны с других устройств в локальной сети, создайте разрешающее правило.</p>
+<p>Откройте «Брандмауэр Windows» → «Дополнительные параметры» → «Правила для входящих подключений» → «Создать правило».</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/win-modems-firewall-new-rule.jpg" alt="Мастер создания правила входящих подключений в брандмауэре Windows"></figure>
+<p>Выберите тип правила «Для порта», протокол TCP и укажите диапазон ваших портов (например, 8062-8064).</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/win-modems-firewall-port-range.jpg" alt="Указание диапазона TCP-портов в правиле брандмауэра"></figure>
+<p>Нажимайте «Далее» до последнего шага и задайте любое имя правилу, например «3proxy». После этого прокси станут доступны для устройств в той же локальной сети.</p>
+<p>Для доступа к прокси из интернета настройте проброс портов (port forwarding) на вашем роутере. Порядок настройки зависит от модели роутера — обратитесь к документации устройства.</p>
+<h2 id="shag-8-avtomaticheskaya-rotaciya-ip-adresov">Шаг 8. Автоматическая ротация IP-адресов</h2>
+<p>Смена мобильного IP происходит при переподключении модема к сети оператора. Для автоматизации этого процесса по расписанию используется специализированный софт — MasterModems.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/win-modems-mastermodems-interface.jpg" alt="Интерфейс программы MasterModems для управления ротацией IP на модемах"></figure>
+<p>Программа работает через файл конфигурации <code>data.txt</code>, в котором каждая строка описывает один модем. Формат записи:</p>
+<pre>IP{TAB}3G/4G{TAB}Reconnect timeout (minutes)</pre>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/win-modems-mastermodems-config.jpg" alt="Пример файла data.txt для MasterModems с параметрами модемов"></figure>
+<p>Где:</p>
+<ul>
+  <li>IP — адрес шлюза модема (например, 192.168.2.1)</li>
+  <li>3G/4G — режим работы модема</li>
+  <li>Reconnect timeout — интервал смены IP в минутах</li>
+</ul>
+<h2 id="kogda-samodelnogo-proksi-ne-hvataet">Когда самодельного прокси не хватает</h2>
+<p>Собственная ферма на USB-модемах даёт свободу, но требует постоянного обслуживания: следить за сигналом, менять SIM-карты, перезагружать зависшие модемы, контролировать стабильность Windows. Если вам нужна надёжность без операционных издержек — проще арендовать готовые мобильные прокси.</p>
+<p><a href="https://frigate-proxy.ru/ru/buy" target="_blank" rel="noopener noreferrer">Frigate Proxy</a> предоставляет мобильные прокси на SIM-картах российских операторов с ротацией IP, высокой аптаймностью и готовым API для управления. Никаких модемов, прошивок и командных строк — просто рабочие прокси с первой минуты.</p>
+            </div>
+            <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Прокси-ферма ProxyFarm</h2><p>Панель управления своей фермой мобильных прокси</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../?tariff=farm">Купить лицензию</a><a class="btn btn--lg ab-ask__more" href="../proxy-farm.html">Подробнее</a></div></aside>
+          </article>
+        </div>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../obzor-proxyfarm-upravlenie-proksi-fermoj.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proxyfarm-review-mobile-proxy-farm-20261029.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-10-29">29 октября 2026</time><span>8 мин чтения</span></span><h3>Обзор ProxyFarm: как управлять мобильной прокси-фермой</h3><span class="bl-text">Обзор ProxyFarm: подключение модемов и LTE-роутеров, создание прокси, ротация IP, лимиты трафика и выдача доступа клиентам через веб-панель.</span></span></a></li><li><a class="bl-card" href="../delaem-mobilnye-proksi-iz-telefona.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/delaem-mobilnye-proksi-iz-telefona.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2026-06-19">19 июня 2026</time><span>15 мин чтения</span></span><h3>Как создать мобильный прокси из Android-телефона своими руками</h3><span class="bl-text">Как сделать мобильный прокси из Android-телефона: ВПН-туннель до VPS, SOCKS5 через Every Proxy, проброс портов и проверка. Чем прокси на телефоне отличается от ВПН.</span></span></a></li><li><a class="bl-card" href="../kak-podnyat-proksi-ipv6.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-proksi-ipv6.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Своя ферма</span><time datetime="2023-08-05">5 августа 2023</time><span>1 мин чтения</span></span><h3>Обзор сервиса по автоматической настройки прокси ipv6</h3><span class="bl-text">Как настроить прокси IPv6 на Linux: создание туннеля, выдача адресов клиентам, настройка 3proxy. Пошаговое руководство с примерами.</span></span></a></li></ul></section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="../mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="../mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="../server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="../#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="../available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="../blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="../updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="../contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="../" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="../#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/blog.js"></script>
+  </body>
+</html>

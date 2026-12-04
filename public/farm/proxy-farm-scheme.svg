@@ -1,0 +1,206 @@
+<svg style="background:#0e1116" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1120" width="1680" height="1120" font-family="'DejaVu Sans','Segoe UI',sans-serif">
+  <defs>
+    <marker id="arrBlue" markerWidth="11" markerHeight="11" refX="8" refY="3.5" orient="auto"><path d="M0,0 L8.5,3.5 L0,7 Z" fill="#4f9dff"/></marker>
+    <marker id="arrGrey" markerWidth="11" markerHeight="11" refX="8" refY="3.5" orient="auto"><path d="M0,0 L8.5,3.5 L0,7 Z" fill="#8b95a5"/></marker>
+    <marker id="arrPurple" markerWidth="11" markerHeight="11" refX="8" refY="3.5" orient="auto"><path d="M0,0 L8.5,3.5 L0,7 Z" fill="#a78bfa"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1680" height="1120" fill="#0e1116"/>
+
+  <!-- ===== TITLE ===== -->
+  <text x="52" y="56" font-size="34" font-weight="bold" fill="#e6e9ef">Архитектура прокси-фермы: клиент → оператор</text>
+  <text x="52" y="88" font-size="17" fill="#8b95a5">Подмена TCP-отпечатка (eBPF): трафик уходит как с домашнего Windows-ПК, а не с Linux-сервера</text>
+
+  <!-- ===== LEGEND ===== -->
+  <g font-size="14" fill="#8b95a5">
+    <rect x="1108" y="32" width="520" height="66" rx="12" fill="#171b22" stroke="#2a3038" stroke-width="1.5"/>
+    <line x1="1128" y1="54" x2="1166" y2="54" stroke="#4f9dff" stroke-width="3.5"/>
+    <text x="1176" y="59">трафик клиента</text>
+    <line x1="1128" y1="80" x2="1166" y2="80" stroke="#8b95a5" stroke-width="3" stroke-dasharray="7 5"/>
+    <text x="1176" y="85">управление</text>
+    <line x1="1370" y1="67" x2="1408" y2="67" stroke="#a78bfa" stroke-width="3.5"/>
+    <text x="1418" y="72">DNS через оператора</text>
+  </g>
+
+  <!-- ===== FLOW ARROWS (client traffic, solid blue) ===== -->
+  <line x1="252" y1="402" x2="302" y2="402" stroke="#4f9dff" stroke-width="3.5" marker-end="url(#arrBlue)"/>
+  <line x1="870" y1="402" x2="922" y2="402" stroke="#4f9dff" stroke-width="3.5" marker-end="url(#arrBlue)"/>
+  <line x1="1160" y1="402" x2="1222" y2="402" stroke="#4f9dff" stroke-width="3.5" marker-end="url(#arrBlue)"/>
+
+  <!-- management dashed grey: client -> Управление shelf -->
+  <path d="M 250,320 C 282,272 292,262 322,262" fill="none" stroke="#8b95a5" stroke-width="2.6" stroke-dasharray="7 5" marker-end="url(#arrGrey)"/>
+
+  <!-- DNS purple: DNS shelf -> operators -->
+  <path d="M 852,626 C 1000,672 1120,600 1226,466" fill="none" stroke="#a78bfa" stroke-width="3" marker-end="url(#arrPurple)"/>
+
+  <!-- ================= ZONE 1: CLIENT ================= -->
+  <rect x="50" y="250" width="202" height="210" rx="14" fill="#171b22" stroke="#2a3038" stroke-width="1.5"/>
+  <rect x="86" y="234" width="130" height="32" rx="16" fill="#232a34"/>
+  <text x="151" y="255" font-size="14.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1 · Клиент</text>
+  <rect x="106" y="300" width="90" height="60" rx="6" fill="#152238" stroke="#4f9dff" stroke-width="2"/>
+  <rect x="118" y="312" width="66" height="36" rx="3" fill="#171b22" stroke="#4f9dff" stroke-width="1.5"/>
+  <rect x="96" y="360" width="110" height="9" rx="3" fill="#2a3038"/>
+  <text x="151" y="398" font-size="14.5" font-weight="bold" fill="#e6e9ef" text-anchor="middle">приложение</text>
+  <text x="151" y="420" font-size="13" fill="#8b95a5" text-anchor="middle">+ кабинет клиента</text>
+
+  <!-- ================= ZONE 2: SERVER ================= -->
+  <rect x="310" y="180" width="560" height="480" rx="16" fill="#171b22" stroke="#2a3038" stroke-width="1.8"/>
+  <rect x="438" y="164" width="304" height="34" rx="17" fill="#232a34"/>
+  <text x="590" y="187" font-size="15" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2 · Сервер-ферма — одна коробка</text>
+
+  <!-- shelf 1 -->
+  <rect x="332" y="222" width="516" height="90" rx="10" fill="#1b2027" stroke="#2a3038" stroke-width="1.4"/>
+  <rect x="332" y="222" width="6" height="90" rx="3" fill="#6f8fc9"/>
+  <circle cx="362" cy="250" r="13" fill="#6f8fc9"/><text x="362" y="255" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="388" y="255" font-size="16" font-weight="bold" fill="#e6e9ef">Управление</text>
+  <text x="388" y="280" font-size="13.5" fill="#8b95a5">Веб-панель + агент</text>
+  <text x="388" y="301" font-size="12.5" fill="#8b95a5">на самой коробке — отдельная VPS не нужна</text>
+
+  <!-- shelf 2 -->
+  <rect x="332" y="328" width="516" height="90" rx="10" fill="#1b2027" stroke="#2a3038" stroke-width="1.4"/>
+  <rect x="332" y="328" width="6" height="90" rx="3" fill="#4f9dff"/>
+  <circle cx="362" cy="356" r="13" fill="#4f9dff"/><text x="362" y="361" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+  <text x="388" y="359" font-size="16" font-weight="bold" fill="#e6e9ef">Прокси-сервисы</text>
+  <text x="388" y="383" font-size="13.5" fill="#8b95a5">3proxy — SOCKS5 / HTTP</text>
+  <rect x="576" y="371" width="152" height="18" rx="9" fill="#152238"/><text x="652" y="384" font-size="11" fill="#4f9dff" text-anchor="middle">режим зеркала клиента</text>
+  <text x="388" y="406" font-size="13.5" fill="#8b95a5">sing-box — VLESS+Reality / Outline</text>
+  <rect x="654" y="394" width="130" height="18" rx="9" fill="#1b2027"/><text x="719" y="407" font-size="11" fill="#8b95a5" text-anchor="middle">только общая квота</text>
+
+  <!-- shelf 3 (star) -->
+  <rect x="332" y="434" width="516" height="94" rx="10" fill="#241d0f" stroke="#f0b444" stroke-width="2"/>
+  <rect x="332" y="434" width="6" height="94" rx="3" fill="#f0b444"/>
+  <circle cx="362" cy="462" r="13" fill="#f0b444"/><text x="362" y="467" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+  <path d="M 381,443 l 3,6.4 7,0.9 -5.1,4.8 1.3,6.9 -6.2,-3.4 -6.2,3.4 1.3,-6.9 -5.1,-4.8 7,-0.9 z" fill="#f0b444" stroke="#a6790f" stroke-width="0.8" transform="translate(9,-6)"/>
+  <text x="404" y="467" font-size="16" font-weight="bold" fill="#f0b444">Подмена TCP-отпечатка (eBPF)</text>
+  <text x="388" y="489" font-size="12.5" fill="#f0b444">5 профилей отпечатка — переписывают TCP-заголовок на лету</text>
+  <g font-size="11.5" fill="#f0b444" text-anchor="middle">
+    <rect x="388" y="498" width="62" height="22" rx="11" fill="#171b22" stroke="#f0b444" stroke-width="1.2"/><text x="419" y="513">Android</text>
+    <rect x="456" y="498" width="62" height="22" rx="11" fill="#171b22" stroke="#f0b444" stroke-width="1.2"/><text x="487" y="513">Windows</text>
+    <rect x="524" y="498" width="86" height="22" rx="11" fill="#171b22" stroke="#f0b444" stroke-width="1.2"/><text x="567" y="513">iOS / macOS</text>
+    <rect x="616" y="498" width="86" height="22" rx="11" fill="#171b22" stroke="#f0b444" stroke-width="1.2"/><text x="659" y="513">без подмены</text>
+    <rect x="708" y="498" width="110" height="22" rx="11" fill="#171b22" stroke="#f0b444" stroke-width="1.2"/><text x="763" y="513">зеркало клиента</text>
+  </g>
+
+  <!-- shelf 4 -->
+  <rect x="332" y="544" width="516" height="90" rx="10" fill="#1b2027" stroke="#2a3038" stroke-width="1.4"/>
+  <rect x="332" y="544" width="6" height="90" rx="3" fill="#a78bfa"/>
+  <circle cx="362" cy="572" r="13" fill="#a78bfa"/><text x="362" y="577" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+  <text x="388" y="577" font-size="16" font-weight="bold" fill="#e6e9ef">DNS через оператора</text>
+  <text x="388" y="601" font-size="13.5" fill="#8b95a5">DNS-форвардер — свой на каждый модем</text>
+  <text x="388" y="622" font-size="12.5" fill="#8b95a5">резолв идёт сетью того же оператора, что и трафик</text>
+
+  <!-- ================= ZONE 3: USB HUB + MODEMS ================= -->
+  <rect x="930" y="250" width="230" height="210" rx="14" fill="#171b22" stroke="#2a3038" stroke-width="1.5"/>
+  <rect x="957" y="234" width="176" height="32" rx="16" fill="#232a34"/>
+  <text x="1045" y="255" font-size="13.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3 · USB-хаб + модемы</text>
+  <rect x="964" y="352" width="142" height="34" rx="7" fill="#39414d"/>
+  <line x1="1106" y1="369" x2="1114" y2="369" stroke="#2a3038" stroke-width="3"/>
+  <rect x="1114" y="356" width="22" height="26" rx="4" fill="#2a3038"/>
+  <text x="1125" y="400" font-size="10" fill="#8b95a5" text-anchor="middle">питание</text>
+  <!-- 10 портов = 10 модемов -->
+  <g>
+    <rect x="968.0" y="296" width="9.5" height="52" rx="2.5" fill="#39414d"/><circle cx="972.8" cy="305" r="2.2" fill="#39D07A"/><rect x="968.0" y="351" width="9.5" height="5" fill="#2a3038"/>
+    <rect x="981.8" y="296" width="9.5" height="52" rx="2.5" fill="#39414d"/><circle cx="986.6" cy="305" r="2.2" fill="#39D07A"/><rect x="981.8" y="351" width="9.5" height="5" fill="#2a3038"/>
+    <rect x="995.6" y="296" width="9.5" height="52" rx="2.5" fill="#39414d"/><circle cx="1000.4" cy="305" r="2.2" fill="#39D07A"/><rect x="995.6" y="351" width="9.5" height="5" fill="#2a3038"/>
+    <rect x="1009.4" y="296" width="9.5" height="52" rx="2.5" fill="#39414d"/><circle cx="1014.2" cy="305" r="2.2" fill="#39D07A"/><rect x="1009.4" y="351" width="9.5" height="5" fill="#2a3038"/>
+    <rect x="1023.2" y="296" width="9.5" height="52" rx="2.5" fill="#39414d"/><circle cx="1028.0" cy="305" r="2.2" fill="#39D07A"/><rect x="1023.2" y="351" width="9.5" height="5" fill="#2a3038"/>
+    <rect x="1037.0" y="296" width="9.5" height="52" rx="2.5" fill="#39414d"/><circle cx="1041.8" cy="305" r="2.2" fill="#39D07A"/><rect x="1037.0" y="351" width="9.5" height="5" fill="#2a3038"/>
+    <rect x="1050.8" y="296" width="9.5" height="52" rx="2.5" fill="#39414d"/><circle cx="1055.6" cy="305" r="2.2" fill="#39D07A"/><rect x="1050.8" y="351" width="9.5" height="5" fill="#2a3038"/>
+    <rect x="1064.6" y="296" width="9.5" height="52" rx="2.5" fill="#39414d"/><circle cx="1069.4" cy="305" r="2.2" fill="#39D07A"/><rect x="1064.6" y="351" width="9.5" height="5" fill="#2a3038"/>
+    <rect x="1078.4" y="296" width="9.5" height="52" rx="2.5" fill="#39414d"/><circle cx="1083.2" cy="305" r="2.2" fill="#39D07A"/><rect x="1078.4" y="351" width="9.5" height="5" fill="#2a3038"/>
+    <rect x="1092.2" y="296" width="9.5" height="52" rx="2.5" fill="#39414d"/><circle cx="1097.0" cy="305" r="2.2" fill="#39D07A"/><rect x="1092.2" y="351" width="9.5" height="5" fill="#2a3038"/>
+  </g>
+  <text x="1045" y="428" font-size="13.5" font-weight="bold" fill="#e6e9ef" text-anchor="middle">хаб на 10 портов</text>
+  <text x="1045" y="448" font-size="11.5" fill="#8b95a5" text-anchor="middle">десятки модемов — 40 в бою</text>
+
+  <!-- ================= ZONE 4: OPERATORS ================= -->
+  <rect x="1230" y="250" width="398" height="210" rx="14" fill="#171b22" stroke="#2a3038" stroke-width="1.5"/>
+  <rect x="1324" y="234" width="210" height="32" rx="16" fill="#232a34"/>
+  <text x="1429" y="255" font-size="13.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4 · Операторы / Интернет</text>
+  <g stroke="#8b95a5" stroke-width="2.5" fill="none">
+    <path d="M 1318,392 L 1330,320 L 1342,392 M 1322,368 L 1338,368"/>
+    <path d="M 1417,392 L 1429,320 L 1441,392 M 1421,368 L 1437,368"/>
+    <path d="M 1516,392 L 1528,320 L 1540,392 M 1520,368 L 1536,368"/>
+  </g>
+  <g stroke="#f0b444" stroke-width="2" fill="none" opacity="0.9">
+    <path d="M 1318,314 a 14 14 0 0 1 24,0"/>
+    <path d="M 1417,314 a 14 14 0 0 1 24,0"/>
+    <path d="M 1516,314 a 14 14 0 0 1 24,0"/>
+  </g>
+  <circle cx="1330" cy="314" r="3" fill="#f0b444"/><circle cx="1429" cy="314" r="3" fill="#f0b444"/><circle cx="1528" cy="314" r="3" fill="#f0b444"/>
+  <text x="1429" y="424" font-size="13.5" font-weight="bold" fill="#e6e9ef" text-anchor="middle">у каждого модема — свой IP</text>
+  <text x="1429" y="445" font-size="12" fill="#8b95a5" text-anchor="middle">каждый модем в свою сеть оператора</text>
+
+  <!-- note: only proxy ports face outward (drawn on top) -->
+  <path d="M 896,404 L 896,500 L 916,500" fill="none" stroke="#2a3038" stroke-width="1.4" stroke-dasharray="3 4"/>
+  <rect x="916" y="484" width="278" height="32" rx="16" fill="#171b22" stroke="#2a3038" stroke-width="1.4"/>
+  <text x="1055" y="505" font-size="12.5" fill="#8b95a5" text-anchor="middle">наружу открыты только прокси-порты</text>
+
+  <!-- ================= p0f BEFORE / AFTER ================= -->
+  <rect x="50" y="690" width="1578" height="282" rx="16" fill="#171b22" stroke="#2a3038" stroke-width="1.8"/>
+  <rect x="70" y="674" width="484" height="34" rx="17" fill="#1f7a46"/>
+  <path d="M 92,681 l 2.8,6 6.5,0.8 -4.7,4.5 1.2,6.4 -5.8,-3.2 -5.8,3.2 1.2,-6.4 -4.7,-4.5 6.5,-0.8 z" fill="#FFD36B"/>
+  <text x="110" y="696" font-size="14.5" font-weight="bold" fill="#FFFFFF">До / после по p0f — пассивный детектор ОС</text>
+
+  <text x="80" y="748" font-size="14.5" font-weight="bold" fill="#e6e9ef">Что видит детектор</text>
+  <text x="80" y="776" font-size="13.5" fill="#8b95a5">Пассивный p0f не шлёт пакетов — он читает</text>
+  <text x="80" y="797" font-size="13.5" fill="#8b95a5">TCP-заголовок входящего соединения и по нему</text>
+  <text x="80" y="818" font-size="13.5" fill="#8b95a5">угадывает ОС источника.</text>
+  <text x="80" y="852" font-size="13.5" fill="#8b95a5">eBPF переписывает поля пакета на лету —</text>
+  <text x="80" y="873" font-size="13.5" fill="#8b95a5">и «Linux-сервер» превращается в обычный</text>
+  <text x="80" y="894" font-size="13.5" fill="#8b95a5">домашний Windows 11.</text>
+  <text x="80" y="932" font-size="12.5" fill="#8b95a5" font-style="italic">Детект по ОС снимается.</text>
+
+  <g>
+    <rect x="560" y="730" width="360" height="42" rx="8" fill="#232a34"/>
+    <rect x="928" y="730" width="330" height="42" fill="#2a1a1a"/>
+    <rect x="1266" y="730" width="330" height="42" rx="8" fill="#132a1d"/>
+    <text x="580" y="757" font-size="14.5" font-weight="bold" fill="#FFFFFF">Параметр TCP</text>
+    <text x="1093" y="757" font-size="14.5" font-weight="bold" fill="#ff6b61" text-anchor="middle">До — без подмены</text>
+    <text x="1431" y="757" font-size="14.5" font-weight="bold" fill="#37c871" text-anchor="middle">После — с eBPF</text>
+
+    <g font-size="15">
+      <rect x="560" y="778" width="1036" height="40" fill="#1b2027"/>
+      <text x="580" y="804" fill="#e6e9ef">TTL</text>
+      <text x="1093" y="804" fill="#ff6b61" text-anchor="middle">64</text>
+      <text x="1431" y="804" fill="#37c871" text-anchor="middle" font-weight="bold">128</text>
+
+      <rect x="560" y="820" width="1036" height="40" fill="#171b22"/>
+      <text x="580" y="846" fill="#e6e9ef">wscale (масштаб окна)</text>
+      <text x="1093" y="846" fill="#ff6b61" text-anchor="middle">10</text>
+      <text x="1431" y="846" fill="#37c871" text-anchor="middle" font-weight="bold">8</text>
+
+      <rect x="560" y="862" width="1036" height="40" fill="#1b2027"/>
+      <text x="580" y="888" fill="#e6e9ef">TCP timestamps</text>
+      <text x="1093" y="888" fill="#ff6b61" text-anchor="middle">есть</text>
+      <text x="1431" y="888" fill="#37c871" text-anchor="middle" font-weight="bold">нет</text>
+
+      <rect x="560" y="904" width="1036" height="46" fill="#171b22"/>
+      <text x="580" y="932" fill="#e6e9ef" font-weight="bold">Вердикт p0f</text>
+      <circle cx="948" cy="927" r="6" fill="#D8433A"/>
+      <text x="962" y="932" fill="#ff6b61" font-size="13.5">Linux-сервер / прокси</text>
+      <circle cx="1286" cy="927" r="6" fill="#37c871"/>
+      <text x="1300" y="932" fill="#37c871" font-size="13.5" font-weight="bold">Windows 11, домашний ПК</text>
+    </g>
+    <rect x="560" y="730" width="1036" height="220" rx="8" fill="none" stroke="#2a3038" stroke-width="1.5"/>
+    <line x1="920" y1="772" x2="920" y2="950" stroke="#2a3038" stroke-width="1.5"/>
+    <line x1="1258" y1="772" x2="1258" y2="950" stroke="#2a3038" stroke-width="1.5"/>
+  </g>
+
+  <!-- ================= BADGES ================= -->
+  <g font-size="14.5" font-weight="bold">
+    <rect x="50" y="992" width="378" height="54" rx="12" fill="#171b22" stroke="#2a3038" stroke-width="1.5"/>
+    <circle cx="82" cy="1019" r="8" fill="#4f9dff"/><text x="104" y="1024" fill="#e6e9ef">Ротация IP — 3 способами</text>
+
+    <rect x="450" y="992" width="378" height="54" rx="12" fill="#171b22" stroke="#2a3038" stroke-width="1.5"/>
+    <circle cx="482" cy="1019" r="8" fill="#f0b444"/><text x="504" y="1024" fill="#e6e9ef">Квоты на трафик</text>
+
+    <rect x="850" y="992" width="378" height="54" rx="12" fill="#171b22" stroke="#2a3038" stroke-width="1.5"/>
+    <circle cx="882" cy="1019" r="8" fill="#37c871"/><text x="904" y="1024" fill="#e6e9ef">Авто-восстановление модемов</text>
+
+    <rect x="1250" y="992" width="378" height="54" rx="12" fill="#171b22" stroke="#2a3038" stroke-width="1.5"/>
+    <circle cx="1282" cy="1019" r="8" fill="#a78bfa"/><text x="1304" y="1024" fill="#e6e9ef">Кабинет клиента</text>
+  </g>
+
+  <text x="840" y="1086" font-size="12.5" fill="#8b95a5" text-anchor="middle">Масштаб — десятки модемов (в бою подтверждено 40). Панель работает на самой коробке: отдельная VPS не нужна.</text>
+</svg>

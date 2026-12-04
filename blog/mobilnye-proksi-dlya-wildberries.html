@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Мобильные прокси для Wildberries и Ozon: реальный анализ 90 000 запросов в день — Frigate Proxy</title>
+    <meta name="description" content="Реальные данные из логов: 90 000 запросов в сутки, 95,9% успешных. Как мобильные прокси обходят антибот Wildberries — TCP fingerprint, ASN анализ, карта эндпоинтов WB." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <link rel="stylesheet" href="/src/blog.css" />
+  </head>
+  <body class="ct ab bl bl-post">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="../" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="../#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="../proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="../farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="../faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="../blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="../about.html">О нас</a></li>
+            <li><a class="nav__link" href="../contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="../blog.html">Блог</a></li>
+                <li><a href="../about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="../"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="../" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="../#picker">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main ab-main" tabindex="-1">
+      <div class="bl-progress" aria-hidden="true"><i id="bl-bar"></i></div>
+      <div class="ct-in">
+        <nav class="bl-crumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span aria-hidden="true">›</span><a href="../blog.html">Блог</a><span aria-hidden="true">›</span><a href="../blog.html#%D0%9F%D1%80%D0%BE%D0%BA%D1%81%D0%B8%20%D0%B4%D0%BB%D1%8F%20%D0%B7%D0%B0%D0%B4%D0%B0%D1%87">Прокси для задач</a></nav>
+        <h1>Мобильные прокси для Wildberries и Ozon: реальный анализ 90 000 запросов в день</h1>
+        <p class="bl-meta bl-meta--head"><time datetime="2026-06-14">14 июня 2026</time><span>15 мин чтения</span></p>
+        <div class="bl-layout">
+          <details class="bl-toc" id="bl-toc"><summary>Содержание</summary><ol><li><a href="#zachem-nuzhny-proksi-dlya-wildberries-i-drugih-marketpleysov">Зачем нужны прокси для Wildberries и других маркетплейсов</a></li><li><a href="#kak-wildberries-obnaruzhivaet-nezhelatelnye-podklyucheniya">Как Wildberries обнаруживает нежелательные подключения</a></li><li><a href="#pochemu-servernye-i-datacentrovye-proksi-ne-rabotayut-na-wb">Почему серверные и датацентровые прокси не работают на WB</a></li><li><a href="#realnaya-anatomiya-trafika-na-wildberries-dannye-iz-nashih-l">Реальная анатомия трафика на Wildberries — данные из наших логов</a></li><li><a href="#tcp-fingerprint-android-pochemu-eto-glavnyy-faktor-doveriya">TCP fingerprint Android — почему это главный фактор доверия</a></li><li><a href="#proksi-dlya-ozon-osobennosti-raboty">Прокси для Ozon: особенности работы</a></li><li><a href="#chek-list-vybora-mobilnogo-proksi-dlya-marketpleysov">Чек-лист выбора мобильного прокси для маркетплейсов</a></li><li><a href="#chastye-voprosy-o-proksi-dlya-wildberries">Частые вопросы о прокси для Wildberries</a></li></ol></details>
+          <article class="bl-art">
+            <div class="bl-cover bl-ban bl-ban--soft" aria-hidden="true"><i data-icon="cart"></i><b>Wildberries</b></div>
+            <div class="bl-content" id="bl-content">
+<p>Один из наших клиентов генерирует через один мобильный прокси <strong>от 90 000 до 134 000 запросов в сутки</strong> к Wildberries — и делает это непрерывно более 20 дней подряд без единой блокировки. 95,9% запросов завершаются успешно. Через тот же прокси проходят реальные платёжные операции: Тинькофф, Росбанк, 3D Secure карт Мир. Это не тест — это реальная продакшн-нагрузка, которую мы видим в логах.</p>
+<p>Почему это работает? Потому что мобильный прокси с правильным TCP fingerprint выглядит для Wildberries как обычный Android-смартфон пользователя. А серверный прокси — даже самый «чистый» по репутации IP — выдаёт себя на уровне TCP-рукопожатия ещё до отправки первого HTTP-запроса. В этой статье мы разберём архитектуру антибот-системы Wildberries, покажем реальную карту API-эндпоинтов из наших логов и объясним, почему TCP fingerprint важнее, чем IP-репутация.</p>
+<h2 id="zachem-nuzhny-proksi-dlya-wildberries-i-drugih-marketpleysov">Зачем нужны прокси для Wildberries и других маркетплейсов</h2>
+<p>Прокси для маркетплейсов — это базовый инструмент автоматизации для любого продавца. Wildberries — крупнейший маркетплейс России с десятками миллионов товарных позиций. Ozon занимает второе место и активно догоняет. Прокси для ВБ и прокси для Ozon решают схожие задачи, но с рядом отличий. Конкуренция среди продавцов огромная, и автоматизация стала не роскошью, а необходимостью. Разберём основные сценарии, где без прокси не обойтись.</p>
+<h3>Мониторинг цен и ассортимента конкурентов</h3>
+<p>Цены на Wildberries меняются десятки раз в день. Крупные продавцы используют системы динамического ценообразования, которые непрерывно сканируют конкурентов и автоматически корректируют собственные цены. Один парсинг-клиент в наших логах делает запросы к <code>a.wb.ru</code> (основное API) и <code>www.wildberries.ru</code> (основной сайт) в совокупности более 4 000 раз в сутки — это опрос примерно каждые 20 секунд.</p>
+<p>Без прокси такой мониторинг невозможен: Wildberries ограничивает количество запросов с одного IP и блокирует адреса, которые ведут себя «не как пользователи». Задача прокси — распределить нагрузку и обеспечить каждому потоку запросов «человеческий» профиль соединения.</p>
+<h3>Мультиаккаунт продавца (FBO/FBS)</h3>
+<p>Продавцы с несколькими брендами или юридическими лицами управляют несколькими личными кабинетами на WB. Прокси для ВБ в этом сценарии — обязательный инструмент изоляции аккаунтов. Wildberries привязывает аккаунты к IP-адресу — если два аккаунта заходят с одного IP, система фиксирует потенциальную связь. Для полной изоляции каждому аккаунту нужен отдельный прокси с уникальным IP.</p>
+<p>Важный нюанс: Wildberries проверяет не только IP, но и fingerprint браузера, поведенческие паттерны и временны́е корреляции входов. Мобильный прокси решает проблему IP-изоляции и даёт каждому аккаунту «мобильный» профиль соединения, характерный для реального пользователя.</p>
+<h3>Автоматизация работы с API WB</h3>
+<p>Wildberries предоставляет официальный API для продавцов (статистика, остатки, заказы), но ряд данных доступен только через неофициальные эндпоинты или требует обхода ограничений по частоте запросов. Системы автоматического управления поставками, репрайсеры, аналитические платформы — все они работают через прокси.</p>
+<p>В наших логах мы видим полный спектр API-обращений: от получения карточек товаров через CDN-серверы <code>basket-*.wbbasket.ru</code> до проверки рейтинга через <code>user-grade.wildberries.ru</code> и работы с чатом поддержки через <code>chat.wildberries.ru</code>.</p>
+<h2 id="kak-wildberries-obnaruzhivaet-nezhelatelnye-podklyucheniya">Как Wildberries обнаруживает нежелательные подключения</h2>
+<p>Антибот-система Wildberries многоуровневая. Понимание каждого уровня помогает выбрать правильный инструмент защиты.</p>
+<h3>Уровень 1: ASN и репутация IP</h3>
+<p>Первый и самый очевидный фильтр — проверка ASN (Autonomous System Number) входящего IP. Каждый IP-адрес в интернете принадлежит автономной системе: это может быть датацентр (OVH, Hetzner, Digital Ocean), корпоративная сеть или мобильный оператор (МТС — AS8359, Мегафон — AS31133, Билайн — AS3216, Теле2 — AS41330).</p>
+<p>Запросы с датацентровых ASN Wildberries воспринимает как потенциально роботизированные и повышает уровень проверок. IP мобильных операторов проходят с минимальными ограничениями — потому что за ними стоят реальные пользователи с телефонами, а не серверы.</p>
+<h3>Уровень 2: antibot.wildberries.ru — активная антибот-система</h3>
+<p>В наших логах выделяется специальный поддомен: <code>antibot.wildberries.ru</code>. Он получает <strong>~760 запросов в день</strong> от одного клиента — это постоянные проверки, которые WB инициирует параллельно с основными запросами. Это не пассивный файрволл, а активная система, которая зондирует клиентское соединение.</p>
+<p>Важная цифра: <strong>73% запросов к antibot.wildberries.ru завершаются успешно</strong>. То есть система видит наш прокси, анализирует его, и в 73% случаев решает пропустить. Это потому что мобильный прокси с правильным fingerprint успешно проходит проверку «ты настоящий смартфон?».</p>
+<h3>Уровень 3: TCP fingerprint — идентификация до HTTP</h3>
+<p>Самый изощрённый уровень защиты — анализ параметров TCP-соединения на уровне сетевого стека. Это происходит ещё до отправки HTTP-заголовков. Инструмент называется p0f (passive OS fingerprinting): сервер смотрит на параметры TCP SYN пакета и определяет тип устройства и ОС клиента.</p>
+<p>Подробнее о TCP fingerprint — в отдельном разделе ниже. Здесь важно понять: серверный прокси на Linux выдаёт специфичный набор TCP-параметров, который мгновенно сигнализирует антиботу «это не телефон».</p>
+<h3>Уровень 4: Network Error Logging (nel.wb.ru)</h3>
+<p>В логах мы также видим <code>nel.wb.ru</code> — это реализация стандарта Network Error Logging (NEL). Браузер или приложение отправляет на этот эндпоинт отчёты о сетевых сбоях: таймаутах, ошибках DNS, разрывах соединений. Wildberries использует NEL для мониторинга качества соединений пользователей. Аномальные паттерны (например, слишком стабильное соединение без единой ошибки) могут быть сигналом автоматизации.</p>
+<p>Параллельно работает <code>marketplace-sentry.wb.ru</code> — система трекинга ошибок на стороне клиента, и <code>acollector.wb.ru</code> — сборщик аналитики и метрик поведения пользователя.</p>
+<h2 id="pochemu-servernye-i-datacentrovye-proksi-ne-rabotayut-na-wb">Почему серверные и датацентровые прокси не работают на WB</h2>
+<p>Серверный прокси — это аренда IP у хостинг-провайдера. Формально IP может быть «чистым» — без записей в спам-базах, без истории абьюза. Но проблема не в репутации IP, а в том, как устроен сетевой стек сервера.</p>
+<p>Когда Linux-сервер устанавливает TCP-соединение, он отправляет SYN-пакет с характерными параметрами. Wildberries видит эти параметры и мгновенно понимает: перед ним не телефон.</p>
+<div class="bl-table" tabindex="0"><table>
+<thead>
+<tr><th>Параметр TCP</th><th>Android (мобильный)</th><th>Linux-сервер</th><th>Windows-сервер</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>TTL</td>
+<td>64</td>
+<td>64</td>
+<td>128</td>
+</tr>
+<tr>
+<td>Window size</td>
+<td><strong>65535</strong></td>
+<td><strong>29200</strong></td>
+<td>64240 / 42340</td>
+</tr>
+<tr>
+<td>WScale</td>
+<td>8–9</td>
+<td>7</td>
+<td>6, 11 или 12</td>
+</tr>
+<tr>
+<td>MSS</td>
+<td>1460 или 1452</td>
+<td>1460</td>
+<td>1460</td>
+</tr>
+<tr>
+<td>TCP options</td>
+<td>MSS, SAckOK, Timestamp, NOP, WScale</td>
+<td>MSS, SAckOK, Timestamp, NOP, WScale</td>
+<td>MSS, NOP, WScale, SAckOK</td>
+</tr>
+<tr>
+<td>TOS</td>
+<td>8 или 40</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Диагноз</td>
+<td>Смартфон Android</td>
+<td><strong>Linux-сервер — блок</strong></td>
+<td><strong>Windows-сервер — блок</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Ключевой параметр — <strong>Window size</strong>. Android-устройства используют значение <strong>65535</strong>. Linux-сервер по умолчанию выдаёт <strong>29200</strong> — это специфичное значение, которое сложно подделать без вмешательства в ядро ОС. Windows-серверы отдают 64240 или 42340 с нестандартными значениями WScale (6, 11, 12), которых у мобильных устройств не бывает.</p>
+<p>Антибот WB — как и любая система, использующая p0f — видит «window=29200, wscale=7» и ставит метку «Linux», после чего соединение попадает в зону повышенного контроля или блокируется.</p>
+<p>Даже если вы запустите на сервере эмулятор Android или подделаете User-Agent — TCP fingerprint выдаст реальную ОС. Это и есть главное преимущество мобильного прокси: он работает на реальном Android-модеме, который физически является смартфоном или USB-донглом с SIM-картой.</p>
+<h2 id="realnaya-anatomiya-trafika-na-wildberries-dannye-iz-nashih-l">Реальная анатомия трафика на Wildberries — данные из наших логов</h2>
+<p>Мы проанализировали реальные логи одного из наших клиентов, работающего через <a href="https://frigate-proxy.ru/ru/type/mobile">мобильные прокси</a> Frigate Proxy. Данные анонимизированы, но цифры реальные.</p>
+<h3>Общая статистика</h3>
+<ul>
+<li><strong>~90 000 запросов в сутки</strong> через один мобильный прокси</li>
+<li><strong>95,9% успешных запросов</strong> (код 00000 в протоколе SOCKS5)</li>
+<li><strong>3,5% — connection refused</strong> (код 00013 — сервер WB временно отклонил соединение, не блокировка)</li>
+<li><strong>0,6% — прочие ошибки</strong> (таймауты, DNS, сетевые проблемы)</li>
+<li>Работает <strong>непрерывно несколько недель</strong>: от 77 000 до 134 000 запросов каждый день</li>
+<li>Протокол: <strong>SOCKS5</strong> (не HTTP-прокси)</li>
+</ul>
+<p>96% успешных запросов при нагрузке 90 000/сутки — это результат, который серверный прокси показать не может в принципе. Для сравнения: типичный датацентровый прокси при такой нагрузке на WB начинает получать блокировки уже через несколько часов.</p>
+<h3>Карта эндпоинтов Wildberries</h3>
+<p>Вот полный список поддоменов Wildberries, через которые проходит реальный трафик клиента (с частотой обращений в сутки):</p>
+<div class="bl-table" tabindex="0"><table>
+<thead>
+<tr><th>Эндпоинт</th><th>Запросов/день</th><th>Что это</th></tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a.wb.ru</code></td>
+<td>~2 300</td>
+<td>Основное API Wildberries — каталог, поиск, фильтры, рекомендации</td>
+</tr>
+<tr>
+<td><code>www.wildberries.ru</code></td>
+<td>~2 100</td>
+<td>Основной сайт — HTML-страницы товаров и категорий</td>
+</tr>
+<tr>
+<td><code>antibot.wildberries.ru</code></td>
+<td>~760</td>
+<td>Антибот-система WB — активные проверки подлинности клиента (73% успешных)</td>
+</tr>
+<tr>
+<td><code>basket-12/15/38–43.wbbasket.ru</code></td>
+<td>Тысячи</td>
+<td>CDN-серверы с карточками товаров и изображениями (несколько серверов)</td>
+</tr>
+<tr>
+<td><code>static-basket-01.wbbasket.ru</code></td>
+<td>Сотни</td>
+<td>Статические ресурсы (JS, CSS, шрифты)</td>
+</tr>
+<tr>
+<td><code>nel.wb.ru</code></td>
+<td>Сотни</td>
+<td>Network Error Logging — WB мониторит сетевые сбои на стороне клиента</td>
+</tr>
+<tr>
+<td><code>marketplace-sentry.wb.ru</code></td>
+<td>Десятки</td>
+<td>Sentry-трекинг ошибок в клиентском приложении</td>
+</tr>
+<tr>
+<td><code>acollector.wb.ru</code></td>
+<td>Десятки</td>
+<td>Аналитика и метрики поведения пользователя</td>
+</tr>
+<tr>
+<td><code>data-checker.wildberries.ru</code></td>
+<td>Десятки</td>
+<td>Верификация данных — проверка консистентности запросов</td>
+</tr>
+<tr>
+<td><code>user-grade.wildberries.ru</code></td>
+<td>Десятки</td>
+<td>Рейтинг и оценки пользователя</td>
+</tr>
+<tr>
+<td><code>chat.wildberries.ru</code> / <code>chat-prod.wildberries.ru</code></td>
+<td>Десятки</td>
+<td>Чат поддержки покупателей и продавцов</td>
+</tr>
+<tr>
+<td><code>user-storage-01.wb.ru</code> / <code>user-storage-02dp.wb.ru</code></td>
+<td>Десятки</td>
+<td>Хранилище профиля пользователя, настройки, корзина</td>
+</tr>
+<tr>
+<td><code>wb-balance.wildberries.ru</code></td>
+<td>Десятки</td>
+<td>Баланс WB, история транзакций, бонусная программа</td>
+</tr>
+<tr>
+<td><code>wbx-bell-v3.wildberries.ru</code></td>
+<td>Десятки</td>
+<td>Push-уведомления о заказах, акциях, изменениях цен</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Платёжные операции через прокси</h3>
+<p>Отдельно стоит остановиться на платёжном трафике. В наших логах присутствуют реальные обращения к платёжным системам, которые проходят через тот же мобильный прокси:</p>
+<ul>
+<li><code>paywb.com</code> — <strong>~234 обращения в день</strong>. Это платёжная система Wildberries, обрабатывающая транзакции на маркетплейсе.</li>
+<li><code>securepay.rsb.ru</code> — процессинг Росбанка</li>
+<li><code>secure.tbank.ru</code> / <code>business.cdn-tinkoff.ru</code> — платёжный шлюз Тинькофф</li>
+<li><code>3ds-ds2.mirconnect.ru</code> — 3D Secure для карт платёжной системы Мир</li>
+<li><code>nuc-cdp.voskhod.ru</code> — CRL (Certificate Revocation List) для электронной подписи (КЭП)</li>
+</ul>
+<p>Это важный показатель: мобильный прокси настолько «прозрачен» для платёжных систем, что через него проходят реальные финансовые транзакции с 3D Secure. Серверный прокси в большинстве случаев блокируется антифрод-системами банков ещё на этапе инициализации платежа.</p>
+<h2 id="tcp-fingerprint-android-pochemu-eto-glavnyy-faktor-doveriya">TCP fingerprint Android — почему это главный фактор доверия</h2>
+<h3>Что такое TCP SYN fingerprint и зачем это нужно</h3>
+<p>Когда ваш браузер или приложение подключается к серверу, первым делом происходит TCP handshake: клиент отправляет SYN-пакет, сервер отвечает SYN-ACK, клиент подтверждает ACK. Внутри SYN-пакета — набор параметров, которые задаёт операционная система: размер окна (Window size), масштаб окна (WScale), максимальный размер сегмента (MSS), флаги опций.</p>
+<p>Разные ОС задают эти параметры по-разному — это и есть TCP fingerprint. Инструмент p0f (passive OS fingerprinting) позволяет определить ОС клиента, просто посмотрев на входящий SYN-пакет — без единого запроса к клиенту, пассивно. Wildberries, как и другие крупные платформы, использует аналогичный подход.</p>
+<p>Результат: сервер WB знает, Android у вас или Linux, ещё до того как вы отправили HTTP-запрос с заголовком User-Agent. Никакое изменение User-Agent или заголовков не поможет, если TCP fingerprint выдаёт сервер.</p>
+<h3>Параметры Android в наших серверах</h3>
+<p>Наши мобильные серверы на <a href="https://frigate-proxy.ru/ru/proxy-farm">прокси-ферме</a> используют реальные Android-модемы. Вот реальные TCP-параметры, которые они выдают:</p>
+<ul>
+<li><strong>TTL:</strong> 64</li>
+<li><strong>Window size:</strong> 65535 — характерно для Android, iOS и некоторых мобильных ОС</li>
+<li><strong>WScale:</strong> 8–9 — стандартные значения для Android Kernel</li>
+<li><strong>MSS:</strong> 1460 или 1452 — зависит от типа подключения (LTE vs Wi-Fi)</li>
+<li><strong>TCP options:</strong> MSS, SAckOK, Timestamp, NOP, WScale — стандартный набор</li>
+<li><strong>TOS (Type of Service):</strong> 8 или 40 — мобильные приоритеты трафика</li>
+</ul>
+<p>У нас задокументировано <strong>28 уникальных профилей Android-устройств</strong> — реальные fingerprint'ы, собранные с различных Android-смартфонов и планшетов. Мы используем технику <strong>syn_rewrite</strong>: на лету перезаписываем TCP SYN-пакет, исходящий от модема, заменяя параметры на соответствующий профиль реального устройства.</p>
+<p>Таким образом, каждое соединение через наш прокси выглядит для p0f-анализатора на сервере WB как подключение с конкретной модели Android-устройства — Samsung Galaxy, Xiaomi Redmi, Huawei и т.д.</p>
+<h3>Почему window=29200 — это приговор для серверного прокси</h3>
+<p>Linux по умолчанию использует алгоритм определения начального размера окна, который даёт значения около 29200 (точнее — 14600 × 2, где 14600 — начальное congestion window в Linux). Это значение не характерно ни для одного мобильного устройства. Если антибот WB видит window=29200, он с высокой вероятностью классифицирует соединение как «датацентр» или «Linux-сервер».</p>
+<p>Изменить это значение на стандартном VPS невозможно без правки параметров ядра — а даже если изменить, останутся другие маркеры (WScale=7 вместо 8-9, TOS=0 вместо 8/40), по совокупности которых диагноз всё равно будет «не Android».</p>
+<h2 id="proksi-dlya-ozon-osobennosti-raboty">Прокси для Ozon: особенности работы</h2>
+<p>Ozon — второй по размеру маркетплейс России, и задачи при работе с ним схожи: мониторинг цен, управление множеством аккаунтов продавцов, парсинг данных. Но есть специфические особенности.</p>
+<h3>КЭП (квалифицированная электронная подпись) для продавцов</h3>
+<p>Ozon для ряда операций (заключение договоров, подписание актов) требует использования КЭП. В наших логах мы видим специфичные эндпоинты:</p>
+<ul>
+<li><code>gost.stg.ozonru.me</code> — ГОСТ-криптография для КЭП (ГОСТ 34.10-2012)</li>
+<li><code>rsa.stg.ozonru.me</code> — RSA-операции для ЭП</li>
+<li><code>nuc-cdp.voskhod.ru</code> — CRL-точка для проверки отозванных сертификатов (используется и на WB)</li>
+</ul>
+<p>Все эти запросы проходят через мобильный прокси без каких-либо проблем. Криптографические операции с КЭП работают через любой прокси, поскольку шифрование происходит на стороне клиента — прокси лишь транспортирует зашифрованный трафик.</p>
+<h3>Сравнение антибот-систем WB и Ozon</h3>
+<p>По нашим наблюдениям, антибот-система Ozon менее агрессивна, чем у Wildberries. У Ozon нет выделенного поддомена типа <code>antibot.wildberries.ru</code> с активными проверками, а частота срабатываний CAPTCHA при работе через мобильные прокси значительно ниже. Это не значит, что Ozon «не защищён» — просто порог для принятия мер выше.</p>
+<p>При этом базовые правила остаются те же: ASN мобильного оператора РФ, правильный TCP fingerprint, ротация IP. Серверные прокси и на Ozon работают нестабильно — просто блокировки наступают несколько позже.</p>
+<p>Для работы с обоими маркетплейсами через <a href="https://frigate-proxy.ru/ru/type/mobile">мобильные прокси</a> рекомендуем одну и ту же инфраструктуру — она универсальна для всех маркетплейсов РФ.</p>
+<h2 id="chek-list-vybora-mobilnogo-proksi-dlya-marketpleysov">Чек-лист выбора мобильного прокси для маркетплейсов</h2>
+<p>Не все «мобильные прокси» одинаковые. Вот что реально важно при выборе на основе нашего опыта работы с трафиком Wildberries и Ozon.</p>
+<ol>
+<li><strong>Только мобильный оператор РФ.</strong> IP должен принадлежать ASN МТС (AS8359), Мегафон (AS31133), Билайн (AS3216) или Теле2 (AS41330). Проверьте через <a href="https://ipinfo.io" target="_blank" rel="nofollow noopener">ipinfo.io</a>: поле «org» должно содержать название оператора, не датацентра.</li>
+<li><strong>Протокол SOCKS5, не HTTP.</strong> Wildberries активно использует CONNECT-туннели (HTTP CONNECT), и часть запросов идёт через UDP. SOCKS5 поддерживает оба. Наш клиент с 90 000 запросов/день работает именно через SOCKS5.</li>
+<li><strong>Ротация IP.</strong> Мобильный IP должен периодически меняться — это нормальное поведение для мобильной сети (CGNAT, переключение базовых станций). Оптимальный период смены: 5–30 минут. Слишком частая смена (каждые 30 секунд) создаёт аномальный паттерн.</li>
+<li><strong>TCP fingerprint Android (syn_rewrite).</strong> Это критично для долгосрочной работы. Прокси на реальном Android-модеме без syn_rewrite всё равно даёт правильный fingerprint — но проверьте, что провайдер не «заворачивает» трафик через Linux-роутер без перезаписи пакетов. Запросите у провайдера данные o window size исходящих соединений.</li>
+<li><strong>Стабильность важнее скорости.</strong> Для маркетплейсов не нужна высокая пропускная способность (карточки товаров — небольшой JSON). Важен uptime модема и процент успешных соединений. Наш клиент видит 3,5% connection refused — это нормально, это временные отказы самого сервера WB, не блокировки.</li>
+<li><strong>Поддержка UDP.</strong> В наших логах присутствуют UDPMAP-записи — клиент активно использует UDP-туннель через SOCKS5. Это нужно для некоторых API и WebSocket-соединений. Убедитесь, что прокси-провайдер поддерживает UDP через SOCKS5, а не только TCP.</li>
+</ol>
+<h2 id="chastye-voprosy-o-proksi-dlya-wildberries">Частые вопросы о прокси для Wildberries</h2>
+<h3>Можно ли использовать серверный (датацентровый) прокси для Wildberries?</h3>
+<p>Формально — можно попробовать. Практически — работает крайне нестабильно. Серверный прокси выдаёт датацентровый ASN и Linux TCP fingerprint (window=29200), которые Wildberries воспринимает как признаки автоматизации. Срок жизни серверного прокси на WB при интенсивной нагрузке — от нескольких часов до нескольких дней. Мобильный прокси с правильным fingerprint работает неделями без блокировок, как показывает наша статистика.</p>
+<h3>Нужен ли отдельный прокси для каждого аккаунта WB?</h3>
+<p>Да, строго рекомендуется. Wildberries отслеживает связи между аккаунтами по IP — если два аккаунта входят с одного IP, система фиксирует это. Для полной изоляции каждому аккаунту нужен отдельный прокси с уникальным IP. При использовании ротирующего прокси убедитесь, что в момент работы с аккаунтом IP не используется другими аккаунтами.</p>
+<h3>Подходят ли IPv6 прокси для Wildberries?</h3>
+<p>Нет. Wildberries не принимает IPv6 для ключевых API-эндпоинтов — в частности, <code>a.wb.ru</code> и большинство поддоменов работают только по IPv4. Попытка подключиться через IPv6-прокси приведёт к ошибке соединения ещё до антибот-проверок. Нужен только IPv4 с мобильным ASN.</p>
+<h3>Как проверить, что прокси работает на Wildberries?</h3>
+<p>Базовая проверка — открыть через прокси <code>https://a.wb.ru</code>. Если вы получаете JSON-ответ (или даже ошибку авторизации 401) — прокси работает. Если connection refused или timeout — IP заблокирован. Для более точной проверки попробуйте запрос к каталогу: <code>https://search.wb.ru/exactmatch/ru/common/v4/search?query=прокси</code>.</p>
+<h3>Через прокси можно делать реальные покупки на WB?</h3>
+<p>Да — наши логи подтверждают это. Через мобильный прокси проходят реальные транзакции на <code>paywb.com</code> (~234 раза в день у нашего клиента), а также запросы к платёжным шлюзам Тинькофф, Росбанка и 3D Secure карт Мир. Антифрод-системы банков лояльны к мобильным IP операторов РФ — это те же адреса, с которых миллионы людей делают покупки с телефонов каждый день.</p>
+<h3>Нужен ли прокси для официального API продавца WB?</h3>
+<p>Официальный API Wildberries для продавцов (Seller API) работает с API-ключом и менее агрессивно фильтрует IP. Однако при высокой частоте запросов — более нескольких тысяч в час — rate limiting включается и здесь. Для бесперебойной работы инструментов аналитики и репрайсеров мобильный прокси рекомендован и для официального API.</p>
+<p><strong>Попробуйте наши <a href="https://frigate-proxy.ru/ru/type/mobile_elite">мобильные прокси для Wildberries</a></strong> — первые сутки покажут всю разницу по сравнению с серверными решениями. Клиенты, которые переходят с датацентровых прокси, как правило, отмечают рост успешных запросов с 40–60% до 95%+ уже в первый день.</p>
+            </div>
+            <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
+          </article>
+        </div>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../kak-podnyat-svoj-proksi-dlya-telegram.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/kak-podnyat-svoj-proksi-dlya-telegram.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-21">21 сентября 2026</time><span>20 мин чтения</span></span><h3>Как поднять свой прокси для Telegram: MTProto на своём сервере</h3><span class="bl-text">Как поднять свой прокси для телеграм на VPS: готовые команды mtg, свой домен для маскировки, отдельный порт вместо 443 и подключение на Android, iPhone и ПК.</span></span></a></li><li><a class="bl-card" href="../proksi-dlya-ii-claude-chatgpt.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksi-dlya-ii-claude-chatgpt.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-09-19">19 сентября 2026</time><span>17 мин чтения</span></span><h3>Прокси для ИИ: как мы подключили Claude Code и ChatGPT</h3><span class="bl-text">Как поднять прокси для Claude Code и ChatGPT: свой SOCKS5 на зарубежном VPS, privoxy как переходник, проверка утечки DNS и реальные цифры нагрузки.</span></span></a></li><li><a class="bl-card" href="../proksi-dlya-antidetekt-brauzera.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/proksi-dlya-antidetekt-brauzera.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Прокси для задач</span><time datetime="2026-08-10">10 августа 2026</time><span>22 мин чтения</span></span><h3>Прокси для антидетект-браузера: что показали логи 3,4 млрд запросов</h3><span class="bl-text">Какие прокси нужны антидетект-браузеру: разбор по логам 3,4 млрд запросов. Чем пользуются на самом деле, почему браузера мало и что проверить перед покупкой.</span></span></a></li></ul></section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="../mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="../mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="../server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="../#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="../available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="../blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="../updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="../contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="../" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="../#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/blog.js"></script>
+  </body>
+</html>

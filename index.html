@@ -12,12 +12,13 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Шрифт — свой, из /fonts (см. @font-face в стилях); кириллица нужна сразу, поэтому прогружаем заранее -->
     <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Перейти к содержимому</a>
 
     <!-- 1. Шапка -->
-    <header class="header" id="top">
+    <header class="header header--top" id="top">
       <div class="container header__inner">
         <a class="logo" href="#top" aria-label="Frigate Proxy — на главную">
           <span class="logo__mark" data-icon="logo"></span>
@@ -29,30 +30,39 @@
 
         <nav class="nav" id="nav" aria-label="Основное меню">
           <ul class="nav__list">
-            <li><a class="nav__link" href="#buy">Купить прокси</a></li>
-            <li><a class="nav__link" href="#farm">Прокси-ферма</a></li>
-            <li><a class="nav__link" href="#promo">Акции</a></li>
-            <li><a class="nav__link" href="#faq">FAQ</a></li>
-            <li><a class="nav__link" href="#support">Контакты</a></li>
+            <li class="nav__buy"><a class="nav__link" href="#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="./proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="./farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="./faq.html">FAQ</a></li>
             <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
-            <li class="nav__inline-extra"><a class="nav__link" href="#" data-stub="Блог">Блог</a></li>
-            <li class="nav__inline-extra"><a class="nav__link" href="#" data-stub="О нас">О нас</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="./blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="./about.html">О нас</a></li>
+            <li><a class="nav__link" href="./contacts.html">Контакты</a></li>
             <li class="nav__more">
               <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
                 Ещё <span data-icon="chevron"></span>
               </button>
               <ul class="nav__dropdown" id="more-menu" hidden>
-                <li><a href="#" data-stub="Блог">Блог</a></li>
-                <li><a href="#" data-stub="О нас">О нас</a></li>
+                <li><a href="./blog.html">Блог</a></li>
+                <li><a href="./about.html">О нас</a></li>
               </ul>
             </li>
           </ul>
           <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
             <div class="lang" role="group" aria-label="Язык сайта">
               <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
               <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
             </div>
           </div>
+          <a class="nav__login" href="#" data-auth="login"><span data-icon="login"></span>Войти</a>
         </nav>
 
         <div class="header__actions">
@@ -60,12 +70,12 @@
             <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
             <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
           </div>
-          <button type="button" class="cart-btn" id="cart-btn" aria-label="Корзина, товаров: 0">
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
             <span data-icon="cart"></span>
             <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
           </button>
-          <a class="btn btn--ghost btn--sm header__login" href="#" data-stub="Личный кабинет" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
-          <a class="btn btn--outline btn--sm header__cta" id="header-cta" href="#picker">
+          <a class="btn btn--ghost btn--sm header__login" href="#" data-auth="login" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="#picker">
             Купить<span class="hide-sm">&nbsp;прокси</span>
           </a>
           <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
@@ -99,6 +109,8 @@
               <span class="quickbuy__extra" id="qb-extra"></span>
             </div>
             <button type="submit" class="btn btn--primary btn--xl quickbuy__buy" id="qb-buy">Купить прокси</button>
+            <span class="qb-stock qb-stock--mob" id="qb-stock-mob"></span>
+            <button type="button" class="qb-cart" data-qb-cart aria-label="Добавить в корзину"><span data-icon="cart"></span></button>
           </form>
         </div>
 
@@ -167,7 +179,7 @@
         <div class="container">
           <div class="section__head">
             <h2 id="compare-title">Типы прокси</h2>
-            <p class="section__lead">Чем отличаются и для чего подходят — с конкретными цифрами.</p>
+            <p class="section__lead">Чем отличаются и для чего подходят<span class="lead-more"> — с конкретными цифрами</span>.</p>
           </div>
           <div class="ptabs" role="tablist" aria-label="Типы прокси" id="product-tabs"></div>
           <div class="product" id="product-panel" role="tabpanel"></div>
@@ -179,60 +191,6 @@
               <div class="ccards" id="compare-cards" role="list" aria-label="Типы прокси"></div>
             </div>
           </details>
-          <p class="compare__more"><a class="link" href="#" data-stub="Страницы типов прокси"><span class="link__text">Подробнее о каждом типе</span> <span class="link__arrow" aria-hidden="true">→</span></a></p>
-        </div>
-      </section>
-
-      <!-- 6. Конфигуратор -->
-      <section class="section" id="buy" aria-labelledby="buy-title">
-        <div class="container">
-          <div class="section__head">
-            <h2 id="buy-title">Настройте заказ</h2>
-            <p class="section__lead">Тариф и срок — как на первом экране. Здесь можно выбрать страну, оператора, город, количество и ввести купон.</p>
-          </div>
-
-          <div class="config">
-            <div class="config__main card">
-              <div class="tabs" role="tablist" aria-label="Тип прокси" id="type-tabs"></div>
-              <div class="config__panel" role="tabpanel" id="config-panel"></div>
-            </div>
-
-            <aside class="summary card" id="summary" aria-labelledby="summary-title">
-              <h3 class="summary__title" id="summary-title">Ваш заказ</h3>
-              <dl class="summary__list" id="summary-list"></dl>
-              <div class="summary__unit">
-                <span>Цена за 1 шт.</span>
-                <span><b id="sum-unit"></b> <span class="muted" id="sum-perday"></span></span>
-              </div>
-
-              <form class="coupon" id="coupon-form" novalidate>
-                <label class="coupon__label" for="coupon-input">Купон</label>
-                <div class="coupon__row">
-                  <input class="input" id="coupon-input" name="coupon" autocomplete="off" spellcheck="false" placeholder="Например, FRIGATE10" />
-                  <button class="btn btn--outline btn--sm" type="submit">Применить</button>
-                </div>
-                <p class="coupon__msg" id="coupon-msg" aria-live="polite"></p>
-              </form>
-
-              <div class="summary__total">
-                <span>Итого</span>
-                <span class="summary__total-val">
-                  <s class="muted" id="sum-old"></s>
-                  <b id="sum-total" aria-live="polite"></b>
-                </span>
-              </div>
-
-              <div class="summary__actions" id="summary-actions">
-                <button type="button" class="btn btn--primary btn--lg btn--block" id="buy-btn">Купить</button>
-                <button type="button" class="btn btn--outline btn--block" id="cart-add-btn">В корзину</button>
-              </div>
-              <p class="summary__note">
-                Выдача за 5 минут после оплаты ·
-                <button type="button" class="linklike" data-open-test>Можно протестировать бесплатно</button>
-              </p>
-              <div class="pay-icons" data-pay-icons aria-label="Способы оплаты"></div>
-            </aside>
-          </div>
         </div>
       </section>
 
@@ -272,7 +230,7 @@
               <span class="steps__index" aria-hidden="true">/03</span>
               <span class="steps__time">до 5 мин</span>
               <h3>Получите доступы</h3>
-              <p>За 5 минут — в личном кабинете и на почте.</p>
+              <p>За 5 минут в личном кабинете.</p>
             </li>
             <li class="steps__item">
               <span class="steps__num" aria-hidden="true">4</span>
@@ -283,7 +241,7 @@
             </li>
           </ol>
           <div class="steps-cta">
-            <a class="btn btn--primary btn--lg" href="#buy">Выбрать прокси</a>
+            <a class="btn btn--primary btn--lg" href="#quickbuy">Выбрать прокси</a>
             <button type="button" class="btn btn--lg steps-cta__test" data-open-test>Получить бесплатный тест</button>          </div>
         </div>
       </section>
@@ -313,7 +271,7 @@
 
           <div class="reviews__actions">
             <a class="btn btn--outline" href="#" data-stub="Все отзывы">Все отзывы</a>
-            <a class="btn btn--outline" href="#" data-stub="Форма отзыва">Оставить отзыв<span class="reviews__bonus" id="review-bonus"></span></a>
+            <button type="button" class="btn btn--outline" data-open-leave aria-haspopup="dialog">Оставить отзыв<span class="reviews__bonus" id="review-bonus"></span></button>
             <span class="badge badge--good" id="review-promo"></span>
           </div>
         </div>
@@ -336,9 +294,18 @@
           <div class="section__head">
             <h2 id="faq-title">Частые вопросы</h2>
           </div>
-          <!-- ПК: вопросы в две колонки, под ними зелёная полоса «Не нашли ответ?». Mobile — прежний список -->
+          <!-- Категории-буллеты, под ними вопросы в один столбик (по 4 в каждой — высота не скачет), ниже полоса «Не нашли ответ?» -->
           <div class="faq-layout">
+          <div class="faq-tabs" role="tablist" aria-label="Категории вопросов">
+            <button type="button" class="faq-tab" role="tab" id="faq-tab-general" aria-controls="faq-general" aria-selected="true">Общие</button>
+            <button type="button" class="faq-tab" role="tab" id="faq-tab-mobile" aria-controls="faq-mobile" aria-selected="false" tabindex="-1">Мобильные</button>
+            <button type="button" class="faq-tab" role="tab" id="faq-tab-server" aria-controls="faq-server" aria-selected="false" tabindex="-1">Серверные</button>
+            <button type="button" class="faq-tab" role="tab" id="faq-tab-pay" aria-controls="faq-pay" aria-selected="false" tabindex="-1">Оплата</button>
+            <button type="button" class="faq-tab" role="tab" id="faq-tab-partner" aria-controls="faq-partner" aria-selected="false" tabindex="-1">Партнёрка</button>
+            <button type="button" class="faq-tab" role="tab" id="faq-tab-farm" aria-controls="faq-farm" aria-selected="false" tabindex="-1">ProxyFarm</button>
+          </div>
           <div class="faq">
+          <div class="faq__group" role="tabpanel" id="faq-general" aria-labelledby="faq-tab-general">
             <details class="faq__item">
               <summary>Какой тип прокси выбрать?</summary>
               <div class="faq__body">
@@ -349,6 +316,36 @@
                 </p>
               </div>
             </details>
+            <details class="faq__item">
+              <summary>Как подключить прокси в браузере или антидетекте?</summary>
+              <div class="faq__body">
+                <p>
+                  После оплаты вы получите домен, порт, логин и пароль. Их вставляют в настройки браузера, антидетекта
+                  (Dolphin Anty, AdsPower, Octo и другие) или софта. Пошагово —
+                  <a class="link" href="#" data-stub="Инструкции по настройке">в инструкциях по настройке</a>.
+                </p>
+              </div>
+            </details>
+            <details class="faq__item">
+              <summary>Можно ли протестировать перед покупкой?</summary>
+              <div class="faq__body">
+                <p>
+                  Да. Выберите тип прокси, оставьте e‑mail — и получите тестовый доступ<span data-ask="test"></span>.
+                </p>
+                <button type="button" class="btn btn--outline btn--sm" data-open-test>Получить бесплатный тест</button>
+              </div>
+            </details>
+            <details class="faq__item">
+              <summary>Что делать, если прокси не работает?</summary>
+              <div class="faq__body">
+                <p>
+                  Напишите в поддержку: мы проверим прокси и заменим его на рабочий. Если заменить нельзя — вернём деньги
+                  за оставшийся срок<span data-ask="refund"></span>.
+                </p>
+              </div>
+            </details>
+          </div>
+          <div class="faq__group" role="tabpanel" id="faq-mobile" aria-labelledby="faq-tab-mobile" hidden>
             <details class="faq__item">
               <summary>Чем мобильные прокси отличаются от серверных?</summary>
               <div class="faq__body">
@@ -364,7 +361,7 @@
               <div class="faq__body">
                 <p>
                   У мобильных прокси IP меняется по таймеру — интервал вы задаёте сами, от 1 минуты. Можно и вручную: по
-                  специальной ссылке из личного кабинета. У серверных IPv4 адрес статичный.
+                  специальной ссылке из личного кабинета. Логин и пароль при этом не меняются. У серверных IPv4 адрес статичный.
                 </p>
               </div>
             </details>
@@ -388,34 +385,111 @@
                 </p>
               </div>
             </details>
+          </div>
+          <div class="faq__group" role="tabpanel" id="faq-server" aria-labelledby="faq-tab-server" hidden>
             <details class="faq__item">
-              <summary>Как подключить прокси в браузере или антидетекте?</summary>
+              <summary>Для каких задач подойдут серверные IPv4?</summary>
               <div class="faq__body">
-                <p>
-                  После оплаты вы получите адрес, порт, логин и пароль. Их вставляют в настройки браузера, антидетекта
-                  (Dolphin Anty, AdsPower, Octo и другие) или софта. Пошагово —
-                  <a class="link" href="#" data-stub="Инструкции по настройке">в инструкциях по настройке</a>.
-                </p>
+                <p>Для парсинга, сбора данных и задач без строгих проверок, где важен большой запас трафика. Это самый дешёвый вариант. Для соцсетей и рекламы надёжнее мобильные — их реже блокируют.</p>
               </div>
             </details>
             <details class="faq__item">
-              <summary>Можно ли протестировать перед покупкой?</summary>
+              <summary>Меняется ли IP у серверных прокси?</summary>
               <div class="faq__body">
-                <p>
-                  Да. Выберите тип прокси, оставьте e-mail — и получите тестовый доступ<span data-ask="test"></span>.
-                </p>
-                <button type="button" class="btn btn--outline btn--sm" data-open-test>Получить бесплатный тест</button>
+                <p>Нет, адрес статичный: он остаётся одним и тем же весь срок аренды. Если нужна смена IP, выберите мобильные прокси.</p>
               </div>
             </details>
             <details class="faq__item">
-              <summary>Что делать, если прокси не работает?</summary>
+              <summary>Сколько человек пользуется одним адресом?</summary>
               <div class="faq__body">
-                <p>
-                  Напишите в поддержку: мы проверим прокси и заменим его на рабочий. Если заменить нельзя — вернём деньги
-                  за оставшийся срок<span data-ask="refund"></span>.
-                </p>
+                <p>Один адрес выдаётся одному клиенту. Одновременно можно держать до 50 подключений.</p>
               </div>
             </details>
+            <details class="faq__item">
+              <summary>Есть ли скидка на большой заказ?</summary>
+              <div class="faq__body">
+                <p>Да, при покупке от 10 серверных прокси действует купон. Код и срок — в блоке <a class="link" href="#promo">«Акции и купоны»</a>.</p>
+              </div>
+            </details>
+          </div>
+          <div class="faq__group" role="tabpanel" id="faq-pay" aria-labelledby="faq-tab-pay" hidden>
+            <details class="faq__item">
+              <summary>Какими способами можно оплатить?</summary>
+              <div class="faq__body">
+                <p>СБП, банковской картой, криптовалютой и другими способами. Полный список — в окне оплаты.</p>
+              </div>
+            </details>
+            <details class="faq__item">
+              <summary>Когда и где я получу прокси?</summary>
+              <div class="faq__body">
+                <p>Автоматически после оплаты, обычно в течение 5 минут. Домен, порт, логин и пароль появятся в личном кабинете.</p>
+              </div>
+            </details>
+            <details class="faq__item">
+              <summary>На какой срок можно арендовать прокси?</summary>
+              <div class="faq__body">
+                <p>От 4 часов до 30 дней. Доступные сроки зависят от тарифа — они видны <a class="link" href="#quickbuy">в форме заказа</a>.</p>
+              </div>
+            </details>
+            <details class="faq__item">
+              <summary>Как применить купон?</summary>
+              <div class="faq__body">
+                <p>Нажмите «Применить» в блоке <a class="link" href="#promo">«Акции и купоны»</a> — скидка сразу появится в заказе. Или введите код в окне оплаты.</p>
+              </div>
+            </details>
+          </div>
+          <div class="faq__group" role="tabpanel" id="faq-partner" aria-labelledby="faq-tab-partner" hidden>
+            <details class="faq__item">
+              <summary>Сколько можно заработать?</summary>
+              <div class="faq__body">
+                <p>До <span data-partner-percent></span>% с каждой оплаты клиентов, которые пришли по вашей ссылке.</p>
+              </div>
+            </details>
+            <details class="faq__item">
+              <summary>Процент начисляется только с первой оплаты?</summary>
+              <div class="faq__body">
+                <p>Нет, со всех платежей приглашённого клиента, а не только с первого.</p>
+              </div>
+            </details>
+            <details class="faq__item">
+              <summary>Как стать партнёром?</summary>
+              <div class="faq__body">
+                <p>Получите партнёрскую ссылку в личном кабинете и делитесь ею со своей аудиторией.</p>
+              </div>
+            </details>
+            <details class="faq__item">
+              <summary>Где узнать условия программы?</summary>
+              <div class="faq__body">
+                <p>Коротко — в блоке <a class="link" href="#partner">«Партнёрская программа»</a>, полностью — <a class="link" href="./partner-program.html" target="_blank" rel="noopener">в условиях программы</a>.</p>
+              </div>
+            </details>
+          </div>
+          <div class="faq__group" role="tabpanel" id="faq-farm" aria-labelledby="faq-tab-farm" hidden>
+            <details class="faq__item">
+              <summary>Что такое ProxyFarm?</summary>
+              <div class="faq__body">
+                <p>Софт для владельцев модемов: раздавайте мобильные прокси со своих модемов и продавайте их клиентам. Смена IP, отпечатки и контроль модемов — в одной панели.</p>
+              </div>
+            </details>
+            <details class="faq__item">
+              <summary>Чем ProxyFarm отличается от покупки прокси?</summary>
+              <div class="faq__body">
+                <p>Это отдельный продукт: вы получаете программу и работаете на своих модемах. Если прокси нужны для себя, выберите <a class="link" href="#quickbuy">готовый тариф</a>.</p>
+              </div>
+            </details>
+            <details class="faq__item">
+              <summary>Сколько стоит лицензия?</summary>
+              <div class="faq__body">
+                <p><span data-farm-price></span> за модем в месяц, при оплате за год — скидка <span data-farm-discount></span>%. Подробности — <a class="link" href="#farm">в блоке ProxyFarm</a>.</p>
+              </div>
+            </details>
+            <details class="faq__item">
+              <summary>Можно ли попробовать бесплатно?</summary>
+              <div class="faq__body">
+                <p>Да, <span data-farm-trial></span> дней бесплатно. Программа работает на Windows и Linux, настройка занимает один вечер.</p>
+              </div>
+            </details>
+          </div>
           </div>
           <aside class="faq-side" aria-label="Не нашли ответ?">
             <div class="faq-side__top">
@@ -424,12 +498,12 @@
             </div>
             <div class="faq-side__actions">
               <a class="btn btn--lg faq-side__btn" href="#" data-stub="Telegram">Написать в Telegram</a>
-              <a class="btn btn--lg faq-side__more" href="#" data-stub="Все ответы">Все вопросы и ответы</a>
+              <a class="btn btn--lg faq-side__more" href="./faq.html">Все вопросы и ответы</a>
             </div>
           </aside>
           </div>
           <div class="section__cta section__cta--left">
-            <a class="btn btn--outline" href="#" data-stub="Все ответы">Все ответы</a>
+            <a class="btn btn--outline" href="./faq.html">Все ответы</a>
           </div>
         </div>
       </section>
@@ -447,8 +521,8 @@
               <p class="farm__price" id="farm-price"></p>
               <p class="farm__price-note" id="farm-price-note"></p>
               <div class="farm__actions">
-                <a class="btn btn--primary btn--lg btn--block" href="#" data-stub="Регистрация в ProxyFarm" id="farm-trial">Попробовать бесплатно</a>
-                <a class="btn btn--outline-light btn--block" href="#" data-stub="Страница ProxyFarm">Подробнее</a>
+                <a class="btn btn--primary btn--lg btn--block" href="./proxy-farm.html#demo" id="farm-trial">Попробовать бесплатно</a>
+                <a class="btn btn--outline-light btn--block" href="./proxy-farm.html">Подробнее</a>
               </div>
             </div>
           </div>
@@ -469,12 +543,12 @@
                 <label class="fcalc__label" for="fcalc-input">Сколько у вас модемов</label>
                 <span class="fcalc__stepper">
                   <button type="button" data-fcalc-step="-1" aria-label="Меньше модемов">−</button>
-                  <input id="fcalc-input" type="number" min="1" inputmode="numeric" autocomplete="off">
+                  <input id="fcalc-input" type="number" min="10" inputmode="numeric" autocomplete="off">
                   <button type="button" data-fcalc-step="1" aria-label="Больше модемов">+</button>
                 </span>
               </div>
-              <input class="fcalc__range" id="fcalc-range" type="range" min="1" step="1" aria-label="Количество модемов">
-              <div class="fcalc__scale" aria-hidden="true"><span>1</span><span id="fcalc-max"></span></div>
+              <input class="fcalc__range" id="fcalc-range" type="range" min="10" step="1" aria-label="Количество модемов">
+              <div class="fcalc__scale" aria-hidden="true"><span id="fcalc-min">10</span><span id="fcalc-max"></span></div>
               <div class="fcalc__plans" id="fcalc-plans" role="radiogroup" aria-label="Срок оплаты"></div>
               <div class="fcalc__total">
                 <span class="fcalc__total-label" id="fcalc-total-label"></span>
@@ -482,13 +556,13 @@
                 <span class="fcalc__unit" id="fcalc-unit"></span>
               </div>
               <div class="fcalc__actions">
-                <a class="btn btn--primary btn--lg" href="#" data-stub="Регистрация в ProxyFarm" id="fcalc-trial">Попробовать бесплатно</a>
+                <a class="btn btn--primary btn--lg" href="./proxy-farm.html#demo" id="fcalc-trial">Попробовать бесплатно</a>
                 <button type="button" class="btn btn--lg fcalc__buy" data-fcalc-buy>Купить лицензию</button>
               </div>
             </div>
           </div>
           <div class="farm-desk__more">
-            <a class="farm-desk__link" href="#" data-stub="Страница ProxyFarm"><span class="link__text">Подробнее о ProxyFarm</span></a>
+            <a class="farm-desk__link" href="./proxy-farm.html"><span class="link__text">Подробнее о ProxyFarm</span></a>
           </div>
         </div>
       </section>
@@ -508,7 +582,7 @@
           <div class="pbanner__main">
             <p class="pbanner__eyebrow">Партнёрская программа</p>
             <h2 class="pbanner__title">Зарабатывайте <span class="nowrap">до <span data-partner-percent></span>%</span> с каждой оплаты</h2>
-            <p class="pbanner__text">Приглашайте клиентов по своей партнёрской ссылке — процент начисляется со всех их платежей, а не только с первого.</p>
+            <p class="pbanner__text"><span class="pbanner__full">Приглашайте клиентов по своей партнёрской ссылке — процент начисляется со всех их платежей, а не только с первого.</span><span class="pbanner__short">Процент — со всех платежей ваших клиентов, а не только с первого.</span></p>
             <!-- Цепочка «ссылка → делитесь → доход»: каждый шаг ярче, результат — белой плашкой -->
             <ol class="pbanner__steps">
               <li><b>Получите ссылку</b><span>в личном кабинете</span></li>
@@ -524,7 +598,7 @@
             </div>
             <div class="pbanner__actions">
               <a class="btn btn--lg pbanner__btn" href="#" data-stub="Партнёрская программа">Стать партнёром</a>
-              <a class="pbanner__link" href="#" data-stub="Условия партнёрской программы"><span class="link__text">Условия программы</span></a>
+              <a class="pbanner__link" href="./partner-program.html" target="_blank" rel="noopener"><span class="link__text">Условия программы</span></a>
             </div>
           </div>
           <div class="pbanner__visual" aria-hidden="true">
@@ -594,37 +668,37 @@
           <nav aria-label="Прокси">
             <h2 class="footer__title">Прокси</h2>
             <ul>
-              <li><a href="#" data-open-config="private">Мобильные приватные</a></li>
+              <li><a href="./mobile-proxy.html">Мобильные приватные</a></li>
               <li><a href="#" data-open-config="elite">Мобильные элитные</a></li>
-              <li><a href="#" data-open-config="shared">Мобильные общие</a></li>
+              <li><a href="#" data-open-config="shared">Мобильные shared</a></li>
               <li><a href="#" data-open-config="ipv4">Серверные IPv4</a></li>
-              <li><a href="#farm">Софт ProxyFarm</a></li>
+              <li><a href="./proxy-farm.html">Софт ProxyFarm</a></li>
             </ul>
           </nav>
           <nav aria-label="Компания">
             <h2 class="footer__title">Компания</h2>
             <ul>
-              <li><a href="#" data-stub="О нас">О нас</a></li>
-              <li><a href="#" data-stub="Блог">Блог</a></li>
+              <li><a href="./about.html">О нас</a></li>
+              <li><a href="./blog.html">Блог</a></li>
               <li><a href="#promo">Акции</a></li>
               <li><a href="#" data-stub="Партнёрская программа">Партнёрам</a></li>
-              <li><a href="#support">Контакты</a></li>
+              <li><a href="./contacts.html">Контакты</a></li>
             </ul>
           </nav>
           <nav aria-label="Помощь">
             <h2 class="footer__title">Помощь</h2>
             <ul>
-              <li><a href="#faq">FAQ</a></li>
+              <li><a href="./faq.html">FAQ</a></li>
               <li><a href="#" data-stub="Инструкции по настройке">Инструкции</a></li>
-              <li><a href="#" data-stub="Политика конфиденциальности">Политика конфиденциальности</a></li>
-              <li><a href="#" data-stub="Публичная оферта">Публичная оферта</a></li>
+              <li><a href="./privacy.html">Политика конфиденциальности</a></li>
+              <li><a href="./terms.html">Публичная оферта</a></li>
             </ul>
           </nav>
           <nav aria-label="Мы в соцсетях">
             <h2 class="footer__title">Мы в соцсетях</h2>
             <ul>
               <li><a href="#" data-stub="Telegram-канал">Telegram</a></li>
-              <li><a href="#" data-stub="Сообщество VK">VK</a></li>
+              <li><a href="https://vk.com/frigateproxy" target="_blank" rel="noopener">VK</a></li>
             </ul>
           </nav>
         </div>
@@ -638,41 +712,41 @@
           <nav aria-label="Типы прокси">
             <h2 class="fdesk__title">Типы прокси</h2>
             <ul>
-              <li><a class="fdesk__link" href="#" data-open-config="private">Мобильные приватные</a></li>
-              <li><a class="fdesk__link" href="#" data-open-config="elite">Мобильные элитные</a></li>
-              <li><a class="fdesk__link" href="#" data-open-config="shared">Мобильные общие</a></li>
-              <li><a class="fdesk__link" href="#" data-open-config="ipv4">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="./mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="./mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="./mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="./server-proxy.html">Серверные IPv4</a></li>
               <li><a class="fdesk__link" href="#hero">Купить прокси</a></li>
-              <li><a class="fdesk__link" href="#" data-stub="Доступные прокси">Доступные прокси</a></li>
+              <li><a class="fdesk__link" href="./available-proxies.html">Доступные прокси</a></li>
             </ul>
           </nav>
           <nav aria-label="Покупателям">
             <h2 class="fdesk__title">Покупателям</h2>
             <ul>
-              <li><a class="fdesk__link" href="#" data-stub="Личный кабинет">Личный кабинет</a></li>
-              <li><a class="fdesk__link" href="#farm">Прокси-ферма</a></li>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="./proxy-farm.html">Прокси-ферма</a></li>
               <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
-              <li><a class="fdesk__link" href="#partner">Партнёрская программа</a></li>
-              <li><a class="fdesk__link" href="#promo">Акции и скидки</a></li>
-              <li><a class="fdesk__link" href="#" data-stub="API для разработчиков">API для разработчиков</a></li>
+              <li><a class="fdesk__link" href="./partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="./stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="./lk/api.html#docs">API для разработчиков</a></li>
             </ul>
           </nav>
           <nav aria-label="Компания">
             <h2 class="fdesk__title">Компания</h2>
             <ul>
-              <li><a class="fdesk__link" href="#" data-stub="О нас">О нас</a></li>
-              <li><a class="fdesk__link" href="#" data-stub="Блог">Блог</a></li>
-              <li><a class="fdesk__link" href="#" data-stub="Обновления сервиса">Обновления сервиса</a></li>
-              <li><a class="fdesk__link" href="#support">Контакты</a></li>
+              <li><a class="fdesk__link" href="./about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="./blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="./updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="./contacts.html">Контакты</a></li>
             </ul>
           </nav>
           <nav aria-label="Поддержка">
             <h2 class="fdesk__title">Поддержка</h2>
             <ul>
               <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
-              <li><a class="fdesk__link" href="#faq">FAQ</a></li>
-              <li><a class="fdesk__link" href="#" data-stub="Политика конфиденциальности">Политика конфиденциальности</a></li>
-              <li><a class="fdesk__link" href="#" data-stub="Условия использования">Условия использования</a></li>
+              <li><a class="fdesk__link" href="./faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="./privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="./terms.html">Условия использования</a></li>
             </ul>
           </nav>
         </div>
@@ -705,7 +779,7 @@
           <div class="fdesk__social">
             <p class="fdesk__label">Мы на связи</p>
             <div class="fdesk__social-list">
-              <a class="fdesk__social-btn" href="#" data-stub="Сообщество VK" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
               <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
               <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
             </div>
@@ -715,21 +789,13 @@
         <div class="fdesk__bottom">
           <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
           <ul class="fdesk__legal">
-            <li><a class="fdesk__link" href="#" data-stub="Политика конфиденциальности">Политика конфиденциальности</a></li>
-            <li><a class="fdesk__link" href="#" data-stub="Условия использования и договор оферты">Условия использования и договор оферты</a></li>
+            <li><a class="fdesk__link" href="./privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="./terms.html">Условия использования и договор оферты</a></li>
           </ul>
         </div>
       </div>
     </footer>
 
-    <!-- Прилипающая панель итога (mobile) -->
-    <div class="sticky-bar" id="sticky-bar" aria-hidden="true">
-      <div class="sticky-bar__info">
-        <span class="sticky-bar__price"><span class="sticky-bar__total" id="sticky-total"></span> <s id="sticky-old"></s></span>
-        <span class="sticky-bar__meta" id="sticky-meta"></span>
-      </div>
-      <button type="button" class="btn btn--light" id="sticky-buy" tabindex="-1">Купить в 1 клик</button>
-    </div>
 
     <!-- Плавающая кнопка чата -->
     <button type="button" class="chat-fab" id="chat-fab" aria-expanded="false" aria-controls="chat-panel" data-open-chat>
@@ -754,72 +820,110 @@
     </section>
 
     <!-- Модалка оформления -->
-    <dialog class="modal" id="checkout-dialog" aria-labelledby="checkout-title">
+    <dialog class="modal modal--checkout" id="checkout-dialog" aria-labelledby="checkout-title">
       <div class="modal__inner">
         <header class="modal__head">
           <h2 class="modal__title" id="checkout-title">Оформление заказа</h2>
           <button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть"><span data-icon="close"></span></button>
         </header>
-        <form class="modal__body" id="checkout-form" novalidate>
-          <div id="checkout-items" class="order-items"></div>
-          <p class="checkout-note">Аккаунт создадим автоматически — доступы придут на e-mail. Уже есть аккаунт? <a class="link" href="#" data-stub="Личный кабинет">Войти</a></p>
-
-          <div class="field">
-            <label class="field__label" for="checkout-email">E-mail для доступов</label>
-            <input class="input" type="email" id="checkout-email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-describedby="checkout-email-err" />
-            <p class="field__error" id="checkout-email-err"></p>
-          </div>
-
-          <fieldset class="field">
-            <legend class="field__label">Способ оплаты</legend>
-            <div class="pay-options" id="pay-options"></div>
-          </fieldset>
-
-          <div class="field">
-            <label class="check">
-              <input type="checkbox" id="checkout-consent" aria-describedby="checkout-consent-err" />
-              <span>Согласен на <a class="link" href="#" data-stub="Политика обработки данных">обработку персональных данных</a> и с <a class="link" href="#" data-stub="Публичная оферта">офертой</a></span>
-            </label>
-            <p class="field__error" id="checkout-consent-err"></p>
-          </div>
-
-          <details class="checkout-coupon" id="checkout-coupon">
-            <summary>Есть купон?</summary>
-            <div class="coupon__row">
-              <label class="sr-only" for="checkout-coupon-input">Код купона</label>
-              <input class="input" id="checkout-coupon-input" autocomplete="off" spellcheck="false" placeholder="Например, FRIGATE10" />
-              <button type="button" class="btn btn--outline btn--sm" id="checkout-coupon-apply">Применить</button>
+        <form class="modal__body co" id="checkout-form" novalidate>
+          <div class="co__main">
+            <div class="co__field">
+              <p class="co__label" id="checkout-account-label">Аккаунт</p>
+              <div class="co__account">
+                <span class="co__account-name" id="checkout-account"></span>
+                <button type="button" class="co__edit" id="checkout-switch">Сменить</button>
+              </div>
+              <p class="co__hint">Заказ появится в личном кабинете этого аккаунта</p>
             </div>
-            <p class="coupon__msg" id="checkout-coupon-msg" aria-live="polite"></p>
-          </details>
 
-          <div class="modal__footer">
-            <button type="submit" class="btn btn--primary btn--xl btn--block" id="checkout-pay">Оплатить</button>
-            <p class="modal__fine">Выдача за 5 минут после оплаты. Доступы придут на e-mail и в личный кабинет.</p>
+            <fieldset class="co__field">
+              <legend class="co__label">Способ оплаты</legend>
+              <div class="pay-options co__pay" id="pay-options"></div>
+            </fieldset>
           </div>
+
+          <aside class="co__side" aria-label="Ваш заказ">
+            <div class="co__summary">
+              <div class="co__label-row">
+                <h3 class="co__label">Ваш заказ</h3>
+                <button type="button" class="co__edit" id="checkout-edit">Изменить</button>
+              </div>
+              <div id="checkout-items" class="co__items"></div>
+            </div>
+
+            <div class="co__coupon" id="checkout-coupon-block">
+              <details class="co__details" id="checkout-coupon">
+                <summary><span data-icon="tag"></span>Есть купон?<span class="co__chev" data-icon="chevron"></span></summary>
+                <div class="co__coupon-row">
+                  <label class="sr-only" for="checkout-coupon-input">Код купона</label>
+                  <input class="input" id="checkout-coupon-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Код купона" />
+                  <button type="button" class="co__apply" id="checkout-coupon-apply">Применить</button>
+                </div>
+              </details>
+              <div class="co__coupon-ok" id="checkout-coupon-ok" hidden>
+                <span data-icon="checkCircle"></span><b id="checkout-coupon-code"></b>
+                <button type="button" class="co__edit" id="checkout-coupon-clear">Убрать</button>
+              </div>
+              <p class="coupon__msg" id="checkout-coupon-msg" aria-live="polite"></p>
+            </div>
+
+            <div class="co__totals" id="checkout-totals"></div>
+
+            <div class="co__consent">
+              <label class="check">
+                <input type="checkbox" id="checkout-consent" aria-describedby="checkout-consent-err" />
+                <span>Согласен на <a class="link" href="./privacy.html" target="_blank" rel="noopener">обработку данных</a> и с <a class="link" href="./terms.html" target="_blank" rel="noopener">офертой</a></span>
+              </label>
+              <p class="field__error" id="checkout-consent-err"></p>
+            </div>
+
+            <div class="co__footer">
+              <button type="submit" class="btn btn--primary btn--xl btn--block" id="checkout-pay">Оплатить</button>
+              <p class="co__fine">Выдача за 5 минут после оплаты</p>
+            </div>
+          </aside>
         </form>
         <div class="modal__body modal__success" id="checkout-success" hidden>
           <span class="success-icon" data-icon="checkCircle"></span>
           <h3>Заказ оформлен</h3>
           <p id="checkout-success-text"></p>
           <p class="muted">Это прототип: оплата не проводится. В рабочей версии здесь откроется страница платёжной системы.</p>
-          <button type="button" class="btn btn--primary btn--block" data-close>Готово</button>
+          <button type="button" class="btn btn--primary btn--block" id="checkout-cabinet" data-auth="login">Перейти в личный кабинет</button>
         </div>
       </div>
     </dialog>
 
     <!-- Модалка корзины -->
-    <dialog class="modal" id="review-dialog" aria-labelledby="review-dialog-title">
+    <!-- Оставить отзыв: выбор площадки -->
+    <dialog class="modal modal--auth modal--leave" id="leave-dialog" aria-labelledby="leave-title">
       <div class="modal__inner">
         <header class="modal__head">
-          <h2 class="modal__title" id="review-dialog-title">Отзыв</h2>
+          <h2 class="modal__title" id="leave-title">Оставить отзыв</h2>
+          <button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть"><span data-icon="close"></span></button>
+        </header>
+        <div class="modal__body">
+          <p class="leave__lead" id="leave-lead"></p>
+          <ul class="leave" id="leave-list"></ul>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="modal modal--auth modal--review" id="review-dialog" aria-labelledby="review-dialog-title">
+      <div class="modal__inner">
+        <header class="modal__head">
+          <span class="rview__avatar" id="review-dialog-avatar" aria-hidden="true"></span>
+          <div class="rview__who">
+            <h2 class="modal__title" id="review-dialog-title">Отзыв</h2>
+            <p class="rview__meta" id="review-dialog-meta"></p>
+          </div>
           <button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть"><span data-icon="close"></span></button>
         </header>
         <div class="modal__body" id="review-dialog-body"></div>
       </div>
     </dialog>
 
-    <dialog class="modal" id="cart-dialog" aria-labelledby="cart-title">
+    <dialog class="modal modal--cart" id="cart-dialog" aria-labelledby="cart-title">
       <div class="modal__inner">
         <header class="modal__head">
           <h2 class="modal__title" id="cart-title">Корзина</h2>
@@ -830,49 +934,126 @@
     </dialog>
 
     <!-- Модалка теста -->
-    <dialog class="modal" id="test-dialog" aria-labelledby="test-title">
+    <dialog class="modal modal--auth modal--test" id="test-dialog" aria-labelledby="test-title">
       <div class="modal__inner">
         <header class="modal__head">
           <h2 class="modal__title" id="test-title">Бесплатный тест</h2>
           <button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть"><span data-icon="close"></span></button>
         </header>
-        <form class="modal__body" id="test-form" novalidate>
-          <ol class="test-steps" aria-hidden="true">
-            <li>Выберите тип</li>
-            <li>Оставьте e-mail</li>
-            <li>Получите прокси</li>
-          </ol>
-          <fieldset class="field">
-            <legend class="field__label">1. Какой тип прокси протестировать?</legend>
+        <form class="modal__body test" id="test-form" novalidate>
+          <p class="test__lead" id="test-fine"></p>
+          <fieldset class="test__field">
+            <legend class="co__label">Тип прокси</legend>
             <div class="test-types" id="test-types"></div>
           </fieldset>
-          <div class="field">
-            <label class="field__label" for="test-email">2. E-mail, куда прислать тестовый доступ</label>
-            <input class="input" type="email" id="test-email" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-describedby="test-email-err" />
-            <p class="field__error" id="test-email-err"></p>
-          </div>
-          <div class="field">
-            <label class="check">
-              <input type="checkbox" id="test-consent" aria-describedby="test-consent-err" />
-              <span>Согласен на <a class="link" href="#" data-stub="Политика обработки данных">обработку персональных данных</a></span>
-            </label>
-            <p class="field__error" id="test-consent-err"></p>
-          </div>
-          <div class="modal__footer">
-            <button type="submit" class="btn btn--primary btn--xl btn--block">Получить тестовый прокси</button>
-            <p class="modal__fine" id="test-fine"></p>
-          </div>
+          <fieldset class="test__field">
+            <legend class="co__label">Локация</legend>
+            <div class="test-loc">
+              <label class="test-sel"><span class="test-sel__label">Страна</span><select id="test-country"></select></label>
+              <label class="test-sel"><span class="test-sel__label">Оператор и город</span><select id="test-op"></select></label>
+            </div>
+          </fieldset>
+          <p class="test__note" id="test-note"></p>
+          <button type="submit" class="btn btn--primary btn--xl btn--block">Получить тестовый прокси</button>
         </form>
         <div class="modal__body modal__success" id="test-success" hidden>
           <span class="success-icon" data-icon="checkCircle"></span>
-          <h3>Тестовый прокси отправлен</h3>
+          <h3>Тестовый прокси готов</h3>
           <p id="test-success-text"></p>
-          <button type="button" class="btn btn--outline btn--block" data-close data-goto-buy>Перейти к покупке</button>
+          <button type="button" class="btn btn--primary btn--xl btn--block" data-close data-goto-buy>Перейти к покупке</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Модалка входа: вход, регистрация и сброс пароля в одном окне -->
+    <dialog class="modal modal--auth" id="auth-dialog" aria-labelledby="auth-title">
+      <div class="modal__inner">
+        <header class="modal__head">
+          <h2 class="modal__title" id="auth-title">Вход</h2>
+          <button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть"><span data-icon="close"></span></button>
+        </header>
+        <div class="modal__body auth">
+          <div class="auth__order" id="auth-order" hidden>
+            <b id="auth-order-title"></b>
+            <p id="auth-order-text"></p>
+          </div>
+          <form class="auth__form" data-auth-view="login" novalidate>
+            <div class="auth__field">
+              <label class="co__label" for="auth-login-email">E-mail</label>
+              <input class="input co__input" type="email" id="auth-login-email" name="email" autocomplete="username" inputmode="email" placeholder="you@example.com" aria-describedby="auth-login-email-err" />
+              <p class="field__error" id="auth-login-email-err"></p>
+            </div>
+            <div class="auth__field">
+              <label class="co__label" for="auth-login-pass">Пароль</label>
+              <div class="auth__pass">
+                <input class="input co__input" type="password" id="auth-login-pass" name="password" autocomplete="current-password" placeholder="Введите пароль" aria-describedby="auth-login-pass-err" />
+                <button type="button" class="auth__eye" data-auth-eye aria-pressed="false" aria-controls="auth-login-pass" aria-label="Показать пароль"><span data-icon="eyeOff"></span><span data-icon="eye"></span></button>
+              </div>
+              <p class="field__error" id="auth-login-pass-err"></p>
+              <button type="button" class="auth__link auth__forgot" data-auth="reset">Забыли пароль?</button>
+            </div>
+            <button type="submit" class="btn btn--primary btn--xl btn--block">Войти</button>
+            <p class="auth__switch">Ещё нет аккаунта? <button type="button" class="auth__link" data-auth="register">Зарегистрироваться</button></p>
+            <p class="auth__or"><span>или продолжить с</span></p>
+            <button type="button" class="auth__tid" data-auth-tid>Войти через T-ID</button>
+          </form>
+
+          <form class="auth__form" data-auth-view="register" novalidate hidden>
+            <div class="auth__field">
+              <label class="co__label" for="auth-reg-email">E-mail</label>
+              <input class="input co__input" type="email" id="auth-reg-email" name="email" autocomplete="username" inputmode="email" placeholder="you@example.com" aria-describedby="auth-reg-email-err" />
+              <p class="field__error" id="auth-reg-email-err"></p>
+            </div>
+            <div class="auth__field">
+              <label class="co__label" for="auth-reg-pass">Пароль</label>
+              <div class="auth__pass">
+                <input class="input co__input" type="password" id="auth-reg-pass" name="password" autocomplete="new-password" placeholder="Минимум 8 символов" aria-describedby="auth-reg-pass-err" />
+                <button type="button" class="auth__eye" data-auth-eye aria-pressed="false" aria-controls="auth-reg-pass" aria-label="Показать пароль"><span data-icon="eyeOff"></span><span data-icon="eye"></span></button>
+              </div>
+              <p class="field__error" id="auth-reg-pass-err"></p>
+              
+            </div>
+            <div class="auth__field">
+              <label class="check">
+                <input type="checkbox" id="auth-reg-consent" aria-describedby="auth-reg-consent-err" />
+                <span>Согласен на <a class="link" href="./privacy.html" target="_blank" rel="noopener">обработку данных</a> и с <a class="link" href="./terms.html" target="_blank" rel="noopener">офертой</a></span>
+              </label>
+              <p class="field__error" id="auth-reg-consent-err"></p>
+            </div>
+            <button type="submit" class="btn btn--primary btn--xl btn--block">Зарегистрироваться</button>
+            <p class="auth__switch">Уже есть аккаунт? <button type="button" class="auth__link" data-auth="login">Войти</button></p>
+            <p class="auth__or"><span>или продолжить с</span></p>
+            <button type="button" class="auth__tid" data-auth-tid>Войти через T-ID</button>
+          </form>
+
+          <form class="auth__form" data-auth-view="reset" novalidate hidden>
+            <p class="auth__text">Укажите e-mail аккаунта — пришлём ссылку для нового пароля.</p>
+            <div class="auth__field">
+              <label class="co__label" for="auth-reset-email">E-mail</label>
+              <input class="input co__input" type="email" id="auth-reset-email" name="email" autocomplete="username" inputmode="email" placeholder="you@example.com" aria-describedby="auth-reset-email-err" />
+              <p class="field__error" id="auth-reset-email-err"></p>
+            </div>
+            <button type="submit" class="btn btn--primary btn--xl btn--block">Отправить ссылку</button>
+            <p class="auth__switch">Вспомнили пароль? <button type="button" class="auth__link" data-auth="login">Войти</button></p>
+          </form>
+
+          <div class="auth__form" data-auth-view="sent" hidden>
+            <p class="auth__text" id="auth-sent-text"></p>
+            <button type="button" class="btn btn--primary btn--xl btn--block" data-auth="login">Вернуться ко входу</button>
+          </div>
         </div>
       </div>
     </dialog>
 
     <div class="dd-backdrop" id="dd-backdrop" hidden></div>
+    <!-- Подсказка «i» на телефоне -->
+    <dialog class="tipbox" id="tip-dialog" aria-labelledby="tip-title">
+      <div class="tipbox__inner">
+        <h2 class="tipbox__title" id="tip-title"></h2>
+        <button type="button" class="icon-btn icon-btn--plain tipbox__close" data-close aria-label="Закрыть"><span data-icon="close"></span></button>
+        <p class="tipbox__text" id="tip-text"></p>
+      </div>
+    </dialog>
     <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="sr-only" id="sr-status" aria-live="polite"></div>

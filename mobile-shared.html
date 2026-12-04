@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Купить мобильные шаред прокси — Frigate Proxy</title>
+    <meta name="description" content="Мобильные шаред прокси: наличие по странам, задачи, преимущества и ответы на вопросы." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <link rel="stylesheet" href="/src/mobile-proxy.css" />
+  </head>
+  <body class="ct ab mp" data-type="shared">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="./" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="./#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="./proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="./farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="./faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="./blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="./about.html">О нас</a></li>
+            <li><a class="nav__link" href="./contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="./blog.html">Блог</a></li>
+                <li><a href="./about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="./"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="./" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="./?tariff=private">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main ab-main" tabindex="-1">
+      <div class="ct-in">
+        <h1>Мобильные шаред прокси</h1>
+        <p class="ct-lead">Мобильные прокси купить по&nbsp;выгодной цене&nbsp;— большой выбор для любых целей и&nbsp;задач.</p>
+
+        <section class="mp-stock" aria-labelledby="mp-geo">
+          <p class="mp-total">Сейчас доступно: <b id="mp-total"></b></p>
+          <h2 id="mp-geo">Доступные страны</h2>
+          <p class="ct-lead">Мобильные шаред прокси</p>
+          <ul class="mp-geo" id="mp-countries"></ul>
+          <div class="ab-ask__btns">
+            <a class="btn btn--primary btn--lg" id="mp-buy" href="./?tariff=shared">Купить прокси</a>
+          </div>
+        </section>
+
+        <section class="ab-sec" aria-labelledby="mp-what">
+          <h2 id="mp-what">Что такое мобильные шаред прокси</h2>
+          <p class="mp-text">Мобильные шаред прокси&nbsp;— это общие мобильные прокси, где один IP-адрес используется несколькими пользователями одновременно (до&nbsp;5 клиентов). Это делает их более доступными по&nbsp;цене при сохранении всех преимуществ мобильного IP: высокого доверия со стороны сайтов и&nbsp;минимального риска блокировки.</p>
+        </section>
+
+        <section class="ab-sec" aria-labelledby="mp-tasks">
+          <h2 id="mp-tasks">Для каких задач подходят шаред прокси</h2>
+          <ul class="ab-adv mp-five mp-n4">
+            <li><i><span data-icon="parsing"></span></i><b>Лёгкий парсинг</b><span>сбор данных при умеренной частоте запросов</span></li>
+            <li><i><span data-icon="social"></span></i><b>Ручная работа с соцсетями</b><span>просмотр аккаунтов с&nbsp;доверенного IP</span></li>
+            <li><i><span data-icon="globe"></span></i><b>Гео-ограниченный контент</b><span>доступ к&nbsp;региональным сервисам</span></li>
+            <li><i><span data-icon="checkCircle"></span></i><b>Бюджетные проекты</b><span>когда стоимость выделенного прокси не&nbsp;оправдана нагрузкой</span></li>
+          </ul>
+        </section>
+
+        <section class="ab-sec" aria-labelledby="mp-rot">
+          <h2 id="mp-rot">Отличие от&nbsp;выделенных прокси</h2>
+          <p class="mp-text">До 5 пользователей делят один модем, что снижает цену при сохранении реального мобильного IP. Полоса распределяется пропорционально: 50 TCP-соединений и&nbsp;1.5 Мбит/с&nbsp;на&nbsp;клиента. Для тарифов по&nbsp;Грузии скорость достигает 30 МБ/с&nbsp;с&nbsp;безлимитным трафиком.</p>
+        </section>
+
+        <section class="ab-sec" aria-labelledby="mp-why">
+          <h2 id="mp-why">Преимущества Frigate Proxy Shared</h2>
+          <ul class="ab-adv mp-five mp-n5">
+            <li><i><span data-icon="checkCircle"></span></i>Реальные мобильные IP от&nbsp;операторов</li>
+            <li><i><span data-icon="globe"></span></i>Доступны по&nbsp;России и&nbsp;Грузии</li>
+            <li><i><span data-icon="bolt"></span></i>Трафик до&nbsp;500 ГБ/месяц (безлимит для&nbsp;Грузии)</li>
+            <li><i><span data-icon="refresh"></span></i>Поддержка ротации IP</li>
+            <li><i><span data-icon="checkCircle"></span></i>Минимальная цена в&nbsp;сегменте мобильных прокси</li>
+          </ul>
+        </section>
+
+        <section class="ab-sec" aria-labelledby="mp-faq">
+          <h2 id="mp-faq">FAQ</h2>
+          <p class="ct-lead">Отвечаем на&nbsp;самые популярные вопросы</p>
+          <div class="mp-faq" id="mp-faq-list"></div>
+          <div class="ab-ask__btns">
+            <a class="btn btn--lg ab-ask__more" href="./faq.html">Все ответы</a>
+            <a class="btn btn--lg ab-ask__more" href="./#reviews">Отзывы клиентов</a>
+            <a class="btn btn--lg ab-ask__more" href="./partner-program.html">Партнёрская программа</a>
+          </div>
+        </section>
+
+        <section class="ab-sec ab-ask" aria-labelledby="ab-ask">
+          <h2 id="ab-ask">Остались вопросы?</h2>
+          <p class="ct-lead">Напишите нам и&nbsp;мы поможем вам в&nbsp;кратчайшие сроки</p>
+          <div class="ab-ask__btns">
+            <button type="button" class="btn btn--primary btn--lg" data-chat-open>Написать в чат</button>
+            <a class="btn btn--lg ab-ask__more" href="./contacts.html">Все контакты</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="./mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="./mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="./mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="./server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="./#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="./available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="./proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="./partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="./stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="./lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="./about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="./blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="./updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="./contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="./faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="./privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="./terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="./" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="./#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="./privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="./terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/mobile-proxy.js"></script>
+  </body>
+</html>

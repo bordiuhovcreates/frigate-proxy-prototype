@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Frigate Proxy Switcher: расширение для Chrome и Firefox — Frigate Proxy</title>
+    <meta name="description" content="Обзор Frigate Proxy Switcher для Chrome и Firefox: установка, HTTP/HTTPS и SOCKS5, импорт прокси, проверка IP, DNS и p0f. Отличия версий и авторизации." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/contacts.css" />
+    <link rel="stylesheet" href="/src/about.css" />
+    <link rel="stylesheet" href="/src/blog.css" />
+  </head>
+  <body class="ct ab bl bl-post">
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header header--light" id="top">
+      <div class="container header__inner">
+        <a class="logo" href="../" aria-label="Frigate Proxy — на главную">
+          <span class="logo__mark" data-icon="logo"></span>
+          <span class="logo__text">
+            <span class="logo__name">Frigate Proxy</span>
+            <span class="logo__tagline">Анонимные прокси</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основное меню">
+          <ul class="nav__list">
+            <li class="nav__buy"><a class="nav__link" href="../#quickbuy">Купить прокси</a></li>
+            <li class="nav__farm">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="farm-menu">
+                Прокси-ферма <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown nav__dropdown--farm" id="farm-menu" hidden>
+                <li><a href="../proxy-farm.html"><b>ПО фермы</b><span>Панель управления ProxyFarm</span></a></li>
+                <li><a href="../farm-assembly.html"><b>Сборка фермы</b><span>Конструкция и&nbsp;оборудование</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav__link" href="../faq.html">FAQ</a></li>
+            <!-- Широкий ПК: «Блог» и «О нас» прямо в меню, без «Ещё» -->
+            <li class="nav__inline-extra"><a class="nav__link" href="../blog.html">Блог</a></li>
+            <li class="nav__inline-extra"><a class="nav__link" href="../about.html">О нас</a></li>
+            <li><a class="nav__link" href="../contacts.html">Контакты</a></li>
+            <li class="nav__more">
+              <button class="nav__link nav__more-btn" type="button" aria-expanded="false" aria-controls="more-menu">
+                Ещё <span data-icon="chevron"></span>
+              </button>
+              <ul class="nav__dropdown" id="more-menu" hidden>
+                <li><a href="../blog.html">Блог</a></li>
+                <li><a href="../about.html">О нас</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="nav__mobile-extra">
+            <span class="nav__lang-label"><span data-icon="globe"></span>Язык</span>
+            <div class="lang" role="group" aria-label="Язык сайта">
+              <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+              <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+            </div>
+          </div>
+          <a class="nav__login" href="../"><span data-icon="login"></span>Войти</a>
+        </nav>
+
+        <div class="header__actions">
+          <div class="lang header__lang" role="group" aria-label="Язык сайта">
+            <button type="button" class="lang__btn" aria-pressed="true" data-lang="ru">RU</button>
+            <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
+          </div>
+          <button type="button" class="cart-btn" id="cart-btn" hidden aria-label="Корзина, товаров: 0">
+            <span data-icon="cart"></span>
+            <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+          </button>
+          <a class="btn btn--ghost btn--sm header__login" href="../" aria-label="Войти в личный кабинет"><span data-icon="login"></span><span class="header__login-text">Войти</span></a>
+          <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="../#picker">
+            Купить<span class="hide-sm">&nbsp;прокси</span>
+          </a>
+          <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню">
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ct-main ab-main" tabindex="-1">
+      <div class="bl-progress" aria-hidden="true"><i id="bl-bar"></i></div>
+      <div class="ct-in">
+        <nav class="bl-crumbs" aria-label="Хлебные крошки"><a href="../">Главная</a><span aria-hidden="true">›</span><a href="../blog.html">Блог</a><span aria-hidden="true">›</span><a href="../blog.html#%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D1%8B%20%D0%B8%20%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B0">Основы и проверка</a></nav>
+        <h1>Frigate Proxy Switcher: расширение для Chrome и Firefox</h1>
+        <p class="bl-meta bl-meta--head"><time datetime="2026-10-31">31 октября 2026</time><span>8 мин чтения</span></p>
+        <div class="bl-layout">
+          <details class="bl-toc" id="bl-toc"><summary>Содержание</summary><ol><li><a href="#kakie-proksi-rabotayut-v-chrome-i-firefox">Какие прокси работают в Chrome и Firefox</a></li><li><a href="#kak-ustanovit-frigate-proxy-switcher-v-google-chrome">Как установить Frigate Proxy Switcher в Google Chrome</a></li><li><a href="#kak-ustanovit-rasshirenie-v-firefox">Как установить расширение в Firefox</a></li><li><a href="#kak-dobavit-proksi-s-loginom-i-parolem">Как добавить прокси с логином и паролем</a></li><li><a href="#pereklyuchenie-serverov-i-import-spiska">Переключение серверов и импорт списка</a></li><li><a href="#kak-proverit-ip-dns-i-otpechatok-p0f">Как проверить IP, DNS и отпечаток p0f</a></li><li><a href="#kak-rabotayut-dns-i-nastroyki-brauzera">Как работают DNS и настройки браузера</a></li><li><a href="#gde-hranyatsya-paroli-i-zachem-nuzhny-razresheniya">Где хранятся пароли и зачем нужны разрешения</a></li><li><a href="#dlya-kakih-zadach-podoydet-rasshirenie">Для каких задач подойдёт расширение</a></li><li><a href="#voprosy-pered-ustanovkoy">Вопросы перед установкой</a></li></ol></details>
+          <article class="bl-art">
+            <div class="bl-cover bl-ban bl-ban--gray" aria-hidden="true"><i data-icon="refresh"></i><b>Switcher для Firefox</b></div>
+            <div class="bl-content" id="bl-content">
+<p><strong>Frigate Proxy Switcher</strong> — расширение для подключения и переключения прокси в Google Chrome и Firefox. Сохраните адрес, порт и данные авторизации, выберите сервер в списке и проверьте внешний IP. Повторно вводить реквизиты при каждом переключении не нужно.</p>
+<p>Для Chrome расширение доступно в <a href="https://chromewebstore.google.com/detail/frigate-proxy-switcher/jalkchgnfaeocbfmjmgllcgameddobkg?hl=ru" target="_blank" rel="noopener noreferrer">Chrome Web Store</a>. Версия для Firefox называется <a href="https://addons.mozilla.org/ru/firefox/addon/frigate-socks5-switcher/" target="_blank" rel="noopener noreferrer">Frigate SOCKS5 Switcher в Mozilla Add-ons</a>. Ниже — различия версий, установка и настройка готового прокси.</p>
+<h2 id="kakie-proksi-rabotayut-v-chrome-i-firefox">Какие прокси работают в Chrome и Firefox</h2>
+<p>Главное отличие связано с авторизацией SOCKS5. В Firefox можно подключить SOCKS5 с логином и паролем. В Chrome такой способ авторизации не поддерживается: для подключения с паролем используйте HTTP- или HTTPS-прокси.</p>
+<div class="bl-table" tabindex="0"><table>
+<thead><tr><th scope="col">Возможность</th><th scope="col">Google Chrome</th><th scope="col">Firefox</th></tr></thead>
+<tbody>
+<tr><th scope="row">SOCKS5 без логина и пароля</th><td>Да</td><td>Да</td></tr>
+<tr><th scope="row">SOCKS5 с логином и паролем</th><td>Нет</td><td>Да</td></tr>
+<tr><th scope="row">HTTP/HTTPS с авторизацией</th><td>Да</td><td>С версии 0.1.8</td></tr>
+<tr><th scope="row">Импорт и переключение серверов</th><td>Да</td><td>Да</td></tr>
+<tr><th scope="row">Проверка IP и открытие DNS-теста</th><td>Да</td><td>Да</td></tr>
+<tr><th scope="row">Кнопка проверки отпечатка p0f</th><td>Да</td><td>С версии 0.1.9</td></tr>
+</tbody>
+</table></div>
+<p>Расширение использует ваш прокси-сервер: адреса для подключения в комплект не входят. Поддерживаются IP-адреса и доменные имена серверов, включая IPv6 в квадратных скобках. Для рассматриваемых версий нужны Chrome 120+ или Firefox Desktop 140+.</p>
+<p><strong>HTTP-прокси подходит и для HTTPS-сайтов.</strong> Браузер открывает их через туннель CONNECT. Тип «HTTPS» выбирайте только тогда, когда сам прокси принимает TLS-соединение и имеет доверенный браузером сертификат. Просто для открытия HTTPS-сайта менять тип HTTP на HTTPS не требуется.</p>
+<h2 id="kak-ustanovit-frigate-proxy-switcher-v-google-chrome">Как установить Frigate Proxy Switcher в Google Chrome</h2>
+<ol>
+<li>Откройте <a href="https://chromewebstore.google.com/detail/frigate-proxy-switcher/jalkchgnfaeocbfmjmgllcgameddobkg?hl=ru" target="_blank" rel="noopener noreferrer">карточку Frigate Proxy Switcher в Chrome Web Store</a> в Google Chrome.</li>
+<li>Нажмите «Установить» и подтвердите добавление расширения.</li>
+<li>Откройте меню расширений справа от адресной строки и закрепите Frigate Proxy Switcher на панели.</li>
+<li>Нажмите значок расширения. Выберите тип прокси и добавьте реквизиты по инструкции ниже.</li>
+</ol>
+<p>Для установки из магазина не нужен режим разработчика. В Chrome тип по умолчанию — HTTP. Если у вас SOCKS5 без авторизации, выберите SOCKS5 перед добавлением либо укажите схему <code>socks5://</code> в строке. SOCKS5 с паролем расширение отклонит при добавлении или импорте.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/frigate-proxy-switcher-chrome-20261105.png" width="1520" height="1538" decoding="async" alt="Frigate Proxy Switcher в Chrome: выбор HTTP, список прокси и кнопки проверки IP, DNS и p0f"><figcaption>Интерфейс Chrome 0.1.0 с демонстрационными данными. В списке виден тип каждого прокси.</figcaption></figure>
+<h2 id="kak-ustanovit-rasshirenie-v-firefox">Как установить расширение в Firefox</h2>
+<ol>
+<li>Откройте <a href="https://addons.mozilla.org/ru/firefox/addon/frigate-socks5-switcher/" target="_blank" rel="noopener noreferrer">Frigate SOCKS5 Switcher в каталоге Mozilla</a> в Firefox.</li>
+<li>Нажмите кнопку установки и подтвердите разрешения.</li>
+<li>Откройте меню расширений и закрепите кнопку дополнения на панели инструментов.</li>
+<li>Если нужны приватные окна, отдельно разрешите работу в них: <code>about:addons</code> → Frigate SOCKS5 Switcher → настройки дополнения.</li>
+</ol>
+<p>В Firefox тип по умолчанию — SOCKS5. Поддержка HTTP/HTTPS добавлена в версии 0.1.8, а кнопка p0f — в 0.1.9. Проверьте номер установленной версии в <code>about:addons</code>: в старых версиях этих функций нет. Версию, доступную для установки сейчас, смотрите в карточке Mozilla.</p>
+<figure><img loading="lazy" decoding="async" src="https://frigate-proxy.ru/static/img/blog/frigate-proxy-switcher-firefox-20261105.png" width="1520" height="1538" decoding="async" alt="Frigate SOCKS5 Switcher для Firefox: активный SOCKS5, выбор типа и список сохранённых серверов"><figcaption>Интерфейс Firefox-сборки 0.1.9 с вымышленными реквизитами. Изображение показывает элементы управления, а не результат проверки подключения.</figcaption></figure>
+<h2 id="kak-dobavit-proksi-s-loginom-i-parolem">Как добавить прокси с логином и паролем</h2>
+<p>Выберите тип и вставьте реквизиты в поле быстрого добавления. Например, для HTTP-прокси с авторизацией в обоих браузерах:</p>
+<pre><code>http://demo_user:demo_password@proxy.example.com:8080</code></pre>
+<p>Для SOCKS5 с логином и паролем в Firefox:</p>
+<pre><code>socks5://demo_user:demo_password@203.0.113.10:1080</code></pre>
+<p>Для SOCKS5 без авторизации в Chrome или Firefox:</p>
+<pre><code>socks5://203.0.113.20:1080</code></pre>
+<p>Можно вводить и без схемы: <code>адрес:порт:логин:пароль</code> или <code>логин:пароль@адрес:порт</code>. Тогда используется выбранный в форме тип. Явная схема <code>http://</code>, <code>https://</code> или <code>socks5://</code> имеет приоритет над переключателем.</p>
+<p>Нажмите «Добавить прокси», затем выберите строку нового сервера или кружок слева. Появится статус «Прокси включён». Само добавление записи ещё не включает подключение.</p>
+<p>Для ввода по отдельным полям раскройте «Добавление по полям / редактирование»: укажите название, тип, адрес, порт и учётные данные. В поле адреса нужен только IP или домен, без схемы и пути. Для подключения без авторизации оставьте логин и пароль пустыми.</p>
+<p>Все адреса и пароли в примерах вымышлены. Подставьте реквизиты своего сервера. Для спецсимволов в логине или пароле внутри URI используйте кодирование <code>%XX</code>.</p>
+<h2 id="pereklyuchenie-serverov-i-import-spiska">Переключение серверов и импорт списка</h2>
+<p>Чтобы сменить прокси, нажмите другую строку таблицы. Выбор применяется к новым веб-запросам во всём профиле браузера. Уже открытые соединения могут сохраниться: после переключения откройте сайт в новой вкладке и повторите проверку IP.</p>
+<p>Для нескольких серверов откройте «Импорт списка» и вставьте по одному подключению на строке. Явные схемы позволяют смешивать типы:</p>
+<pre><code>http://demo_user:demo_password@proxy.example.com:8080
+https://demo_user:demo_password@secure-proxy.example.com:443
+socks5://203.0.113.20:1080
+socks5://[2001:db8::10]:1080</code></pre>
+<p>Такой список подходит обеим версиям с поддержкой HTTP/HTTPS. В Firefox можно добавить и SOCKS5 с авторизацией. В Chrome строки SOCKS5 с логином или паролем нужно убрать: при ошибке импорт не сохраняет список частично.</p>
+<p>Записи проверяются до сохранения, повторные подключения пропускаются. Для редактирования нажмите карандаш, для удаления — крестик. Активный сервер сначала выключите. Кнопка «Выключить» снимает настройки расширения и возвращает прежние настройки браузера, где уже мог быть системный или ручной прокси.</p>
+<h2 id="kak-proverit-ip-dns-i-otpechatok-p0f">Как проверить IP, DNS и отпечаток p0f</h2>
+<p>После включения нажмите <strong>«Проверить IP»</strong>. Расширение отправит HTTPS-запрос к ipify через выбранное подключение и покажет внешний IP и время запроса. Это время обращения к сервису проверки, а не ICMP ping и не скорость скачивания.</p>
+<p><strong>«Открыть DNS-тест»</strong> открывает <a href="https://www.todetect.net/ru/dns-leak/" target="_blank" rel="noopener noreferrer">ToDetect</a> в новой вкладке. Запустите тест на сайте и сравните найденные DNS-серверы с ожидаемыми. Разница между страной DNS-сервера и выходного IP сама по себе ещё не доказывает утечку.</p>
+<p><strong>«Проверить отпечаток p0f»</strong> открывает <a href="https://p0f4.privateproxy.ru/" target="_blank" rel="noopener noreferrer">p0f4.privateproxy.ru</a> через текущий прокси. Сервис анализирует TCP/IP-отпечаток пришедшего соединения. Расширение только открывает проверку: оно не меняет отпечаток и не считывает результат с сайта. В Firefox кнопка появилась в версии 0.1.9.</p>
+<p>Если IP не проверяется, проверьте тип, адрес, порт, реквизиты и срок действия доступа. Возможно, недоступен сам ipify. Ошибка проверки не выключает прокси. Другие шаги диагностики есть в статье <a href="../kak-proverit-proksi-na-rabotosposobnost.html" target="_blank" rel="noopener noreferrer">как проверить прокси на работоспособность</a>.</p>
+<h2 id="kak-rabotayut-dns-i-nastroyki-brauzera">Как работают DNS и настройки браузера</h2>
+<p>Для обслуживаемых веб-запросов имя сайта передаётся выбранному прокси. Если сам прокси задан доменом, браузеру сначала нужно узнать IP этого домена — такой запрос может идти через локальный DNS. Укажите IP сервера, если хотите исключить именно этот запрос.</p>
+<p>При включении Firefox-версия отключает предварительную загрузку DNS и WebRTC. Chrome-версия отключает сетевое прогнозирование и ограничивает WebRTC UDP вне прокси; WebRTC целиком она не выключает.</p>
+<p>При отказе прокси прямой запасной маршрут для управляемых расширением запросов не добавляется. При этом другие программы, внутренние подключения браузера и запросы вне области действия расширения требуют отдельной проверки. Для Chrome отдельно учитывайте DNS-подсказки самих страниц. Проверка DNS после подключения остаётся необходимой.</p>
+<p>В Chrome через активный прокси направляются также адреса localhost и link-local: локальный сайт может стать недоступен до выключения прокси. При конфликте с другим расширением или политикой браузера интерфейс покажет предупреждение. Сначала устраните конфликт, затем проверьте IP.</p>
+<h2 id="gde-hranyatsya-paroli-i-zachem-nuzhny-razresheniya">Где хранятся пароли и зачем нужны разрешения</h2>
+<p>Профили и пароли сохраняются локально в профиле браузера, без синхронизации между устройствами и дополнительного шифрования со стороны расширения. В таблице пароли скрыты. Для HTTP/HTTPS они выдаются при авторизации выбранного прокси, а не сайта.</p>
+<p>Доступ к настройкам прокси нужен для маршрутизации, хранилище — для списка серверов, настройки приватности — для DNS и WebRTC, обработка сетевых запросов — для авторизации прокси. Политика Chrome-версии опубликована на <a href="https://frigate-proxy.ru/static/legal/frigate-proxy-switcher-privacy.html#russian" target="_blank" rel="noopener noreferrer">отдельной странице конфиденциальности</a>.</p>
+<p>Проверки запускаются кнопками пользователя, фоновой телеметрии нет. Внешние сервисы получают выходной IP и данные соединения; логин и пароль прокси к их ссылкам не добавляются. SOCKS5 и HTTP сами по себе не шифруют соединение до прокси. HTTPS-сайты используют своё шифрование, а HTTPS-прокси дополнительно защищает участок между браузером и прокси через TLS.</p>
+<h2 id="dlya-kakih-zadach-podoydet-rasshirenie">Для каких задач подойдёт расширение</h2>
+<p>Switcher удобен, если нужно хранить несколько подключений, быстро выбирать сервер и проверять выданные реквизиты. Можно использовать прокси из <a href="https://frigate-proxy.ru/ru/type/mobile" target="_blank" rel="noopener noreferrer">каталога Frigate Proxy</a>, создать доступ в <a href="https://frigate-proxy.ru/ru/proxy-farm" target="_blank" rel="noopener noreferrer">ПО ProxyFarm</a> или настроить собственный сервер через <a href="https://proksik.su/" target="_blank" rel="noopener noreferrer">Proksik</a>. Выберите протокол, поддерживаемый вашей версией браузерного расширения.</p>
+<p>В одном профиле браузера выбирается один активный прокси. Разных одновременных серверов для вкладок, правил по доменам и переключения по расписанию в рассматриваемых версиях нет. Это подключение для браузера, а не VPN для всей системы.</p>
+<h2 id="voprosy-pered-ustanovkoy">Вопросы перед установкой</h2>
+<h3>Почему SOCKS5 с паролем работает в Firefox, но не в Chrome?</h3>
+<p>Chrome не поддерживает такую авторизацию SOCKS5. Для Chrome запросите у провайдера HTTP-реквизиты либо используйте SOCKS5 без логина и пароля, если ваш сервер допускает этот способ подключения. Простая смена типа в форме не меняет протокол самого сервера.</p>
+<h3>Можно работать в приватном окне или инкогнито?</h3>
+<p>Для Firefox отдельно разрешите запуск в приватных окнах в <code>about:addons</code>. Для Chrome включите разрешение на работу в режиме инкогнито в <code>chrome://extensions</code>. Проверьте подключение и внешний IP в самом приватном окне.</p>
+<h3>Что делать после смены логина на том же HTTP-прокси?</h3>
+<p>Браузер может сохранить старую HTTP-авторизацию для того же адреса и порта. Проверьте новую учётную запись и при необходимости перезапустите браузер.</p>
+<h3>Можно скачать Firefox-расширение отдельным файлом?</h3>
+<p>Да: на сайте сохранена <a href="https://frigate-proxy.ru/static/downloads/frigate-socks5-switcher-0.1.6.xpi" download="frigate-socks5-switcher-0.1.6.xpi" target="_blank" rel="noopener noreferrer">ранняя версия 0.1.6 в формате XPI</a>. Она поддерживает SOCKS5, но ещё не содержит HTTP/HTTPS и кнопку p0f. Для установки из файла откройте <code>about:addons</code> → значок шестерёнки → «Установить дополнение из файла». Для актуальной версии используйте каталог Mozilla.</p>
+<p><strong>Установить:</strong> <a href="https://chromewebstore.google.com/detail/frigate-proxy-switcher/jalkchgnfaeocbfmjmgllcgameddobkg?hl=ru" target="_blank" rel="noopener noreferrer">Frigate Proxy Switcher для Chrome</a> · <a href="https://addons.mozilla.org/ru/firefox/addon/frigate-socks5-switcher/" target="_blank" rel="noopener noreferrer">Frigate SOCKS5 Switcher для Firefox</a>.</p>
+<p><small>Обзор обновлён 5 ноября 2026 года по Chrome 0.1.0 и Firefox-сборке 0.1.9. Доступный номер версии Firefox уточняйте в Mozilla Add-ons; наличие новых функций зависит от установленного обновления. Снимки интерфейса подготовлены с демонстрационными данными.</small></p>
+            </div>
+            <aside class="bl-offer" aria-label="Подходящий тариф"><div><h2>Мобильные приватные прокси</h2><p>Выделенный модем: этот IP используете только вы</p></div><div class="bl-offer__btns"><a class="btn btn--primary btn--lg" href="../#quickbuy">Выбрать тариф</a><a class="btn btn--lg ab-ask__more" href="../mobile-proxy.html">Подробнее</a></div></aside>
+          </article>
+        </div>
+        <section class="bl-rel" aria-labelledby="bl-rel"><h2 id="bl-rel">Похожие статьи</h2><ul class="bl-grid"><li><a class="bl-card" href="../socks5-proksi-chto-eto-kak-podklyuchit.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/socks5-proxy-guide-20261105.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Основы и проверка</span><time datetime="2026-11-05">5 ноября 2026</time><span>12 мин чтения</span></span><h3>SOCKS5-прокси: что это, чем отличается от HTTP и как подключить</h3><span class="bl-text">Что такое SOCKS5-прокси и чем он отличается от HTTP. Подключение в Firefox с логином и паролем, в Chrome — с авторизацией по IP. Проверка IP и DNS.</span></span></a></li><li><a class="bl-card" href="../chto-takoe-mobilnye-proksi.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/chto-takoe-mobilnye-proksi.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Основы и проверка</span><time datetime="2026-07-03">3 июля 2026</time><span>14 мин чтения</span></span><h3>Мобильные прокси: что это такое, как работают и где используются</h3><span class="bl-text">Мобильные прокси — что это, как работают через CGNAT и 4G LTE, чем отличаются от серверных. Реальные кейсы: Wildberries, Ozon, ВКонтакте, парсинг. От 150 руб/мес.</span></span></a></li><li><a class="bl-card" href="../tcp-fingerprint-mobilnye-proksi.html"><span class="bl-img"><img src="https://frigate-proxy.ru/static/img/blog/tcp-fingerprint-mobilnye-proksi.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span class="bl-body"><span class="bl-meta"><span class="bl-tag">Основы и проверка</span><time datetime="2026-06-15">15 июня 2026</time><span>18 мин чтения</span></span><h3>Passive OS Fingerprint в мобильных прокси: как TCP fingerprint влияет на обход антиботов</h3><span class="bl-text">Как passive OS fingerprint и TCP fingerprint влияют на мобильные прокси: p0f, параметры Linux vs Android, подмена window/wscale/TOS, результат 9/10 у scrapfly. Мобильные элитные прокси Frigate Proxy.</span></span></a></li></ul></section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container fdesk">
+        <div class="fdesk__cols">
+          <nav aria-label="Типы прокси">
+            <h2 class="fdesk__title">Типы прокси</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../mobile-proxy.html">Мобильные приватные</a></li>
+              <li><a class="fdesk__link" href="../mobile-elite.html">Мобильные элитные</a></li>
+              <li><a class="fdesk__link" href="../mobile-shared.html">Мобильные shared</a></li>
+              <li><a class="fdesk__link" href="../server-proxy.html">Серверные IPv4</a></li>
+              <li><a class="fdesk__link" href="../#hero">Купить прокси</a></li>
+              <li><a class="fdesk__link" href="../available-proxies.html">Доступные прокси</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Покупателям">
+            <h2 class="fdesk__title">Покупателям</h2>
+            <ul>
+              <li><a class="fdesk__link" href="#" data-auth="login">Личный кабинет</a></li>
+              <li><a class="fdesk__link" href="../proxy-farm.html">Прокси-ферма</a></li>
+              <li><button type="button" class="fdesk__link" data-open-cart>Корзина</button></li>
+              <li><a class="fdesk__link" href="../partner-program.html">Партнёрская программа</a></li>
+              <li><a class="fdesk__link" href="../stocks.html">Акции и скидки</a></li>
+              <li><a class="fdesk__link" href="../lk/api.html#docs">API для разработчиков</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Компания">
+            <h2 class="fdesk__title">Компания</h2>
+            <ul>
+              <li><a class="fdesk__link" href="../about.html">О нас</a></li>
+              <li><a class="fdesk__link" href="../blog.html">Блог</a></li>
+              <li><a class="fdesk__link" href="../updates.html">Обновления сервиса</a></li>
+              <li><a class="fdesk__link" href="../contacts.html">Контакты</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Поддержка">
+            <h2 class="fdesk__title">Поддержка</h2>
+            <ul>
+              <li><button type="button" class="fdesk__link" data-open-chat>Техподдержка</button></li>
+              <li><a class="fdesk__link" href="../faq.html">FAQ</a></li>
+              <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+              <li><a class="fdesk__link" href="../terms.html">Условия использования</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="fdesk__mid">
+          <div class="fdesk__brand">
+            <a class="logo logo--light" href="../" aria-label="Frigate Proxy — наверх">
+              <span class="logo__mark" data-icon="logo"></span>
+              <span class="logo__text">
+                <span class="logo__name">Frigate Proxy</span>
+                <span class="logo__tagline">Анонимные прокси</span>
+              </span>
+            </a>
+            <a class="fdesk__rating" href="../#reviews" id="footer-rating"></a>
+          </div>
+          <div class="fdesk__pay">
+            <p class="fdesk__label" id="fdesk-pay-label">Способы оплаты</p>
+            <ul class="fdesk__pay-list" aria-labelledby="fdesk-pay-label">
+              <li>СБП</li>
+              <li>Visa</li>
+              <li>Mastercard</li>
+              <li>МИР</li>
+              <li>ЮMoney</li>
+              <li>WebMoney</li>
+              <li>FK Wallet</li>
+              <li>Volet</li>
+              <li>Криптовалюта</li>
+            </ul>
+          </div>
+          <div class="fdesk__social">
+            <p class="fdesk__label">Мы на связи</p>
+            <div class="fdesk__social-list">
+              <a class="fdesk__social-btn" href="https://vk.com/frigateproxy" target="_blank" rel="noopener" aria-label="Сообщество VK"><span class="fdesk__vk" aria-hidden="true">VK</span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="Telegram-канал" aria-label="Telegram-канал"><span data-icon="telegram"></span></a>
+              <a class="fdesk__social-btn" href="#" data-stub="YouTube-канал" aria-label="YouTube-канал"><span data-icon="youtube"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="fdesk__bottom">
+          <p class="fdesk__copy">© 2021–2026 Frigate Proxy — анонимные прокси. Все права защищены.</p>
+          <ul class="fdesk__legal">
+            <li><a class="fdesk__link" href="../privacy.html">Политика конфиденциальности</a></li>
+            <li><a class="fdesk__link" href="../terms.html">Условия использования и договор оферты</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
+      <header class="chat-panel__head">
+        <div>
+          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
+          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
+      </header>
+      <div class="chat-panel__body" id="chat-log" aria-live="polite">
+        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
+      </div>
+      <form class="chat-panel__form" id="chat-form">
+        <label class="sr-only" for="chat-input">Сообщение</label>
+        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/blog.js"></script>
+  </body>
+</html>

@@ -1,4 +1,3 @@
-import './styles.css';
 import data from './data.json';
 import { icon, hydrateIcons, INFO_PATH } from './icons.js';
 
@@ -26,7 +25,7 @@ const formatDate = (iso) =>
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const scrollBehavior = () => (reducedMotion.matches ? 'auto' : 'smooth');
 const mqSmall = window.matchMedia('(max-width: 767px)');
-const mqNoSidebar = window.matchMedia('(max-width: 959px)');
+const mqNoSidebar = window.matchMedia('(max-width: 767px)');
 
 /* Типограф: короткие предлоги и союзы не остаются в конце строки («по | ссылке» → «по ссылке» вместе),
    число не отрывается от единицы, тире не начинает строку. Работает для всего текста страницы,
@@ -95,7 +94,7 @@ function bindSteps() {
 
   const schedule = () => {
     clearTimeout(timer);
-    if (hover || !visible || reducedMotion.matches || !mqDesktop.matches) return;
+    if (hover || !visible || reducedMotion.matches || (!mqDesktop.matches && !mqSmall.matches)) return;
     // Последний шаг держим дольше — шкала заполнена целиком, потом с начала
     timer = setTimeout(() => {
       setStep(active >= items.length - 1 ? 0 : active + 1);
@@ -307,6 +306,17 @@ function renderStatic() {
     .join('');
   $('#review-promo').textContent = data.reviewPromo.text;
 
+  // Оставить отзыв: площадки с полем reviewUrl (пока ссылки нет — заглушка)
+  $('#leave-lead').textContent = `За подробный отзыв — скидка ${data.reviewPromo.discount}%`;
+  $('#leave-list').innerHTML = data.reviewPlatforms
+    .filter((p) => 'reviewUrl' in p)
+    .map(
+      (p) => `<li><a class="leave__item" ${p.reviewUrl ? `href="${esc(p.reviewUrl)}" target="_blank" rel="noopener"` : `href="#" data-stub="Отзыв на площадке ${esc(p.name)}"`}>
+        <span class="platform__logo" style="background:${p.color}" aria-hidden="true">${esc(p.letter)}</span>
+        <span class="leave__name">${esc(p.name)}</span><span class="leave__arrow" aria-hidden="true"></span></a></li>`,
+    )
+    .join('');
+
   // ProxyFarm, партнёрка, поддержка
   const f = data.farm;
   $('#farm-list').innerHTML = f.benefits.map((b) => `<li><span data-icon="check"></span><span>${esc(b)}</span></li>`).join('');
@@ -314,6 +324,9 @@ function renderStatic() {
   $('#farm-price-note').textContent = `−${f.yearDiscount}% при оплате за год`;
   $('#farm-trial').textContent = `Попробовать ${f.trialDays} дней бесплатно`;
   $('#partner-text').textContent = `До ${data.partnerProgram.percent}% с каждой оплаты приглашённых клиентов.`;
+  $$('[data-farm-price]').forEach((el) => (el.textContent = rub(data.farm.pricePerModem)));
+  $$('[data-farm-discount]').forEach((el) => (el.textContent = data.farm.yearDiscount));
+  $$('[data-farm-trial]').forEach((el) => (el.textContent = data.farm.trialDays));
   $$('[data-partner-percent]').forEach((el) => (el.textContent = data.partnerProgram.percent));
   renderPartnerCalc();
 
@@ -341,6 +354,8 @@ function renderTasks() {
       </button>`,
     )
     .join('');
+  // На телефоне первая задача выбрана сразу: рекомендация видна, высота блока не скачет
+  if (mqSmall.matches) queueMicrotask(() => showReco(data.tasks[0].id));
 }
 
 function showReco(taskId) {
@@ -361,14 +376,13 @@ function showReco(taskId) {
       <div>
         <p class="reco__eyebrow">Рекомендуем для задачи «${esc(task.title)}»</p>
         <h3 class="reco__title">${esc(recoName(t))}</h3>
-        <p class="reco__why">${esc(task.why)}${task.term ? tip(task.term) : ''}</p>
+        <p class="reco__why">${esc((mqSmall.matches && task.whyShort) || task.why)}${task.term ? tip(task.term) : ''}</p>
         <ul class="reco__facts">${facts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
         ${alt}
       </div>
       <div class="reco__side">
         <p class="reco__price">от <b>${rub(priceFrom(t.id))}</b></p>
         <button type="button" class="btn btn--primary btn--lg btn--block" data-open-config="${t.id}">Выбрать<span class="reco__btn-tail">этот вариант</span><span class="reco__btn-price">от ${rub(priceFrom(t.id))}</span></button>
-        <a class="link" href="#compare">Сравнить все типы</a>
       </div>
     </div>`;
   syncHeaderCta();
@@ -434,160 +448,9 @@ function renderCompare() {
 }
 
 /* ==========================================================================
-   6. Конфигуратор
+   6. Заказ: форма первого экрана
    ========================================================================== */
-function renderTabs() {
-  $('#type-tabs').innerHTML = types
-    .map((t) => {
-      const sel = t.id === state.type;
-      return `<button type="button" class="tab" role="tab" id="tab-${t.id}" data-type="${t.id}" aria-selected="${sel}" aria-controls="config-panel" tabindex="${sel ? 0 : -1}">
-        <span>${esc(t.name)}</span><span class="tab__price">от ${rub(priceFrom(t.id))}</span></button>`;
-    })
-    .join('');
-  $('#config-panel').setAttribute('aria-labelledby', `tab-${state.type}`);
-}
-
-function renderPanel() {
-  const panel = $('#config-panel');
-  const t = state.type;
-  const country = countryById[state.country];
-
-  // Запоминаем фокус, чтобы клавиатурная навигация не сбрасывалась при перерисовке
-  const a = document.activeElement;
-  let restore = null;
-  if (a && panel.contains(a)) {
-    if (a.name) restore = `[name="${a.name}"][value="${CSS.escape(a.value)}"]`;
-    else if (a.dataset.qty) restore = `[data-qty="${a.dataset.qty}"]`;
-    else if (a.id) restore = `#${a.id}`;
-  }
-
-  let n = 0;
-  const step = (title, body, extra = '') =>
-    `<fieldset class="step"><legend class="step__legend"><span class="step__num" aria-hidden="true">${++n}</span>${title}${extra}</legend>${body}</fieldset>`;
-
-  const countries = countriesFor(t)
-    .map((c) => {
-      const st = stockOf(c, t);
-      const off = st === 0;
-      return `<label class="choice${off ? ' is-disabled' : ''}">
-        <input type="radio" name="country" value="${c.id}"${c.id === state.country ? ' checked' : ''}${off ? ' disabled' : ''}>
-        <span class="choice__body"><span class="flag" style="background:${c.flag}" aria-hidden="true"></span><span>${esc(c.name)}</span>
-        <span class="choice__meta">${off ? 'нет в наличии' : `· <span class="sr-only">свободно </span>${st}`}</span></span>
-      </label>`;
-    })
-    .join('');
-
-  let html = step('Страна', `<div class="choices">${countries}</div>`);
-
-  if (isMobileType(t) && country.operators) {
-    const ops = country.operators
-      .map(
-        (op) => `<label class="choice"><input type="radio" name="operator" value="${esc(op.name)}"${op.name === state.operator ? ' checked' : ''}>
-          <span class="choice__body">${esc(op.name)}</span></label>`,
-      )
-      .join('');
-    const op = country.operators.find((o) => o.name === state.operator);
-    const cities = op.cities
-      .map(
-        (c) => `<label class="city"><input type="radio" name="city" value="${esc(c.name)}"${c.name === state.city ? ' checked' : ''}>
-          <span class="city__body"><span class="city__name">${esc(c.name)}</span>
-          <span class="city__signal">${c.signal}%<span class="sr-only"> качество сигнала</span></span>
-          <span class="signal-bar${c.signal < 80 ? ' is-mid' : ''}" aria-hidden="true"><span style="width:${c.signal}%"></span></span></span></label>`,
-      )
-      .join('');
-    html += step(
-      'Оператор и город',
-      `<p class="step__sublabel" id="op-label">Оператор</p>
-       <div class="choices" role="radiogroup" aria-labelledby="op-label">${ops}</div>
-       <p class="step__sublabel" id="city-label">Город и качество сигнала${tip('signal')}</p>
-       <div class="cities" role="radiogroup" aria-labelledby="city-label">${cities}</div>`,
-    );
-  }
-
-  const segs = data.periods
-    .map((p) => {
-      const price = unitPrice(t, state.country, p.id);
-      const off = price == null;
-      const perDay = !off && p.days > 1 ? `<span class="seg__per">≈ ${rub(price / p.days)} в день</span>` : '';
-      const badge = !off && p.best ? '<span class="badge badge--good">выгоднее</span>' : '';
-      return `<label class="seg${off ? ' is-disabled' : ''}">
-        <input type="radio" name="period" value="${p.id}"${p.id === state.period ? ' checked' : ''}${off ? ' disabled' : ''}>
-        <span class="seg__body">${badge}<span class="seg__label">${p.label}</span>
-        <span class="seg__price">${off ? 'недоступно' : rub(price)}</span>${perDay}</span></label>`;
-    })
-    .join('');
-  const hasOff = data.periods.some((p) => unitPrice(t, state.country, p.id) == null);
-  html += step('Срок аренды', `<div class="segs">${segs}</div>`, hasOff ? ask(data.periodQuestion) : '');
-
-  const max = stockOf(country, t);
-  html += step(
-    'Количество',
-    `<div class="qty">
-      <div class="stepper">
-        <button type="button" data-qty="-1" aria-label="Уменьшить количество"${state.qty <= 1 ? ' disabled' : ''}>−</button>
-        <input type="number" id="qty-input" min="1" max="${max}" value="${state.qty}" inputmode="numeric" aria-label="Количество, штук">
-        <button type="button" data-qty="1" aria-label="Увеличить количество"${state.qty >= max ? ' disabled' : ''}>+</button>
-      </div>
-      <span class="qty__hint">Свободно: ${max} шт.</span>
-    </div>`,
-  );
-
-  panel.innerHTML = html;
-
-  // На mobile сроки — горизонтальная лента: держим выбранный срок в поле зрения
-  const segRow = $('.segs', panel);
-  const checkedSeg = $('input[name="period"]:checked', panel)?.closest('.seg');
-  if (segRow && checkedSeg && segRow.scrollWidth > segRow.clientWidth) {
-    const sr = segRow.getBoundingClientRect();
-    const cr = checkedSeg.getBoundingClientRect();
-    if (cr.right > sr.right || cr.left < sr.left) segRow.scrollLeft += cr.right - sr.right + 4;
-  }
-
-  if (restore) {
-    let el = panel.querySelector(restore);
-    if (!el || el.disabled) el = $('#qty-input');
-    el?.focus({ preventScroll: true });
-  }
-}
-
-function renderSummary() {
-  const t = typeById[state.type];
-  const c = countryById[state.country];
-  const p = periodById[state.period];
-  const r = calc();
-
-  const rows = [
-    ['Тип', t.name],
-    ['Страна', c.name],
-  ];
-  if (state.operator) rows.push(['Оператор', state.operator], ['Город', state.city]);
-  rows.push(['Срок', p.label], ['Количество', `${state.qty} шт.`]);
-  $('#summary-list').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-
-  $('#sum-unit').textContent = rub(r.unit);
-  $('#sum-perday').textContent = p.days > 1 ? `(≈ ${rub(r.unit / p.days)} в день)` : '';
-  $('#sum-total').textContent = rub(r.total);
-  $('#sum-old').textContent = r.discount ? rub(r.subtotal) : '';
-
-  const msg = $('#coupon-msg');
-  msg.className = 'coupon__msg';
-  if (r.check.empty) {
-    msg.textContent = '';
-  } else {
-    msg.classList.add(`is-${r.check.level}`);
-    const text = r.check.ok ? `${r.check.msg} (−${rub(r.discount)})` : r.check.msg;
-    msg.innerHTML = `${esc(text)} <button type="button" class="linklike" data-coupon-clear>Убрать</button>`;
-  }
-
-  $('#sticky-total').textContent = rub(r.total);
-  $('#sticky-old').textContent = r.discount ? rub(r.subtotal) : '';
-  $('#sticky-meta').textContent = `${t.name} · ${c.name} · ${p.label} · ${state.qty} шт.`;
-}
-
-function updateConfig({ tabs = false } = {}) {
-  if (tabs) renderTabs();
-  renderPanel();
-  renderSummary();
+function updateConfig() {
   renderQuickbuy();
 }
 
@@ -762,7 +625,7 @@ function bindDropdowns() {
 const FARM = 'farm';
 // Остаток, с которого наличие показываем как «Осталось N шт.»
 const LOW_STOCK = 20;
-const farmState = { modems: 1, plan: data.farm.plans[0].id };
+const farmState = { modems: data.farm.minModems, plan: data.farm.plans[0].id };
 let qbMode = 'proxy';
 
 function farmCalc() {
@@ -790,7 +653,7 @@ function renderQuickbuy() {
       else {
         qbMode = 'proxy';
         selectType(v);
-        updateConfig({ tabs: true });
+        updateConfig();
       }
       renderQuickbuy();
     },
@@ -879,16 +742,18 @@ function renderQuickbuy() {
   // Общая стоимость: сумма, цена за единицу и количество. Купон вводится при оформлении
   const extra = $('#qb-extra');
   const stock = $('#qb-stock');
+  const stockMob = $('#qb-stock-mob');
   $('#qb-total-label').textContent = 'Общая стоимость:';
   if (farm) {
     // У лицензии нет складского остатка — индикатор пустой и скрыт
     stock.textContent = '';
+    stockMob.textContent = '';
     const r = farmCalc();
     $('#qb-total').textContent = rub(r.total);
     $('#qb-old').textContent = r.discount ? rub(r.subtotal) : '';
     $('#qb-unit').textContent = `(${rub(data.farm.pricePerModem)} за модем в месяц)`;
     extra.innerHTML = `
-      ${stepperHtml('modems', farmState.modems, data.farm.maxModems, null, 'Количество модемов')}
+      ${stepperHtml('modems', farmState.modems, data.farm.maxModems, null, 'Количество модемов', data.farm.minModems)}
       <span class="qb-qty-unit">${plural(farmState.modems, ['модем', 'модема', 'модемов'])}</span>`;
     $('#qb-buy').textContent = 'Купить лицензию';
   } else {
@@ -899,11 +764,19 @@ function renderQuickbuy() {
     const low = max <= LOW_STOCK;
     stock.classList.toggle('is-low', low);
     stock.innerHTML = `${low ? 'Осталось' : 'В наличии'} <b>${max} шт.</b>`;
+    // На телефоне наличие — в углу плашки «Тариф»
+    stockMob.className = stock.className;
+    stockMob.classList.add('qb-stock--mob');
+    stockMob.innerHTML = stock.innerHTML;
     $('#qb-total').textContent = rub(r.total);
     $('#qb-old').textContent = r.discount ? rub(r.subtotal) : '';
     $('#qb-unit').innerHTML =
-      (state.qty > 1 ? `(${state.qty} × ${rub(r.unit)})` : `(${rub(r.unit)} за шт.)`) +
-      (days > 1 ? `<span class="qb-desk"> · ≈ ${rub(r.unit / days)} в день</span>` : '');
+      [
+        state.qty > 1 ? `(${state.qty} × ${rub(r.unit)})` : '',
+        days > 1 ? `<span class="qb-desk">≈ ${rub(r.unit / days)} в день</span>` : '',
+      ]
+        .filter(Boolean)
+        .join('<span class="qb-desk"> · </span>');
     extra.innerHTML = `
       ${stepperHtml('qty', state.qty, max, null, 'Количество, шт.')}
       <span class="qb-qty-unit">шт.<span class="qb-mob">${r.check.ok ? ` · купон ${esc(r.check.promo.code)}` : ''}</span></span>
@@ -912,54 +785,25 @@ function renderQuickbuy() {
   }
 }
 
-/* ПК: купон прямо в форме первого экрана — «Есть купон?» → поле и «Применить»; применённый — с «Убрать» */
-let qbCouponOpen = false;
-let qbCouponError = '';
-
+/* Применённый купон (например, из «Акций») с кнопкой «Убрать». Ввод кода — при оформлении заказа */
 function qbCouponHtml(r) {
-  if (r.check.ok)
-    return `<span class="qb-coupon qb-coupon--ok">${icon('checkCircle')}${esc(r.check.promo.code)} −${r.check.promo.discount}% <button type="button" class="qb-link" data-qb-coupon-clear>Убрать</button></span>`;
-  if (!qbCouponOpen) return `<button type="button" class="qb-link" data-qb-coupon-open>${icon('tag')}Есть купон?</button>`;
-  return `<span class="qb-coupon">
-      <input class="qb-coupon__input" id="qb-coupon-input" aria-label="Код купона" autocomplete="off" spellcheck="false" placeholder="Код купона" value="${esc(state.coupon)}"${qbCouponError ? ' aria-invalid="true" aria-describedby="qb-coupon-msg"' : ''}>
-      <button type="button" class="qb-coupon__apply" data-qb-coupon-apply>Применить</button>
-      ${qbCouponError ? `<span class="qb-coupon__msg" id="qb-coupon-msg" role="alert">${esc(qbCouponError)}</span>` : ''}
-    </span>`;
-}
-
-function applyQbCoupon() {
-  const code = $('#qb-coupon-input').value.trim().toUpperCase();
-  const check = checkCoupon(code);
-  if (check.ok) {
-    state.coupon = code;
-    $('#coupon-input').value = code;
-    qbCouponOpen = false;
-    qbCouponError = '';
-    updateConfig();
-    $('#qb-buy').focus({ preventScroll: true });
-    srStatus(`${check.msg}. Итого ${rub(calc().total)}`);
-  } else {
-    qbCouponError = check.empty ? 'Введите код купона.' : check.msg;
-    renderQuickbuy();
-    const input = $('#qb-coupon-input');
-    input.value = code;
-    input.focus();
-  }
+  if (!r.check.ok) return '';
+  return `<span class="qb-coupon qb-coupon--ok">${icon('checkCircle')}${esc(r.check.promo.code)} −${r.check.promo.discount}% <button type="button" class="qb-link" data-qb-coupon-clear>Убрать</button></span>`;
 }
 
 /* Счётчик − N + для количества прокси и числа модемов */
-function stepperHtml(kind, value, max, labelledBy, label) {
+function stepperHtml(kind, value, max, labelledBy, label, min = 1) {
   const by = labelledBy ? `aria-labelledby="${labelledBy}"` : `aria-label="${label}"`;
   return `<span class="qb-stepper qb-stepper--${kind}" role="group" ${by}>
-    <button type="button" data-step="${kind}" data-delta="-1" aria-label="Меньше"${value <= 1 ? ' disabled' : ''}>−</button>
-    <input type="number" data-step-input="${kind}" min="1" max="${max}" value="${value}" inputmode="numeric" ${by}>
+    <button type="button" data-step="${kind}" data-delta="-1" aria-label="Меньше"${value <= min ? ' disabled' : ''}>−</button>
+    <input type="number" data-step-input="${kind}" min="${min}" max="${max}" value="${value}" inputmode="numeric" ${by}>
     <button type="button" data-step="${kind}" data-delta="1" aria-label="Больше"${value >= max ? ' disabled' : ''}>+</button>
   </span>`;
 }
 
 function setStep(kind, value) {
   if (kind === 'modems') {
-    farmState.modems = clamp(value || 1, 1, data.farm.maxModems);
+    farmState.modems = clamp(value || 1, data.farm.minModems, data.farm.maxModems);
     renderQuickbuy();
     renderFarmCalc();
   } else {
@@ -1005,23 +849,21 @@ function bindPartnerCalc() {
 function renderFarmCalc() {
   const r = farmCalc();
   const n = farmState.modems;
-  const max = data.farm.maxModems;
+  const { minModems: min, maxModems: max } = data.farm;
   const input = $('#fcalc-input');
   if (document.activeElement !== input) input.value = n;
   const range = $('#fcalc-range');
   range.value = n;
-  range.style.setProperty('--p', `${((n - 1) / (max - 1)) * 100}%`);
+  range.style.setProperty('--p', `${((n - min) / (max - min)) * 100}%`);
   range.setAttribute('aria-valuetext', `${n} ${plural(n, ['модем', 'модема', 'модемов'])}`);
-  $('[data-fcalc-step="-1"]').disabled = n <= 1;
+  $('[data-fcalc-step="-1"]').disabled = n <= min;
   $('[data-fcalc-step="1"]').disabled = n >= max;
   $$('[name="fcalc-plan"]').forEach((el) => (el.checked = el.value === r.plan.id));
   $('#fcalc-total-label').textContent = `Итого за ${r.plan.label}`;
   $('#fcalc-total').textContent = rub(r.total);
   $('#fcalc-old').textContent = r.discount ? rub(r.subtotal) : '';
   const perModem = rub(r.total / n / r.plan.months);
-  $('#fcalc-unit').textContent = r.discount
-    ? `${perModem} за модем в месяц · экономия ${rub(r.discount)}`
-    : `${perModem} за модем в месяц`;
+  $('#fcalc-unit').textContent = `${perModem} за модем в месяц`;
 }
 
 function bindFarmCalc() {
@@ -1030,7 +872,7 @@ function bindFarmCalc() {
   const input = $('#fcalc-input');
   const range = $('#fcalc-range');
   $('#farm-points').innerHTML = f.benefits
-    .map((b, i) => `<li><span class="farm-desk__num">/0${i + 1}</span><span>${esc(b)}</span></li>`)
+    .map((b, i) => `<li><span class="farm-desk__num">/0${i + 1}</span><span class="farm-desk__full">${esc(b)}</span><span class="farm-desk__short">${esc(f.benefitsShort[i])}</span></li>`)
     .join('');
   $('#fcalc-plans').innerHTML = f.plans
     .map(
@@ -1042,8 +884,10 @@ function bindFarmCalc() {
       </label>`,
     )
     .join('');
-  $('#fcalc-trial').textContent = `Попробовать ${f.trialDays} дней бесплатно`;
+  $('#fcalc-trial').textContent = `${f.trialDays} дней бесплатно`;
   $('#fcalc-max').textContent = f.maxModems;
+  input.min = range.min = f.minModems;
+  $('#fcalc-min').textContent = f.minModems;
   input.max = f.maxModems;
   range.max = f.maxModems;
 
@@ -1052,7 +896,7 @@ function bindFarmCalc() {
     if (qbMode === FARM) renderQuickbuy();
   };
   const setModems = (v) => {
-    farmState.modems = clamp(v || 1, 1, f.maxModems);
+    farmState.modems = clamp(v || 1, f.minModems, f.maxModems);
     sync();
   };
   const announce = () => srStatus(`Итого ${$('#fcalc-total').textContent}`);
@@ -1061,7 +905,7 @@ function bindFarmCalc() {
   range.addEventListener('change', announce);
   input.addEventListener('input', () => {
     const v = parseInt(input.value, 10);
-    if (v >= 1) setModems(v);
+    if (v >= f.minModems) setModems(v);
   });
   // Пустое или лишнее значение после ввода — приводим к допустимому
   input.addEventListener('change', () => {
@@ -1095,22 +939,10 @@ function bindQuickbuy() {
     if (kind) setStep(kind, parseInt(e.target.value, 10));
   });
   form.addEventListener('click', (e) => {
-    if (e.target.closest('[data-qb-coupon-open]')) {
-      qbCouponOpen = true;
-      renderQuickbuy();
-      $('#qb-coupon-input').focus();
-      return;
-    }
-    if (e.target.closest('[data-qb-coupon-apply]')) {
-      applyQbCoupon();
-      return;
-    }
     if (e.target.closest('[data-qb-coupon-clear]')) {
       state.coupon = '';
-      $('#coupon-input').value = '';
-      qbCouponOpen = false;
       updateConfig();
-      $('[data-qb-coupon-open]').focus();
+      $('#qb-buy').focus({ preventScroll: true });
       return;
     }
     const cartBtn = e.target.closest('[data-qb-cart]');
@@ -1118,12 +950,13 @@ function bindQuickbuy() {
       addToCart();
       // Отклик прямо на кнопке: «✓ Добавлено» на 2 секунды
       cartBtn.classList.add('is-done');
-      cartBtn.innerHTML = `${icon('checkCircle')}Добавлено`;
+      const iconOnly = cartBtn.classList.contains('qb-cart');
+      cartBtn.innerHTML = icon('checkCircle') + (iconOnly ? '' : 'Добавлено');
       clearTimeout(cartBtn._timer);
       cartBtn._timer = setTimeout(() => {
         if (!cartBtn.isConnected) return;
         cartBtn.classList.remove('is-done');
-        cartBtn.innerHTML = `${icon('cart')}В корзину`;
+        cartBtn.innerHTML = icon('cart') + (iconOnly ? '' : 'В корзину');
       }, 2000);
       return;
     }
@@ -1135,19 +968,7 @@ function bindQuickbuy() {
     const again = $(`[data-step="${kind}"][data-delta="${b.dataset.delta}"]`);
     (again && !again.disabled ? again : $(`[data-step-input="${kind}"]`))?.focus({ preventScroll: true });
   });
-  // Enter в поле купона применяет купон, а не отправляет форму на оплату; Esc — свернуть поле
-  form.addEventListener('keydown', (e) => {
-    if (e.target.id !== 'qb-coupon-input') return;
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      applyQbCoupon();
-    } else if (e.key === 'Escape') {
-      qbCouponOpen = false;
-      qbCouponError = '';
-      renderQuickbuy();
-      $('[data-qb-coupon-open]').focus();
-    }
-  });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (qbMode === FARM) openCheckout([farmItem()], 'farm');
@@ -1155,33 +976,9 @@ function bindQuickbuy() {
   });
 }
 
-function setType(typeId, { focusTab = false } = {}) {
-  selectType(typeId);
-  updateConfig({ tabs: true });
-  scrollTabIntoView();
-  if (focusTab) $(`#tab-${typeId}`).focus({ preventScroll: true });
-}
-
-function flashTabs() {
-  const tabs = $('#type-tabs');
-  tabs.classList.remove('is-flash');
-  void tabs.offsetWidth;
-  tabs.classList.add('is-flash');
-  scrollTabIntoView();
-}
-
-function scrollTabIntoView() {
-  const tabs = $('#type-tabs');
-  const sel = $(`#tab-${state.type}`);
-  if (tabs.scrollWidth <= tabs.clientWidth) return;
-  const left = tabs.scrollLeft + sel.getBoundingClientRect().left - tabs.getBoundingClientRect().left - 8;
-  tabs.scrollTo({ left, behavior: scrollBehavior() });
-}
-
-/* ПК: блока «Настройте заказ» нет — всё ведёт к форме первого экрана, выбор уже подставлен */
+/* Всё ведёт к форме первого экрана, выбор уже подставлен */
 function goToQuickbuy() {
   qbMode = 'proxy';
-  if (state.coupon) qbCouponOpen = false;
   renderQuickbuy();
   window.scrollTo({ top: 0, behavior: scrollBehavior() });
   const form = $('#quickbuy');
@@ -1191,16 +988,10 @@ function goToQuickbuy() {
   $('#qb-buy').focus({ preventScroll: true });
 }
 
-function goToConfig() {
-  if (mqDesktop.matches) return goToQuickbuy();
-  $('#buy').scrollIntoView({ behavior: scrollBehavior() });
-  flashTabs();
-  $(`#tab-${state.type}`).focus({ preventScroll: true });
-}
-
 function openConfig(typeId) {
-  setType(typeId);
-  goToConfig();
+  selectType(typeId);
+  updateConfig();
+  goToQuickbuy();
 }
 
 // «Применить» делает всё за одно нажатие: скидка в форме заказа и код в буфере (для бота, кабинета, на потом)
@@ -1218,86 +1009,9 @@ async function applyPromo(promoId) {
     notes.push(`количество ${state.qty} шт.`);
   }
   state.coupon = p.code;
-  $('#coupon-input').value = p.code;
-  updateConfig({ tabs: true });
-  goToConfig();
+  updateConfig();
+  goToQuickbuy();
   toast(`Купон ${p.code} применён${copied ? ' и скопирован' : ''}${notes.length ? ` · выбрали ${notes.join(', ')}` : ''}`);
-}
-
-function bindConfig() {
-  const tabs = $('#type-tabs');
-  tabs.addEventListener('click', (e) => {
-    const b = e.target.closest('[role="tab"]');
-    if (b && b.dataset.type !== state.type) setType(b.dataset.type);
-  });
-  tabs.addEventListener('keydown', (e) => {
-    const ids = types.map((t) => t.id);
-    let i = ids.indexOf(state.type);
-    if (e.key === 'ArrowRight') i = (i + 1) % ids.length;
-    else if (e.key === 'ArrowLeft') i = (i - 1 + ids.length) % ids.length;
-    else if (e.key === 'Home') i = 0;
-    else if (e.key === 'End') i = ids.length - 1;
-    else return;
-    e.preventDefault();
-    setType(ids[i], { focusTab: true });
-    scrollTabIntoView();
-  });
-
-  const panel = $('#config-panel');
-  panel.addEventListener('change', (e) => {
-    const el = e.target;
-    if (el.name === 'country') selectCountry(countryById[el.value]);
-    else if (el.name === 'operator') {
-      const op = countryById[state.country].operators.find((o) => o.name === el.value);
-      state.operator = op.name;
-      state.city = bestCity(op).name;
-    } else if (el.name === 'city') state.city = el.value;
-    else if (el.name === 'period') state.period = el.value;
-    else if (el.id === 'qty-input') state.qty = clamp(parseInt(el.value, 10) || 1, 1, stockOf(countryById[state.country]));
-    else return;
-    updateConfig();
-  });
-  // Ввод количества с клавиатуры: пересчитываем итог сразу, не перерисовывая поле
-  panel.addEventListener('input', (e) => {
-    if (e.target.id !== 'qty-input') return;
-    const max = stockOf(countryById[state.country]);
-    const v = parseInt(e.target.value, 10);
-    if (v >= 1 && v <= max) {
-      state.qty = v;
-      renderSummary();
-      $('[data-qty="-1"]').disabled = v <= 1;
-      $('[data-qty="1"]').disabled = v >= max;
-    }
-  });
-  panel.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-qty]');
-    if (!b) return;
-    state.qty = clamp(state.qty + Number(b.dataset.qty), 1, stockOf(countryById[state.country]));
-    updateConfig();
-  });
-
-  $('#coupon-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    state.coupon = $('#coupon-input').value.trim().toUpperCase();
-    $('#coupon-input').value = state.coupon;
-    renderSummary();
-    if (!state.coupon) {
-      const msg = $('#coupon-msg');
-      msg.className = 'coupon__msg is-error';
-      msg.textContent = 'Введите код купона.';
-    }
-  });
-  $('#summary').addEventListener('click', (e) => {
-    if (!e.target.closest('[data-coupon-clear]')) return;
-    state.coupon = '';
-    $('#coupon-input').value = '';
-    renderSummary();
-    $('#coupon-input').focus();
-  });
-
-  $('#buy-btn').addEventListener('click', () => openCheckout([itemFromState()], 'config'));
-  $('#sticky-buy').addEventListener('click', () => openCheckout([itemFromState()], 'config'));
-  $('#cart-add-btn').addEventListener('click', addToCart);
 }
 
 /* ==========================================================================
@@ -1336,16 +1050,70 @@ const itemMeta = (it) =>
 
 const itemPrice = (it) => `${it.discount ? `<s class="muted">${rub(it.subtotal)}</s><br>` : ''}${rub(it.total)}`;
 
+// Пересчёт позиции после смены количества или купона
+function reprice(it, code = it.coupon || '') {
+  const r = calc({ ...it, coupon: code });
+  Object.assign(it, { subtotal: r.subtotal, discount: r.discount, total: r.total, coupon: r.check.ok ? r.check.promo.code : null });
+}
+
+const itemStock = (it) => stockOf(countryById[it.country], it.type);
+
 function addToCart() {
-  cart.push(itemFromState());
+  const item = itemFromState();
+  // Такой же прокси уже в корзине — увеличиваем количество, а не плодим строки
+  const same = cart.find((it) => ['type', 'country', 'operator', 'city', 'period'].every((k) => it[k] === item[k]));
+  if (same) {
+    same.qty = Math.min(same.qty + item.qty, itemStock(same));
+    reprice(same, item.coupon || same.coupon || '');
+  } else cart.push(item);
   updateCartCount(true);
   toast(`Добавлено в корзину: ${typeById[state.type].name}, ${state.qty} шт.`);
 }
 
+// Корзина переживает перезагрузку. Храним только выбор, цены считаем заново
+const CART_KEY = 'frigate-cart';
+
+function saveCart() {
+  try {
+    const list = cart.map(({ type, country, operator, city, period, qty, coupon }) => ({ type, country, operator, city, period, qty, coupon }));
+    if (list.length) localStorage.setItem(CART_KEY, JSON.stringify(list));
+    else localStorage.removeItem(CART_KEY);
+  } catch {
+    // Хранилище недоступно (приватный режим) — корзина живёт до перезагрузки
+  }
+}
+
+function restoreCart() {
+  let list;
+  try {
+    list = JSON.parse(localStorage.getItem(CART_KEY));
+  } catch {
+    list = null;
+  }
+  if (!Array.isArray(list)) return;
+  list.forEach((raw) => {
+    const it = raw && { type: raw.type, country: raw.country, operator: raw.operator ?? null, city: raw.city ?? null, period: raw.period, coupon: raw.coupon || null };
+    // Чего больше нет в продаже, в корзину не возвращаем
+    if (!it || !typeById[it.type] || !countryById[it.country] || !periodById[it.period]) return;
+    const ops = countryById[it.country].operators;
+    const okPlace = isMobileType(it.type) ? ops?.some((o) => o.name === it.operator && o.cities.some((c) => c.name === it.city)) : !it.city;
+    const max = itemStock(it);
+    if (!okPlace || !max || unitPrice(it.type, it.country, it.period) == null) return;
+    it.qty = clamp(Math.floor(Number(raw.qty)) || 1, 1, max);
+    reprice(it);
+    cart.push(it);
+  });
+  updateCartCount();
+}
+
 function updateCartCount(bump = false) {
+  saveCart();
   const count = $('#cart-count');
-  count.textContent = cart.length;
-  $('#cart-btn').setAttribute('aria-label', `Корзина, товаров: ${cart.length}`);
+  const qty = cart.reduce((s, it) => s + it.qty, 0);
+  count.textContent = qty > 99 ? '99+' : qty;
+  // Пустую корзину в шапке не показываем — значок появляется с первым товаром
+  $('#cart-btn').hidden = !cart.length;
+  $('#cart-btn').setAttribute('aria-label', `Корзина, товаров: ${qty}`);
   if (bump) {
     count.classList.remove('is-bump');
     void count.offsetWidth;
@@ -1353,92 +1121,164 @@ function updateCartCount(bump = false) {
   }
 }
 
+/* Строки «Стоимость / Скидка / К оплате»: первые две — только когда есть скидка */
+function totalsHtml(items, label) {
+  const sum = (k) => items.reduce((s, it) => s + it[k], 0);
+  const discount = sum('discount');
+  return `${
+    discount
+      ? `<div class="totals__row"><span>Стоимость</span><span>${rub(sum('subtotal'))}</span></div>
+         <div class="totals__row totals__row--good"><span>Скидка</span><span>−${rub(discount)}</span></div>`
+      : ''
+  }<div class="totals__row totals__row--main"><span>${label}</span><span>${rub(sum('total'))}</span></div>`;
+}
+
 function renderCart() {
   const body = $('#cart-body');
   if (!cart.length) {
-    body.innerHTML = `<p class="cart-empty">Корзина пуста.</p>
-      <button type="button" class="btn btn--primary btn--block" data-close data-goto="buy">Перейти к выбору прокси</button>`;
+    body.innerHTML = `<div class="cart-empty"><span class="cart-empty__icon">${icon('cart')}</span>
+      <p class="cart-empty__title">Корзина пуста</p><p>Выберите тариф, страну и срок — прокси появятся здесь.</p></div>
+      <button type="button" class="btn btn--primary btn--lg btn--block" data-close data-goto="hero">Выбрать прокси</button>`;
     return;
   }
-  const total = cart.reduce((s, it) => s + it.total, 0);
   body.innerHTML = `
-    ${cart
+    <ul class="cart-list">${cart
       .map(
-        (it, i) => `<div class="cart-item">
-          <div><div>${esc(itemTitle(it))}</div><div class="order-item__meta">${esc(itemMeta(it))}</div></div>
-          <div class="order-item__price">${itemPrice(it)}</div>
-          <button type="button" class="linklike cart-item__remove" data-cart-remove="${i}">Удалить</button>
-        </div>`,
+        (it, i) => `<li class="cart-row">
+          <div class="cart-row__info"><b>${esc(itemTitle(it))}</b>
+            <span>${esc([countryById[it.country].name, it.city ? `${it.operator}, ${it.city}` : null, periodById[it.period].label].filter(Boolean).join(' · '))}</span>
+            ${it.coupon ? `<span class="cart-row__coupon">Купон ${esc(it.coupon)}</span>` : ''}
+          </div>
+          <button type="button" class="cart-row__remove" data-cart-remove="${i}" aria-label="Удалить: ${esc(itemTitle(it))}">${icon('trash')}</button>
+          <div class="cart-step" role="group" aria-label="Количество, шт.">
+            <button type="button" data-cart-step="${i}" data-delta="-1" aria-label="Меньше"${it.qty <= 1 ? ' disabled' : ''}>−</button>
+            <span aria-live="polite">${it.qty}</span>
+            <button type="button" data-cart-step="${i}" data-delta="1" aria-label="Больше"${it.qty >= itemStock(it) ? ' disabled' : ''}>+</button>
+          </div>
+          <div class="cart-row__price">${it.discount ? `<s>${rub(it.subtotal)}</s>` : ''}<b>${rub(it.total)}</b></div>
+        </li>`,
       )
-      .join('')}
-    <div class="cart-total"><span>Итого</span><span>${rub(total)}</span></div>
-    <button type="button" class="btn btn--primary btn--lg btn--block" data-cart-checkout>Оформить заказ</button>`;
+      .join('')}</ul>
+    <div class="cart-foot">
+      <div class="totals">${totalsHtml(cart, 'Итого')}</div>
+      <button type="button" class="btn btn--primary btn--xl btn--block" data-cart-checkout>Перейти к оплате</button>
+      <button type="button" class="cart-foot__more" data-close>Добавить ещё прокси</button>
+    </div>`;
 }
 
 let checkoutSource = null;
 let checkoutItems = [];
 
 function renderCheckoutItems() {
-  const total = checkoutItems.reduce((s, it) => s + it.total, 0);
-  $('#checkout-items').innerHTML =
-    checkoutItems
-      .map(
-        (it) => `<div class="order-item">
-          <div><div>${esc(itemTitle(it))}</div><div class="order-item__meta">${esc(itemMeta(it))}</div></div>
-          <div class="order-item__price">${itemPrice(it)}</div></div>`,
-      )
-      .join('') + `<div class="order-total"><span>К оплате</span><span>${rub(total)}</span></div>`;
-  $('#checkout-pay').textContent = `Оплатить ${rub(total)}`;
+  $('#checkout-items').innerHTML = checkoutItems
+    .map(
+      (it) => `<div class="co__item">
+          <div class="co__item-info"><b>${esc(itemTitle(it))}</b><span>${esc(itemMeta({ ...it, coupon: null }))}</span></div>
+          <div class="co__item-price">${rub(it.subtotal)}</div></div>`,
+    )
+    .join('');
+  $('#checkout-totals').innerHTML = `<div class="totals">${totalsHtml(checkoutItems, 'К оплате')}</div>`;
+  $('#checkout-pay').textContent = `Оплатить ${rub(checkoutItems.reduce((s, it) => s + it.total, 0))}`;
 }
 
+// Заказ гостя ждёт входа: оплата доступна только авторизованным
+let pendingOrder = null;
+
 function openCheckout(items, source) {
+  if (!authUser) {
+    pendingOrder = { items, source };
+    // Что именно оформляем: из формы — её выбор, из корзины — число позиций
+    const sum = rub(items.reduce((t, it) => t + it.total, 0));
+    $('#auth-order-title').textContent = source === 'cart' ? `Корзина на ${sum}` : `Вы оформляете заказ на ${sum}`;
+    $('#auth-order-text').textContent =
+      items.length === 1
+        ? `${itemTitle(items[0])}
+${itemMeta({ ...items[0], coupon: null })}`
+        : `${items.length} ${plural(items.length, ['позиция', 'позиции', 'позиций'])}`;
+    return showAuth('register');
+  }
   checkoutItems = items;
   checkoutSource = source;
   renderCheckoutItems();
   resetForm('#checkout-form', '#checkout-success');
-  // Купон в оформлении — только для заказа прокси из конфигуратора или первого экрана
-  const coupon = $('#checkout-coupon');
-  coupon.hidden = source !== 'config';
-  coupon.open = Boolean(state.coupon) && source === 'config';
-  $('#checkout-coupon-input').value = state.coupon;
-  showCheckoutCoupon();
+  // У лицензии ProxyFarm купонов нет
+  $('#checkout-coupon-block').hidden = source === 'farm';
+  $('#checkout-coupon').open = false;
+  const code = source === 'config' ? state.coupon : items.find((it) => it.coupon)?.coupon || '';
+  $('#checkout-coupon-input').value = code;
+  showCheckoutCoupon(code);
   openDialog($('#checkout-dialog'));
+  $('#checkout-dialog').scrollTop = 0;
   // На mobile не открываем клавиатуру сразу — сначала человек видит заказ и сумму
-  if (!mqSmall.matches) $('#checkout-email').focus();
+  if (!mqSmall.matches) $('#pay-options input:checked')?.focus();
 }
 
-function showCheckoutCoupon() {
+/* Купон: применён — строка с кодом и «Убрать»; иначе поле ввода и, если нужно, причина отказа */
+function showCheckoutCoupon(code) {
   const msg = $('#checkout-coupon-msg');
-  const r = calc();
   msg.className = 'coupon__msg';
-  if (r.check.empty) msg.textContent = '';
-  else {
-    msg.classList.add(`is-${r.check.level}`);
-    msg.textContent = r.check.ok ? `${r.check.msg} (−${rub(r.discount)})` : r.check.msg;
+  msg.textContent = '';
+  const applied = checkoutItems.find((it) => it.coupon)?.coupon;
+  $('#checkout-coupon').hidden = Boolean(applied);
+  $('#checkout-coupon-ok').hidden = !applied;
+  if (applied) {
+    const promo = data.promos.find((p) => p.code === applied);
+    $('#checkout-coupon-code').textContent = `${applied} −${promo.discount}%`;
+  } else if (code) {
+    const check = checkCoupon(code, checkoutItems[0]);
+    $('#checkout-coupon').open = true;
+    msg.classList.add(`is-${check.level}`);
+    msg.textContent = check.msg;
   }
 }
 
-function applyCheckoutCoupon() {
-  state.coupon = $('#checkout-coupon-input').value.trim().toUpperCase();
-  $('#checkout-coupon-input').value = state.coupon;
-  $('#coupon-input').value = state.coupon;
-  updateConfig();
-  checkoutItems = [itemFromState()];
+function setCheckoutCoupon(code) {
+  if (checkoutSource === 'config') {
+    state.coupon = code;
+    updateConfig();
+    checkoutItems = [itemFromState()];
+  } else if (!code || checkoutItems.some((it) => checkCoupon(code, it).ok)) {
+    checkoutItems.forEach((it) => reprice(it, code));
+    saveCart();
+  }
+  $('#checkout-coupon-input').value = code;
   renderCheckoutItems();
-  showCheckoutCoupon();
+  showCheckoutCoupon(code);
+}
+
+function applyCheckoutCoupon() {
+  const code = $('#checkout-coupon-input').value.trim().toUpperCase();
+  if (!code) {
+    const msg = $('#checkout-coupon-msg');
+    msg.className = 'coupon__msg is-error';
+    msg.textContent = 'Введите код купона.';
+    return $('#checkout-coupon-input').focus();
+  }
+  setCheckoutCoupon(code);
+  if (!$('#checkout-coupon-ok').hidden) $('#checkout-coupon-clear').focus();
 }
 
 function renderPayOptions() {
-  const opts = [
-    ...data.payments.methods,
-    { id: 'other', full: `Ещё ${data.payments.more} способов`, icon: 'more' },
-  ];
-  $('#pay-options').innerHTML = opts
-    .map(
-      (m, i) => `<label class="pay-option"><input type="radio" name="pay" value="${m.id}"${i === 0 ? ' checked' : ''}>
-        <span class="pay-option__body">${icon(m.icon)}${esc(m.full ?? m.label)}</span></label>`,
-    )
-    .join('');
+  const { methods, extra } = data.payments;
+  const tile = (m, checked, cls = '') => `<label class="pay-option${cls}"><input type="radio" name="pay" value="${m.id}"${checked ? ' checked' : ''}>
+        <span class="pay-option__body">${icon(m.icon)}<span>${esc(m.full ?? m.label)}</span></span></label>`;
+  const box = $('#pay-options');
+  // на ПК первые два дополнительных видны сразу (ровные три ряда), на телефоне — только основные
+  const PC_EXTRA = 2;
+  const more = (n) => `Ещё ${n} ${plural(n, ['способ', 'способа', 'способов'])}`;
+  const moreText = `<span class="pay-more__mob">${more(extra.length)}</span><span class="pay-more__pc">${more(extra.length - PC_EXTRA)}</span>`;
+  box.innerHTML =
+    methods.map((m, i) => tile(m, i === 0)).join('') +
+    extra.map((m, i) => tile(m, false, ` pay-option--extra${i < PC_EXTRA ? ' pay-option--pc' : ''}`)).join('') +
+    `<button type="button" class="pay-option__body pay-more" aria-expanded="false" aria-controls="pay-options"><span class="pay-more__text">${moreText}</span><span class="pay-more__chev">${icon('chevron')}</span></button>`;
+  const btn = $('.pay-more', box);
+  btn.addEventListener('click', () => {
+    const open = box.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', String(open));
+    $('.pay-more__text', btn).innerHTML = open ? 'Свернуть' : moreText;
+    // на телефоне подкручиваем, чтобы раскрытый список был виден над кнопкой оплаты
+    if (open && mqSmall.matches) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
 }
 
 function resetForm(formSel, successSel) {
@@ -1449,11 +1289,11 @@ function resetForm(formSel, successSel) {
   $$('[aria-invalid]', form).forEach((el) => el.removeAttribute('aria-invalid'));
 }
 
-function validateEmail(input, err) {
+function validateEmail(input, err, emptyText = 'Введите e-mail — на него придут доступы.') {
   const v = input.value.trim();
   const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
   input.setAttribute('aria-invalid', String(!ok));
-  err.textContent = ok ? '' : v ? 'Похоже, в адресе ошибка. Пример: name@mail.ru' : 'Введите e-mail — на него придут доступы.';
+  err.textContent = ok ? '' : v ? 'Похоже, в адресе ошибка. Пример: name@mail.ru' : emptyText;
   return ok;
 }
 
@@ -1463,9 +1303,179 @@ function validateConsent(cb, err) {
   return cb.checked;
 }
 
+/* ---------- Вход, регистрация и сброс пароля (одно окно) ---------- */
+const AUTH_TITLES = { login: 'Вход', register: 'Регистрация', reset: 'Восстановление пароля', sent: 'Проверьте почту' };
+let authUser = null;
+
+function showAuth(view) {
+  const d = $('#auth-dialog');
+  const current = $('[data-auth-view]:not([hidden]) input[name="email"]', d)?.value.trim();
+  const isOpen = d.open;
+  const known = (isOpen && current) || '';
+  $$('[data-auth-view]', d).forEach((el) => {
+    el.hidden = el.dataset.authView !== view;
+    $$('.field__error', el).forEach((p) => (p.textContent = ''));
+    $$('[aria-invalid]', el).forEach((i) => i.removeAttribute('aria-invalid'));
+    $$('[name="password"]', el).forEach((i) => {
+      i.value = '';
+      setPassVisible(i, false);
+    });
+  });
+  $('#auth-title').textContent = AUTH_TITLES[view];
+  $('#auth-order').hidden = !pendingOrder || !['login', 'register'].includes(view);
+  const form = $(`[data-auth-view="${view}"]`, d);
+  const email = $('input[name="email"]', form);
+  // адрес переносится между видами
+  if (email && known) email.value = known;
+  openDialog(d);
+  d.scrollTop = 0;
+  if (!mqSmall.matches) (email && !email.value ? email : $('[name="password"], .btn', form) || email)?.focus();
+}
+
+function setPassVisible(input, on) {
+  input.type = on ? 'text' : 'password';
+  const eye = input.parentElement.querySelector('[data-auth-eye]');
+  eye.setAttribute('aria-pressed', String(on));
+  eye.setAttribute('aria-label', on ? 'Скрыть пароль' : 'Показать пароль');
+}
+
+function validatePass(input, err, isNew) {
+  const v = input.value;
+  const msg = !v ? 'Введите пароль.' : isNew && v.length < 8 ? 'Минимум 8 символов.' : '';
+  input.setAttribute('aria-invalid', String(!!msg));
+  err.textContent = msg;
+  return !msg;
+}
+
+// Вход помним в браузере: вернулись из кабинета — вы всё ещё вошли. На сайте это делает сессия сервера
+const AUTH_KEY = 'frigate-auth';
+const CABINET = './lk/proxy.html';
+// Пришли со страницы ProxyFarm: после входа — туда, куда шли
+const AUTH_NEXT = { farm: './lk/farm.html#30', partners: './lk/partners.html' };
+let authNext = null;
+
+function setAuth(user) {
+  authUser = user;
+  $('#checkout-account').textContent = user === true ? 'Вход через T-ID' : user;
+  $('.header__login-text').textContent = 'Кабинет';
+  $('.header__login').setAttribute('aria-label', 'Личный кабинет');
+  $('.nav__login').lastChild.textContent = 'Кабинет';
+  $$('a[data-auth="login"]').forEach((a) => (a.href = CABINET));
+}
+
+function finishAuth(email, msg) {
+  setAuth(email || true);
+  try {
+    localStorage.setItem(AUTH_KEY, email || 't-id');
+  } catch {
+    /* без хранилища вход живёт до перезагрузки */
+  }
+  const order = pendingOrder;
+  pendingOrder = null;
+  $('#auth-dialog').close();
+  if (order?.test) showTestReady();
+  else if (order) openCheckout(order.items, order.source);
+  else return location.assign(authNext || CABINET);
+  toast(msg);
+}
+
+function bindAuth() {
+  const d = $('#auth-dialog');
+  try {
+    const saved = localStorage.getItem(AUTH_KEY);
+    if (saved) setAuth(saved === 't-id' ? true : saved);
+  } catch {
+    /* см. выше */
+  }
+  // Закрыли окно без входа: заказ остаётся в корзине или форме
+  d.addEventListener('close', () => {
+    pendingOrder = null;
+    authNext = null;
+  });
+  const query = new URLSearchParams(location.search);
+  if (query.has('auth')) {
+    const next = AUTH_NEXT[query.get('next')];
+    if (authUser) location.replace(next || CABINET);
+    else
+      setTimeout(() => {
+        authNext = next;
+        showAuth(query.get('auth') === 'login' ? 'login' : 'register');
+        history.replaceState(null, '', location.pathname);
+      });
+  }
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-auth]');
+    if (!link) return;
+    if (authUser && !d.open) {
+      if (link.matches('a')) return; // обычная ссылка на кабинет
+      return location.assign(CABINET);
+    }
+    e.preventDefault();
+    showAuth(link.dataset.auth);
+  });
+  d.addEventListener('click', (e) => {
+    const eye = e.target.closest('[data-auth-eye]');
+    if (eye) {
+      const input = $('input', eye.parentElement);
+      setPassVisible(input, input.type === 'password');
+    }
+    if (e.target.closest('[data-auth-tid]')) finishAuth('', 'Вы вошли через T-ID');
+  });
+  d.addEventListener('input', (e) => {
+    const i = e.target;
+    if (i.getAttribute('aria-invalid') !== 'true') return;
+    i.removeAttribute('aria-invalid');
+    const err = $(`#${i.id}-err`);
+    if (err) err.textContent = '';
+  });
+  d.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const view = form.dataset.authView;
+    const email = $('[name="email"]', form);
+    const pass = $('[name="password"]', form);
+    const consent = $('[type="checkbox"]', form);
+    const bad = [
+      !validateEmail(email, $(`#${email.id}-err`), 'Введите e-mail.') && email,
+      pass && !validatePass(pass, $(`#${pass.id}-err`), view === 'register') && pass,
+      consent && !validateConsent(consent, $(`#${consent.id}-err`)) && consent,
+    ].find(Boolean);
+    if (bad) return bad.focus();
+    const value = email.value.trim();
+    if (view === 'reset') {
+      $('#auth-sent-text').textContent = `Если аккаунт ${value} существует, мы отправили на него ссылку для нового пароля. Не пришло письмо — проверьте папку «Спам».`;
+      return showAuth('sent');
+    }
+    // Согласие уже дано при регистрации: в оплате второй раз не спрашиваем
+    if (view === 'register') $('#checkout-consent').checked = true;
+    finishAuth(value, view === 'register' ? 'Аккаунт создан, вы вошли' : 'Вы вошли в аккаунт');
+  });
+}
+
 function bindCheckout() {
+  bindAuth();
   renderPayOptions();
   $('#checkout-coupon-apply').addEventListener('click', applyCheckoutCoupon);
+  $('#checkout-coupon-clear').addEventListener('click', () => {
+    setCheckoutCoupon('');
+    $('#checkout-coupon summary').focus();
+  });
+  $('#checkout-coupon').addEventListener('toggle', (e) => {
+    if (e.target.open && !mqSmall.matches && !$('#checkout-coupon-input').value) $('#checkout-coupon-input').focus();
+  });
+  // «Изменить»: заказ из корзины — назад в корзину, иначе — к форме
+  $('#checkout-edit').addEventListener('click', () => {
+    $('#checkout-dialog').close();
+    if (checkoutSource === 'cart') {
+      renderCart();
+      openDialog($('#cart-dialog'));
+    }
+  });
+  // Другой аккаунт: окно входа поверх оплаты, заказ остаётся на месте
+  $('#checkout-switch').addEventListener('click', () => showAuth('login'));
+  $('#checkout-consent').addEventListener('change', (e) => {
+    if (e.target.checked) validateConsent(e.target, $('#checkout-consent-err'));
+  });
   $('#checkout-coupon-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -1474,21 +1484,18 @@ function bindCheckout() {
   });
   $('#checkout-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const email = $('#checkout-email');
     const consent = $('#checkout-consent');
-    const okEmail = validateEmail(email, $('#checkout-email-err'));
     const okConsent = validateConsent(consent, $('#checkout-consent-err'));
-    if (!okEmail) return email.focus();
     if (!okConsent) return consent.focus();
 
     const pay = $('#pay-options input:checked');
     const payLabel = pay.closest('label').textContent.trim();
     const qty = checkoutItems.reduce((s, it) => s + it.qty, 0);
-    const what = checkoutItems.every((it) => it.kind === FARM) ? 'Ключ лицензии ProxyFarm придёт' : `Доступы к ${qty} прокси придут`;
-    $('#checkout-success-text').textContent = `${what} на ${email.value.trim()} в течение 5 минут после оплаты (${payLabel}).`;
+    const what = checkoutItems.every((it) => it.kind === FARM) ? 'Ключ лицензии ProxyFarm и инструкция появятся' : `Доступы к ${qty} прокси и инструкции появятся`;
+    $('#checkout-success-text').textContent = `${what} в личном кабинете в течение 5 минут после оплаты (${payLabel}).`;
     $('#checkout-form').hidden = true;
     $('#checkout-success').hidden = false;
-    $('#checkout-success [data-close]').focus();
+    $('#checkout-cabinet').focus();
     if (checkoutSource === 'cart') {
       cart.length = 0;
       updateCartCount();
@@ -1507,6 +1514,16 @@ function bindCheckout() {
       renderCart();
       ($('#cart-body button') || $('#cart-dialog [data-close]')).focus();
     }
+    const step = e.target.closest('[data-cart-step]');
+    if (step) {
+      const i = Number(step.dataset.cartStep);
+      cart[i].qty += Number(step.dataset.delta);
+      reprice(cart[i]);
+      updateCartCount();
+      renderCart();
+      const again = $(`[data-cart-step="${i}"][data-delta="${step.dataset.delta}"]`);
+      (again.disabled ? $(`[data-cart-step="${i}"]:not(:disabled)`) : again)?.focus({ preventScroll: true });
+    }
     if (e.target.closest('[data-cart-checkout]')) {
       $('#cart-dialog').close();
       openCheckout([...cart], 'cart');
@@ -1517,35 +1534,97 @@ function bindCheckout() {
 /* ==========================================================================
    Модалка теста
    ========================================================================== */
-let testType = state.type;
+/* Как покупка: сначала выбор (тип и локация), вход — в конце; доступ появляется в личном кабинете */
+const test = {};
+
+const testLabel = () => {
+  const t = typeById[test.type];
+  return `${t.fullName.replace('|', ' ')}
+${[countryById[test.country].name, test.op?.replace('|', ', ')].filter(Boolean).join(', ')}`;
+};
+
+function setTestCountry(id) {
+  const c = countryById[id];
+  test.country = id;
+  const op = isMobileType(test.type) && c.operators?.[0];
+  test.op = op ? `${op.name}|${bestCity(op).name}` : null;
+}
+
+function renderTestLocation() {
+  const list = countriesFor(test.type);
+  $('#test-country').innerHTML = list
+    .map((c) => {
+      const off = stockOf(c, test.type) === 0;
+      return `<option value="${c.id}"${off ? ' disabled' : ''}>${esc(c.name)}${off ? ' — нет в наличии' : ''}</option>`;
+    })
+    .join('');
+  $('#test-country').value = test.country;
+  const ops = isMobileType(test.type) && countryById[test.country].operators;
+  const sel = $('#test-op');
+  sel.disabled = !ops;
+  sel.innerHTML = ops
+    ? ops
+        .map((o) => `<optgroup label="${esc(o.name)}">${o.cities.map((c) => `<option value="${esc(o.name)}|${esc(c.name)}">${esc(o.name)}, ${esc(c.name)}</option>`).join('')}</optgroup>`)
+        .join('')
+    : '<option>Не требуется для IPv4</option>';
+  if (ops) sel.value = test.op;
+}
+
+function setTestType(id) {
+  test.type = id;
+  const list = countriesFor(id).filter((c) => stockOf(c, id) > 0);
+  // Страна остаётся, если в ней есть этот тип, иначе — с наибольшим наличием
+  if (!list.some((c) => c.id === test.country)) test.country = list.reduce((a, b) => (stockOf(b, id) > stockOf(a, id) ? b : a)).id;
+  const ops = countryById[test.country].operators;
+  const keep = isMobileType(id) && ops?.some((o) => o.cities.some((c) => `${o.name}|${c.name}` === test.op));
+  if (!keep) setTestCountry(test.country);
+  renderTestLocation();
+}
 
 function openTest() {
   $('#test-types').innerHTML = types
     .map(
       (t) => `<label class="test-type"><input type="radio" name="test-type" value="${t.id}"${t.id === state.type ? ' checked' : ''}>
-        <span class="test-type__body">${esc(t.name)}<small>${esc(t.audience)}</small></span></label>`,
+        <span class="test-type__body"><b>${t.fullName.split('|').map((l) => `<span>${esc(l)}</span>`).join(' ')}</b><small>${esc(t.audienceShort)}</small><span class="test-type__check" aria-hidden="true">${icon('checkCircle')}</span></span></label>`,
     )
     .join('');
-  $('#test-fine').innerHTML = `Тест на ${data.test.durationMinutes} минут, без оплаты и привязки карты.${ask(data.test.question)}`;
+  $('#test-fine').innerHTML = `${data.test.durationMinutes} минут, без оплаты и привязки карты${ask(data.test.question)}`;
+  $('#test-note').textContent = authUser ? 'Доступ появится в личном кабинете' : 'Доступ появится в личном кабинете после входа';
   resetForm('#test-form', '#test-success');
+  // Стартуем с того, что выбрано в форме первого экрана
+  test.country = state.country;
+  test.op = state.operator ? `${state.operator}|${state.city}` : null;
+  setTestType(state.type);
   openDialog($('#test-dialog'));
+  $('#test-dialog').scrollTop = 0;
   $('#test-types input:checked').focus();
 }
 
+function showTestReady() {
+  $('#test-success-text').textContent = `${testLabel()}
+Домен, порт, логин и пароль — в личном кабинете. Тест идёт ${data.test.durationMinutes} минут.`;
+  $('#test-form').hidden = true;
+  $('#test-success').hidden = false;
+  openDialog($('#test-dialog'));
+  $('#test-success [data-goto-buy]').focus();
+}
+
 function bindTest() {
+  $('#test-types').addEventListener('change', (e) => setTestType(e.target.value));
+  $('#test-country').addEventListener('change', (e) => {
+    setTestCountry(e.target.value);
+    renderTestLocation();
+  });
+  $('#test-op').addEventListener('change', (e) => (test.op = e.target.value));
   $('#test-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const email = $('#test-email');
-    const consent = $('#test-consent');
-    const okEmail = validateEmail(email, $('#test-email-err'));
-    const okConsent = validateConsent(consent, $('#test-consent-err'));
-    if (!okEmail) return email.focus();
-    if (!okConsent) return consent.focus();
-    testType = $('#test-types input:checked').value;
-    $('#test-success-text').textContent = `Доступ к прокси «${typeById[testType].name}» на ${data.test.durationMinutes} минут отправили на ${email.value.trim()}. Если письма нет — проверьте папку «Спам».`;
-    $('#test-form').hidden = true;
-    $('#test-success').hidden = false;
-    $('#test-success [data-close]').focus();
+    if (authUser) return showTestReady();
+    // Гость: регистрация или вход, затем тест выдаётся сразу
+    $('#test-dialog').close();
+    pendingOrder = { test: true };
+    $('#auth-order-title').textContent = `Тест на ${data.test.durationMinutes} минут`;
+    $('#auth-order-text').textContent = testLabel();
+    showAuth('register');
   });
 }
 
@@ -1554,10 +1633,10 @@ function bindTest() {
    ========================================================================== */
 function openDialog(d) {
   if (!d.open) d.showModal();
-  syncSticky();
+  syncHeaderCta();
 }
 
-const openDialogEl = () => $('dialog[open]');
+const openDialogEl = () => $$('dialog[open]').at(-1);
 
 /* Тост и подсказка должны быть над модалкой (top layer), поэтому переносим их внутрь открытого диалога */
 function hostFor(el) {
@@ -1582,6 +1661,16 @@ const srStatus = (msg) => {
 
 const tipEl = $('#tooltip');
 let tipFor = null;
+
+// Телефон: подсказка — окошко по центру экрана (наведения нет), закрывается крестиком, «назад» и тапом мимо
+function openTipBox(btn) {
+  const d = $('#tip-dialog');
+  const [term, ...rest] = btn.dataset.tip.split(/[  ]—[  ]/);
+  const text = rest.join(' — ');
+  $('#tip-title').textContent = text ? term : 'Подсказка';
+  $('#tip-text').textContent = text ? text[0].toUpperCase() + text.slice(1) : term;
+  openDialog(d);
+}
 
 function showTip(btn) {
   const host = hostFor(btn);
@@ -1609,7 +1698,7 @@ function hideTip() {
 function bindTips() {
   document.addEventListener('mouseover', (e) => {
     const b = e.target.closest('.tip, .ask');
-    if (b && b !== tipFor) showTip(b);
+    if (b && b !== tipFor && !mqSmall.matches) showTip(b);
   });
   document.addEventListener('mouseout', (e) => {
     const b = e.target.closest('.tip, .ask');
@@ -1617,8 +1706,9 @@ function bindTips() {
   });
   document.addEventListener('focusin', (e) => {
     const b = e.target.closest?.('.tip, .ask');
-    if (b) showTip(b);
-    else if (tipFor) hideTip();
+    if (b) {
+      if (!mqSmall.matches) showTip(b);
+    } else if (tipFor) hideTip();
   });
   window.addEventListener('scroll', () => tipFor && hideTip(), { passive: true });
 }
@@ -1636,10 +1726,12 @@ function setMenu(open) {
   if (open) $('.nav__link', nav).focus();
 }
 
+/* Выпадающие списки шапки: открыт только один, без аргумента закрываются все */
 function setMore(open) {
-  const btn = $('.nav__more-btn');
-  btn.setAttribute('aria-expanded', String(open));
-  $('#more-menu').hidden = !open;
+  $$('.nav__more-btn').forEach((btn) => {
+    btn.setAttribute('aria-expanded', String(btn === open));
+    btn.nextElementSibling.hidden = btn !== open;
+  });
 }
 
 function bindHeader() {
@@ -1647,11 +1739,11 @@ function bindHeader() {
   $('#nav').addEventListener('click', (e) => {
     if (e.target.closest('a[href^="#"]:not([data-stub])')) setMenu(false);
   });
-  $('.nav__more-btn').addEventListener('click', () => setMore($('#more-menu').hidden));
+  $$('.nav__more-btn').forEach((b) => b.addEventListener('click', () => setMore(b.nextElementSibling.hidden ? b : null)));
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.nav__more')) setMore(false);
+    if (!e.target.closest('.nav__more-btn')) setMore(null);
   });
-  window.matchMedia('(min-width: 1120px)').addEventListener('change', (e) => e.matches && setMenu(false));
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => e.matches && setMenu(false));
 
   $$('[data-lang]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -1660,61 +1752,19 @@ function bindHeader() {
   );
 }
 
-/* Одна основная кнопка на экран: «Купить» в шапке становится основной,
-   только когда в видимой области нет другой основной кнопки */
+/* «Купить прокси» в шапке: скрыта, пока видна кнопка формы первого экрана; цвет не меняется */
 let ctaRaf = 0;
 function syncHeaderCta() {
   cancelAnimationFrame(ctaRaf);
   ctaRaf = requestAnimationFrame(() => {
     const top = $('.header').getBoundingClientRect().bottom;
-    const vh = window.innerHeight;
-    const stickyOn = $('#sticky-bar').classList.contains('is-visible');
-    const busy =
-      stickyOn ||
-      $$('main .btn--primary').some((b) => {
-        if (!b.offsetParent) return false;
-        const r = b.getBoundingClientRect();
-        return r.width > 0 && r.bottom > top && r.top < vh;
-      });
-    const cta = $('#header-cta');
-    cta.classList.toggle('btn--primary', !busy);
-    cta.classList.toggle('btn--outline', busy);
+    // пока кнопка формы на экране, в шапке она не дублируется
+    const buy = $('#qb-buy').getBoundingClientRect();
+    $('.header').classList.toggle('header--top', buy.bottom > top);
+    // ПК: над первым экраном шапка без плашки, дальше — белая полоса
+    $('.header').classList.toggle('header--light', $('#hero').getBoundingClientRect().bottom <= top);
+    $('.header').classList.toggle('header--moved', scrollY > 8);
   });
-}
-
-/* ==========================================================================
-   Прилипающая панель итога (mobile)
-   ========================================================================== */
-let configInView = false;
-let actionsInView = false;
-
-function syncSticky() {
-  const bar = $('#sticky-bar');
-  const show = mqNoSidebar.matches && configInView && !actionsInView && !openDialogEl();
-  bar.classList.toggle('is-visible', show);
-  bar.setAttribute('aria-hidden', String(!show));
-  $('#sticky-buy').tabIndex = show ? 0 : -1;
-  document.body.classList.toggle('has-sticky-bar', show);
-  syncHeaderCta();
-}
-
-function bindSticky() {
-  new IntersectionObserver(
-    ([en]) => {
-      configInView = en.isIntersecting;
-      syncSticky();
-    },
-    { rootMargin: '-64px 0px -80px 0px' },
-  ).observe($('.config'));
-  new IntersectionObserver(
-    ([en]) => {
-      actionsInView = en.isIntersecting;
-      syncSticky();
-    },
-    { threshold: 0.6 },
-  ).observe($('#summary-actions'));
-  mqNoSidebar.addEventListener('change', syncSticky);
-  $$('dialog').forEach((d) => d.addEventListener('close', syncSticky));
 }
 
 /* ==========================================================================
@@ -1726,12 +1776,13 @@ function renderReviews() {
     .map(
       (r, i) => `<article class="review" aria-label="Отзыв: ${esc(r.name)}">
         <div class="review__head">
-          <div><p class="review__name">${esc(r.name)}</p><p class="review__date">${formatDate(r.date)}</p></div>
+          <span class="review__avatar" aria-hidden="true">${esc(initials(r.name))}</span>
+          <div class="review__who"><p class="review__name">${esc(r.name)}</p><p class="review__date"><span class="review__src">${esc(r.source)} · </span>${formatDate(r.date)}</p></div>
           <span class="badge badge--neutral">${esc(r.source)}</span>
         </div>
         <span class="review__stars" role="img" aria-label="Оценка ${r.rating} из 5">${starsRow(r.rating)}</span>
         <p class="review__text" id="review-text-${i}">${esc(r.text)}</p>
-        <button type="button" class="linklike review__more" aria-expanded="false" aria-controls="review-text-${i}" hidden>Читать полностью</button>
+        <button type="button" class="linklike review__more" aria-expanded="false" aria-controls="review-text-${i}" data-review="${i}" hidden>Читать полностью</button>
       </article>`,
     )
     .join('');
@@ -1780,15 +1831,18 @@ function checkMarqueeClamp() {
 
 function bindReviewMarquee() {
   const list = [...data.reviews].sort((a, b) => b.date.localeCompare(a.date));
-  $('#review-marquee').addEventListener('click', (e) => {
+  $('#reviews').addEventListener('click', (e) => {
     const b = e.target.closest('[data-review]');
-    if (!b) return;
+    if (!b || (b.matches('.review__more') && !mqSmall.matches)) return;
     const r = list[Number(b.dataset.review)];
-    $('#review-dialog-title').textContent = `Отзыв: ${r.name}`;
+    $('#review-dialog-avatar').textContent = initials(r.name);
+    $('#review-dialog-title').textContent = r.name;
+    $('#review-dialog-meta').textContent = `${r.source} · ${formatDate(r.date)}`;
     $('#review-dialog-body').innerHTML = `
-      <p class="rcard__meta">${esc(r.source)} · ${formatDate(r.date)}</p>
-      <span class="rcard__stars rcard__stars--big" role="img" aria-label="Оценка ${r.rating} из 5">${starsRow(r.rating)}</span>
-      <p class="rcard__full">${esc(r.text)}</p>`;
+      <div class="rview">
+        <span class="rcard__stars rview__stars" role="img" aria-label="Оценка ${r.rating} из 5">${starsRow(r.rating)}</span>
+        <p class="rview__text">${esc(r.text)}</p>
+      </div>`;
     openDialog($('#review-dialog'));
   });
   checkMarqueeClamp();
@@ -1825,20 +1879,31 @@ function bindCarousel() {
     prev.disabled = track.scrollLeft <= 2;
     next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
   };
-  prev.addEventListener('click', () => track.scrollBy({ left: -metrics().step, behavior: scrollBehavior() }));
-  next.addEventListener('click', () => track.scrollBy({ left: metrics().step, behavior: scrollBehavior() }));
+  // Быстрые нажатия подряд: считаем от цели прокрутки, а не от текущего положения
+  let target = null;
+  const go = (d) => {
+    const { step } = metrics();
+    target = clamp((target ?? Math.round(track.scrollLeft / step)) + d, 0, total - 1);
+    track.scrollTo({ left: target * step, behavior: scrollBehavior() });
+  };
+  track.addEventListener('touchstart', () => (target = null), { passive: true });
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
   let t;
   track.addEventListener(
     'scroll',
     () => {
       clearTimeout(t);
-      t = setTimeout(update, 80);
+      t = setTimeout(() => {
+        target = null;
+        update();
+      }, 120);
     },
     { passive: true },
   );
   track.addEventListener('click', (e) => {
     const b = e.target.closest('.review__more');
-    if (!b) return;
+    if (!b || mqSmall.matches) return; // на телефоне полный отзыв — в окне, карточка не растёт
     const p = $(`#${b.getAttribute('aria-controls')}`);
     const open = p.classList.toggle('is-expanded');
     b.setAttribute('aria-expanded', String(open));
@@ -1874,13 +1939,13 @@ function renderPromos() {
     </article>`;
   });
   const pp = data.partnerPromo;
-  cards.push(`<article class="promo promo--partner">
+  // На телефоне купоны листаются свайпом, на ПК обёртка не участвует в раскладке (display: contents)
+  $('#promos').innerHTML = `<div class="promos__track">${cards.join('')}</div><article class="promo promo--partner">
     <span class="badge badge--partner">Партнёр</span>
     <h3 class="promo__title">${esc(pp.title)}</h3>
     <p class="promo__cond">${esc(pp.text)}</p>
     <a class="btn btn--outline btn--block" href="${esc(pp.url)}" target="_blank" rel="noopener sponsored">${esc(pp.cta)}<span class="sr-only"> (откроется в новой вкладке)</span></a>
-  </article>`);
-  $('#promos').innerHTML = cards.join('');
+  </article>`;
 }
 
 async function copyText(text) {
@@ -1963,13 +2028,14 @@ function bindGlobal() {
     const tipBtn = t.closest('.tip, .ask');
     if (tipBtn) {
       e.preventDefault();
-      showTip(tipBtn);
+      if (mqSmall.matches) openTipBox(tipBtn);
+      else showTip(tipBtn);
       return;
     }
     if (tipFor) hideTip();
 
-    // ПК: ссылки на «Настройте заказ» (пункт меню «Купить прокси») ведут к форме первого экрана
-    if (t.closest('a[href="#buy"]') && mqDesktop.matches) {
+    // «Купить прокси» и «Выбрать прокси» ведут к форме первого экрана
+    if (t.closest('a[href="#quickbuy"]')) {
       e.preventDefault();
       t.closest('dialog')?.close();
       goToQuickbuy();
@@ -2002,6 +2068,11 @@ function bindGlobal() {
       return;
     }
 
+    if (t.closest('[data-open-leave]')) {
+      openDialog($('#leave-dialog'));
+      return;
+    }
+
     const stub = t.closest('[data-stub]');
     if (stub) {
       e.preventDefault();
@@ -2015,6 +2086,13 @@ function bindGlobal() {
     const task = t.closest('[data-task]');
     if (task) {
       showReco(task.dataset.task);
+      // Карточка ниже экрана — подтягиваем её вверх, плитки задач остаются на виду
+      if (mqSmall.matches) {
+        const below = $('#reco').getBoundingClientRect().bottom + 20 - window.innerHeight;
+        const room = $('#tasks').getBoundingClientRect().top - $('.header').offsetHeight - 12;
+        const by = Math.min(below, room);
+        if (by > 0) window.scrollBy({ top: by, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+      }
       return;
     }
 
@@ -2044,7 +2122,7 @@ function bindGlobal() {
       d.close();
       const goto = t.closest('[data-goto]');
       if (goto) $(`#${goto.dataset.goto}`).scrollIntoView({ behavior: scrollBehavior() });
-      if (t.closest('[data-goto-buy]')) openConfig(testType);
+      if (t.closest('[data-goto-buy]')) openConfig(test.type);
     }
   });
 
@@ -2058,7 +2136,12 @@ function bindGlobal() {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (tipFor) hideTip();
-    if (!$('#more-menu').hidden) setMore(false);
+    const drop = $('.nav__more-btn[aria-expanded="true"]');
+    if (drop) {
+      setMore(null);
+      drop.focus();
+      return;
+    }
     if ($('#nav').classList.contains('is-open')) {
       setMenu(false);
       $('#burger').focus();
@@ -2211,6 +2294,21 @@ function bindWhy() {
       setFeature(featIndex + 1);
     }
   });
+  // На телефоне панель листается свайпом; листает человек — автопереключение останавливаем
+  let touch = null;
+  why.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    touch = e.touches.length === 1 && e.target.closest('.why__panel') ? { x: t.clientX, y: t.clientY } : null;
+  }, { passive: true });
+  why.addEventListener('touchend', (e) => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.x;
+    const dy = e.changedTouches[0].clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    why.classList.add('is-manual');
+    setFeature(featIndex + (dx < 0 ? 1 : -1));
+  }, { passive: true });
   // Пауза: курсор над блоком, фокус внутри или блок вне экрана
   const flag = (cls, v) => () => why.classList.toggle(cls, v);
   why.addEventListener('pointerenter', flag('is-hover', true));
@@ -2237,7 +2335,7 @@ function renderFarmProduct(panel) {
     ['Цена', `${rub(f.pricePerModem)} за модем в месяц`],
     ['При оплате за год', `−${f.yearDiscount}%`],
     ['Пробный период', `${f.trialDays} дней бесплатно`],
-    ['Модемов', `от 1 до ${f.maxModems}`],
+    ['Модемов', `от ${f.minModems} до ${f.maxModems}`],
   ];
   panel.innerHTML = `
     <div class="product__main">
@@ -2269,7 +2367,7 @@ function renderProduct() {
     .map((t) => {
       const sel = t.id === productType;
       return `<button type="button" class="ptab" role="tab" id="ptab-${t.id}" data-ptype="${t.id}" aria-selected="${sel}" aria-controls="product-panel" tabindex="${sel ? 0 : -1}">
-        <span>${esc(t.name)}</span><span class="ptab__price">${t.price}</span></button>`;
+        <span class="ptab__name">${esc(t.name).replace(/[ \u00a0]мобильные$|^Лицензия[ \u00a0]/, '<span class="ptab__cut">$&</span>')}</span><span class="ptab__price">${t.price}</span></button>`;
     })
     .join('');
   const panel = $('#product-panel');
@@ -2306,14 +2404,13 @@ function renderProduct() {
   syncHeaderCta();
 }
 
-/* ПК: карточка типа всегда высотой с самую высокую вкладку — при переключении блок не прыгает */
-const mqDesktop = window.matchMedia('(min-width: 1024px)');
+/* Карточка типа всегда высотой с самую высокую вкладку — при переключении блок не прыгает */
+const mqDesktop = window.matchMedia('(min-width: 768px)');
 
 // Высоту самой высокой вкладки отдаём в CSS-переменную: CSS сам решает, не нужно ли карточке быть ещё выше под экран
 function lockProductHeight() {
   const panel = $('#product-panel');
   panel.style.removeProperty('--lock-h');
-  if (!mqDesktop.matches) return;
   const current = productType;
   let max = 0;
   for (const t of productTabs()) {
@@ -2348,6 +2445,23 @@ function bindProduct() {
   $('#product-panel').addEventListener('click', (e) => {
     if (e.target.closest('[data-buy-farm]')) openFarmBuy();
   });
+  // Телефон: карточка листается свайпом
+  const panelEl = $('#product-panel');
+  let touch = null;
+  panelEl.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    touch = e.touches.length === 1 && !mqDesktop.matches ? { x: t.clientX, y: t.clientY } : null;
+  }, { passive: true });
+  panelEl.addEventListener('touchend', (e) => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.x;
+    const dy = e.changedTouches[0].clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const ids = productTabs().map((t) => t.id);
+    productType = ids[(ids.indexOf(productType) + (dx < 0 ? 1 : -1) + ids.length) % ids.length];
+    renderProduct();
+  }, { passive: true });
   tabs.addEventListener('keydown', (e) => {
     const ids = productTabs().map((t) => t.id);
     let i = ids.indexOf(productType);
@@ -2510,18 +2624,37 @@ hydrateIcons();
 renderStatic();
 renderTasks();
 // ПК: первая задача выбрана сразу — видно, как работает подбор; дальше клиент переключает сам
-if (window.matchMedia('(min-width: 1024px)').matches) showReco(data.tasks[0].id);
+if (window.matchMedia('(min-width: 768px)').matches) showReco(data.tasks[0].id);
 renderCompare();
 renderReviews();
 renderPromos();
 renderFeatures();
 renderProduct();
 selectType(state.type);
-updateConfig({ tabs: true });
+updateConfig();
 hydrateIcons();
 
+restoreCart();
 bindHeader();
 bindQuickbuy();
+// Логотип: плавно к первому экрану (шапка закреплена, поэтому якорь #top сам не прокручивает)
+$('.header .logo').addEventListener('click', (e) => {
+  e.preventDefault();
+  setMenu(false);
+  window.scrollTo({ top: 0, behavior: scrollBehavior() });
+  history.replaceState(null, '', location.pathname);
+});
+// Пришли с внутренней страницы (./?tariff=…&country=…): форма первого экрана сразу с этим выбором
+const deepLink = new URLSearchParams(location.search);
+const linkTariff = deepLink.get('tariff');
+if (linkTariff === 'farm') openFarmBuy();
+else if (typeById[linkTariff]) {
+  selectType(linkTariff);
+  const country = countryById[deepLink.get('country')];
+  if (country && stockOf(country)) selectCountry(country);
+  updateConfig();
+}
+if (linkTariff) history.replaceState(null, '', location.pathname);
 bindFarmCalc();
 bindPartnerCalc();
 bindDropdowns();
@@ -2529,36 +2662,81 @@ bindFeatures();
 bindWhy();
 bindProduct();
 initHeroCanvas();
-bindConfig();
 bindCheckout();
+// Значок корзины на внутренних страницах ведёт сюда: ./?cart=1
+if (deepLink.has('cart')) {
+  $('#cart-btn').click();
+  history.replaceState(null, '', location.pathname);
+}
 bindTest();
 bindTips();
 bindChat();
 bindCarousel();
-bindSticky();
 bindGlobal();
 bindTypograph();
 bindSteps();
 bindReviewMarquee();
-// ПК: в FAQ открыт один вопрос за раз (родной аккордеон <details name>); на mobile — как было
-// ПК: вопросы в две независимые колонки (раскрытие слева не растягивает правую) и один открытый вопрос.
-// Mobile — один список, как было
-const syncFaqAccordion = () => {
-  const faq = $('.faq');
-  const items = $$('.faq__item', faq);
-  items.forEach((d) => (mqDesktop.matches ? d.setAttribute('name', 'faq') : d.removeAttribute('name')));
-  $$('.faq__col', faq).forEach((col) => col.replaceWith(...col.children));
-  if (!mqDesktop.matches) return;
-  const half = Math.ceil(items.length / 2);
-  [items.slice(0, half), items.slice(half)].forEach((group) => {
-    const col = document.createElement('div');
-    col.className = 'faq__col';
-    col.append(...group);
-    faq.append(col);
+// FAQ: вкладки-категории; открыт один вопрос за раз (родной аккордеон <details name>)
+const bindFaq = () => {
+  const tabs = $$('.faq-tab');
+  $$('.faq__item').forEach((d) => d.setAttribute('name', 'faq'));
+  const select = (tab, focus) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    $$('.faq__item[open]').forEach((d) => (d.open = false));
+    if (focus) tab.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => t.getAttribute('aria-selected') === 'true' || select(t));
+    t.addEventListener('keydown', (ev) => {
+      const n = tabs.length;
+      const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[ev.key];
+      if (to === undefined) return;
+      ev.preventDefault();
+      select(tabs[to], true);
+    });
   });
 };
-syncFaqAccordion();
-mqDesktop.addEventListener('change', syncFaqAccordion);
+bindFaq();
+// Футер на телефоне: колонки ссылок раскрываются по нажатию на заголовок; на ПК кнопка выключена
+const bindFooter = () => {
+  const mq = window.matchMedia('(max-width: 767px)');
+  const navs = $$('.fdesk__cols > nav');
+  navs.forEach((nav, i) => {
+    const title = $('.fdesk__title', nav);
+    const list = $('ul', nav);
+    list.id = `fdesk-list-${i}`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fdesk__toggle';
+    btn.setAttribute('aria-controls', list.id);
+    btn.append(...title.childNodes);
+    title.append(btn);
+    btn.addEventListener('click', () => {
+      const open = !nav.classList.contains('is-open');
+      navs.forEach((n) => {
+        n.classList.toggle('is-open', n === nav && open);
+        $('.fdesk__toggle', n).setAttribute('aria-expanded', n === nav && open);
+      });
+    });
+  });
+  const sync = () =>
+    $$('.fdesk__toggle').forEach((b) => {
+      b.disabled = !mq.matches;
+      if (mq.matches) b.setAttribute('aria-expanded', b.closest('nav').classList.contains('is-open'));
+      else b.removeAttribute('aria-expanded');
+    });
+  sync();
+  mq.addEventListener('change', sync);
+};
+bindFooter();
 syncHeaderCta();
 checkClamp();
 document.fonts?.ready.then(checkClamp);
+
+/* Клик мышью не оставляет фокус в подвале (иначе рамка всплывает при нажатии клавиш); клавиатура работает как была */
+document.querySelector('.footer')?.addEventListener('mousedown', (e) => e.target.closest('a, button') && e.preventDefault());
