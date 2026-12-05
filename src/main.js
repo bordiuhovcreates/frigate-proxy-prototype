@@ -225,22 +225,24 @@ const typesLabel = (list) => {
 function checkCoupon(raw, s = state) {
   const code = (raw || '').trim().toUpperCase();
   if (!code) return { ok: false, empty: true };
-  const promo = data.promos.find((p) => p.code === code);
+  const promo = data.promos.find((p) => p.code?.toUpperCase() === code);
   if (!promo) return { ok: false, level: 'error', msg: 'Такого купона нет — проверьте написание.' };
-  if (new Date(`${promo.validUntil}T23:59:59`) < new Date())
+  if (promo.validUntil && new Date(`${promo.validUntil}T23:59:59`) < new Date())
     return { ok: false, level: 'error', msg: 'Срок действия купона истёк.' };
   if (promo.types && !promo.types.includes(s.type))
-    return { ok: false, promo, level: 'warn', msg: `Купон ${code} действует только на ${typesLabel(promo.types)}.` };
+    return { ok: false, promo, level: 'warn', msg: `Купон ${promo.code} действует только на ${typesLabel(promo.types)}.` };
+  if (promo.countries && !promo.countries.includes(s.country))
+    return { ok: false, promo, level: 'warn', msg: `Купон ${promo.code} действует только на ${promo.countriesLabel}.` };
   if (promo.periods && !promo.periods.includes(s.period))
     return {
       ok: false,
       promo,
       level: 'warn',
-      msg: `Купон ${code} действует при аренде на ${promo.periods.map((p) => periodById[p].label).join(', ')}.`,
+      msg: `Купон ${promo.code} действует при аренде на ${promo.periods.map((p) => periodById[p].label).join(', ')}.`,
     };
   if (promo.minQty && s.qty < promo.minQty)
-    return { ok: false, promo, level: 'warn', msg: `Купон ${code} действует от ${promo.minQty} шт.` };
-  return { ok: true, promo, level: 'ok', msg: `Купон ${code} применён: −${promo.discount}%` };
+    return { ok: false, promo, level: 'warn', msg: `Купон ${promo.code} действует от ${promo.minQty} шт.` };
+  return { ok: true, promo, level: 'ok', msg: `Купон ${promo.code} применён: −${promo.discount}%` };
 }
 
 function calc(s = state) {
@@ -519,7 +521,8 @@ function openDropdown(dd) {
   const popup = $('.dd__popup', dd);
   popup.hidden = false;
   $('.dd__button', dd).setAttribute('aria-expanded', 'true');
-  if (mqSmall.matches) {
+  if (dd.closest('dialog')) fitModalPopup(dd);
+  else if (mqSmall.matches) {
     $('#dd-backdrop').hidden = false;
     document.body.classList.add('dd-open');
   }
@@ -553,11 +556,30 @@ function fitPopup(dd) {
   if (natural > room) list.style.maxHeight = `${Math.max(room - chrome, 120)}px`;
 }
 
+// В окне список на ПК всегда открывается вниз (не хватает места — прокручивается), на телефоне — шторка снизу
+function fitModalPopup(dd) {
+  const popup = $('.dd__popup', dd);
+  const list = $('.dd__list', dd);
+  popup.removeAttribute('style');
+  list.style.maxHeight = '';
+  // верхний слой: окно не обрезает список и не сбивает его координаты
+  popup.popover = 'manual';
+  if (!popup.matches(':popover-open')) popup.showPopover();
+  if (mqSmall.matches) return;
+  const field = dd.parentElement.getBoundingClientRect();
+  const top = field.bottom + 8;
+  const chrome = popup.offsetHeight - list.offsetHeight;
+  list.style.maxHeight = `${Math.max(Math.min(innerHeight - top - 12 - chrome, 360), 132)}px`;
+  Object.assign(popup.style, { left: `${field.left}px`, width: `${field.width}px`, top: `${top}px` });
+}
+
 function closeDropdown(focusButton = true) {
   if (!openDd) return;
   const dd = openDd;
   openDd = null;
-  $('.dd__popup', dd).hidden = true;
+  const popup = $('.dd__popup', dd);
+  if (popup.popover && popup.matches(':popover-open')) popup.hidePopover();
+  popup.hidden = true;
   $('.dd__button', dd).setAttribute('aria-expanded', 'false');
   $('#dd-backdrop').hidden = true;
   document.body.classList.remove('dd-open');
@@ -592,7 +614,8 @@ function bindDropdowns() {
     }
     const li = e.target.closest('.dd__option');
     if (li) return chooseOption(li.closest('.dd'), li);
-    if (e.target.closest('.dd__close') || e.target.id === 'dd-backdrop') return closeDropdown();
+    // затемнение над шторкой списка в окне принадлежит самой панели
+    if (e.target.closest('.dd__close') || e.target.id === 'dd-backdrop' || e.target.matches('dialog .dd__popup')) return closeDropdown();
     if (openDd && !e.target.closest('.dd')) closeDropdown(false);
   });
   document.addEventListener('keydown', (e) => {
@@ -623,7 +646,7 @@ function bindDropdowns() {
     setActive(openDd, items[i]);
   });
   mqSmall.addEventListener('change', () => closeDropdown(false));
-  window.addEventListener('resize', () => openDd && !mqSmall.matches && fitPopup(openDd));
+  window.addEventListener('resize', () => openDd && (openDd.closest('dialog') ? fitModalPopup(openDd) : !mqSmall.matches && fitPopup(openDd)));
 }
 
 /* ==========================================================================
@@ -1002,26 +1025,6 @@ function openConfig(typeId) {
   goToQuickbuy();
 }
 
-// «Применить» делает всё за одно нажатие: скидка в форме заказа и код в буфере (для бота, кабинета, на потом)
-async function applyPromo(promoId) {
-  const p = data.promos.find((x) => x.id === promoId);
-  const copied = await copyText(p.code);
-  const notes = [];
-  if (p.types && !p.types.includes(state.type)) selectType(p.applyType);
-  if (p.periods && !p.periods.includes(state.period)) {
-    state.period = p.periods[0];
-    notes.push(`срок ${periodById[state.period].label}`);
-  }
-  if (p.minQty && state.qty < p.minQty) {
-    state.qty = Math.min(p.minQty, stockOf(countryById[state.country]));
-    notes.push(`количество ${state.qty} шт.`);
-  }
-  state.coupon = p.code;
-  updateConfig();
-  goToQuickbuy();
-  toast(`Купон ${p.code} применён${copied ? ' и скопирован' : ''}${notes.length ? ` · выбрали ${notes.join(', ')}` : ''}`);
-}
-
 /* ==========================================================================
    Корзина и оформление
    ========================================================================== */
@@ -1312,8 +1315,9 @@ function validateConsent(cb, err) {
 }
 
 /* ---------- Вход, регистрация и сброс пароля (одно окно) ---------- */
-const AUTH_TITLES = { login: 'Вход', register: 'Регистрация', reset: 'Восстановление пароля', sent: 'Проверьте почту' };
+const AUTH_TITLES = { login: 'Вход', code: 'Подтверждение входа', register: 'Регистрация', reset: 'Восстановление пароля', sent: 'Проверьте почту' };
 let authUser = null;
+let authEmail = ''; // кто проходит второй шаг
 
 function showAuth(view) {
   const d = $('#auth-dialog');
@@ -1330,13 +1334,15 @@ function showAuth(view) {
     });
   });
   $('#auth-title').textContent = AUTH_TITLES[view];
-  $('#auth-order').hidden = !pendingOrder || !['login', 'register'].includes(view);
+  if (view === 'code') $('#auth-code').value = '';
+  $('#auth-order').hidden = !pendingOrder || !['login', 'register', 'code'].includes(view);
   const form = $(`[data-auth-view="${view}"]`, d);
   const email = $('input[name="email"]', form);
   // адрес переносится между видами
   if (email && known) email.value = known;
   openDialog(d);
   d.scrollTop = 0;
+  if (view === 'code') return $('#auth-code').focus();
   if (!mqSmall.matches) (email && !email.value ? email : $('[name="password"], .btn', form) || email)?.focus();
 }
 
@@ -1387,6 +1393,55 @@ function finishAuth(email, msg) {
   toast(msg);
 }
 
+// Вернулись кнопкой «Назад», а в кабинете за это время вышли (или вошли): сохранённая браузером страница показывала бы старое
+addEventListener('pageshow', (e) => {
+  try {
+    if (e.persisted && !!localStorage.getItem(AUTH_KEY) !== !!authUser) location.reload();
+  } catch {
+    /* без хранилища нечего сверять */
+  }
+});
+
+// Прототип принимает любой код из 4–8 цифр: настоящий код выдаёт и проверяет сервер
+function submitCode() {
+  const input = $('#auth-code');
+  const v = input.value.trim();
+  const msg = !v ? 'Введите код авторизации.' : v.length < 4 ? 'Код слишком короткий.' : '';
+  input.setAttribute('aria-invalid', String(!!msg));
+  $('#auth-code-err').textContent = msg;
+  if (msg) return input.focus();
+  finishAuth(authEmail, 'Вы вошли в аккаунт');
+}
+
+function bindAuthCode(d) {
+  const call = $('#call-dialog');
+  const { callNumber, accountPhone } = data.auth;
+  const tel = callNumber.replace(/\s/g, '');
+  $('#call-number b').textContent = callNumber;
+  $('#call-from').textContent = accountPhone;
+  $('#call-dial').href = `tel:${tel}`;
+  $('#call-number').addEventListener('click', async () => toast((await copyText(tel)) ? 'Номер скопирован' : 'Не удалось скопировать'));
+  const resend = $('[data-auth-resend]', d);
+  let timer;
+  // Повторная отправка — не чаще раза в минуту
+  resend.addEventListener('click', () => {
+    if (resend.getAttribute('aria-disabled') === 'true') return;
+    let left = 60;
+    const tick = () => {
+      const done = !left;
+      $('.auth__row-text', resend).textContent = done ? 'Не пришёл код' : `Отправить ещё раз через ${left--} с`;
+      resend.setAttribute('aria-disabled', String(!done));
+      if (done) clearInterval(timer);
+    };
+    clearInterval(timer);
+    tick();
+    timer = setInterval(tick, 1000);
+    $('#auth-code-hint').textContent = 'Код отправлен в Telegram ещё раз';
+    srStatus('Код отправлен в Telegram ещё раз');
+  });
+  $('[data-auth-call]', d).addEventListener('click', () => openDialog(call));
+}
+
 function bindAuth() {
   const d = $('#auth-dialog');
   try {
@@ -1429,8 +1484,10 @@ function bindAuth() {
     }
     if (e.target.closest('[data-auth-tid]')) finishAuth('', 'Вы вошли через T-ID');
   });
+  bindAuthCode(d);
   d.addEventListener('input', (e) => {
     const i = e.target;
+    if (i.id === 'auth-code') i.value = i.value.replace(/\D/g, '');
     if (i.getAttribute('aria-invalid') !== 'true') return;
     i.removeAttribute('aria-invalid');
     const err = $(`#${i.id}-err`);
@@ -1440,6 +1497,7 @@ function bindAuth() {
     e.preventDefault();
     const form = e.target;
     const view = form.dataset.authView;
+    if (view === 'code') return submitCode();
     const email = $('[name="email"]', form);
     const pass = $('[name="password"]', form);
     const consent = $('[type="checkbox"]', form);
@@ -1454,9 +1512,13 @@ function bindAuth() {
       $('#auth-sent-text').textContent = `Если аккаунт ${value} существует, мы отправили на него ссылку для нового пароля. Не пришло письмо — проверьте папку «Спам».`;
       return showAuth('sent');
     }
+    if (view === 'login') {
+      authEmail = value;
+      return showAuth('code');
+    }
     // Согласие уже дано при регистрации: в оплате второй раз не спрашиваем
     if (view === 'register') $('#checkout-consent').checked = true;
-    finishAuth(value, view === 'register' ? 'Аккаунт создан, вы вошли' : 'Вы вошли в аккаунт');
+    finishAuth(value, 'Аккаунт создан, вы вошли');
   });
 }
 
@@ -1559,23 +1621,33 @@ function setTestCountry(id) {
 }
 
 function renderTestLocation() {
-  const list = countriesFor(test.type);
-  $('#test-country').innerHTML = list
-    .map((c) => {
+  renderDropdown($('#test-country-field'), {
+    id: 'tcountry',
+    label: 'Страна',
+    value: test.country,
+    options: countriesFor(test.type).map((c) => {
       const off = stockOf(c, test.type) === 0;
-      return `<option value="${c.id}"${off ? ' disabled' : ''}>${esc(c.name)}${off ? ' — нет в наличии' : ''}</option>`;
-    })
-    .join('');
-  $('#test-country').value = test.country;
+      return { value: c.id, label: c.name, flag: c.flag, disabled: off, meta: off ? 'нет в наличии' : '' };
+    }),
+    onChange: (v) => {
+      setTestCountry(v);
+      renderTestLocation();
+    },
+  });
   const ops = isMobileType(test.type) && countryById[test.country].operators;
-  const sel = $('#test-op');
-  sel.disabled = !ops;
-  sel.innerHTML = ops
-    ? ops
-        .map((o) => `<optgroup label="${esc(o.name)}">${o.cities.map((c) => `<option value="${esc(o.name)}|${esc(c.name)}">${esc(o.name)}, ${esc(c.name)}</option>`).join('')}</optgroup>`)
-        .join('')
-    : '<option>Не требуется для IPv4</option>';
-  if (ops) sel.value = test.op;
+  renderDropdown($('#test-op-field'), {
+    id: 'top',
+    label: 'Оператор и город',
+    value: ops ? test.op : '',
+    options: ops
+      ? ops.flatMap((o) => [{ group: o.name }, ...o.cities.map((c) => ({ value: `${o.name}|${c.name}`, label: c.name, display: `${o.name}, ${c.name}` }))])
+      : [{ value: '', label: 'Не требуется для IPv4' }],
+    onChange: (v) => {
+      test.op = v;
+      renderTestLocation();
+    },
+  });
+  $('#top-btn').disabled = !ops;
 }
 
 function setTestType(id) {
@@ -1609,21 +1681,22 @@ function openTest() {
 }
 
 function showTestReady() {
-  $('#test-success-text').textContent = `${testLabel()}
-Домен, порт, логин и пароль — в личном кабинете. Тест идёт ${data.test.durationMinutes} минут.`;
+  const place = [countryById[test.country].name, test.op?.replace('|', ', ')].filter(Boolean).join(', ');
+  $('#test-done').innerHTML = [['Тип', typeById[test.type].fullName.replace('|', ' ')], ['Локация', place], ['Срок', `${data.test.durationMinutes} минут`]]
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
+    .join('');
+  $('#test-success-text').textContent = 'Домен, порт, логин и пароль — в личном кабинете.';
   $('#test-form').hidden = true;
   $('#test-success').hidden = false;
   openDialog($('#test-dialog'));
-  $('#test-success [data-goto-buy]').focus();
+  $('#test-cabinet').focus({ preventScroll: true });
 }
 
 function bindTest() {
   $('#test-types').addEventListener('change', (e) => setTestType(e.target.value));
-  $('#test-country').addEventListener('change', (e) => {
-    setTestCountry(e.target.value);
-    renderTestLocation();
-  });
-  $('#test-op').addEventListener('change', (e) => (test.op = e.target.value));
+  const dialog = $('#test-dialog');
+  dialog.addEventListener('scroll', (e) => !e.target.closest?.('.dd__list') && closeDropdown(false), true);
+  dialog.addEventListener('close', () => closeDropdown(false));
   $('#test-form').addEventListener('submit', (e) => {
     e.preventDefault();
     if (authUser) return showTestReady();
@@ -1931,19 +2004,17 @@ function bindCarousel() {
    Акции
    ========================================================================== */
 function renderPromos() {
-  const now = new Date();
+  // Код копируется нажатием на плашку; условия и получение кода — на странице акций
   const cards = data.promos.map((p) => {
-    const left = Math.ceil((new Date(`${p.validUntil}T23:59:59`) - now) / 864e5);
+    const code = p.code
+      ? `<button type="button" class="promo__code" data-copy-code="${esc(p.code)}" aria-label="Скопировать купон ${esc(p.code)}"><code>${esc(p.code)}</code>${icon('copy')}</button>`
+      : `<div class="promo__code promo__code--personal"><code>${esc(p.codeLabel)}</code></div>`;
     return `<article class="promo">
       <h3 class="promo__title">${esc(p.title)}</h3>
       <p class="promo__cond">${esc(p.condition)}</p>
       <span class="promo__perf" aria-hidden="true"></span>
-      <div class="promo__code">
-        <code id="code-${p.id}">${esc(p.code)}</code>
-        <button type="button" class="promo__copy" data-copy="${esc(p.code)}" aria-describedby="code-${p.id}">Скопировать</button>
-      </div>
-      <p class="promo__valid${left > 0 && left <= 14 ? ' promo__valid--soon' : ''}"><span>До ${formatDate(p.validUntil)}</span>${left > 0 ? `<span class="promo__valid-sep"> · </span><b>осталось ${left} ${plural(left, ['день', 'дня', 'дней'])}</b>` : ''}</p>
-      <button type="button" class="btn btn--outline btn--block" data-apply-promo="${p.id}">Применить</button>
+      ${code}
+      <a class="btn btn--block" href="stocks.html#${p.id}">${esc(p.action)}<span class="sr-only">: ${esc(p.title)}</span></a>
     </article>`;
   });
   const pp = data.partnerPromo;
@@ -2119,9 +2190,11 @@ function bindGlobal() {
       return;
     }
 
-    const apply = t.closest('[data-apply-promo]');
-    if (apply) {
-      applyPromo(apply.dataset.applyPromo);
+    const promoCode = t.closest('[data-copy-code]');
+    if (promoCode) {
+      const code = promoCode.dataset.copyCode;
+      if (!(await copyText(code))) return toast('Не удалось скопировать');
+      toast(`Купон ${code} скопирован`);
       return;
     }
 

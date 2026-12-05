@@ -1,0 +1,52 @@
+/* ---------- Админка: операторы ---------- */
+/* Панель: поиск на всё свободное место, фильтр и добавление — одной высоты */
+.op-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.op-search, .op-select { min-height: 48px; border: 0; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+.op-search { display: flex; flex: 1 1 0; align-items: center; gap: 12px; min-width: 0; padding: 0 16px; cursor: text; }
+.op-search:focus-within { box-shadow: inset 0 0 0 2px var(--c-primary); }
+.op-search svg { flex: none; width: 18px; height: 18px; color: var(--c-muted); }
+.op-search input { flex: 1; min-width: 0; height: 46px; border: 0; outline: 0; background: none; color: var(--c-text); font: inherit; font-size: 16px; }
+.op-select { display: inline-flex; align-items: center; gap: 8px; width: 280px; padding: 0 16px; color: var(--c-text); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.op-select b { color: var(--c-muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.op-select svg { flex: none; width: 16px; height: 16px; margin-left: auto; }
+@media (hover: hover) { .op-search:hover:not(:focus-within), .op-select:hover { box-shadow: inset 0 0 0 1px var(--c-primary); } }
+.lk .op-add { min-height: 48px; height: 48px; }
+
+/* Список: плитки в пять колонок — все операторы на одном экране без листания страниц */
+.op-grid { display: grid; grid-auto-flow: column; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), auto); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.op-grid[hidden] { display: none; }
+.op-item { position: relative; display: flex; align-items: center; min-width: 0; height: 52px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+.op-main { display: grid; flex: 1; align-content: center; gap: 3px; min-width: 0; height: 100%; padding: 0 16px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }
+.op-main :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.op-main b { font-size: 15px; font-weight: 600; }
+.op-main small { color: var(--c-muted); font-size: 13px; }
+.op-acts { display: flex; gap: 2px; padding-right: 8px; }
+@media (min-width: 768px) and (hover: hover) {
+  /* значки появляются при наведении и фокусе и не отнимают ширину у названия */
+  .op-acts { position: absolute; top: 0; right: 0; bottom: 0; align-items: center; opacity: 0; pointer-events: none; }
+  .op-item:is(:hover, :focus-within) { background: var(--c-primary); box-shadow: none; color: #fff; }
+  .op-item:is(:hover, :focus-within) .op-main { padding-right: 88px; }
+  .op-item:is(:hover, :focus-within) small { color: #fff; }
+  .op-item:is(:hover, :focus-within) .op-acts { opacity: 1; pointer-events: auto; }
+  .lk .op-item .op-acts .sv-act { background: none; color: #fff; }
+  .lk .op-item .op-acts .sv-act:hover { background: rgb(255 255 255 / 0.16); }
+}
+@media (max-width: 1279px) and (min-width: 768px) { .op-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row; grid-template-rows: none; } }
+
+/* Форма */
+.op-field { display: grid; gap: 8px; min-width: 0; }
+.op-field > span { color: var(--c-muted); font-size: 14px; line-height: 1.2; }
+.op-field .input { width: 100%; min-height: 48px; }
+.op-field .input[aria-invalid='true'] { box-shadow: inset 0 0 0 1px #e5343d; }
+.op-field .op-select { width: 100%; background: var(--c-bg-soft); }
+.op-error { min-height: 18px; margin: -8px 0 -10px; color: #e5343d; font-size: 14px; line-height: 18px; }
+
+/* Телефон: поиск, под ним фильтр и добавление; плитки в один столбец */
+@media (max-width: 767px) {
+  .op-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 16px; }
+  .op-search { flex: none; }
+  .op-select { width: 100%; }
+  .lk .op-add { width: 100%; }
+  .op-grid { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .op-item { height: 56px; }
+}

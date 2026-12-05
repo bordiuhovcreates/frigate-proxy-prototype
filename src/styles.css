@@ -18787,3 +18787,192 @@ html body :is(.st-copy.st-copy, .fa .fa-white.fa-white) { background: transparen
 html body .check input[type='checkbox'] { -webkit-appearance: none; appearance: none; flex: none; width: 18px; height: 18px; border: 1px solid var(--c-border-strong); border-radius: 5px; background: transparent no-repeat center / 12px 12px; cursor: pointer; }
 html body .check input[type='checkbox']:checked { border-color: var(--c-primary); background-color: var(--c-primary); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3 4.9 8.7 9.6 3.6'/%3E%3C/svg%3E"); }
 html body .check input[type='checkbox']:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+
+/* Акции: плашка кода копирует по нажатию, под ней — кнопка на страницу акции */
+.st-card[id] { scroll-margin-top: 110px; }
+#promo .promo .promo__code { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 0 44px; border: 0; font: inherit; color: inherit; position: relative; }
+#promo .promo button.promo__code { cursor: pointer; user-select: none; }
+#promo .promo .promo__code code { flex: none; padding: 0; }
+#promo .promo .promo__code--personal { cursor: default; user-select: none; }
+#promo .promo .promo__code--personal code { text-transform: uppercase; }
+#promo .promo .promo__code svg { position: absolute; right: 16px; width: 18px; height: 18px; color: var(--c-muted); }
+#promo .promo a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+@media (hover: hover) {
+  #promo .promo button.promo__code:hover { background: var(--c-primary-soft); }
+  #promo .promo button.promo__code:hover :is(code, svg) { color: var(--c-primary-ink); }
+}
+
+/* ---------- Вход: код из Telegram и звонок ---------- */
+.auth__code { font-variant-numeric: tabular-nums; }
+.auth__code:not(:placeholder-shown) { letter-spacing: 0.2em; }
+/* подсказка и ошибка в одной строке — окно не меняет высоту */
+.auth__note { display: grid; margin-top: 8px; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.auth__note > * { grid-area: 1 / 1; margin: 0; font-size: inherit; line-height: inherit; }
+.auth__note .field__error { display: block; min-height: 20px; }
+.auth__note:has(.field__error:not(:empty)) #auth-code-hint { visibility: hidden; }
+.auth__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.auth__pair .btn { padding-inline: 12px; }
+.modal--auth .auth__call, .modal--call .call__close { border: 0; background: var(--c-primary-soft); color: var(--c-primary-ink); }
+
+.modal.modal--call { width: min(480px, calc(100% - 40px)); height: fit-content; max-height: calc(100% - 40px); margin: auto; border-radius: 24px; }
+.call { display: grid; justify-items: center; gap: 12px; padding: 40px; text-align: center; }
+.call p { margin: 0; text-wrap: balance; }
+.call__title { margin: 0; font-size: 26px; line-height: 1.2; }
+.call__lead, .call__from, .call__free { color: var(--c-muted); font-size: 16px; line-height: 1.5; }
+.call__from b { color: var(--c-ink-text, var(--c-ink)); font-weight: 600; white-space: nowrap; }
+.call__number { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 72px; margin-block: 8px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--c-bg-soft); color: var(--c-ink-text, var(--c-ink)); font: inherit; cursor: pointer; }
+.call__number b { font-size: 28px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.call__number span { display: grid; color: var(--c-muted); }
+.call__number svg { width: 22px; height: 22px; }
+.call__dial { display: none; }
+.call__close { margin-top: 12px; }
+.call :focus-visible, .auth__call:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .modal--auth .auth__call:hover, .modal--call .call__close:hover { background: var(--c-primary); color: #fff; }
+  .call__number:hover { background: var(--c-primary); color: #fff; }
+  .call__number:hover span { color: #fff; }
+}
+@media (min-width: 768px) {
+  .auth__note { margin-top: 10px; font-size: 16px; }
+  .modal--auth .auth__pair .btn--xl { font-size: 18px; }
+}
+@media (max-width: 767px) {
+  .modal.modal--call { border-radius: 10px; }
+  .call { gap: 8px; padding: 20px; }
+  .call__title { font-size: 22px; }
+  .call__number { min-height: 64px; margin-block: 4px; padding: 0 12px; border-radius: 10px; }
+  .call__number b { font-size: 22px; }
+  .call__dial { display: flex; margin-top: 8px; }
+  .call__close { margin-top: 0; }
+  .auth__pair { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+html[data-theme='dark'] :is(.modal--auth .auth__call, .modal--call .call__close) { background: #26344c; color: #fff; }
+@media (hover: hover) { html[data-theme='dark'] :is(.modal--auth .auth__call, .modal--call .call__close):hover { background: var(--c-primary); } }
+
+/* под кнопками: два действия строками-плашками (наведение — зелёные), «Назад» — тихой ссылкой */
+.auth__help { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+.auth__row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 10px 20px; border: 0; border-radius: 12px; background: var(--c-bg-soft); color: var(--c-ink-text, var(--c-ink)); font: inherit; font-size: 15px; font-weight: 600; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+.auth__row > [data-icon] { display: grid; flex: none; }
+.auth__row svg { width: 20px; height: 20px; }
+.auth__row-icon { color: var(--c-link, var(--c-primary)); }
+.auth__row-text { flex: 1; min-width: 0; text-wrap: balance; font-variant-numeric: tabular-nums; }
+.auth__row-go { color: var(--c-muted); }
+.auth__row-go svg { width: 16px; height: 16px; }
+.auth__row[aria-disabled='true'] { color: var(--c-muted); cursor: default; }
+.auth__row[aria-disabled='true'] .auth__row-icon { color: inherit; }
+.auth__row[aria-disabled='true'] .auth__row-go { visibility: hidden; }
+.auth__back { display: inline-flex; align-items: center; justify-self: center; gap: 8px; min-height: 44px; margin-top: 4px; padding: 0 12px; border: 0; background: none; color: var(--c-muted); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.auth__back > span { display: grid; transition: translate 0.2s ease; }
+.auth__back svg { width: 16px; height: 16px; }
+.auth__row:focus-visible, .auth__back:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .auth__row:not([aria-disabled='true']):hover { background: var(--c-primary); color: #fff; }
+  .auth__row:not([aria-disabled='true']):hover > [data-icon] { color: #fff; }
+  .auth__back:hover { color: var(--c-link, var(--c-primary)); }
+  .auth__back:hover > span { translate: -3px 0; }
+}
+@media (min-width: 768px) {
+  .auth__row { min-height: 64px; font-size: 17px; }
+  .auth__row svg { width: 22px; height: 22px; }
+  .auth__row-go svg { width: 18px; height: 18px; }
+  .auth__back { font-size: 16px; }
+}
+@media (max-width: 767px) {
+  .auth__help { margin-top: 0; }
+  .auth__row { min-height: 52px; padding: 8px 14px; border-radius: 10px; font-size: 14px; }
+  .auth__back { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth__back > span, .auth__row { transition: none; }
+}
+
+/* ---------- Бесплатный тест: свои выпадающие списки вместо системных ---------- */
+#test-dialog .test-sel { min-width: 0; transition: background-color 0.2s ease, box-shadow 0.2s ease; }
+#test-dialog .test-sel::after { content: none; }
+#test-dialog .test-sel .dd { padding: 10px 16px; }
+#test-dialog .test-sel .quickbuy__label { display: block; margin: 0; color: var(--c-muted); font-size: 12px; line-height: 16px; }
+#test-dialog .test-sel .dd__button { min-height: 26px; margin: 2px 0 0; color: var(--c-ink-text, var(--c-ink)); font-size: 16px; font-weight: 600; line-height: 1.3; cursor: pointer; }
+#test-dialog .test-sel .dd__button::after { position: absolute; inset: 0; width: auto; height: auto; background: none; mask: none; translate: none; rotate: none; border: 0; }
+#test-dialog .test-sel .flag { flex: none; }
+#test-dialog .test-sel .dd__chevron { display: grid; color: var(--c-muted); }
+#test-dialog .test-sel .dd__chevron svg { width: 18px; height: 18px; }
+#test-dialog .test-sel:has(.dd__button[aria-expanded='true']) { box-shadow: inset 0 0 0 2px var(--c-primary); }
+#test-dialog .test-sel:has(.dd__button:focus-visible) { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+#test-dialog .test-sel:has(.dd__button:disabled) { opacity: 0.6; }
+#test-dialog .test-sel .dd__button:disabled { cursor: default; }
+#test-dialog .test-sel:has(.dd__button:disabled) .dd__chevron { visibility: hidden; }
+
+#test-dialog .test-sel .dd__popup { position: fixed; right: auto; z-index: 40; margin: 0; padding: 8px; transform: none; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-surface); box-shadow: 0 18px 48px rgb(14 23 38 / 0.18); }
+#test-dialog .test-sel .dd__sheet-head { display: none; }
+#test-dialog .test-sel .dd__list { display: grid; align-content: start; gap: 2px; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; outline: none; list-style: none; scrollbar-width: thin; }
+#test-dialog .test-sel .dd__group { padding: 10px 12px 4px; border: 0; color: var(--c-muted); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+#test-dialog .test-sel .dd__group:first-child { padding-top: 4px; }
+#test-dialog .test-sel .dd__option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--c-ink-text, var(--c-ink)); font-size: 15px; font-weight: 500; cursor: pointer; }
+#test-dialog .test-sel .dd__opt-label { flex: 1; min-width: 0; }
+#test-dialog .test-sel .dd__option[aria-selected='true'] { background: var(--c-primary-soft); color: var(--c-primary-ink); font-weight: 600; }
+#test-dialog .test-sel .dd__option.is-active { background: var(--c-primary); color: #fff; }
+#test-dialog .test-sel .dd__option[aria-disabled='true'] { background: none; color: var(--c-muted); cursor: default; }
+#test-dialog .test-sel .dd__meta { color: inherit; font-size: 13px; }
+#test-dialog .test-sel .dd__meta--off { display: inline-flex; align-items: center; gap: 4px; color: var(--c-muted); }
+#test-dialog .test-sel .dd__meta--off svg { width: 14px; height: 14px; }
+#test-dialog .test-sel .dd__check { display: grid; color: inherit; }
+#test-dialog .test-sel .dd__check svg { width: 18px; height: 18px; }
+@media (hover: hover) {
+  #test-dialog .test-sel:not(:has(.dd__button:disabled)):hover { background: var(--c-primary-soft); }
+  #test-dialog .test-sel .dd__option:not([aria-disabled='true']):hover { background: var(--c-primary); color: #fff; }
+}
+
+/* ---------- Бесплатный тест: экран «готов» ---------- */
+#test-success:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; padding-top: 4px; text-align: center; }
+#test-success .success-icon svg { width: 72px; height: 72px; }
+#test-success h3 { margin: 0; text-wrap: balance; }
+.test-done { display: grid; justify-self: stretch; margin: 8px 0 0; padding: 4px 20px; border-radius: 12px; background: var(--c-bg-soft); }
+.test-done div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; }
+.test-done div + div { border-top: 1px solid var(--c-border); }
+.test-done dt { color: var(--c-muted); font-size: 15px; }
+.test-done dd { margin: 0; color: var(--c-ink-text, var(--c-ink)); font-size: 16px; font-weight: 600; text-align: right; text-wrap: balance; }
+#test-success #test-success-text { margin: 0 0 4px; color: var(--c-muted); font-size: 15px; line-height: 1.5; text-wrap: balance; }
+#test-success #test-cabinet { display: flex; align-items: center; justify-content: center; margin: 0; text-decoration: none; }
+#test-success .btn.test-done__buy { margin: 0; border: 0; background: var(--c-primary-soft); color: var(--c-primary-ink); }
+html[data-theme='dark'] #test-success .btn.test-done__buy { background: #26344c; color: #fff; }
+@media (hover: hover) {
+  #test-success .btn.test-done__buy:hover, html[data-theme='dark'] #test-success .btn.test-done__buy:hover { background: var(--c-primary); color: #fff; }
+}
+@media (max-width: 767px) {
+  #test-success:not([hidden]) { gap: 10px; padding: 0 20px calc(20px + env(safe-area-inset-bottom)); }
+  #test-success .success-icon svg { width: 56px; height: 56px; }
+  #test-success h3 { font-size: 22px; }
+  .test-done { margin-top: 4px; padding: 2px 14px; border-radius: 10px; }
+  .test-done div { padding: 12px 0; }
+  .test-done dt { font-size: 14px; }
+  .test-done dd { font-size: 14px; }
+  #test-success .btn { min-height: 48px; border-radius: 10px; font-size: 16px; }
+  #test-dialog .test-sel .dd { padding: 8px 14px; }
+  #test-dialog .test-sel .dd__button { font-size: 14px; }
+}
+
+/* воздух внизу окна теста: поля → подпись о доступе → кнопка; между разделами тоже свободнее */
+#test-dialog .test .test__field + .test__field { margin-top: 12px; }
+#test-dialog .test .test__note { margin: 16px 0 8px; }
+@media (max-width: 767px) {
+  #test-dialog .test .test__field + .test__field { margin-top: 4px; }
+  #test-dialog .test .test__note { margin: 8px 0 4px; }
+}
+@media (max-width: 767px) {
+  #test-dialog .test-sel .dd__popup { top: auto; right: 0; bottom: 0; left: 0; width: auto; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); border: 0; border-radius: 16px 16px 0 0; box-shadow: none; }
+  #test-dialog .test-sel .dd__sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 8px 12px; color: var(--c-ink-text, var(--c-ink)); font-size: 17px; font-weight: 700; }
+  #test-dialog .test-sel .dd__sheet-head .icon-btn { background: var(--c-bg-soft); color: inherit; }
+  #test-dialog .test-sel .dd__list { max-height: 55svh; }
+  #test-dialog .test-sel .dd__option { min-height: 48px; }
+}
+#test-dialog .test-sel .dd__popup { inset: auto; width: auto; height: fit-content; overflow: visible; color: var(--c-text); }
+@media (max-width: 767px) { #test-dialog .test-sel .dd__popup { inset: auto 0 0 0; width: 100%; max-width: 100%; max-height: none; margin: 0; } }
+@media (max-width: 767px) {
+  #test-dialog .test-sel .dd__popup { background: var(--c-surface); animation: none; transform: none; translate: none; }
+  #test-dialog .test-sel .dd__popup::backdrop { background: rgb(14 23 38 / 0.45); }
+}
+
+/* «Стать партнёром»: при наведении не чернеет, а становится белой обводкой */
+@media (min-width: 768px) and (hover: hover) {
+  html body #partner .btn.pbanner__btn.pbanner__btn:hover { border-color: transparent; background: transparent; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55); color: #fff; }
+}

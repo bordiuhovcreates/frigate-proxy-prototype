@@ -59,7 +59,7 @@
               <button type="button" class="lang__btn" aria-pressed="false" data-lang="en">ENG</button>
             </div>
           </div>
-          <a class="nav__login" href="#" data-auth="login"><span data-icon="login"></span>Войти</a>
+          <a class="nav__login" href="#" data-auth="login"><span data-icon="user"></span>Войти</a>
         </nav>
 
         <div class="header__actions">
@@ -75,7 +75,7 @@
             <span data-icon="cart"></span>
             <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
           </button>
-          <a class="btn btn--ghost btn--sm header__login" href="#" data-auth="login" aria-label="Личный кабинет"><span data-icon="user"></span><span class="header__login-text">Кабинет</span></a>
+          <a class="btn btn--ghost btn--sm header__login" href="#" data-auth="login" aria-label="Войти"><span data-icon="user"></span><span class="header__login-text">Войти</span></a>
           <a class="btn btn--primary btn--sm header__cta" id="header-cta" href="#picker">
             Купить<span class="hide-sm">&nbsp;прокси</span>
           </a>
@@ -282,8 +282,8 @@
       <section class="section section--accent" id="promo" aria-labelledby="promo-title">
         <div class="container">
           <div class="section__head">
-            <h2 id="promo-title">Акции и купоны</h2>
-            <p class="section__lead">Нажмите «Применить» — скидка сразу появится в заказе, а код скопируется.</p>
+            <h2 id="promo-title">Акции и предложения</h2>
+            <p class="section__lead">Действующие предложения сервиса. Условия и доступность — на странице акции.</p>
           </div>
           <div class="promos" id="promos"></div>
         </div>
@@ -409,7 +409,7 @@
             <details class="faq__item">
               <summary>Есть ли скидка на большой заказ?</summary>
               <div class="faq__body">
-                <p>Да, при покупке от 10 серверных прокси действует купон. Код и срок — в блоке <a class="link" href="#promo">«Акции и купоны»</a>.</p>
+                <p>Да, скидка 20% на серверные прокси Россия при покупке от 100 шт. на 30 дней. Код — в блоке <a class="link" href="#promo">«Акции и предложения»</a>.</p>
               </div>
             </details>
           </div>
@@ -435,7 +435,7 @@
             <details class="faq__item">
               <summary>Как применить купон?</summary>
               <div class="faq__body">
-                <p>Нажмите «Применить» в блоке <a class="link" href="#promo">«Акции и купоны»</a> — скидка сразу появится в заказе. Или введите код в окне оплаты.</p>
+                <p>Скопируйте код в блоке <a class="link" href="#promo">«Акции и предложения»</a> и введите его в окне оплаты.</p>
               </div>
             </details>
           </div>
@@ -946,8 +946,8 @@
           <fieldset class="test__field">
             <legend class="co__label">Локация</legend>
             <div class="test-loc">
-              <label class="test-sel"><span class="test-sel__label">Страна</span><select id="test-country"></select></label>
-              <label class="test-sel"><span class="test-sel__label">Оператор и город</span><select id="test-op"></select></label>
+              <div class="test-sel" id="test-country-field"></div>
+              <div class="test-sel" id="test-op-field"></div>
             </div>
           </fieldset>
           <p class="test__note" id="test-note"></p>
@@ -956,9 +956,24 @@
         <div class="modal__body modal__success" id="test-success" hidden>
           <span class="success-icon" data-icon="checkCircle"></span>
           <h3>Тестовый прокси готов</h3>
+          <dl class="test-done" id="test-done"></dl>
           <p id="test-success-text"></p>
-          <button type="button" class="btn btn--primary btn--xl btn--block" data-close data-goto-buy>Перейти к покупке</button>
+          <a class="btn btn--primary btn--xl btn--block" id="test-cabinet" href="./lk/proxy.html">Открыть личный кабинет</a>
+          <button type="button" class="btn btn--xl btn--block test-done__buy" data-close data-goto-buy>Перейти к покупке</button>
         </div>
+      </div>
+    </dialog>
+
+    <!-- Вход через звонок: открывается поверх шага с кодом -->
+    <dialog class="modal modal--call" id="call-dialog" aria-labelledby="call-title">
+      <div class="call">
+        <h2 class="call__title" id="call-title">Вход через звонок</h2>
+        <p class="call__lead">Для входа позвоните на номер:</p>
+        <button type="button" class="call__number" id="call-number" aria-label="Скопировать номер"><b></b><span data-icon="copy"></span></button>
+        <p class="call__from">С вашего номера: <b id="call-from"></b></p>
+        <p class="call__free">Звонок будет бесплатным для вас</p>
+        <a class="btn btn--primary btn--lg btn--block call__dial" id="call-dial" href="tel:">Позвонить</a>
+        <button type="button" class="btn btn--lg btn--block call__close" data-close>Закрыть</button>
       </div>
     </dialog>
 
@@ -1032,6 +1047,28 @@
             </div>
             <button type="submit" class="btn btn--primary btn--xl btn--block">Отправить ссылку</button>
             <p class="auth__switch">Вспомнили пароль? <button type="button" class="auth__link" data-auth="login">Войти</button></p>
+          </form>
+
+          <!-- Второй шаг входа: код из Telegram или звонок -->
+          <form class="auth__form auth__form--code" data-auth-view="code" novalidate hidden>
+            <p class="auth__text">Введите код авторизации из Telegram</p>
+            <div class="auth__field">
+              <label class="co__label" for="auth-code">Код авторизации</label>
+              <input class="input co__input auth__code" type="text" id="auth-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Введите код" aria-describedby="auth-code-hint auth-code-err" />
+              <div class="auth__note">
+                <p id="auth-code-hint">Код отправлен в Telegram</p>
+                <p class="field__error" id="auth-code-err" role="alert"></p>
+              </div>
+            </div>
+            <div class="auth__pair">
+              <button type="submit" class="btn btn--primary btn--xl">Войти</button>
+              <button type="button" class="btn btn--xl auth__call" data-auth-call aria-haspopup="dialog">Войти через звонок</button>
+            </div>
+            <div class="auth__help">
+              <button type="button" class="auth__row" data-auth-resend><span class="auth__row-icon" data-icon="telegram"></span><span class="auth__row-text">Не пришёл код</span><span class="auth__row-go" data-icon="arrowRight"></span></button>
+              <a class="auth__row" href="https://t.me/frigate_support_bot" target="_blank" rel="noopener"><span class="auth__row-icon" data-icon="user"></span><span class="auth__row-text">Сменить номер телефона на учётной записи</span><span class="auth__row-go" data-icon="arrowRight"></span><span class="sr-only"> (поддержка в Telegram, откроется в новой вкладке)</span></a>
+              <button type="button" class="auth__back" data-auth="login"><span data-icon="arrowLeft"></span>Назад ко входу</button>
+            </div>
           </form>
 
           <div class="auth__form" data-auth-view="sent" hidden>

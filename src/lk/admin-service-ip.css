@@ -1,0 +1,76 @@
+/* ---------- Админка: служебные IP. Окна и поля — общие с операторами (admin-operators.css) ---------- */
+.ip-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.ip-page[hidden] { display: none; }
+
+.ip-info { display: grid; gap: 12px; line-height: 1.5; }
+.ip-info p { margin: 0; text-wrap: pretty; }
+.ip-info code { padding: 2px 6px; border-radius: 6px; background: var(--c-bg-soft); font-size: 0.9em; }
+.ip-info .ip-alert { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 16px 20px; border-radius: 10px; background: rgb(229 52 61 / 0.1); font-weight: 500; line-height: 1.4; }
+.ip-alert svg { flex: none; width: 24px; height: 24px; color: #e5343d; }
+
+.ip-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.ip-card ul { margin: 0; padding: 0; list-style: none; }
+
+/* Строки конфигов: набор, готовая строка, копирование */
+.ip-out { display: grid; gap: 8px; }
+.ip-out li { display: grid; grid-template-columns: 280px minmax(0, 1fr) 36px; align-items: center; gap: 20px; min-height: 72px; padding: 12px 12px 12px 20px; border-radius: 10px; background: var(--c-bg-soft); }
+.ip-out__name { display: grid; gap: 4px; line-height: 1.25; }
+.ip-out__name small { color: var(--c-muted); font-size: 13px; }
+.ip-line { margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: 14px; line-height: 1.7; }
+.ip-line span { white-space: nowrap; }
+.ip-line em { color: var(--c-muted); font-family: inherit; font-style: normal; }
+.ip-out .sv-act:disabled { opacity: 0.35; pointer-events: none; }
+
+/* Список адресов */
+.ip-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ip-head .op-add { flex: none; }
+.ip-cols, .ip-row { display: grid; grid-template-columns: 150px 72px minmax(0, 1fr) 128px 136px 76px; align-items: center; gap: 16px; padding: 0 12px 0 20px; }
+.ip-cols { margin-bottom: -12px; color: var(--c-muted); font-size: 13px; line-height: 1.2; }
+.ip-list { display: grid; gap: 8px; }
+.ip-row { min-height: 64px; padding-block: 10px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--c-border); }
+.ip-row.is-off :is(.ip-addr, .ip-set, .ip-note, .ip-date) { opacity: 0.5; }
+.ip-addr { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ip-set { justify-self: start; padding: 4px 10px; border-radius: 99px; background: var(--c-bg-soft); font-size: 13px; font-weight: 600; line-height: 1.3; }
+.ip-note { margin: 0; font-size: 15px; line-height: 1.35; text-wrap: pretty; overflow-wrap: anywhere; }
+.ip-date { color: var(--c-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.ip-date span { display: none; }
+.ip-state { display: flex; align-items: center; gap: 8px; }
+.ip-state small { color: var(--c-muted); font-size: 13px; }
+.ip-acts { display: flex; justify-content: flex-end; gap: 4px; }
+.ip-row [aria-disabled='true'] { opacity: 0.4; cursor: not-allowed; }
+@media (hover: hover) { .ip-row .sv-act[aria-disabled='true']:hover { background: transparent; color: var(--c-muted); } }
+
+/* Окно */
+.sv-dialog .op-field { grid-template-columns: minmax(0, 1fr); }
+.op-field .op-select:has(.ip-pick) { height: auto; padding-block: 10px; }
+.ip-pick { min-width: 0; line-height: 1.3; text-wrap: balance; }
+.op-field .op-select:disabled { opacity: 0.5; pointer-events: none; }
+.ip-hint { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 1.4; text-wrap: pretty; }
+
+/* Узкие экраны: строка адреса складывается в карточку */
+@media (max-width: 1439px) {
+  .ip-cols { display: none; }
+  .ip-row { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: 'addr set date date' 'note note note note' 'state state . acts'; gap: 10px 12px; padding: 16px 12px 12px 20px; }
+  .ip-addr { grid-area: addr; }
+  .ip-set { grid-area: set; }
+  .ip-date { grid-area: date; justify-self: end; padding-right: 8px; }
+  .ip-date span { display: inline; }
+  .ip-note { grid-area: note; }
+  .ip-state { grid-area: state; }
+  .ip-acts { grid-area: acts; }
+  .ip-out li { grid-template-columns: minmax(0, 1fr) 36px; grid-template-areas: 'name copy' 'line line'; gap: 8px 12px; padding: 16px 12px 16px 20px; }
+  .ip-out__name { grid-area: name; }
+  .ip-line { grid-area: line; }
+  .ip-out .sv-act { grid-area: copy; }
+}
+@media (max-width: 767px) {
+  .ip-page { gap: 12px; }
+  .ip-info .ip-alert { align-items: flex-start; padding: 16px; }
+  .ip-head { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ip-head .lk-card__title { text-align: center; }
+  .ip-card .lk-card__title { text-wrap: balance; }
+  .ip-row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'addr addr set' 'note note note' 'date date date' 'state . acts'; padding: 16px 12px 8px 16px; }
+  .ip-set { justify-self: end; }
+  .ip-date { justify-self: start; padding: 0; }
+  .ip-out li { padding-left: 16px; }
+}

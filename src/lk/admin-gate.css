@@ -1,0 +1,72 @@
+/* Вход в административный режим: крупно и только нужное, подробности свёрнуты */
+html.is-gated { overflow: hidden; }
+
+.gate { position: fixed; inset: 0; z-index: 500; display: flex; overflow-y: auto; padding: 40px 24px; background: var(--c-bg-soft); color: var(--c-text); }
+.gate__card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 20px; width: 100%; max-width: 600px; margin: auto; padding: 48px 40px; border-radius: 24px; background: var(--c-surface); }
+
+.gate__logo { justify-self: center; display: grid; color: var(--c-primary); }
+.gate__logo svg { width: 56px; height: 58px; }
+.gate__title { margin: 0; font-size: 32px; line-height: 1.2; text-align: center; text-wrap: balance; }
+.gate__lead { margin: -8px 0 8px; color: var(--c-muted); font-size: 18px; line-height: 1.4; text-align: center; text-wrap: balance; }
+
+.gate__modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.gate__modes label { position: relative; display: grid; cursor: pointer; }
+.gate__modes input { position: absolute; opacity: 0; pointer-events: none; }
+.gate__modes span { display: grid; place-items: center; min-height: 64px; padding: 8px 12px; border-radius: 12px; background: var(--c-bg-soft); font-size: 17px; font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance; transition: background-color 0.2s ease, color 0.2s ease; }
+.gate__modes input:checked + span { background: var(--c-primary); color: #fff; }
+.gate__modes input:focus-visible + span { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+
+.gate .gate__input { width: 100%; min-height: 72px; padding-inline: 20px; border-radius: 12px; font-size: 26px; text-align: center; }
+.gate .gate__input::placeholder { font-size: 18px; letter-spacing: 0; }
+.gate .gate__input.is-digits { font-variant-numeric: tabular-nums; }
+.gate .gate__input.is-digits:not(:placeholder-shown) { letter-spacing: 0.4em; text-indent: 0.4em; }
+.gate .gate__input[aria-invalid='true'] { border-color: var(--c-danger); }
+
+/* подсказка и ошибка занимают одно место — карточка не меняет высоту */
+.gate__note { display: grid; margin-top: 10px; font-size: 15px; line-height: 20px; text-align: center; }
+.gate__note p { grid-area: 1 / 1; margin: 0; color: var(--c-muted); text-wrap: balance; }
+.gate__note .gate__error { color: var(--c-danger); }
+.gate__note:has(.gate__error:not(:empty)) #gate-hint { visibility: hidden; }
+
+.gate__more { border-radius: 12px; background: var(--c-bg-soft); }
+.gate__more summary { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 20px; border-radius: 12px; font-size: 16px; font-weight: 600; list-style: none; cursor: pointer; }
+.gate__more summary::-webkit-details-marker { display: none; }
+.gate__more summary::after { content: ''; width: 14px; height: 14px; background: currentColor; mask: var(--arrow-mask) center / contain no-repeat; rotate: 90deg; transition: rotate 0.2s ease; }
+.gate__more[open] summary::after { rotate: -90deg; }
+.gate__more summary:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.gate__more div { display: grid; gap: 12px; padding: 0 20px 20px; }
+.gate__more p { margin: 0; color: var(--c-muted); font-size: 15px; line-height: 1.55; text-align: center; text-wrap: pretty; }
+
+.lk .gate__back { justify-self: center; padding-block: 8px; color: var(--c-link, var(--c-primary)); font-size: 17px; font-weight: 600; text-decoration: none; background: linear-gradient(currentColor, currentColor) right bottom 4px / 0 1px no-repeat; transition: background-size 0.25s ease; }
+.gate__back:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+
+@media (hover: hover) {
+  .gate__modes input:not(:checked) + span:hover { background: var(--c-primary); color: #fff; }
+  .gate__more summary:hover { color: var(--c-link, var(--c-primary)); }
+  .lk .gate__back:hover { background-position: left bottom 4px; background-size: 100% 1px; }
+}
+
+@media (max-width: 767px) {
+  /* на телефоне — весь экран одним листом, без рамки-карточки */
+  .gate { display: block; padding: 0; background: var(--c-surface); }
+  .gate__card { gap: 16px; max-width: none; min-height: 100%; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); border-radius: 0; }
+  .gate__logo svg { width: 44px; height: 46px; }
+  .gate__title { font-size: clamp(21px, 6.7vw, 28px); }
+  .gate__lead { margin: -6px 0 4px; font-size: 17px; }
+  .gate__modes span { min-height: 60px; padding-inline: 6px; border-radius: 10px; font-size: clamp(13px, 3.8vw, 15px); }
+  .gate .gate__input { min-height: 64px; border-radius: 10px; font-size: 24px; }
+  .gate .gate__input::placeholder { font-size: 17px; }
+  .gate .btn--xl { min-height: 56px; border-radius: 10px; font-size: 18px; }
+  .gate__more, .gate__more summary { border-radius: 10px; }
+  .gate__more summary { min-height: 52px; }
+  .gate__more p { font-size: 15px; }
+}
+
+@media (max-width: 767px) and (max-height: 620px) {
+  .gate__logo { display: none; }
+  .gate__card { gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate__more summary::after, .gate__modes span { transition: none; }
+}

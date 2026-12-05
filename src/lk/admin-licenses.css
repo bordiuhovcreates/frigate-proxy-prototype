@@ -1,0 +1,174 @@
+/* ---------- Админка: лицензии ProxyFarm. Поиск, фильтры и поля — общие с операторами ---------- */
+.lic { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.lic[hidden] { display: none; }
+.lic .op-bar { margin: 0; }
+.lic ul { margin: 0; padding: 0; list-style: none; }
+.lic code { font-family: ui-monospace, Consolas, monospace; font-size: 0.95em; }
+.lic small { color: var(--c-muted); font-size: 13px; }
+.lic-muted { color: var(--c-muted); }
+.lk .lic a { text-decoration: none; }
+/* ссылка-действие: подчёркивание выезжает слева и уезжает вправо */
+.lk .lic-link { justify-self: start; padding-block: 2px; background: linear-gradient(currentColor, currentColor) right bottom / 0 1px no-repeat; color: var(--c-link, var(--c-primary)); font-weight: 600; transition: background-size 0.25s; }
+@media (hover: hover) { .lk .lic-link:hover { background-position: left bottom; background-size: 100% 1px; } }
+@media (prefers-reduced-motion: reduce) { .lk .lic-link { transition: none; } }
+
+/* Верх, сводка и панель фильтров — классы «Серверов» (admin.css) */
+.lic .sv-top, .lic .sv-sum { margin: 0; }
+.lic-sum { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.lic-h { margin: 0; font-size: 18px; font-weight: 600; line-height: 48px; }
+.lic-find { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.lic .sv-bar .px-search { width: 340px; margin: 0 0 0 auto; }
+.lic-find .op-select { width: 200px; min-height: 44px; }
+
+/* Состояния: точка и текст */
+.lic-st { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; line-height: 1.25; }
+.lic-st::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c-muted); }
+.lic-st:is(.is-active, .is-issued, .is-ready)::before { background: var(--c-primary); }
+.lic-st:is(.is-expiring, .is-pay)::before { background: var(--c-warn); }
+.lic-st:is(.is-expired, .is-revoked)::before { background: #e5343d; }
+
+/* Списки: строки с разделителями, как таблица серверов */
+.lk .lk-card.lic-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 24px; }
+.lic-card .sv-bar { margin-bottom: 12px; } /* воздух между фильтрами и таблицей */
+.lic-list { display: grid; }
+.lic-list li + li { border-top: 1px solid var(--c-border); }
+/* ширина колонки — по самому длинному значению, свободное место поровну между всеми: просветы одинаковые */
+.lic-cols, .lic-row { display: grid; grid-template-columns: var(--lic-cols); justify-content: space-between; align-items: center; gap: 16px; padding: 0 12px; }
+.lic-card:has(.lic-row--lic) { --lic-cols: 40px 256px 112px 44px 136px 88px 136px 16px; }
+.lic-card:has(.lic-row--req) { --lic-cols: 96px 256px 128px 96px 150px 128px; }
+.lic-card:has(.lic-row--box) { --lic-cols: 108px 140px 224px 56px 108px 76px 164px 156px 16px; }
+.lic-cols { min-height: 44px; border-bottom: 1px solid var(--c-border); color: var(--c-muted); font-size: 14px; line-height: 1.2; }
+.lic-row { min-height: 60px; padding-block: 8px; color: inherit; font-size: 15px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.lk a.lic-row { color: inherit; }
+.lic-cell { display: grid; justify-items: start; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.lic-pair { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.lic-row.is-off .lic-cell { opacity: 0.6; }
+.lic-go { display: grid; place-items: center; color: var(--c-muted); }
+.lic-go svg { width: 16px; height: 16px; transform: rotate(-90deg); }
+.lk .lic-issue { min-height: 40px; padding: 0 20px; font-size: 14px; }
+.lic-empty { padding: 40px 20px; color: var(--c-muted); text-align: center; }
+.lic-more { display: flex; justify-content: center; }
+.lic-more:not(:empty) { margin-top: 12px; }
+@media (min-width: 768px) and (hover: hover) {
+  .lk a.lic-row:hover { background: var(--c-bg-soft); }
+  a.lic-row:hover .lic-go { color: var(--c-link, var(--c-primary)); }
+}
+@media (hover: hover) {
+  .lk .lic-own a:hover { background: var(--c-primary); color: #fff; }
+  .lic-own a:hover :is(span, .lic-go) { color: #fff; }
+  .lic-own a:hover .lic-st::before { box-shadow: 0 0 0 2px #fff; }
+}
+
+/* Форма выпуска и карточки: как страница сервера — всё по левой линии заголовка и на ту же ширину, что списки */
+.lic .sf-back { justify-self: start; }
+.lic-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.lic-form > .lk-card__title { margin: 0; }
+.lic-from { margin: -12px 0 0; color: var(--c-muted); }
+.lic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
+.lic-grid .is-full { grid-column: 1 / -1; }
+.lic-grid .op-field > label { color: var(--c-muted); font-size: 14px; line-height: 1.2; }
+.lic-hint { min-height: 18px; margin: 4px 0 -16px; color: var(--c-warn); font-size: 13px; line-height: 18px; }
+.lic-step { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; }
+.lic-step .input { text-align: center; }
+.lic-step button { min-height: 48px; border: 0; border-radius: 10px; background: var(--c-bg-soft); color: inherit; font: inherit; font-size: 22px; cursor: pointer; }
+@media (hover: hover) { .lic-step button:hover { background: var(--c-primary); color: #fff; } }
+/* Функции: ровная заливка без обводки, название по центру, галочка только у выбранной */
+.lic-feats .ba-method span { position: relative; justify-content: center; padding-inline: 44px; text-align: center; }
+.lk .lic-feats .ba-method span svg { position: absolute; top: 50%; right: 16px; width: 20px; height: 20px; translate: 0 -50%; visibility: hidden; }
+.lk .lic-feats .ba-method input:checked + span svg { visibility: visible; }
+.lk .lic-feats .ba-method input:not(:checked) + span { background: var(--c-bg-soft); box-shadow: none; }
+@media (hover: hover) { .lk .lic-feats .ba-method:hover input:not(:checked) + span { background: var(--c-primary); color: #fff; } }
+.lic-feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.lic-form .op-error { margin: -4px 0 -12px; }
+.lic-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.lic-actions .btn { min-height: 48px; padding-inline: 32px; }
+.lk .btn.lic-danger { color: #e5343d; }
+.lic-note { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 1.6; text-wrap: pretty; }
+
+.lic-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.lic-title .lk-card__title { margin: 0; }
+.lic-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.lic-fact { display: grid; flex: 1 1 30%; align-content: center; gap: 4px; min-width: 0; min-height: 80px; padding: 16px 20px; border-radius: 10px; background: var(--c-bg-soft); }
+.lic-fact.is-wide { flex-basis: 100%; }
+.lic-fact dt { color: var(--c-muted); font-size: 13px; line-height: 1.2; }
+.lic-fact dd { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; line-height: 24px; overflow-wrap: anywhere; }
+.lic-fact dd .sv-act { margin: -6px 0 -6px auto; flex: none; }
+.lic-sign, .lic-own { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.lic-form h3 { margin: 8px 0 0; font-size: 18px; line-height: 1.2; }
+.lic-sign p:not(.op-error) { margin: 0; line-height: 1.5; text-wrap: pretty; }
+.lic-params { display: flex; align-items: flex-start; gap: 12px; padding: 16px 12px 16px 20px; border-radius: 10px; background: var(--c-bg-soft); }
+.lic-params code { flex: 1; min-width: 0; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lic .lic-sign textarea.input { width: 100%; min-height: 96px; padding-block: 12px; resize: vertical; font-family: ui-monospace, Consolas, monospace; }
+.lic-own .lic-list, .lic-own ul { display: grid; gap: 8px; }
+.lk .lic-own a { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 16px; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px 8px 20px; border-radius: 10px; background: var(--c-bg-soft); color: inherit; }
+.lic-own p { margin: 0; }
+
+/* Колонки и статусы — как в таблице «Серверов»: ID приглушён, главное поле жирнее, статус цветом */
+.lic-row--lic .lic-cell:nth-child(1) b, .lic-row--req .lic-cell:nth-child(1) b { color: var(--c-muted); font-size: 14px; font-weight: 400; }
+.lic-row--lic .lic-cell:nth-child(2), .lic-row--req .lic-cell:nth-child(2), .lic-row--box .lic-cell:nth-child(2) { font-weight: 600; }
+.lic-row .lic-st, .lic-own .lic-st { gap: 10px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.lic-st:is(.is-active, .is-issued, .is-ready) { color: var(--c-link, var(--c-primary-ink)); }
+.lic-st:is(.is-expiring, .is-pay) { color: #c76a00; } /* чистый янтарный: общий --c-warn в светлой теме коричневый */
+:root[data-theme='dark'] .lic-st:is(.is-expiring, .is-pay) { color: #f5a623; }
+.lic-st:is(.is-expired, .is-revoked) { color: #e5343d; }
+.lic-st::before { background: currentColor !important; translate: 0 0.08em; } /* точка по середине строчных букв, а не по середине строки */
+
+.lic-pick { display: none; }
+@media (max-width: 767px) {
+  .lic .lic-title .lk-card__title { margin: 0; }
+  .lic-row .lic-cell .lic-st { justify-self: end; width: max-content; }
+}
+@media (max-width: 359px) { .lic-row .lic-cell .lic-st { gap: 6px; font-size: 12.5px; } }
+
+@media (max-width: 767px) {
+  .lic { gap: 12px; }
+  .lk .lic .lic-sum { display: none; } /* те же числа уже стоят в фильтрах */
+  .lic .sv-top { grid-template-columns: minmax(0, 1fr); }
+  .lic .sv-add { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
+  html[data-dim] .lk .lk-card.lic-card.lic-card, .lk .lk-card.lic-card { padding: 0; background: transparent; box-shadow: none; }
+  .lic-h { display: none; }
+  .lic-find { flex-direction: column; align-items: stretch; margin: 0; }
+  .lic-find .op-select { width: 100%; }
+  .lic .sv-bar .px-search { width: 100%; margin: 0; }
+  /* строка превращается в карточку: подпись над значением */
+  .lic-cols { display: none; }
+  .lic-list { gap: 8px; }
+  .lic-list li + li { border: 0; }
+  .lic-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; padding: 16px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+  .lic-cell { align-content: start; }
+  .lic-cell::before { content: attr(data-l); color: var(--c-muted); font-size: 12px; line-height: 1.2; }
+  .lic-cell.is-wide { grid-column: 1 / -1; }
+  .lic-row--lic .lic-cell:nth-child(1) b, .lic-row--req .lic-cell:nth-child(1) b { color: inherit; font-size: 16px; font-weight: 600; }
+  .lic-go { display: none; }
+  /* первая строка карточки: кто это (слева) и в каком состоянии (справа), без подписей */
+  .lic-row--lic .lic-cell:is(:nth-child(1), :nth-child(7)), .lic-row--req .lic-cell:is(:nth-child(1), :nth-child(5)), .lic-row--box .lic-cell:is(:nth-child(2), :nth-child(7)) { grid-row: 1; align-self: center; }
+  .lic-row--lic .lic-cell:nth-child(1), .lic-row--req .lic-cell:nth-child(1), .lic-row--box .lic-cell:nth-child(2) { grid-column: 1; font-size: 16px; font-weight: 600; }
+  .lic-row--lic .lic-cell:nth-child(7), .lic-row--req .lic-cell:nth-child(5), .lic-row--box .lic-cell:nth-child(7) { grid-column: 2; justify-items: end; text-align: right; }
+  .lic-row--lic .lic-cell:is(:nth-child(1), :nth-child(7))::before, .lic-row--req .lic-cell:is(:nth-child(1), :nth-child(5))::before, .lic-row--box .lic-cell:is(:nth-child(2), :nth-child(7))::before { content: none; }
+  .lic-row--box .lic-pair { justify-content: flex-end; font-size: 14px; font-weight: 400; }
+  .lic-grid { grid-template-columns: minmax(0, 1fr); }
+  .lic-feats { grid-template-columns: minmax(0, 1fr); }
+  .lic-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .lic-actions .btn { padding-inline: 20px; }
+  .lk .lic-own a { grid-template-columns: auto minmax(0, 1fr) 16px; gap: 4px 12px; padding: 12px 16px; }
+  .lic-own a .lic-st { grid-column: 1 / 3; }
+  .lic-own a .lic-go { grid-area: 1 / 3 / 3 / 4; }
+
+  /* три уровня выглядят по-разному: вкладки — строка с линией, действие — зелёная кнопка, фильтр и поиск — поля */
+  .lic .sv-top { gap: 12px; }
+  .lic .sv-add { order: 1; }
+  .lic .sv-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; box-shadow: inset 0 -1px 0 var(--c-border); }
+  .lk .lic .sv-top .sv-kinds .ba-chip.ba-chip { flex-direction: column; justify-content: center; gap: 2px; height: auto; min-height: 56px; padding: 6px 2px 10px; border-radius: 0; background: transparent; box-shadow: none; color: var(--c-muted); font-size: 14px; font-weight: 600; line-height: 1.2; }
+  .lk .lic .sv-top .sv-kinds .ba-chip.ba-chip[aria-pressed='true'] { box-shadow: inset 0 -3px 0 var(--c-primary); color: var(--c-link, var(--c-primary)); }
+  .lic .sv-kinds .ba-chip b { margin: 0; font-size: 12px; opacity: 0.8; }
+  .lic .sv-chips { display: none; }
+  .lic .sv-bar { gap: 8px; }
+  .lk .lic .lic-pick { display: flex; width: 100%; min-height: 48px; }
+  .lic-pick strong { font-weight: 600; }
+  .lic-pick b { margin-left: 4px; }
+
+  /* карточка лицензии и коробки: заголовок и состояние в одну строку, короткие значения парами */
+  .lic-title { justify-content: space-between; }
+  .lic-fact { flex: 1 1 calc(50% - 4px); min-height: 64px; padding: 12px 16px; }
+  .lic-fact.is-long { flex-basis: 100%; }
+}

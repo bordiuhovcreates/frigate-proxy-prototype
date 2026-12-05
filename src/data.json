@@ -616,51 +616,47 @@
   },
   "promos": [
     {
-      "id": "first",
-      "title": "−10% на первый заказ для новых клиентов",
-      "condition": "Скидка на любой тип прокси и любой срок аренды.",
-      "code": "FRIGATE10",
-      "discount": 10,
-      "validUntil": "2026-12-31",
-      "applyType": "private"
+      "id": "telegram",
+      "title": "−5% за подключение Telegram",
+      "condition": "Персональный код в личном кабинете",
+      "codeLabel": "Персональный",
+      "action": "Получить код"
     },
     {
-      "id": "mobile30",
-      "title": "−15% на мобильные на 30 дней",
-      "condition": "Любые мобильные прокси при аренде на 30 дней.",
-      "code": "MOBILE30",
+      "id": "georgia",
+      "title": "−15% на прокси Грузия",
+      "condition": "Грузия · аренда на 30 дней",
+      "code": "Georgia_15",
       "discount": 15,
-      "types": [
-        "private",
-        "elite",
-        "shared"
-      ],
-      "periods": [
-        "30d"
-      ],
-      "validUntil": "2026-11-30",
-      "applyType": "elite"
+      "countries": ["ge"],
+      "countriesLabel": "локацию Грузия",
+      "periods": ["30d"],
+      "action": "Условия акции"
     },
     {
-      "id": "ipv4bulk",
-      "title": "−20% на серверные IPv4 от 10 штук",
-      "condition": "Скидка при покупке от 10 серверных прокси.",
-      "code": "IPV4BULK",
+      "id": "server",
+      "title": "−20% на серверные прокси",
+      "condition": "Россия · от 100 шт. · 30 дней",
+      "code": "server20",
       "discount": 20,
-      "types": [
-        "ipv4"
-      ],
-      "minQty": 10,
-      "validUntil": "2026-12-15",
-      "applyType": "ipv4"
+      "types": ["ipv4"],
+      "countries": ["ru"],
+      "countriesLabel": "локацию Россия",
+      "periods": ["30d"],
+      "minQty": 100,
+      "action": "Условия акции"
     }
   ],
   "partnerPromo": {
     "name": "Proksik.su",
-    "title": "Резидентные прокси у партнёра",
-    "text": "Нужны резидентные IP по всему миру? Наш партнёр Proksik.su даёт скидку клиентам Frigate Proxy.",
+    "title": "Proksik — инструменты для VPN",
+    "text": "Создайте свой VPN на собственном сервере. Подробнее о сервисе и условиях — на сайте Proksik.",
     "url": "https://proksik.su",
     "cta": "Перейти на Proksik.su"
+  },
+  "auth": {
+    "callNumber": "+380 98 442 80 11",
+    "accountPhone": "+380 99 000 00 00"
   },
   "support": {
     "responseMinutes": 5,

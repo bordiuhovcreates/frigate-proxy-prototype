@@ -1,0 +1,22 @@
+/* ---------- Админка: локации. Плитки, окна и поля — общие с операторами и странами ---------- */
+.lc-bar .op-select { flex: none; width: 220px; }
+.lc-grid .op-item { height: 60px; }
+.lk .op-item .lc-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lc-text { display: grid; gap: 3px; min-width: 0; }
+.lc-text :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-text small { font-variant-numeric: tabular-nums; }
+.lc-pager { margin-top: 20px; }
+@media (min-width: 768px) and (max-width: 1279px) {
+  .lc-bar { flex-wrap: wrap; }
+  .lc-bar .op-search { flex: 1 1 100%; }
+  .lc-bar .op-select { flex: 1; width: auto; }
+}
+@media (max-width: 767px) {
+  .lc-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lc-bar :is(.op-search, .op-add) { grid-column: 1 / -1; }
+  .lc-bar .op-select { width: 100%; }
+  /* названия не обрезаем: длинное переносится, плитка растёт */
+  .lc-grid .op-item { height: auto; min-height: 64px; }
+  .lc-grid .op-main { height: auto; align-self: stretch; padding-block: 12px; }
+  .lc-text b { white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+}

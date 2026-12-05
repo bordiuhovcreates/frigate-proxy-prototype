@@ -71,7 +71,7 @@
   .sv-act:hover { background: var(--c-primary); color: #fff; }
   .sv-act.is-del:hover { background: #e5343d; }
 }
-.lk .sv-dialog { width: 560px; }
+@media (min-width: 768px) { .lk .sv-dialog { width: 560px; } } /* на телефоне ширину задаёт шторка .ba-dialog */
 .sv-warn { margin: 20px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
 .lk .btn.sv-danger { background: #d92d35; border-color: #d92d35; color: #fff; }
 
