@@ -34,7 +34,6 @@
 .lic-list li + li { border-top: 1px solid var(--c-border); }
 /* ширина колонки — по самому длинному значению, свободное место поровну между всеми: просветы одинаковые */
 .lic-cols, .lic-row { display: grid; grid-template-columns: var(--lic-cols); justify-content: space-between; align-items: center; gap: 16px; padding: 0 12px; }
-.lic-card:has(.lic-row--lic) { --lic-cols: 40px 256px 112px 44px 136px 88px 136px 16px; }
 .lic-card:has(.lic-row--req) { --lic-cols: 96px 256px 128px 96px 150px 128px; }
 .lic-card:has(.lic-row--box) { --lic-cols: 108px 140px 224px 56px 108px 76px 164px 156px 16px; }
 .lic-cols { min-height: 44px; border-bottom: 1px solid var(--c-border); color: var(--c-muted); font-size: 14px; line-height: 1.2; }
@@ -50,7 +49,6 @@
 .lic-more { display: flex; justify-content: center; }
 .lic-more:not(:empty) { margin-top: 12px; }
 @media (min-width: 768px) and (hover: hover) {
-  .lk a.lic-row:hover { background: var(--c-bg-soft); }
   a.lic-row:hover .lic-go { color: var(--c-link, var(--c-primary)); }
 }
 @media (hover: hover) {
@@ -67,10 +65,11 @@
 .lic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
 .lic-grid .is-full { grid-column: 1 / -1; }
 .lic-grid .op-field > label { color: var(--c-muted); font-size: 14px; line-height: 1.2; }
-.lic-hint { min-height: 18px; margin: 4px 0 -16px; color: var(--c-warn); font-size: 13px; line-height: 18px; }
-.lic-step { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; }
-.lic-step .input { text-align: center; }
-.lic-step button { min-height: 48px; border: 0; border-radius: 10px; background: var(--c-bg-soft); color: inherit; font: inherit; font-size: 22px; cursor: pointer; }
+.lic-hint { margin: 8px 0 0; color: var(--c-warn); font-size: 13px; line-height: 1.5; }
+.lic-hint:empty { display: none; }
+.lic-step { display: grid; grid-template-columns: var(--control-height) minmax(0, 1fr) var(--control-height); min-width: 0; gap: 12px; }
+.lic .lic-step .input { min-width: 0; min-height: var(--control-height); height: var(--control-height); margin: 0; padding-inline: 8px; border-radius: 10px; text-align: center; }
+.lic-step button { width: var(--control-height); height: var(--control-height); min-height: var(--control-height); padding: 0; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-bg-soft); color: inherit; font: inherit; font-size: 22px; cursor: pointer; }
 @media (hover: hover) { .lic-step button:hover { background: var(--c-primary); color: #fff; } }
 /* Функции: ровная заливка без обводки, название по центру, галочка только у выбранной */
 .lic-feats .ba-method span { position: relative; justify-content: center; padding-inline: 44px; text-align: center; }
@@ -79,9 +78,11 @@
 .lk .lic-feats .ba-method input:not(:checked) + span { background: var(--c-bg-soft); box-shadow: none; }
 @media (hover: hover) { .lk .lic-feats .ba-method:hover input:not(:checked) + span { background: var(--c-primary); color: #fff; } }
 .lic-feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.lic-form .op-error { margin: -4px 0 -12px; }
+.lic-form .op-error { margin: 0; }
 .lic-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .lic-actions .btn { min-height: 48px; padding-inline: 32px; }
+.lic-form[data-issue-form] > .lic-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: start; }
+.lic-form[data-issue-form] > .lic-note { margin-top: 4px; }
 .lk .btn.lic-danger { color: #e5343d; }
 .lic-note { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 1.6; text-wrap: pretty; }
 
@@ -118,7 +119,51 @@
   .lic .lic-title .lk-card__title { margin: 0; }
   .lic-row .lic-cell .lic-st { justify-self: end; width: max-content; }
 }
+@media (min-width: 768px) {
+  .lic-cols, .lic-row { grid-template-columns: repeat(var(--lic-count, 8), minmax(0, 1fr)); column-gap: 0; }
+  .lic-card:has(.lic-row--req) { --lic-count: 6; }
+  .lic-card:has(.lic-row--box) { --lic-count: 9; }
+  .lic-cols > :not(:first-child), .lic-row > :not(:first-child) { padding-left: 16px; }
+  .lic-cols > :last-child, .lic-row > :last-child { justify-self: end; padding-left: 16px; }
+}
 @media (max-width: 359px) { .lic-row .lic-cell .lic-st { gap: 6px; font-size: 12.5px; } }
+
+/* Вкладка «Лицензии»: единые колонки для шапки и всех строк.
+   Размеры следуют содержимому, свободное место делится между шестью зазорами.
+   Стрелка принадлежит последней колонке, а не создаёт ещё один широкий зазор. */
+@media (min-width: 768px) {
+  .lic .lic-tbl--licenses {
+    display: grid;
+    grid-template-columns: max-content minmax(0, max-content) max-content max-content minmax(0, max-content) max-content max-content;
+    justify-content: space-between;
+    column-gap: 32px;
+    min-width: 0;
+    padding-inline: 12px;
+  }
+  .lk .lk-main .lic .lic-tbl--licenses :is(.lic-cols, .lic-list, .lic-list > li, .lic-row--lic) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid !important;
+    justify-content: normal !important;
+    column-gap: normal !important;
+    min-width: 0;
+    padding-inline: 0;
+  }
+  .lk .lk-main .lic .lic-tbl--licenses :is(.lic-cols, .lic-row--lic) > * {
+    min-width: 0;
+    padding-inline: 0;
+    justify-self: stretch;
+    text-align: left;
+  }
+  .lic-tbl--licenses .lic-row--lic .lic-cell--state {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .lic-tbl--licenses .lic-go { flex: none; }
+  .lk .lk-main .lic .lic-tbl--licenses .lic-empty { display: block; grid-column: 1 / -1; }
+}
 
 @media (max-width: 767px) {
   .lic { gap: 12px; }
@@ -149,6 +194,7 @@
   .lic-grid { grid-template-columns: minmax(0, 1fr); }
   .lic-feats { grid-template-columns: minmax(0, 1fr); }
   .lic-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .lic-form[data-issue-form] > .lic-actions { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); justify-self: stretch; }
   .lic-actions .btn { padding-inline: 20px; }
   .lk .lic-own a { grid-template-columns: auto minmax(0, 1fr) 16px; gap: 4px 12px; padding: 12px 16px; }
   .lic-own a .lic-st { grid-column: 1 / 3; }

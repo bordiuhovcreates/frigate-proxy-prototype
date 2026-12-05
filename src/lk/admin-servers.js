@@ -22,6 +22,10 @@ let list = RAW.map(([id, name, partner, ips, proxies, errors = 0, hidden = 0, ex
   addr: id ? `${NETS[id % 3]}.${(id * 7) % 250 + 2}` : '0.0.0.0',
 }));
 
+// Живой список для выбора сервера в журналах; скрытые тоже доступны для поиска.
+export const serverOptions = () => list.map(({ id, name }) => ({ id, name })).sort((a, b) => a.id - b.id);
+export const notificationServers = () => list.filter((s) => typeof s.partner === 'number' && s.partner > 0).map(({ id, name, partner }) => ({ id, name, partner })).sort((a, b) => a.id - b.id);
+
 const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const EDIT = svg('<path d="M4 20h4L19 9l-4-4L4 16ZM13.5 6.5l4 4"/>');
 const CRON = svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>');
@@ -44,7 +48,7 @@ const KINDS = [
   ['mobile', 'Мобильные', 'Мобильный', (s) => s.mobile],
 ];
 const dot = () => ''; // цветные точки убраны: тип пишем словом
-const COLS = [['id', 'ID'], ['name', 'Сервер'], [null, 'IP-адрес'], ['partner', 'Партнёр'], ['ips', 'IP'], ['proxies', 'Прокси'], ['errors', 'Статус'], [null, 'Скрыть'], [null, 'Искл. IP'], [null, '<span class="sr-only">Действия</span>']];
+const COLS = [['id', 'ID'], ['name', 'Сервер'], [null, 'IP-адрес'], ['partner', 'Партнёр'], ['ips', 'IP'], ['proxies', 'Прокси'], ['errors', 'Статус'], [null, 'Скрыть'], [null, 'Искл. IP'], [null, 'Действия']];
 let filter = 'all';
 let kind = 'all';
 let query = '';

@@ -1,0 +1,141 @@
+/* Общая геометрия кнопок сайта, ЛК и админки.
+   Единственный слой размеров: important здесь защищает токены от старых
+   локальных переопределений. Цвета, ширину, состояния и раскладку задаёт раздел. */
+@layer control-metrics {
+  :root {
+    --control-radius: 10px;
+    --control-height: 48px;
+    --control-compact: 40px;
+    --control-large: 56px;
+    --control-padding: 20px;
+    --control-padding-compact: 14px;
+    --control-padding-large: 32px;
+  }
+
+  :where(button, [role='button'], input[type='button'], input[type='submit'], .btn, .icon-btn, .fdesk__social-btn, .lk-tabs__tab, .ba-chip, .an-seg > a) {
+    border-radius: var(--control-radius) !important;
+  }
+
+  .btn {
+    --button-height: var(--control-height);
+    --button-padding: var(--control-padding);
+    box-sizing: border-box;
+    height: auto !important;
+    min-height: var(--button-height) !important;
+    max-height: none !important;
+    padding-block: 0 !important;
+    padding-inline: var(--button-padding) !important;
+    line-height: 1.2 !important;
+  }
+  .btn:is(.btn--lg, .btn--xl) {
+    --button-height: var(--control-large);
+    --button-padding: var(--control-padding-large);
+  }
+  .lk .btn {
+    --button-height: var(--control-height);
+    --button-padding: var(--control-padding);
+  }
+  .btn.btn--sm, .lk .btn:is(.btn--sm, .cp-sm, .ar-edit, .ap-edit, .lic-issue),
+  .lk :is(.ps-table, .cl-act, .cp-bulkrow, .cp-pxacts, .tp-tools) .btn {
+    --button-height: var(--control-compact);
+    --button-padding: var(--control-padding-compact);
+  }
+  /* В панелях управления кнопки совпадают по высоте с соседними полями. */
+  .lk :is(.sv-top, .op-bar, .ar-tools, .ap-tools, .cl-search, .cp-find, .or-tools, .mo-tools, .wd-tools, .dp-bar, .pf-form__actions, .px-form__foot, .ml-nav) .btn {
+    --button-height: var(--control-height);
+    --button-padding: var(--control-padding);
+  }
+  .gate .btn--xl { --button-height: var(--control-large); }
+
+  /* Одинаковые области нажатия у иконок, действий в таблицах и пагинации. */
+  /* Шапки на всех страницах: язык, тема, корзина и уведомления одной высоты. */
+  :is(.lk-tools, .lk-tools-m, .header__actions, .header .lang) { --control-compact: var(--control-height); }
+  :is(.lk-tools, .lk-tools-m, .header__actions) :is(.lk-tool, .theme-btn, .cart-btn) svg { width: 22px !important; height: 22px !important; }
+  :is(.lk-tools, .lk-tools-m) .lk-tool:is([data-theme-btn], [data-bell]) svg { width: 20px !important; height: 20px !important; }
+  :is(.icon-btn, .sv-act, .px-ic, .theme-btn, .ar-clear, .ap-clear, .wd-copy, .tf-tool, .pt-cal__nav, .lk-cal__nav, .lk-tool, .px-back, .cart-btn, .burger, .fdesk__social-btn, .fa-zoom__close, .v3__ctrl button) {
+    box-sizing: border-box;
+    width: var(--control-compact) !important;
+    min-width: var(--control-compact) !important;
+    height: var(--control-compact) !important;
+    min-height: var(--control-compact) !important;
+    padding: 0 !important;
+  }
+  :is(.ar-clear, .ap-clear) { right: 4px; }
+  .ba-page {
+    height: var(--control-compact) !important;
+    min-height: var(--control-compact) !important;
+    min-width: var(--control-compact) !important;
+  }
+  :is(.lk-tabs__tab, .ba-chip, .an-seg > a, .an-seg > button, .su-tabs button, .fq-tabs button, .bl-filter button, .up-filter button, .ap-filter) {
+    box-sizing: border-box;
+    height: auto !important;
+    min-height: var(--control-height) !important;
+    padding-block: 8px !important;
+    line-height: 1.2 !important;
+  }
+  :is(.op-select, .cp-dd__btn, .ps-dd, .tp-select, .v3-pick__btn) {
+    height: auto !important;
+    min-height: var(--control-height) !important;
+  }
+  :is(.ba-more, .st-copy, .pf-up, .v3-card__nav button, .lic-step button) {
+    height: auto !important;
+    min-height: var(--control-height) !important;
+    border-radius: var(--control-radius) !important;
+  }
+  :is(.pf-act, .or-pay:is(button, a), .an-legend button, .v3-quick button, .bl-code button, .cu-code button, .pt-cal__foot button) {
+    box-sizing: border-box;
+    height: auto !important;
+    min-height: var(--control-compact) !important;
+    padding-block: 0 !important;
+    border-radius: var(--control-radius) !important;
+  }
+  :is(.cp-dd__opt, .lk-menu button, .dd__option, .tf-lang button) {
+    height: auto !important;
+    min-height: var(--control-compact) !important;
+  }
+  /* Степперы — единая рамка; внутренние кнопки не скругляются отдельно. */
+  :is(.stepper, .qb-stepper, .fcalc__stepper, .cart-step) { border-radius: var(--control-radius) !important; }
+  :is(.stepper, .qb-stepper, .fcalc__stepper, .cart-step) > button { border-radius: 0 !important; }
+  /* Круглые маркеры и переключатели сохраняют свою функциональную форму. */
+  :is(button.tip, button.ask, .v3-spot) { border-radius: 50% !important; }
+  :is(.sv-sw, .nt-switch, button[role='switch']) { border-radius: 999px !important; }
+  .lk-cal__days .is-in { border-radius: 0 !important; }
+
+  /* Переключатель языка: общий контур повторяет радиус внутреннего сегмента
+     с учётом рамки и отступа, активная кнопка не касается края. */
+  .lang {
+    box-sizing: border-box;
+    height: var(--control-compact) !important;
+    padding: 3px !important;
+    gap: 2px;
+    align-items: center;
+    border-radius: calc(var(--control-radius) + 4px) !important;
+  }
+  .lang .lang__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 0 44px;
+    min-width: 44px !important;
+    height: calc(var(--control-compact) - 8px) !important;
+    min-height: calc(var(--control-compact) - 8px) !important;
+    padding: 0 8px !important;
+    line-height: 1 !important;
+  }
+  .lang__btn:focus-visible { outline-offset: -2px; }
+
+  @media (max-width: 767px) {
+    /* Вкладки профиля: общий размер кнопок, симметричный воздух вокруг текста. */
+    .lk-profile .lk-tabs__tab { padding-block: 12px !important; }
+    :is(.pg-row-actions, .hm-actions, .af-actions) .sv-act { width: 100% !important; min-width: 0 !important; height: var(--control-height) !important; min-height: var(--control-height) !important; }
+    :root {
+      --control-compact: 44px;
+      --control-large: 48px;
+      --control-padding-compact: 12px;
+      --control-padding-large: 20px;
+    }
+    :is(.ar-clear, .ap-clear) { right: 2px; }
+    /* Внутри поискового поля оставляем место для кнопки очистки. */
+    :is(.ar-search, .ap-search) .input { padding-right: 48px; }
+  }
+}

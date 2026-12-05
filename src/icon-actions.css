@@ -1,0 +1,9 @@
+/* На сплошной цветной подложке действия иконка и подпись всегда контрастные.
+   Правило относится к действиям таблиц/прокси, а не к серым кнопкам закрытия. */
+html body :is(.sv-act, .px-ic) { transition-property: background-color, border-color, box-shadow, transform; }
+@media (hover: hover) {
+  html body :is(.sv-act, .px-ic):not(:disabled):not([aria-disabled='true']):hover,
+  html body :is(.sv-act, .px-ic):not(:disabled):not([aria-disabled='true']):hover :is(svg, svg *) {
+    color: var(--action-hover-ink, #fff) !important;
+  }
+}

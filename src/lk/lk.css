@@ -2,7 +2,7 @@
    Личный кабинет. Токены, шрифт, кнопки и поля — из src/styles.css.
    Пишем в обычных px: автоскейл ПК делает vite.config.js
    ========================================================================== */
-.lk { --lk-side: 360px; min-height: 100svh; background: var(--c-section-soft); }
+.lk { --lk-side: 420px; min-height: 100svh; background: var(--c-section-soft); }
 .lk [hidden] { display: none !important; }
 .lk :is(a, button):focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .lk-main:focus { outline: none; }
@@ -14,12 +14,13 @@
   display: flex;
   flex-direction: column;
   width: var(--lk-side);
-  padding: 40px;
+  padding: 0 40px 40px;
   overflow-y: auto;
   background: var(--c-bg-soft);
   border-right: 1px solid var(--c-border);
 }
 .lk-side__buy { flex: none; margin: 42px 0 34px; min-height: 48px; }
+.lk-side > .logo { flex: none; min-height: var(--lk-bar); }
 .lk-nav { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .lk-nav__item {
   display: flex;
@@ -126,9 +127,6 @@
    Подпись, значение со значком статуса, справа одно действие; при наведении — мягкая подложка */
 .pf-rows { display: grid; flex: 1; grid-auto-rows: 1fr; gap: 4px; margin: 20px -20px -20px; }
 .pf-row { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; align-content: center; align-items: center; gap: 2px 24px; min-height: 72px; padding: 0 20px; border-radius: 10px; transition: background-color 0.15s; }
-@media (hover: hover) {
-  .pf-row:hover { background: var(--c-bg-soft); }
-}
 .pf-row p { margin: 0; line-height: 1.2; }
 .pf-row__label { color: var(--c-muted); font-size: 16px; }
 .pf-row__value { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
@@ -242,7 +240,6 @@
   .pf-rows { gap: 0; margin: 8px 0 -8px; }
   .pf-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 0; padding: 0; border-radius: 0; border-top: 1px solid var(--c-border); }
   .pf-row:first-child { border-top: 0; }
-  .pf-row:hover { background: none; }
   .pf-row__label { font-size: 15px; }
   .pf-row__value { grid-area: 2 / 1 / auto / 3; font-size: 17px; }
   .pf-act { grid-area: 1 / 2; font-size: 15px; }
@@ -366,9 +363,19 @@
 
 /* ---------- Уведомления: ПК — в верхней полосе, телефон — в шапке ---------- */
 .lk-tools-m { display: none; }
+.lk-tools { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.lk-lang { display: inline-flex; flex: none; align-items: stretch; gap: 4px; height: 48px; padding: 5px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--c-border-strong); }
+.lk-lang button { min-width: 38px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--c-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 0.18s, color 0.18s; }
+.lk-lang button:focus-visible { outline-offset: 1px; }
+.lk-lang button[aria-pressed='true'] { background: var(--c-primary); color: #fff; }
+@media (hover: hover) { .lk-lang button:not([aria-pressed='true']):hover { background: var(--c-primary-soft); color: var(--c-primary-ink); } }
 .lk-tool { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 10px; background: #eff0f2; color: var(--c-text); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
 a.lk-tool { text-decoration: none; } .lk-bar a.lk-tool { margin-left: auto; margin-right: 0; }
 .lk-tool svg { width: 22px; height: 22px; }
+@media (max-width: 767px) {
+  .lk :is(.pg-row-actions, .hm-actions) .sv-act > span { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+}
+.lk :is(.lk-tools, .lk-tools-m) .lk-tool:is([data-theme-btn], [data-bell]):not(:hover):not(:focus-visible) { color: var(--c-muted); }
 .lk-tool b { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #e5343d; color: #fff; font-size: 13px; font-weight: 600; line-height: 22px; text-align: center; font-variant-numeric: tabular-nums; }
 .lk-tool b:empty { display: none; }
 @media (hover: hover) {
@@ -393,8 +400,8 @@ a.lk-tool { text-decoration: none; } .lk-bar a.lk-tool { margin-left: auto; marg
   .lk-notices li a:hover { background: var(--c-bg-soft); }
 }
 @media (max-width: 767px) {
-  .lk-tools-m { display: flex; gap: 8px; margin-left: auto; }
-  .lk-tool { width: 44px; height: 44px; }
+  .lk-tools-m { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .lk-lang button { min-width: 34px; padding-inline: 6px; }
   .lk-notices { inset: auto 0 0; width: 100%; max-height: calc(100svh - 20px); border-radius: 10px 10px 0 0; }
   .lk-notices::backdrop { background: rgb(14 23 38 / 0.5); }
   .lk-notices h2 { font-size: 20px; }
@@ -423,7 +430,13 @@ a.lk-tool { text-decoration: none; } .lk-bar a.lk-tool { margin-left: auto; marg
   .lk .lk-main { padding-block: 16px; }
   .lk .lk-title { margin-bottom: 12px; font-size: 36px; }
   .lk .lk-tabs { margin-bottom: 12px; }
-  .lk-bar .lk-tool, .lk-bar .lk-user i { width: 40px; height: 40px; }
+  .lk-bar .lk-user i { width: 40px; height: 40px; }
+}
+
+@media (max-width: 600px) {
+  .lk-top { gap: 6px; }
+  .lk-top .logo__text { display: none; }
+  .lk-top .logo__mark { width: 36px; height: 40px; }
 }
 
 /* ПК: колонка 1520 px и верхняя полоса по центру области справа от меню (заметно только шире 1920) */
@@ -455,12 +468,12 @@ a.lk-tool { text-decoration: none; } .lk-bar a.lk-tool { margin-left: auto; marg
 }
 
 /* ---------- Выпадающий список ---------- */
-.lk-menu { inset: var(--top) var(--right) auto auto; width: 240px; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--c-surface); color: var(--c-text); box-shadow: 0 12px 48px rgb(14 23 38 / 0.16), inset 0 0 0 1px var(--c-border); }
+.lk-menu { position: fixed; inset: var(--top) auto auto var(--left); box-sizing: border-box; width: 240px; max-width: calc(100vw - 24px); margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--c-surface); color: var(--c-text); box-shadow: 0 12px 48px rgb(14 23 38 / 0.16), inset 0 0 0 1px var(--c-border); }
 .lk-menu::backdrop { background: transparent; }
 @media (min-width: 768px) {
   .lk-menu.is-fit { width: var(--w); }
   /* прокручивается сам список, по 8 целых строк: у краёв ничего не обрезано */
-  .lk-menu.is-fit ul { grid-auto-rows: 44px; max-height: 366px; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: thin; }
+  .lk-menu.is-fit ul { grid-auto-rows: 44px; max-height: var(--menu-list-max-height, 366px); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: thin; }
   .lk-menu.is-fit li { scroll-snap-align: start; }
 }
 .lk-menu__in { padding: 8px; }
@@ -475,20 +488,36 @@ a.lk-tool { text-decoration: none; } .lk-bar a.lk-tool { margin-left: auto; marg
   .lk-menu button:hover { background: var(--c-bg-soft); }
 }
 @media (max-width: 767px) {
-  .lk-menu { inset: auto 0 0; width: 100%; max-height: calc(100svh - 20px); border-radius: 10px 10px 0 0; overflow-y: auto; }
+  .lk-menu { inset: auto 0 0; width: 100%; max-width: none; max-height: calc(100dvh - 20px); border-radius: 10px 10px 0 0; overflow: hidden; }
+  .lk-menu[open]:not(.is-compact), .lk-menu.is-full[open] { display: flex; flex-direction: column; }
   .lk-menu::backdrop { background: rgb(14 23 38 / 0.5); }
   .lk-menu__in { padding: 20px 20px calc(16px + env(safe-area-inset-bottom)); }
-  .lk-menu p { display: block; margin-bottom: 12px; }
-  .lk-menu button { min-height: 52px; padding: 0; }
+  .lk-menu:not(.is-compact) .lk-menu__in, .lk-menu.is-full .lk-menu__in { display: flex; flex-direction: column; flex: 1 1 auto; box-sizing: border-box; min-height: 0; max-height: inherit; }
+  .lk-menu header { display: flex; align-items: center; justify-content: space-between; flex: none; gap: 12px; min-height: 44px; margin-bottom: 12px; }
+  .lk-menu p { display: block; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+  .lk-menu:not(.is-compact) ul, .lk-menu.is-full ul { flex: 0 1 auto; min-height: 0; grid-auto-rows: minmax(min-content, max-content); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .lk-menu li { min-width: 0; }
+  .lk-menu button { min-height: 52px; padding: 12px 0; line-height: 1.4; }
+  .lk-menu button > span { min-width: 0; overflow-wrap: anywhere; }
+  .lk-menu .lk-menu__x { display: flex; flex: none; justify-content: center; width: 44px; height: 44px; min-height: 44px; margin-right: -12px; padding: 0; }
   .lk-menu li + li { border-top: 1px solid var(--c-border); }
   .lk-menu button:hover { background: none; }
   /* Список не помещается в шторку (is-full из dialog-fit.js) — на весь экран, заголовок и крестик на месте */
   .lk-menu.is-full { inset: 0; height: 100dvh; max-height: none; border-radius: 0; }
-  .lk-menu.is-full .lk-menu__in { padding-top: 0; }
-  .lk-menu.is-full header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; background: var(--c-surface); }
-  .lk-menu.is-full p { margin: 0; }
-  .lk-menu.is-full .lk-menu__x { display: flex; flex: none; justify-content: center; width: 44px; min-height: 44px; margin-right: -12px; }
+  .lk-menu.is-full .lk-menu__in { padding-top: max(20px, env(safe-area-inset-top)); }
   .lk-menu .lk-menu__x svg { color: inherit; }
+}
+
+/* Короткий список у поля: его ширина сохраняется и на телефоне.
+   Длинные списки по-прежнему могут открываться полноэкранной шторкой. */
+@media (max-width: 767px) {
+  .lk-menu.is-fit.is-compact:not(.is-full) { inset: var(--top) auto auto var(--left); width: var(--w); max-width: calc(100vw - 24px); max-height: min(320px, calc(100svh - 24px)); margin: 0; border-radius: 10px; }
+  .lk-menu.is-fit.is-compact:not(.is-full) ul { max-height: var(--menu-list-max-height, 288px); overflow-y: auto; overscroll-behavior: contain; }
+  .lk-menu.is-fit.is-compact:not(.is-full)::backdrop { background: transparent; }
+  .lk-menu.is-fit.is-compact:not(.is-full) .lk-menu__in { padding: 8px; }
+  .lk-menu.is-fit.is-compact:not(.is-full) header { display: none; }
+  .lk-menu.is-fit.is-compact:not(.is-full) button { padding-inline: 12px; }
+  .lk-menu.is-fit.is-compact:not(.is-full) li + li { border-top: 0; }
 }
 
 /* Окно подключения бота */
@@ -551,14 +580,17 @@ html body .pf-consent input:checked + .pf-consent__box { color: #fff; }
   .lk .lk-nav__item.is-admin:hover { box-shadow: inset 0 0 0 1px var(--c-primary); }
 }
 
-/* Название пункта всегда в одну строку */
-.lk-nav__item span { white-space: nowrap; }
+/* Длинные названия сохраняют отступы; в узком мобильном меню допускается перенос. */
+.lk-nav__item span { min-width: 0; white-space: normal; overflow-wrap: break-word; }
+.lk-nav__item { padding-block: 12px; }
 
 /* Категории меню админки: выглядят как обычные пункты, справа стрелка. Открыта одна.
    Закрытые разделы недоступны и с клавиатуры */
-.lk--admin .lk-nav__item { padding-right: 12px; }
 @media (min-width: 768px) {
-  .lk--admin .lk-side { padding-inline: 32px; }
+  /* Общая линия логотипа, краёв плашек и разделителей. */
+  .lk--admin .lk-side { padding-inline: 40px; }
+  .lk--admin .lk-side > .logo { margin-left: 0; }
+  .lk--admin .lk-top { padding-inline: 40px; }
   .lk--admin .lk-side > nav > .lk-nav { margin-top: 32px; }
   .lk--admin .lk-side > * { flex: none; }
 }
@@ -589,12 +621,13 @@ html body .pf-consent input:checked + .pf-consent__box { color: #fff; }
 .lk-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .lk-cal__head b { font-size: 16px; font-weight: 600; }
 .lk-cal__week, .lk-cal__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.lk-cal__week { margin-bottom: 8px; }
 .lk-cal__week span { padding: 4px 0; color: var(--c-muted); font-size: 12px; text-align: center; }
 .lk-cal button { display: grid; place-items: center; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--c-text); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
 .lk-cal .lk-cal__nav { width: 40px; background: var(--c-bg-soft); }
 .lk-cal__days .is-out { color: var(--c-muted); }
 .lk-cal__days .is-today { box-shadow: inset 0 0 0 1px var(--c-primary); }
-.lk-cal__days .is-in { border-radius: 0; background: var(--c-primary-soft); }
+.lk-cal__days .is-in { border-radius: var(--control-radius, 10px); background: var(--c-primary-soft); }
 .lk-cal__days .is-on { background: var(--c-primary); color: #fff; font-weight: 600; }
 .lk-cal button:disabled { opacity: 0.35; cursor: default; }
 .lk-cal__foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--c-border); }

@@ -45,9 +45,9 @@ export function mountLocations(root) {
       <button type="button" class="op-select" aria-haspopup="dialog" data-type><span data-type-text></span>${icon('chevron')}</button>
       <button type="button" class="btn btn--primary op-add" data-add><i class="btn-plus" aria-hidden="true"></i>Добавить локацию</button>
     </div>
-    <ul class="op-grid cn-grid lc-grid" aria-label="Локации" data-rows></ul>
+    <section class="lk-card lc-panel"><ul class="op-grid cn-grid lc-grid" aria-label="Локации" data-rows></ul>
     <div class="ba-empty" data-empty hidden><p>Ничего не нашлось</p><button type="button" class="btn lk-btn2" data-reset>Показать все</button></div>
-    <nav class="ba-pager lc-pager" aria-label="Страницы списка"><p class="ba-pager__count" aria-live="polite" data-count></p><div class="ba-pager__pages" data-pages></div></nav>
+    <nav class="ba-pager lc-pager" aria-label="Страницы списка"><p class="ba-pager__count" aria-live="polite" data-count></p><div class="ba-pager__pages" data-pages></div></nav></section>
     <dialog class="ba-dialog px-dialog sv-dialog" data-dialog aria-labelledby="lc-d-title"></dialog>`;
   const $ = (s) => root.querySelector(s);
   const dialog = $('[data-dialog]');

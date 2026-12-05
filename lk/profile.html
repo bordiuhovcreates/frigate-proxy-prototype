@@ -12,11 +12,12 @@
     <link rel="stylesheet" href="/src/lk/lk.css" />
     <link rel="stylesheet" href="/src/lk/balance.css" />
     <link rel="stylesheet" href="/src/lk/proxy.css" />
+    <link rel="stylesheet" href="/src/lk/profile.css" />
     <link rel="stylesheet" href="/src/dark.css" />
     <script>try{if(localStorage.getItem('frigate-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
     <script type="module" src="/src/theme.js"></script>
   </head>
-  <body class="lk" data-dark>
+  <body class="lk lk-profile" data-dark>
     <a class="skip-link" href="#lk-main">Перейти к содержимому</a>
 
     <!-- Каркас: меню слева на ПК, верхняя и нижняя панели на телефоне. Содержимое вставляет src/lk/shell.js -->
@@ -33,19 +34,19 @@
       </div>
 
       <div class="lk-grid" role="tabpanel" id="panel-personal" aria-labelledby="tab-personal">
-        <section class="lk-card lk-card--wide lk-stack" aria-label="Данные для входа">
-          <!-- Строки и формы лежат в одной ячейке: высота карточки одинаковая в любом состоянии -->
-          <div class="lk-pane" data-pane="rows">
+        <section class="lk-card lk-card--wide pf-login" aria-label="Данные для входа">
+          <div data-pane="rows">
             <h2 class="lk-card__title">Данные для входа</h2>
             <div class="pf-rows">
-              <div class="pf-row"><p class="pf-row__label">E-mail</p><p class="pf-row__value"><span>user@example.com</span><i class="pf-mark" data-status="email"></i></p><button type="button" class="pf-act" data-email-confirm>Подтвердить e-mail</button><a class="pf-act" data-email-change href="../#support">Изменить e-mail</a></div>
-              <div class="pf-row"><p class="pf-row__label">Телефон</p><p class="pf-row__value"><span data-phone>+7&nbsp;900&nbsp;000-00-00</span><i class="pf-mark" data-status="phone"></i></p><button type="button" class="pf-act" data-open="phone"></button></div>
-              <div class="pf-row"><p class="pf-row__label">Пароль</p><p class="pf-row__value"><span>••••••••••</span></p><button type="button" class="pf-act" data-open="pass">Изменить пароль</button></div>
+              <div class="pf-row"><p class="pf-row__label">E-mail</p><p class="pf-row__value"><span>user@example.com</span><i class="pf-mark" data-status="email"></i></p><p class="pf-feedback" data-email-note role="status"></p><button type="button" class="btn lk-btn2 pf-action" data-email-confirm>Подтвердить e-mail</button><a class="btn lk-btn2 pf-action" data-email-change href="../#support">Изменить e-mail</a></div>
+              <div class="pf-row"><p class="pf-row__label">Телефон</p><p class="pf-row__value"><span data-phone>+7&nbsp;900&nbsp;000-00-00</span><i class="pf-mark" data-status="phone"></i></p><button type="button" class="btn lk-btn2 pf-action" data-open="phone" aria-haspopup="dialog"></button></div>
+              <div class="pf-row"><p class="pf-row__label">Пароль</p><p class="pf-row__value"><span>••••••••••</span></p><button type="button" class="btn lk-btn2 pf-action" data-open="pass" aria-haspopup="dialog">Изменить пароль</button></div>
             </div>
           </div>
 
-          <form class="lk-pane pf-form" data-pane="pass" novalidate aria-label="Смена пароля">
-            <h2 class="lk-card__title">Смена пароля</h2>
+          <dialog class="ba-dialog px-dialog pf-edit-dialog" data-profile-edit aria-label="Изменение данных для входа">
+          <form class="pf-form" data-pane="pass" novalidate aria-label="Смена пароля" hidden>
+            <header class="pf-edit-head"><h2 class="lk-card__title">Смена пароля</h2><button class="icon-btn icon-btn--plain" type="button" data-cancel aria-label="Закрыть"><span data-icon="close"></span></button></header>
             <div class="pf-form__fields">
               <div class="pf-field">
                 <label for="pf-cur">Текущий пароль</label>
@@ -64,13 +65,13 @@
               </div>
             </div>
             <div class="pf-form__actions">
-              <button type="submit" class="btn btn--primary">Сохранить</button>
               <button type="button" class="btn lk-btn2" data-cancel>Отмена</button>
+              <button type="submit" class="btn btn--primary">Сохранить</button>
             </div>
           </form>
 
-          <form class="lk-pane pf-form" data-pane="phone" novalidate aria-label="Подтверждение телефона">
-            <h2 class="lk-card__title" data-phone-title></h2>
+          <form class="pf-form" data-pane="phone" novalidate aria-label="Подтверждение телефона" hidden>
+            <header class="pf-edit-head"><h2 class="lk-card__title" data-phone-title></h2><button class="icon-btn icon-btn--plain" type="button" data-cancel aria-label="Закрыть"><span data-icon="close"></span></button></header>
             <div class="pf-form__fields pf-form__fields--one">
               <p class="lk-text" data-phone-text></p>
               <div class="pf-field">
@@ -80,22 +81,25 @@
               </div>
             </div>
             <div class="pf-form__actions">
-              <button type="submit" class="btn btn--primary" data-phone-submit></button>
               <button type="button" class="btn lk-btn2" data-cancel>Отмена</button>
+              <button type="submit" class="btn btn--primary" data-phone-submit></button>
             </div>
           </form>
+          </dialog>
         </section>
 
         <section class="lk-card pf-id" aria-labelledby="pf-id-title">
           <h2 class="lk-card__title" id="pf-id-title">Подтверждение через T‑ID</h2>
           <p class="lk-text pf-id__text">Открывает тарифы для&nbsp;платёжных сайтов и&nbsp;Авито. Без&nbsp;загрузки документов, за&nbsp;минуту. Из&nbsp;Т‑Банка получим только ФИО, дату рождения и&nbsp;номер телефона, с&nbsp;вашего согласия.</p>
           <p class="pf-id__note" data-id-note role="status"></p>
+          <div class="pf-card-action">
           <button type="button" class="btn btn--primary pf-id__btn" data-tid></button>
+          </div>
         </section>
 
         <section class="lk-card pf-id" aria-labelledby="pf-pass-id-title">
           <h2 class="lk-card__title" id="pf-pass-id-title">Паспорт и&nbsp;селфи</h2>
-          <p class="lk-text pf-id__text">МТС проверяет первую страницу паспорта РФ и&nbsp;селфи. Номер телефона подтверждается на&nbsp;нашем сайте. Проверка привязывается к&nbsp;аккаунту и&nbsp;его номеру: при&nbsp;смене номера её&nbsp;нужно пройти заново.</p>
+          <p class="lk-text pf-id__text">МТС проверит первую страницу паспорта РФ и&nbsp;селфи. Телефон подтвердите на&nbsp;сайте. Проверка привязана к&nbsp;аккаунту и&nbsp;номеру; после его смены её&nbsp;нужно повторить.</p>
           <div class="pf-swap">
           <label class="pf-id__note pf-consent" data-mts-consent>
             <input type="checkbox" data-mts-check />
@@ -104,7 +108,10 @@
           </label>
           <p class="pf-id__note is-ok" data-mts-ok role="status"></p>
           </div>
+          <div class="pf-card-action">
+          <p class="pf-feedback is-error" data-mts-error role="alert"></p>
           <button type="button" class="btn btn--primary pf-id__btn" data-mts>Проверить паспорт и&nbsp;селфи</button>
+          </div>
         </section>
       </div>
 
@@ -113,8 +120,8 @@
           <h2 class="lk-card__title" id="nt-title">Уведомления и&nbsp;коды входа</h2>
           <div class="pf-rows">
             <div class="pf-row nt-row"><p class="pf-row__label">Telegram</p><p class="pf-row__value"><span>Уведомления</span><small data-tg-id>ID 1000000000</small></p><button type="button" class="nt-switch" role="switch" aria-checked="true" aria-label="Уведомления в Telegram" data-switch="Уведомления в Telegram"></button></div>
-            <div class="pf-row nt-row"><p class="pf-row__label">Telegram</p><p class="pf-row__value"><span>Коды входа</span><small>через бота</small></p><button type="button" class="pf-act" aria-haspopup="dialog" data-bot="tg">Подключить бота</button></div>
-            <div class="pf-row nt-row"><p class="pf-row__label">MAX</p><p class="pf-row__value"><span>Коды входа</span><small>без&nbsp;СМС и&nbsp;Telegram</small></p><button type="button" class="pf-act" aria-haspopup="dialog" data-bot="max">Подключить бота</button></div>
+            <div class="pf-row nt-row"><p class="pf-row__label">Telegram</p><p class="pf-row__value"><span>Коды входа</span><small>через бота</small></p><button type="button" class="btn lk-btn2 pf-action" aria-haspopup="dialog" data-bot="tg">Подключить бота</button></div>
+            <div class="pf-row nt-row"><p class="pf-row__label">MAX</p><p class="pf-row__value"><span>Коды входа</span><small>без&nbsp;СМС и&nbsp;Telegram</small></p><button type="button" class="btn lk-btn2 pf-action" aria-haspopup="dialog" data-bot="max">Подключить бота</button></div>
           </div>
         </section>
 
@@ -125,15 +132,19 @@
             <li>Получите команду кнопкой ниже.</li>
             <li>Отправьте команду в&nbsp;группу.</li>
           </ol>
-          <p class="pf-id__note nt-code" data-group-note role="status">Здесь появится команда.</p>
+          <p class="pf-id__note nt-code pf-result" data-group-note role="status">Здесь появится команда.</p>
+          <div class="pf-card-action">
           <button type="button" class="btn btn--primary pf-id__btn" data-group>Получить команду</button>
+          </div>
         </section>
 
         <section class="lk-card pf-id" aria-labelledby="nt-promo-title">
           <h2 class="lk-card__title" id="nt-promo-title">Скидка 5&nbsp;% за&nbsp;подписку на&nbsp;Telegram-канал</h2>
           <p class="lk-text pf-id__text">Вы&nbsp;подписаны на&nbsp;канал. Введите промокод при&nbsp;оформлении заказа, скидка применится автоматически.</p>
-          <p class="pf-id__note nt-code"><b data-promo>TG0000DEMO</b></p>
+          <p class="pf-id__note nt-code pf-result"><span>Промокод</span><b data-promo>TG0000DEMO</b></p>
+          <div class="pf-card-action">
           <button type="button" class="btn lk-btn2 pf-id__btn" data-copy-promo>Скопировать промокод</button>
+          </div>
         </section>
       </div>
 

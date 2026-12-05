@@ -24,7 +24,7 @@
     <main class="lk-main" id="lk-main" tabindex="-1">
       <div class="px-list" data-list>
         <h1 class="lk-title">Мои прокси</h1>
-        <div class="px-tiles" role="group" aria-label="Быстрый отбор" data-tiles></div>
+        <div class="px-tiles" role="group" aria-label="Фильтр по сроку и автопродлению" data-tiles></div>
         <section class="lk-card px-card" aria-label="Список прокси">
           <div class="px-bar">
             <div class="px-bar__filter" data-bar-filter>
@@ -35,13 +35,14 @@
               </label>
             </div>
           </div>
-          <label class="px-all pf-consent"><input type="checkbox" data-all aria-label="Выделить все прокси" /><span class="pf-consent__box" data-icon="check"></span><span>Выделить все</span></label>
+          <p class="px-renew-hint" data-renew-hint hidden>Без автопродления, ближе к концу оплаченного срока: за 6 часов при аренде на день, максимум за 3 дня при длительной аренде.</p>
+          <label class="px-all pf-consent"><input type="checkbox" data-all aria-label="Выбрать все найденные прокси" /><span class="pf-consent__box" data-icon="check"></span><span>Выбрать все найденные</span></label>
           <div class="px-wrap">
             <table class="px-tbl">
               <thead>
                 <tr>
                   <th scope="col" class="c-check"><label class="px-check pf-consent"><input type="checkbox" data-all aria-label="Выделить все прокси" /><span class="pf-consent__box" data-icon="check"></span></label></th>
-                  <th scope="col" class="c-addr">ID</th><th scope="col" class="c-type">Тип</th><th scope="col" class="c-geo">Локация</th><th scope="col" class="c-date">Действует до</th><th scope="col" class="c-auto">Автопродление</th><th scope="col" class="c-note">Комментарий</th><th scope="col" class="c-more"><span class="pf-sr">Открыть</span></th>
+                  <th scope="col" class="c-addr">ID</th><th scope="col" class="c-type">Тип</th><th scope="col" class="c-geo">Локация</th><th scope="col" class="c-date">Осталось</th><th scope="col" class="c-auto">Автопродление</th><th scope="col" class="c-note">Комментарий</th><th scope="col" class="c-more">Настройки</th>
                 </tr>
               </thead>
               <tbody data-rows></tbody>

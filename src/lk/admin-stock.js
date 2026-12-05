@@ -43,20 +43,7 @@ export function mountStock(root) {
     $('[data-rows]').innerHTML = html;
     $('.st-table').hidden = !html;
     $('[data-empty]').hidden = !!html;
-    fit();
   }
-  // ПК: строки делят высоту окна поровну, чтобы список помещался без прокрутки
-  function fit() {
-    const t = $('.st-table');
-    t.style.removeProperty('--st-h');
-    if (root.hidden || t.hidden || !matchMedia('(min-width: 768px)').matches) return;
-    const k = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
-    const body = t.tBodies[0];
-    const top = body.getBoundingClientRect().top + scrollY;
-    const h = (innerHeight - top - 52 * k) / body.rows.length;
-    t.style.setProperty('--st-h', `${Math.floor(Math.max(24 * k, Math.min(48 * k, h)) * 10) / 10}px`);
-  }
-  addEventListener('resize', fit);
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-id]');
     if (b) {

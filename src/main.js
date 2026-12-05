@@ -1,4 +1,6 @@
 import data from './data.json';
+import FAQ from './faq-data.js';
+import { bindDigitCode } from './digit-code.js';
 import { icon, hydrateIcons, INFO_PATH } from './icons.js';
 
 /* ==========================================================================
@@ -261,23 +263,20 @@ const payIconsHtml = () =>
   data.payments.methods.map((m) => `<span class="pay-icon">${icon(m.icon)}${esc(m.label)}</span>`).join('') +
   `<span class="pay-icon pay-icon--more">+${data.payments.more} ${plural(data.payments.more, ['способ', 'способа', 'способов'])}</span>`;
 
-const reviewsTotal = data.reviewPlatforms.reduce((s, p) => s + p.count, 0);
-const ratingAvg = data.reviewPlatforms.reduce((s, p) => s + p.rating * p.count, 0) / reviewsTotal;
-const ratingStr = ratingAvg.toFixed(1).replace('.', ',');
-const reviewsRounded = `${Math.floor(reviewsTotal / 1000) * 1000}+`;
+const reviewsLabel = data.reviewSummary.label;
 
 function renderStatic() {
   $$('[data-pay-icons]').forEach((el) => (el.innerHTML = payIconsHtml()));
   // Первый экран: оценка над заголовком
-  $('#hero-rating').innerHTML = `<span class="star" aria-hidden="true">${starsRow(5)}</span> <b>${ratingStr}</b> · ${reviewsRounded} отзывов`;
-  $('#footer-rating').innerHTML = `<span class="star" aria-hidden="true">${starsRow(5)}</span> <b>${ratingStr}</b> · ${reviewsRounded} отзывов`;
+  $('#hero-rating').innerHTML = `${esc(reviewsLabel)}`;
+  $('#footer-rating').innerHTML = `${esc(reviewsLabel)}`;
 
   // Полоса доверия
   const { years, clients, sold } = data.stats;
   $('#trust-title').textContent = `Нам доверяют ${nf.format(clients)} ${plural(clients, ['клиент', 'клиента', 'клиентов'])}`;
   $('#trust-list').innerHTML = `
     <li class="trust__item">
-      <a class="trust__rating" href="#reviews"><span class="star" aria-hidden="true">${icon('star')}</span><b>${ratingStr}</b> · ${reviewsRounded} отзывов</a>
+      <a class="trust__rating" href="#reviews">${esc(reviewsLabel)}</a>
       ${ask('Средняя оценка по площадкам посчитана по примерным данным.')}
     </li>
     <li class="trust__item"><b>${years} лет</b> на рынке</li>
@@ -286,7 +285,7 @@ function renderStatic() {
   // Бегущая строка: площадки отзывов, оплата и совместимый софт — всё, что уже есть на сайте
   const ticker = [
     ...data.reviewPlatforms.map(
-      (p) => `<span class="marquee__logo" style="background:${p.color}" aria-hidden="true">${esc(p.letter)}</span>${esc(p.name)} <b>${p.rating.toFixed(1).replace('.', ',')}</b>`,
+      (p) => `<span class="marquee__logo" style="background:${p.color}" aria-hidden="true">${esc(p.letter)}</span>${esc(p.name)}`,
     ),
     ...data.payments.methods.map((m) => `${icon(m.icon)}${esc(m.full)}`),
     ...data.worksWith.map((n) => `${icon('check')}${esc(n)}`),
@@ -296,22 +295,22 @@ function renderStatic() {
   $('#works-with').innerHTML = items + items.replace(/<li /g, '<li aria-hidden="true" ');
 
   // Отзывы — сводка
-  $('#reviews-lead').textContent = `Средняя оценка ${ratingStr} из 5 — ${nf.format(reviewsTotal)} отзывов на четырёх площадках.`;
+  $('#reviews-lead').textContent = reviewsLabel + '. Клиенты о качестве прокси и работе поддержки.';
   $('#platforms').innerHTML = data.reviewPlatforms
     .map(
-      (p) => `<li><a class="platform" href="#" data-stub="Отзывы на площадке ${esc(p.name)}">
+      (p) => `<li><a class="platform" href="${esc(p.reviewUrl || '#reviews')}"${p.reviewUrl ? ' target="_blank" rel="noopener"' : ''}>
         <span class="platform__logo" style="background:${p.color}" aria-hidden="true">${esc(p.letter)}</span>
         <span><span class="platform__name">${esc(p.name)}</span>
-        <span class="platform__meta"><span class="star" aria-hidden="true">${icon('star')}</span> <b>${p.rating.toFixed(1).replace('.', ',')}</b> · ${nf.format(p.count)} ${plural(p.count, ['отзыв', 'отзыва', 'отзывов'])}</span></span>
+        <span class="platform__meta">Отзывы клиентов</span></span>
       </a></li>`,
     )
     .join('');
   $('#review-promo').textContent = data.reviewPromo.text;
 
   // Оставить отзыв: площадки с полем reviewUrl (пока ссылки нет — заглушка)
-  $('#leave-lead').textContent = `За подробный отзыв — скидка ${data.reviewPromo.discount}%`;
+  $('#leave-lead').textContent = `За развёрнутый отзыв на Myreviews — скидка ${data.reviewPromo.discount}% на следующий месяц или +${data.reviewPromo.extraDays} дней к текущему тарифу. Для бонуса днями должно оставаться не меньше пяти дней аренды.`;
   $('#leave-list').innerHTML = data.reviewPlatforms
-    .filter((p) => 'reviewUrl' in p)
+    .filter((p) => p.id === data.reviewPromo.platformId && p.reviewUrl)
     .map(
       (p) => `<li><a class="leave__item" ${p.reviewUrl ? `href="${esc(p.reviewUrl)}" target="_blank" rel="noopener"` : `href="#" data-stub="Отзыв на площадке ${esc(p.name)}"`}>
         <span class="platform__logo" style="background:${p.color}" aria-hidden="true">${esc(p.letter)}</span>
@@ -415,6 +414,7 @@ const chooseBtn = (t, extra = '') =>
 const popularBadge = '<span class="badge badge--primary">Популярный выбор</span>';
 
 function renderCompare() {
+  $('#compare-table').style.setProperty('--compare-min-width', `${(220 + types.length * 200) / 16}rem`);
   const pop = (t) => (t.popular ? ' class="is-popular"' : '');
   $('#compare-table').innerHTML = `
     <table class="compare">
@@ -462,9 +462,9 @@ function updateConfig() {
    ========================================================================== */
 const dropdowns = {};
 
-function renderDropdown(field, { id, label, options, value, onChange }) {
+function renderDropdown(field, { id, label, options, value, onChange, searchable = false }) {
   dropdowns[id] = { options, onChange };
-  const cur = options.find((o) => o.value === value) ?? options[0];
+  const cur = options.find((o) => o.value === value) ?? options[0] ?? { value: '', label: 'Нет доступных вариантов' };
   const opt = (o) => {
     if (o.group) return `<li class="dd__group" role="presentation">${esc(o.group)}</li>`;
     const sel = o.value === cur.value;
@@ -472,7 +472,7 @@ function renderDropdown(field, { id, label, options, value, onChange }) {
     const meta = o.disabled
       ? `<span class="dd__meta dd__meta--off">${icon('ban')}${esc(o.meta)}</span>`
       : o.meta
-        ? `<span class="dd__meta">${esc(o.meta)}</span>`
+        ? `<span class="dd__meta">${esc(o.meta)}${o.note ? `<span class="dd__benefit">${esc(o.note)}</span>` : ''}</span>`
         : '';
     return `<li class="dd__option" role="option" id="${id}-opt-${o.value}" data-value="${o.value}" aria-selected="${sel}"${o.disabled ? ' aria-disabled="true"' : ''}>
       ${o.flag ? `<span class="flag" style="background:${o.flag}" aria-hidden="true"></span>` : ''}
@@ -492,6 +492,7 @@ function renderDropdown(field, { id, label, options, value, onChange }) {
       <div class="dd__popup" id="${id}-popup" hidden>
         <div class="dd__sheet-head"><span>${esc(label)}</span>
           <button type="button" class="icon-btn icon-btn--plain dd__close" aria-label="Закрыть">${icon('close')}</button></div>
+        ${searchable ? `<input class="input dd__search" type="search" placeholder="Найти тариф" aria-label="Поиск тарифа" aria-controls="${id}-list" autocomplete="off" /><p class="dd__empty" role="status" hidden>Тариф не найден. Измените запрос.</p>` : ''}
         <ul class="dd__list" role="listbox" id="${id}-list" tabindex="-1" aria-labelledby="${id}-label">${options.map(opt).join('')}</ul>
       </div>
     </div>`;
@@ -500,7 +501,21 @@ function renderDropdown(field, { id, label, options, value, onChange }) {
 let openDd = null;
 
 function ddEnabled(dd) {
-  return $$('.dd__option:not([aria-disabled="true"])', dd);
+  return $$('.dd__option:not([aria-disabled="true"]):not([hidden])', dd);
+}
+
+function filterDropdown(dd, query) {
+  const words = query.trim().toLocaleLowerCase('ru').replace(/ё/g, 'е').split(/\s+/).filter(Boolean);
+  const options = $$('.dd__option', dd);
+  options.forEach((li) => {
+    const text = li.textContent.toLocaleLowerCase('ru').replace(/ё/g, 'е');
+    li.hidden = !words.every((word) => text.includes(word));
+  });
+  const empty = $('.dd__empty', dd);
+  if (empty) empty.hidden = options.some((li) => !li.hidden);
+  $('.dd__list', dd).scrollTop = 0;
+  $('.dd__list', dd).removeAttribute('aria-activedescendant');
+  setActive(dd, ddEnabled(dd)[0]);
 }
 
 function setActive(dd, li) {
@@ -519,6 +534,8 @@ function openDropdown(dd) {
   if (openDd && openDd !== dd) closeDropdown(false);
   openDd = dd;
   const popup = $('.dd__popup', dd);
+  const search = $('.dd__search', dd);
+  if (search) { search.value = ''; filterDropdown(dd, ''); }
   popup.hidden = false;
   $('.dd__button', dd).setAttribute('aria-expanded', 'true');
   if (dd.closest('dialog')) fitModalPopup(dd);
@@ -529,7 +546,7 @@ function openDropdown(dd) {
   else fitPopup(dd);
   const list = $('.dd__list', dd);
   setActive(dd, $('.dd__option[aria-selected="true"]', dd) || ddEnabled(dd)[0]);
-  list.focus({ preventScroll: true });
+  (search && !mqSmall.matches ? search : list).focus({ preventScroll: true });
 }
 
 /* Панель списка не выходит за границы первого экрана:
@@ -604,6 +621,9 @@ function chooseOption(dd, li) {
 }
 
 function bindDropdowns() {
+  document.addEventListener('input', (e) => {
+    if (e.target.matches('.dd__search')) filterDropdown(e.target.closest('.dd'), e.target.value);
+  });
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.dd__button');
     if (btn) {
@@ -619,6 +639,17 @@ function bindDropdowns() {
     if (openDd && !e.target.closest('.dd')) closeDropdown(false);
   });
   document.addEventListener('keydown', (e) => {
+    if (openDd && e.target.matches('.dd__search')) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        $('.dd__list', openDd).focus({ preventScroll: true });
+      } else if (e.key === 'Escape') {
+        e.preventDefault(); e.stopPropagation(); closeDropdown();
+      } else if (e.key === 'Enter') {
+        e.preventDefault(); chooseOption(openDd, ddEnabled(openDd)[0]);
+      }
+      return;
+    }
     const btn = e.target.closest?.('.dd__button');
     if (btn && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
       e.preventDefault();
@@ -742,14 +773,16 @@ function renderQuickbuy() {
     ? data.farm.plans.map((p) => ({
         value: p.id,
         label: p.label,
-        meta: `${rub(data.farm.pricePerModem * p.months * (1 - (p.discount ?? 0) / 100))}${p.discount ? ` · −${p.discount}%` : ''}`,
+        meta: rub(data.farm.pricePerModem * p.months * (1 - (p.discount ?? 0) / 100)),
+        note: p.discount ? `−${p.discount}%` : '',
       }))
     : data.periods.map((p) => {
         const price = unitPrice(state.type, state.country, p.id);
         return {
           value: p.id,
           label: p.label,
-          meta: price == null ? 'недоступно' : `${rub(price)}${p.best ? ' · выгоднее' : ''}`,
+          meta: price == null ? 'недоступно' : rub(price),
+          note: price != null && p.best ? 'выгоднее' : '',
           disabled: price == null,
         };
       });
@@ -1318,6 +1351,7 @@ function validateConsent(cb, err) {
 const AUTH_TITLES = { login: 'Вход', code: 'Подтверждение входа', register: 'Регистрация', reset: 'Восстановление пароля', sent: 'Проверьте почту' };
 let authUser = null;
 let authEmail = ''; // кто проходит второй шаг
+let authCodeControl;
 
 function showAuth(view) {
   const d = $('#auth-dialog');
@@ -1334,7 +1368,7 @@ function showAuth(view) {
     });
   });
   $('#auth-title').textContent = AUTH_TITLES[view];
-  if (view === 'code') $('#auth-code').value = '';
+  if (view === 'code') authCodeControl.reset();
   $('#auth-order').hidden = !pendingOrder || !['login', 'register', 'code'].includes(view);
   const form = $(`[data-auth-view="${view}"]`, d);
   const email = $('input[name="email"]', form);
@@ -1342,7 +1376,7 @@ function showAuth(view) {
   if (email && known) email.value = known;
   openDialog(d);
   d.scrollTop = 0;
-  if (view === 'code') return $('#auth-code').focus();
+  if (view === 'code') return authCodeControl.focus();
   if (!mqSmall.matches) (email && !email.value ? email : $('[name="password"], .btn', form) || email)?.focus();
 }
 
@@ -1402,18 +1436,18 @@ addEventListener('pageshow', (e) => {
   }
 });
 
-// Прототип принимает любой код из 4–8 цифр: настоящий код выдаёт и проверяет сервер
+// При входе ровно 5 цифр. Подлинность и одноразовость кода проверяет сервер.
 function submitCode() {
-  const input = $('#auth-code');
-  const v = input.value.trim();
-  const msg = !v ? 'Введите код авторизации.' : v.length < 4 ? 'Код слишком короткий.' : '';
-  input.setAttribute('aria-invalid', String(!!msg));
+  const v = authCodeControl.getValue();
+  const msg = /^\d{5}$/.test(v) ? '' : authCodeControl.hasValue() ? 'Введите все 5 цифр кода.' : 'Введите код из 5 цифр.';
+  authCodeControl.setInvalid(!!msg);
   $('#auth-code-err').textContent = msg;
-  if (msg) return input.focus();
+  if (msg) return authCodeControl.focus();
   finishAuth(authEmail, 'Вы вошли в аккаунт');
 }
 
 function bindAuthCode(d) {
+  authCodeControl = bindDigitCode($('.auth__digits', d), $('#auth-code'), $('#auth-code-err'));
   const call = $('#call-dialog');
   const { callNumber, accountPhone } = data.auth;
   const tel = callNumber.replace(/\s/g, '');
@@ -1487,7 +1521,6 @@ function bindAuth() {
   bindAuthCode(d);
   d.addEventListener('input', (e) => {
     const i = e.target;
-    if (i.id === 'auth-code') i.value = i.value.replace(/\D/g, '');
     if (i.getAttribute('aria-invalid') !== 'true') return;
     i.removeAttribute('aria-invalid');
     const err = $(`#${i.id}-err`);
@@ -1634,7 +1667,8 @@ function renderTestLocation() {
       renderTestLocation();
     },
   });
-  const ops = isMobileType(test.type) && countryById[test.country].operators;
+  $('#tcountry-btn').disabled = !countriesFor(test.type).length;
+  const ops = isMobileType(test.type) && countryById[test.country]?.operators;
   renderDropdown($('#test-op-field'), {
     id: 'top',
     label: 'Оператор и город',
@@ -1651,33 +1685,43 @@ function renderTestLocation() {
 }
 
 function setTestType(id) {
+  if (!typeById[id]) id = types[0].id;
   test.type = id;
   const list = countriesFor(id).filter((c) => stockOf(c, id) > 0);
   // Страна остаётся, если в ней есть этот тип, иначе — с наибольшим наличием
-  if (!list.some((c) => c.id === test.country)) test.country = list.reduce((a, b) => (stockOf(b, id) > stockOf(a, id) ? b : a)).id;
-  const ops = countryById[test.country].operators;
+  if (!list.some((c) => c.id === test.country)) test.country = list.length ? list.reduce((a, b) => (stockOf(b, id) > stockOf(a, id) ? b : a)).id : countriesFor(id)[0]?.id;
+  const ops = countryById[test.country]?.operators;
   const keep = isMobileType(id) && ops?.some((o) => o.cities.some((c) => `${o.name}|${c.name}` === test.op));
-  if (!keep) setTestCountry(test.country);
+  if (!keep && test.country) setTestCountry(test.country);
+  if (!test.country) test.op = null;
   renderTestLocation();
+  $('#test-submit').disabled = !list.length;
+  $('#test-error').textContent = list.length ? '' : 'Для этого тарифа пока нет доступных прокси. Выберите другой тариф.';
 }
 
-function openTest() {
-  $('#test-types').innerHTML = types
-    .map(
-      (t) => `<label class="test-type"><input type="radio" name="test-type" value="${t.id}"${t.id === state.type ? ' checked' : ''}>
-        <span class="test-type__body"><b>${t.fullName.split('|').map((l) => `<span>${esc(l)}</span>`).join(' ')}</b><small>${esc(t.audienceShort)}</small><span class="test-type__check" aria-hidden="true">${icon('checkCircle')}</span></span></label>`,
-    )
-    .join('');
+function renderTestType() {
+  renderDropdown($('#test-type-field'), {
+    id: 'ttype', label: 'Тариф', value: test.type,
+    options: types.map((t) => {
+      const available = countriesFor(t.id).some((c) => stockOf(c, t.id) > 0);
+      return { value: t.id, label: (t.fullName || t.name).replaceAll('|', ' '), meta: available ? t.audienceShort : 'Нет в наличии', disabled: !available };
+    }),
+    onChange: (id) => { setTestType(id); renderTestType(); },
+  });
+}
+
+function openTest(initialType = state.type) {
   $('#test-fine').innerHTML = `${data.test.durationMinutes} минут, без оплаты и привязки карты${ask(data.test.question)}`;
   $('#test-note').textContent = authUser ? 'Доступ появится в личном кабинете' : 'Доступ появится в личном кабинете после входа';
   resetForm('#test-form', '#test-success');
   // Стартуем с того, что выбрано в форме первого экрана
   test.country = state.country;
   test.op = state.operator ? `${state.operator}|${state.city}` : null;
-  setTestType(state.type);
+  setTestType(initialType);
+  renderTestType();
   openDialog($('#test-dialog'));
   $('#test-dialog').scrollTop = 0;
-  $('#test-types input:checked').focus();
+  $('#ttype-btn').focus();
 }
 
 function showTestReady() {
@@ -1693,12 +1737,15 @@ function showTestReady() {
 }
 
 function bindTest() {
-  $('#test-types').addEventListener('change', (e) => setTestType(e.target.value));
   const dialog = $('#test-dialog');
   dialog.addEventListener('scroll', (e) => !e.target.closest?.('.dd__list') && closeDropdown(false), true);
   dialog.addEventListener('close', () => closeDropdown(false));
   $('#test-form').addEventListener('submit', (e) => {
     e.preventDefault();
+    if (!countriesFor(test.type).some((c) => c.id === test.country && stockOf(c, test.type) > 0)) {
+      setTestType(test.type);
+      return;
+    }
     if (authUser) return showTestReady();
     // Гость: регистрация или вход, затем тест выдаётся сразу
     $('#test-dialog').close();
@@ -1861,7 +1908,7 @@ function renderReviews() {
           <div class="review__who"><p class="review__name">${esc(r.name)}</p><p class="review__date"><span class="review__src">${esc(r.source)} · </span>${formatDate(r.date)}</p></div>
           <span class="badge badge--neutral">${esc(r.source)}</span>
         </div>
-        <span class="review__stars" role="img" aria-label="Оценка ${r.rating} из 5">${starsRow(r.rating)}</span>
+        ${Number.isFinite(r.rating) ? `<span class="review__stars" role="img" aria-label="Оценка ${r.rating} из 5">${starsRow(r.rating)}</span>` : ''}
         <p class="review__text" id="review-text-${i}">${esc(r.text)}</p>
         <button type="button" class="linklike review__more" aria-expanded="false" aria-controls="review-text-${i}" data-review="${i}" hidden>Читать полностью</button>
       </article>`,
@@ -1890,7 +1937,7 @@ function reviewCard(r, i, copy) {
           <p class="rcard__meta">${esc(r.source)} · ${formatDate(r.date)}</p>
         </div>
       </div>
-      <span class="rcard__stars" role="img" aria-label="Оценка ${r.rating} из 5">${starsRow(r.rating)}</span>
+      ${Number.isFinite(r.rating) ? `<span class="rcard__stars" role="img" aria-label="Оценка ${r.rating} из 5">${starsRow(r.rating)}</span>` : ''}
       <p class="rcard__text">${esc(r.text)}</p>
       <button type="button" class="rcard__more" data-review="${i}" hidden>Читать полностью</button>
     </article>`;
@@ -1921,7 +1968,7 @@ function bindReviewMarquee() {
     $('#review-dialog-meta').textContent = `${r.source} · ${formatDate(r.date)}`;
     $('#review-dialog-body').innerHTML = `
       <div class="rview">
-        <span class="rcard__stars rview__stars" role="img" aria-label="Оценка ${r.rating} из 5">${starsRow(r.rating)}</span>
+        ${Number.isFinite(r.rating) ? `<span class="rcard__stars rview__stars" role="img" aria-label="Оценка ${r.rating} из 5">${starsRow(r.rating)}</span>` : ''}
         <p class="rview__text">${esc(r.text)}</p>
       </div>`;
     openDialog($('#review-dialog'));
@@ -2131,7 +2178,7 @@ function bindGlobal() {
 
     if (t.closest('[data-open-test]')) {
       e.preventDefault();
-      openTest();
+      openTest(t.closest('[data-open-test]').dataset.openTest || state.type);
       return;
     }
 
@@ -2404,7 +2451,7 @@ function bindWhy() {
    ========================================================================== */
 let productType = types.find((t) => t.popular)?.id ?? types[0].id;
 
-/* Все тарифы сайта: 4 типа прокси + лицензия ProxyFarm */
+/* Все тарифы общего каталога + лицензия ProxyFarm, без ограничения числа. */
 const productTabs = () => [
   ...types.map((t) => ({ id: t.id, name: t.tableName, price: `от ${rub(priceFrom(t.id))}` })),
   { id: FARM, name: data.farm.name, price: `${rub(data.farm.pricePerModem)} за модем` },
@@ -2444,6 +2491,8 @@ function openFarmBuy() {
 }
 
 function renderProduct() {
+  const count = productTabs().length;
+  $('#product-tabs').style.setProperty('--product-columns', Math.min(5, count > 5 ? Math.ceil(count / Math.ceil(count / 5)) : count));
   $('#product-tabs').innerHTML = productTabs()
     .map((t) => {
       const sel = t.id === productType;
@@ -2476,7 +2525,7 @@ function renderProduct() {
       <ul class="product__best">${t.bestFor.map((b) => `<li>${icon('check')}${esc(b)}</li>`).join('')}</ul>
       <div class="product__actions">
         <button type="button" class="btn btn--primary btn--xl" data-open-config="${t.id}">Купить от ${rub(priceFrom(t.id))}</button>
-        <button type="button" class="btn btn--outline btn--xl" data-open-test>Бесплатный тест</button>
+        <button type="button" class="btn btn--outline btn--xl" data-open-test="${t.id}">Бесплатный тест</button>
       </div>
     </div>
     <ul class="product__stats">
@@ -2757,6 +2806,18 @@ bindGlobal();
 bindTypograph();
 bindSteps();
 bindReviewMarquee();
+// Главная, отдельный FAQ, страницы типов и поддержка используют один источник ответов.
+function renderMainFaq() {
+  const tabs = $('#faq .faq-tabs');
+  const list = $('#faq .faq');
+  const inline = (text) => esc(text).replace(/\[([^|\]]+)\|([^\]]+)\]/g, (_, label, href) => `<a class="link" href="${href}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`);
+  const answer = (blocks) => blocks.map((part) => Array.isArray(part)
+    ? `<ul>${part.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>`
+    : `<p>${inline(part)}</p>`).join('');
+  tabs.innerHTML = FAQ.map(([id, title, questions], i) => `<button type="button" class="faq-tab" role="tab" id="faq-tab-${id}" aria-controls="faq-${id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${esc(title)} <span class="faq-tab__count">${questions.length}</span></button>`).join('');
+  list.innerHTML = FAQ.map(([id, , questions], i) => `<div class="faq__group" role="tabpanel" id="faq-${id}" aria-labelledby="faq-tab-${id}"${i ? ' hidden' : ''}>${questions.map(([title, blocks]) => `<details class="faq__item" name="faq"><summary>${esc(title)}</summary><div class="faq__body">${answer(blocks)}</div></details>`).join('')}</div>`).join('');
+}
+renderMainFaq();
 // FAQ: вкладки-категории; открыт один вопрос за раз (родной аккордеон <details name>)
 const bindFaq = () => {
   const tabs = $$('.faq-tab');

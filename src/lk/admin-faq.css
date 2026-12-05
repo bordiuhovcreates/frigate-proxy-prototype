@@ -1,0 +1,81 @@
+.af { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; }
+.af-toolbar, .af-edit-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.af-search { flex: 0 1 560px; min-width: 0; }
+.af .af-add { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.af-filters { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.af-filters .op-select { width: 280px; }
+.af-filters .op-select > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.af-filters p { margin: 0; color: var(--c-muted); font-size: 14px; }
+.af-table { display: grid; grid-template-columns: minmax(0, max-content) repeat(3, max-content); justify-content: space-between; column-gap: 32px; padding-inline: 16px; border-top: 1px solid var(--c-border); }
+.af-columns, .af-rows, .af-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: normal; align-items: center; }
+.af-columns { min-height: 48px; color: var(--c-muted); font-size: 14px; }
+.af-rows { margin: 0; padding: 0; list-style: none; }
+.af-row { min-height: 80px; padding-block: 16px; border-top: 1px solid var(--c-border); }
+.af-columns > *, .af-row > * { min-width: 0; text-align: left; }
+.lk .af-question { color: var(--c-text); font-size: 16px; font-weight: 500; line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
+.af-category { display: grid; gap: 6px; color: var(--c-text); font-size: 14px; line-height: 1.4; }
+.af-category small { color: var(--c-muted); font-size: 13px; }
+.af-langs { display: flex; gap: 12px; color: var(--c-muted); font-size: 13px; }
+.af-langs b { font-weight: 500; }
+.af-langs .is-ready { color: var(--c-primary-ink); }
+.af-actions { display: flex; align-items: center; gap: 8px; }
+.af-actions .sv-act { margin: 0; color: var(--c-muted); text-decoration: none; }
+.af-actions svg { width: 18px; height: 18px; }
+.af-actions span { display: none; }
+.af-empty { grid-column: 1 / -1; padding: 48px 20px; text-align: center; }
+.af-empty p { margin: 12px 0 0; color: var(--c-muted); }
+.af-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.lk .af-fields { padding: 28px; }
+.af-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.af-field-grid .pg-field > span { color: var(--c-muted); font-size: 14px; font-weight: 400; }
+.lk .af-answer { min-width: 0; padding: 0; overflow: hidden; }
+.af-answer > header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 24px 28px; }
+.af-answer h2 { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.3; }
+.af-answer .pg-editor { border-inline: 0; border-bottom: 0; border-radius: 0; }
+.af-answer .pg-writing, .af-answer .pg-code { min-height: 320px; }
+.af-answer .pg-writing, .af-prose { background: var(--c-surface); color: var(--c-text); }
+.af-answer .pg-writing *, .af-prose * { color: inherit !important; background-color: transparent !important; }
+.af-answer .pg-writing a, .af-prose a { color: var(--c-primary-ink) !important; }
+.af-savebar { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 16px; background: var(--c-section-soft); }
+.af-savebar > span { color: var(--c-muted); font-size: 14px; line-height: 1.4; }
+.af-savebar > div { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 12px; }
+.af-preview-category { margin: 24px 0 8px; color: var(--c-muted); font-size: 14px; }
+.af-preview h3 { margin: 0 0 24px; font-size: 24px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.af-prose { font-size: 17px; line-height: 1.65; overflow-wrap: anywhere; }
+.af-prose p { margin: 0 0 16px; }
+.af-prose ul, .af-prose ol { padding-left: 24px; }
+.af-prose img, .af-prose video { max-width: 100%; height: auto; }
+.af-prose pre { white-space: pre-wrap; }
+.af-delete-question { margin: 0; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+@media (hover: hover) { .lk .af-question:hover { color: var(--c-primary-ink); } }
+@media (max-width: 767px) {
+  .af, .af-form { gap: 16px; }
+  .af-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .af-search, .af-add { width: 100%; }
+  .af-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .af-filters .op-select { width: 100%; }
+  .af-table { display: block; padding: 0; border-top: 0; }
+  .af-columns { display: none; }
+  .af-rows { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .af-row { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 16px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); }
+  .af-question, .af-actions { grid-column: 1 / -1; }
+  .af-category { font-size: 13px; }
+  .af-category small { font-size: 12px; }
+  .af-langs { align-self: start; padding-top: 2px; }
+  .af-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 16px; border-top: 1px solid var(--c-border); }
+  .af .af-actions .sv-act { display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--c-border-strong); font: inherit; font-size: 14px; }
+  .af .af-actions .sv-act span { display: inline; position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+  .af .af-actions .is-del { color: var(--c-danger); }
+  .af-edit-top { align-items: center; flex-wrap: wrap; gap: 12px; }
+  .af-edit-top .btn { width: 100%; }
+  .lk .af-fields { padding: 20px; }
+  .af-field-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .af-answer > header { padding: 20px 16px; }
+  .af-answer h2 { font-size: 20px; }
+  .af-answer .pg-writing, .af-answer .pg-code { min-height: 260px; }
+  .af-savebar { bottom: var(--lk-bottom-h, 64px); flex-direction: column; align-items: stretch; gap: 12px; padding: 12px 0; }
+  .af-savebar > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .af-savebar > span { font-size: 13px; }
+  .af-preview h3 { font-size: 20px; }
+  .af-prose { font-size: 16px; }
+}

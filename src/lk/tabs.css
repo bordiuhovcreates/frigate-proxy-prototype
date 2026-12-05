@@ -1,0 +1,23 @@
+/* Общие вкладки и фильтры ЛК и админки. Размеры задаёт соответствующий раздел. */
+.lk :is(.lk-tabs, .cp-tabs, .an-seg, .su-tabs, .sv-kinds, .sv-chips, .st-chips, .ty-chips, .or-chips, .px-types, .ba-chips, .pt-kinds, .an-chips) { gap: 8px !important; }
+.lk .an-seg { padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
+.lk :is(.lk-tabs__tab, .ba-chip, .an-seg > a, .an-seg > button, .su-tabs button) {
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: var(--c-surface, #fff) !important;
+  color: var(--c-text) !important;
+  box-shadow: inset 0 0 0 1px var(--c-border-strong) !important;
+  text-decoration: none;
+}
+.lk :is(.lk-tabs__tab, .ba-chip, .an-seg > a, .an-seg > button, .su-tabs button):is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true'], [aria-current='page']) {
+  background: var(--c-primary) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.lk :is(.lk-tabs__tab, .ba-chip, .an-seg > a, .an-seg > button, .su-tabs button):focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .lk :is(.lk-tabs__tab, .ba-chip, .an-seg > a, .an-seg > button, .su-tabs button):hover { background: var(--c-primary) !important; color: #fff !important; box-shadow: none !important; }
+}
+@media (min-width: 768px) {
+  .lk :is(.lk-tabs__tab, .an-seg > a, .an-seg > button, .su-tabs button, .sv-kinds .ba-chip) { min-height: 48px !important; height: 48px !important; padding: 0 20px !important; font-size: 16px !important; line-height: 1.2; }
+}

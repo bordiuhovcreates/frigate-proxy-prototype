@@ -1,0 +1,17 @@
+/* Сообщения форм: читабельный зазор с двух сторон без отрицательных отступов.
+   Небольшие ошибки внутри полей отделяем от поля и следующего элемента.
+   Общие ошибки формы не занимают пустую строку, пока сообщения нет. */
+html body form :is(.op-error, .l3-error, .ast-error, .zb-error, .pg-error, .ck-input-error, .form-feedback):not(:empty) {
+  min-height: 0;
+  margin-block: 8px 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+html body form :is(.op-error, .l3-error, .ast-error, .zb-error, .pg-error, .form-feedback):empty { display: none; }
+html body form :is(.field__error, .ar-error):not(:empty) {
+  margin-block: 8px 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+/* У кода входа подсказка и ошибка делят одну зарезервированную строку. */
+html body .auth__note .field__error:not(:empty) { margin-block: 0; }

@@ -13,6 +13,7 @@
 .or-table :is(th, td):nth-child(6) { width: 170px; padding: 0; text-align: right; }
 .or-table :is(b, td:nth-child(4)) { font-weight: 600; }
 .or-pay { min-height: 44px; padding: 0 20px; font-size: 16px; }
+.px .or-table :is(.or-pay, .or-show) { --control-compact: var(--control-height); width: 100%; }
 .or-none { color: var(--c-muted); }
 
 @media (max-width: 767px) {
@@ -58,11 +59,11 @@
   .or-table tr { row-gap: 8px; padding-block: 20px; }
 }
 
-/* Телефон: «Оплатить» компактнее, чтобы плашка не спорила со статусом (по скриншоту с iPhone) */
+/* Телефон: статус отдельно от полноценного действия по всей ширине карточки. */
 @media (max-width: 767px) {
-  .or-table :is(.or-pay, .pf-act) { min-height: 36px; height: 36px; padding: 0 16px; font-size: 14px; border-radius: 10px; }
-  .or-table td:nth-child(5) { font-size: 14px; }
-  .or-table td:nth-child(6) { min-height: 36px; margin-top: 4px; }
-  .or-table :is(button, a) { position: relative; }
-  .or-table :is(.or-pay, .pf-act)::after { content: ''; position: absolute; inset: -4px 0; }
+  .or-table tr { row-gap: 12px; }
+  .or-table td:nth-child(1) { white-space: normal; line-height: 1.4; }
+  .or-table td:nth-child(5) { grid-area: 3 / 1 / 4 / -1; font-size: 14px; }
+  .or-table td:nth-child(6) { grid-area: 4 / 1 / 5 / -1; min-height: 0; margin-top: 4px; justify-content: stretch; }
+  .or-table :is(.or-pay, .or-show) { width: 100%; min-height: 48px; font-size: 16px; }
 }

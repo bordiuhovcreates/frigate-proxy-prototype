@@ -7,9 +7,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 hydrateIcons();
 $$('[data-support-minutes]').forEach((el) => (el.textContent = data.support.responseMinutes));
 
-const total = data.reviewPlatforms.reduce((n, p) => n + p.count, 0);
-const rating = data.reviewPlatforms.reduce((n, p) => n + p.rating * p.count, 0) / total;
-$('#footer-rating').innerHTML = `<span class="star" aria-hidden="true">${icon('star').repeat(5)}</span> <b>${rating.toFixed(1).replace('.', ',')}</b> · ${Math.floor(total / 1000) * 1000}+ отзывов`;
+$('#footer-rating').textContent = data.reviewSummary.label;
 
 let timer;
 function toast(text) {

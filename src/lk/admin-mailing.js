@@ -12,7 +12,7 @@ const BOTS = {
 const MODES = { real: 'Реальная рассылка', sim: 'Симуляция', test: 'Тест администратору' };
 const STATES = { draft: 'Черновик', scheduled: 'По расписанию', sending: 'Отправляется', paused: 'На паузе', done: 'Завершена', cancelled: 'Отменена' };
 const STATE_FILTER = [['', 'Все состояния'], ['draft', 'Черновики'], ['scheduled', 'По расписанию'], ['sending', 'Отправляются'], ['paused', 'На паузе'], ['done', 'Завершённые'], ['cancelled', 'Отменённые']];
-const MODE_FILTER = [['notest', 'Кампании без тестов админу'], ['real', 'Реальные рассылки'], ['sim', 'Симуляции'], ['test', 'Тесты администратору']];
+const MODE_FILTER = [['notest', 'Без тестов админу'], ['real', 'Реальные рассылки'], ['sim', 'Симуляции'], ['test', 'Тесты администратору']];
 const OPTIONS = {
   basis: ['Все известные пользователи бота', 'Только зафиксированные запуски /start'],
   account: ['С привязкой и без неё', 'Только с подтверждённой привязкой', 'Ещё без личного аккаунта'],
@@ -66,14 +66,12 @@ export function mountMailing(root) {
   const title = (t) => (document.querySelector('[data-admin-title]').textContent = t);
 
   /* --- список кампаний --- */
-  const listView = () => `<div class="sv-top"><p class="ml-lead">Сообщения пользователям бота и клиентам сайта</p><div class="sv-add"><a class="btn btn--primary ml-add" href="#mailing/new" data-new><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Новая кампания</a></div></div>
+  const listView = () => `<div class="sv-top"><div class="ml-list-heading"><div class="ml-found"><h2 class="lic-h">Кампании</h2><small data-found></small></div><p class="ml-lead">Сообщения пользователям бота и клиентам сайта</p></div><div class="sv-add ml-list-actions"><button type="button" class="ml-reset lic-link" data-reset hidden>Сбросить фильтры</button><a class="btn btn--primary ml-add" href="#mailing/new" data-new><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Новая кампания</a></div></div>
     <section class="lk-card sv-card lic-card ml-card">
-      <div class="ml-found"><h2 class="lic-h">Кампании</h2><small data-found></small><button type="button" class="ml-reset lic-link" data-reset hidden>Сбросить фильтры</button></div>
       <div class="sv-bar"><div class="sv-chips" role="group" aria-label="Режим кампании" data-modes></div>
         <div class="lic-find"><button type="button" class="op-select" data-state-pick aria-haspopup="dialog"><span></span>${icon('chevron')}</button>
         <label class="px-search"><span>${icon('search')}</span><input class="input" type="search" value="${esc(view.q)}" placeholder="Поиск по названию" aria-label="Название кампании" data-q /></label></div></div>
-      <div class="lic-tbl"><div class="lic-cols" aria-hidden="true"><span>Кампания</span><span>Состояние</span><span>Получатели</span><span>Выручка</span><span>Создана</span><span></span></div><ul class="lic-list" data-rows></ul></div>
-      <p class="ml-foot">Тесты администратору доступны отдельным фильтром. Время указано по Екатеринбургу.</p>
+      <div class="lic-tbl"><div class="lic-cols" aria-hidden="true"><span>Кампания</span><span>Состояние</span><span>Принято / всего</span><span>Выручка</span><span>Создана</span></div><ul class="lic-list" data-rows></ul></div>
     </section>`;
   const byMode = (c, m) => (m === 'notest' ? c.mode !== 'test' : c.mode === m);
   function fillList() {
@@ -85,9 +83,9 @@ export function mountMailing(root) {
     $('[data-rows]').innerHTML = found.map((c) => `<li><a class="lic-row ml-row" href="#mailing/id/${c.id}" aria-label="Открыть кампанию: ${esc(c.name)}">
       ${cell('Кампания', `<b>${esc(c.name)}</b><small>${BOTS[c.bot].name} · ${MODES[c.mode]} · №${c.id}</small>`, ' is-wide')}
       ${cell('Состояние', `${badge(c.state)}${c.attn ? `<small class="ml-attn">Требуют внимания: ${num(c.attn)}</small>` : ''}`)}
-      ${cell('Получатели', `<span><b>${num(c.got)}</b> / ${num(c.total)}</span><small>Принято Telegram</small>`)}
-      ${cell('Выручка', tgLink(c.btnUrl) ? '<span>—</span><small>Прямая ссылка в Telegram</small>' : esc(c.revenue || '0,00 ₽'))}
-      ${cell('Создана', c.created)}${GO}</a></li>`).join('') || '<li class="lic-empty">Кампании не найдены</li>';
+      ${cell('Принято / всего', `<span><b>${num(c.got)}</b> / ${num(c.total)}</span>`)}
+      ${cell('Выручка', tgLink(c.btnUrl) ? '<span>Не учитывается</span><small>Ссылка в Telegram</small>' : `<span>${esc(c.revenue || '0,00 ₽')}</span>`)}
+      ${cell('Создана', `<span class="ml-created"><span>${esc(c.created.split(' ')[0])}</span><small>${esc(c.created.split(' ')[1])}</small></span>${GO}`, ' ml-created-cell')}</a></li>`).join('') || '<li class="lic-empty">Кампании не найдены</li>';
   }
 
   /* --- карточка кампании --- */
@@ -143,7 +141,7 @@ export function mountMailing(root) {
           <small id="ml-text-note">Замените начальный текст на конкретное предложение: что получит клиент, для какой задачи, цена и срок действия — если применимо. Название Frigate Proxy, сайт, причина получения и отписка добавляются автоматически.</small>
           <small class="ml-count" id="ml-count" aria-live="polite" data-count></small></div>
         <div class="op-field"><span class="ml-label">Прикрепить изображение</span>
-          <div class="ml-file"><label class="btn lk-btn2"><input type="file" accept="image/jpeg,image/png,image/webp" data-file hidden />${d.img ? 'Заменить' : 'Выберите файл'}</label><span class="ml-file__name">${d.img ? esc(d.img.name) : 'Файл не выбран'}</span>${d.img ? `<button type="button" class="icon-btn icon-btn--plain" data-unfile aria-label="Убрать изображение">${icon('close')}</button>` : ''}</div>
+          <div class="ml-file"><label class="btn lk-btn2 ml-file__pick"><input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" data-file />${d.img ? 'Заменить' : 'Выберите файл'}</label><span class="ml-file__name">${d.img ? esc(d.img.name) : 'Файл не выбран'}</span>${d.img ? `<button type="button" class="icon-btn icon-btn--plain" data-unfile aria-label="Убрать изображение">${icon('close')}</button>` : ''}</div>
           <small>JPG, PNG или WebP с компьютера, до 2 МБ. Текст предложения с изображением — до ${MAX_IMG} символов; место для автоматического шаблона уже учтено.</small></div>
         <div class="ml-pair">${field('btnText', 'Текст кнопки', d.btnText, 'Открыть бота', ' maxlength="40"')}
         ${field('btnUrl', 'Адрес кнопки (/ru/…, /en/… или HTTPS-ссылка)', d.btnUrl, 'https://…', ' inputmode="url" spellcheck="false"')}</div>
@@ -202,7 +200,7 @@ export function mountMailing(root) {
       <div class="lic-actions"><button type="button" class="btn btn--primary" data-save>${d.saved && !d.dirty ? 'Сохранено' : 'Сохранить'}</button><button type="button" class="btn lk-btn2" data-test>Отправить тест админу в Telegram</button></div>
       <small class="ml-note">Тест отправляет одно настоящее сообщение только администратору: текущий текст, кнопку и выбранное изображение. Сохранение черновика для теста не нужно.</small>
       ${d.saved ? `<fieldset class="ba-set ml-when"><legend>Когда отправить</legend><div class="ml-bots">${[['now', 'Сразу после запуска'], ['later', 'По расписанию']].map(([k, t]) => `<label class="ba-method"><input type="radio" name="when" value="${k}"${d.when === k ? ' checked' : ''} /><span><b>${t}</b>${icon('checkCircle')}</span></label>`).join('')}</div>
-        ${d.when === 'later' ? `<div class="ml-pair"><div class="op-field"><label for="ml-date">Дата</label><input class="input" type="date" id="ml-date" name="date" value="${d.date}" /></div><div class="op-field"><label for="ml-time">Время, Екатеринбург</label><input class="input" type="time" id="ml-time" name="time" value="${d.time}" /></div></div>` : ''}
+        ${d.when === 'later' ? `<div class="ml-pair"><div class="op-field"><label for="ml-date">Дата</label><input class="input" type="date" id="ml-date" name="date" value="${d.date}" /></div><div class="op-field"><label for="ml-time">Время</label><input class="input" type="time" id="ml-time" name="time" value="${d.time}" /></div></div>` : ''}
         <div class="lic-actions"><button type="button" class="btn lk-btn2" data-launch="sim">Запустить симуляцию</button><button type="button" class="btn btn--primary" data-launch="real">Запустить рассылку</button></div>
         <small class="ml-note">Симуляция проходит всю аудиторию без отправки сообщений и показывает, сколько получателей дошло бы.</small></fieldset>`
       : '<small class="ml-note">После сохранения появятся выбор времени и запуск симуляции.</small>'}
@@ -385,7 +383,7 @@ export function mountMailing(root) {
         d.calc = null;
         s.querySelector('span').textContent = v;
         $('[data-result]').innerHTML = result();
-      }, { fit: !['type'].includes(key) });
+      }, { fit: true });
     }
     const n = get('[data-step-go]');
     if (n) return go(Number(n.dataset.stepGo));

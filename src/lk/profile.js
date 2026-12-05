@@ -6,6 +6,19 @@ initTabs('personal');
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const phoneTabs = matchMedia('(max-width: 767px)');
+const tablist = $('[role="tablist"]');
+const orientTabs = () => tablist.setAttribute('aria-orientation', phoneTabs.matches ? 'vertical' : 'horizontal');
+phoneTabs.addEventListener('change', orientTabs);
+orientTabs();
+tablist.addEventListener('keydown', (event) => {
+  if (!phoneTabs.matches || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  const tabs = $$('[data-tab]'), index = tabs.indexOf(document.activeElement);
+  if (index < 0) return;
+  event.preventDefault();
+  const next = tabs[(index + (event.key === 'ArrowDown' ? 1 : tabs.length - 1)) % tabs.length];
+  next.focus(); next.click();
+});
 
 /* Состояния для просмотра: ?state=new | ok | error | password (без параметра — обычный вид).
    Данные вымышленные, сервера нет */
@@ -16,12 +29,14 @@ const state = {
   mts: mode === 'ok' ? 'ok' : 'none',
   id: mode === 'ok' ? 'ok' : mode === 'error' ? 'error' : 'none',
 };
+let emailSent = false;
 const NOTES = {
   none: 'Номер телефона в Т‑Банке должен совпадать с привязанным к аккаунту.',
   busy: 'Проверяем данные в T‑ID.',
   error: 'Не получилось: номер телефона в Т‑Банке не совпадает с привязанным к аккаунту.',
-  ok: 'Личность подтверждена через T‑ID. Тарифы доступны для покупки.',
+  ok: 'Личность подтверждена через T‑ID.',
 };
+const verificationSuccess = (text) => `${icon('checkCircle')}<span class="pf-success-copy"><span>${text}</span><span>Тарифы доступны для покупки.</span></span>`;
 
 function render() {
   for (const key of ['email', 'phone']) {
@@ -32,35 +47,45 @@ function render() {
   }
   $('[data-email-confirm]').hidden = state.email;
   $('[data-email-change]').hidden = !state.email;
+  const emailNote = $('[data-email-note]');
+  emailNote.hidden = state.email;
+  emailNote.textContent = state.email ? '' : emailSent ? 'Письмо отправлено. Проверьте почту и «Спам».' : 'Письмо с подтверждением придёт на этот адрес.';
+  if (state.email) { wait = 0; $('[data-email-confirm]').disabled = false; }
   const phoneBtn = $('[data-open="phone"]');
   phoneBtn.textContent = state.phone ? 'Изменить телефон' : 'Подтвердить телефон';
   const note = $('[data-id-note]');
-  note.innerHTML = `${state.id === 'ok' ? icon('checkCircle') : ''}<span>${NOTES[state.id]}</span>`;
+  note.innerHTML = state.id === 'ok' ? verificationSuccess(NOTES.ok) : `<span>${NOTES[state.id]}</span>`;
   note.classList.toggle('is-error', state.id === 'error');
   note.classList.toggle('is-ok', state.id === 'ok');
   const mtsOk = state.mts === 'ok';
   $('[data-mts-consent]').classList.toggle('is-hidden', mtsOk);
   const mtsNote = $('[data-mts-ok]');
   mtsNote.classList.toggle('is-hidden', !mtsOk);
-  mtsNote.innerHTML = mtsOk ? `${icon('checkCircle')}<span>Паспорт и селфи проверены.</span>` : '';
+  mtsNote.innerHTML = mtsOk ? verificationSuccess('Паспорт и селфи проверены.') : '';
   const mts = $('[data-mts]');
   mts.classList.toggle('is-hidden', mtsOk);
   mts.setAttribute('aria-disabled', String(state.mts === 'busy'));
+  mts.disabled = state.mts === 'busy';
   mts.textContent = state.mts === 'busy' ? 'Проверяем…' : 'Проверить паспорт и селфи';
   const btn = $('[data-tid]');
   btn.classList.toggle('is-hidden', state.id === 'ok');
   btn.setAttribute('aria-disabled', String(state.id === 'busy'));
+  btn.disabled = state.id === 'busy';
   btn.textContent =
     state.id === 'busy' ? 'Проверяем…' : state.id === 'error' ? 'Попробовать ещё раз' : 'Подтвердить через T‑ID';
 }
 
-/* Какая часть карточки видна: строки или форма. Скрытые остаются в разметке и держат высоту */
+/* Формы в окне: скрытые поля больше не растягивают карточку данных. */
 let opener = null;
+const editDialog = $('[data-profile-edit]');
 function show(name) {
-  $$('[data-pane]').forEach((p) => {
-    p.classList.toggle('is-on', p.dataset.pane === name);
+  $$('form[data-pane]').forEach((p) => {
+    p.hidden = p.dataset.pane !== name;
     p.inert = p.dataset.pane !== name;
   });
+  if (name === 'rows') { if (editDialog.open) editDialog.close(); return; }
+  editDialog.setAttribute('aria-label', name === 'pass' ? 'Смена пароля' : 'Изменение телефона');
+  if (!editDialog.open) editDialog.showModal();
 }
 function openForm(name, from, focus = true) {
   opener = from;
@@ -74,9 +99,18 @@ function openForm(name, from, focus = true) {
 }
 function closeForm() {
   show('rows');
+}
+editDialog.addEventListener('close', () => {
+  $$('form[data-pane]').forEach((form) => {
+    form.reset(); form.hidden = true; form.inert = true;
+    $$('.input', form).forEach((input) => setError(input, ''));
+    $$('[data-eye]', form).forEach((button) => setEye(button, false));
+  });
   const back = opener && !opener.hidden ? opener : $('[data-open="pass"]');
   back.focus({ preventScroll: true });
-}
+});
+editDialog.addEventListener('click', (e) => { if (e.target === editDialog) closeForm(); });
+addEventListener('hashchange', () => { if (editDialog.open) closeForm(); });
 
 function setError(input, text) {
   input.setAttribute('aria-invalid', String(!!text));
@@ -118,6 +152,8 @@ function phoneStep(name) {
   input.value = '';
   input.autocomplete = number ? 'tel' : 'one-time-code';
   input.inputMode = number ? 'tel' : 'numeric';
+  input.maxLength = number ? 24 : 8;
+  input.placeholder = number ? '+7 900 000-00-00' : 'Код из сообщения';
   if (number) newPhone = '';
   $('[data-phone-title]').textContent = state.phone ? 'Смена телефона' : 'Подтверждение телефона';
   $('[data-phone-text]').textContent = number ? 'На\u00a0новый номер придёт код.' : `Отправили код на\u00a0${newPhone || $('[data-phone]').textContent}.`;
@@ -153,16 +189,18 @@ document.addEventListener('input', (e) => {
   if (e.target.matches('.pf-form .input, .bl-card .input')) setError(e.target, '');
 });
 document.addEventListener('change', (e) => {
-  if (e.target.matches('[data-mts-check]')) $('[data-mts-consent]').classList.remove('is-error');
+  if (e.target.matches('[data-mts-check]')) { $('[data-mts-consent]').classList.remove('is-error'); $('[data-mts-error]').textContent = ''; }
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && e.target.closest('.pf-form')) closeForm();
+  if (e.key === 'Escape' && e.target.closest('.pf-form')) { e.preventDefault(); closeForm(); }
 });
 
 let wait = 0;
 function tickEmail(btn) {
+  if (state.email) { wait = 0; return; }
   btn.textContent = wait ? `Отправить снова: ${wait} с` : 'Отправить снова';
   btn.setAttribute('aria-disabled', String(wait > 0));
+  btn.disabled = wait > 0;
   if (wait) setTimeout(() => (wait--, tickEmail(btn)), 1000);
 }
 
@@ -176,19 +214,23 @@ document.addEventListener('click', (e) => {
   const mail = e.target.closest('[data-email-confirm]');
   if (mail && !wait) {
     wait = 60;
+    emailSent = true;
+    $('[data-email-note]').textContent = 'Письмо отправлено. Проверьте почту и «Спам».';
     toast('Письмо отправлено, проверьте почту');
     tickEmail(mail);
   }
 
   if (e.target.closest('[data-mts]') && state.mts !== 'busy') {
     const agreed = $('[data-mts-check]').checked;
-    if (!state.phone) toast('Сначала подтвердите телефон', 'warn');
+    if (!state.phone) { $('[data-mts-error]').textContent = 'Сначала подтвердите телефон в данных для входа.'; toast('Сначала подтвердите телефон', 'warn'); }
     else if (!agreed) {
       $('[data-mts-consent]').classList.add('is-error');
+      $('[data-mts-error]').textContent = 'Отметьте согласие, чтобы перейти к проверке.';
       $('[data-mts-check]').focus();
       toast('Отметьте согласие на проверку', 'warn');
     } else {
       state.mts = 'busy';
+      $('[data-mts-error]').textContent = '';
       render();
       setTimeout(() => {
         state.mts = 'ok';
@@ -259,8 +301,21 @@ botDialog.addEventListener('click', (e) => {
   if (e.target === botDialog || e.target.closest('[data-close]')) botDialog.close();
   if (!e.target.closest('[data-bot-go]')) return;
   if (bot.ok) return botDialog.close();
-  if (bot.url) window.open(bot.url, '_blank', 'noopener');
-  else toast('Ссылка на бота MAX подключится вместе с сервером', 'warn');
+  if (!bot.url) {
+    $('[data-bot-state]').className = 'nt-bot__state is-error';
+    $('[data-bot-state]').textContent = 'Не удалось открыть бота. Попробуйте позже.';
+    $('[data-bot-state]').setAttribute('role', 'alert');
+    $('[data-bot-go]').textContent = 'Попробовать снова';
+    return;
+  }
+  try { window.open(bot.url, '_blank', 'noopener'); }
+  catch {
+    $('[data-bot-state]').textContent = 'Не удалось открыть приложение. Попробуйте ещё раз.';
+    $('[data-bot-state]').className = 'nt-bot__state is-error';
+    return;
+  }
+  $('[data-bot-state]').className = 'nt-bot__state';
+  $('[data-bot-state]').setAttribute('role', 'status');
   $('[data-bot-state]').textContent = 'Ждём подключения…';
   clearTimeout(botTimer);
   botTimer = setTimeout(botReady, 4000);
@@ -277,7 +332,8 @@ let hasCommand = false;
 $('[data-group]').addEventListener('click', (e) => {
   if (hasCommand) return copy(COMMAND);
   hasCommand = true;
-  $('[data-group-note]').innerHTML = `<b>${COMMAND}</b>`;
+  $('[data-group-note]').hidden = false;
+  $('[data-group-note]').innerHTML = `<span>Команда</span><b>${COMMAND}</b>`;
   e.currentTarget.textContent = 'Скопировать команду';
 });
 $('[data-copy-promo]').addEventListener('click', () => copy($('[data-promo]').textContent));
@@ -293,11 +349,13 @@ const innError = () => (/^(\d{10}|\d{12})$/.test(inn.value.trim()) ? '' : 'Вв�
 function renderBill() {
   $('[data-bill-note]').textContent = saved ? 'Счёт придёт на\u00a0user@example.com.' : 'Сначала сохраните реквизиты.';
   $('[data-bill-btn]').setAttribute('aria-disabled', String(!saved));
+  $('[data-bill-btn]').disabled = !saved;
 }
 // Автозаполнение по ИНН делает сервер; здесь показываем пример
 $('[data-find]').addEventListener('click', () => {
   if (!valid([[inn, innError()]])) return;
   orgName.value = inn.value.trim().length === 10 ? 'ООО Компания' : 'Иванов Иван Иванович';
+  saved = false; renderBill();
   setError(orgName, '');
   toast('Название заполнено');
 });

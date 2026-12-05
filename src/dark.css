@@ -18,6 +18,7 @@
   cursor: pointer;
 }
 .theme-btn svg { grid-area: 1 / 1; width: 18px; height: 18px; fill: currentColor; stroke: none; }
+.header .theme-btn:not(:hover):not(:focus-visible) svg { opacity: .65; }
 .theme-btn__sun, html[data-theme='dark'] .theme-btn__moon { visibility: hidden; }
 html[data-theme='dark'] .theme-btn__sun { visibility: visible; }
 .theme-btn:focus-visible { outline: 2px solid var(--c-link, var(--c-focus)); outline-offset: 2px; }
@@ -171,8 +172,6 @@ html[data-theme='dark'] .lk .lk-user i { background: var(--c-primary-soft); }
 html[data-theme='dark'] .lk .pf-id__note.is-error { background: rgb(242 163 155 / 0.12); }
 html[data-theme='dark'] .lk input:not(:checked, :indeterminate) + .pf-consent__box { background: var(--c-surface); }
 
-.lk .lk-bar [data-theme-btn] { margin-left: auto; }
-.lk .lk-bar [data-theme-btn] ~ .lk-tool { margin-left: 12px; }
 /* Меню ЛК: выбранный пункт — приподнятая графитово-синяя плашка, как вторые кнопки на главной */
 html[data-theme='dark'] .lk .lk-nav__item.is-current { background: var(--c-ink); color: #fff; }
 html[data-theme='dark'] .lk .lk-nav__item.is-current svg { color: var(--c-primary-ink); }
@@ -191,13 +190,11 @@ html[data-theme='dark'] :is(input, textarea)::placeholder { color: #8394b3; opac
 
 /* ---------- Личный кабинет: мои прокси ---------- */
 @media (min-width: 768px) {
-  html[data-theme='dark'] .lk .px-tbl th { background: var(--c-bg-soft); }
+  html[data-theme='dark'] .lk .px-tbl thead tr { background: transparent; }
+  html[data-theme='dark'] .lk .px-tbl th { background: transparent; }
   html[data-theme='dark'] .lk .px-tbl td { border-bottom-color: var(--c-border); }
   html[data-theme='dark'] .lk .px-tbl tr:last-child td, html[data-theme='dark'] .lk .px-tbl tr.is-sel td { border-bottom-color: transparent; }
   html[data-theme='dark'] .lk .px-tbl tr.is-sel:has(+ .is-sel) td { border-bottom-color: rgb(110 224 138 / 0.16); }
-}
-@media (hover: hover) and (min-width: 768px) {
-  html[data-theme='dark'] .lk .px-tbl tbody tr:not(.is-sel):hover td { background: var(--c-bg-soft); }
 }
 /* QR всегда тёмный на белом, иначе сканеры могут его не прочитать */
 html[data-theme='dark'] .lk .px-qr { border-radius: 10px; background: #fff; color: #0e1726; }

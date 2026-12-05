@@ -1,0 +1,66 @@
+/* Курсы валют: список и формы на общих переменных светлой и тёмной тем. */
+.lk .lk-card.ar { display: grid; gap: 20px; padding: 24px; min-width: 0; }
+.ar [hidden] { display: none !important; }
+.ar-tools { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.ar-search { position: relative; flex: 0 1 520px; min-width: 0; }
+.ar-search > span { position: absolute; top: 50%; left: 16px; translate: 0 -50%; display: grid; color: var(--c-muted); pointer-events: none; }
+.ar-search svg { width: 20px; height: 20px; }
+.ar-search .input { width: 100%; min-height: 48px; padding-inline: 46px 48px; }
+.ar-search input::-webkit-search-cancel-button { appearance: none; }
+.ar-clear { position: absolute; top: 50%; right: 6px; translate: 0 -50%; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 8px; color: var(--c-muted); background: transparent; cursor: pointer; }
+.lk .ar-add { flex: none; min-height: 48px; padding-inline: 24px; }
+.ar-table { display: grid; grid-template-columns: minmax(0, max-content) max-content minmax(100px, max-content) minmax(100px, max-content) max-content; justify-content: space-between; column-gap: 32px; min-width: 0; }
+.ar-columns, .ar-rows, .ar-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: normal; align-items: center; }
+.ar-columns, .ar-row { padding-inline: 12px; }
+.ar-identity, .ar-rate-pair { display: contents; }
+.ar-edit-mobile { display: none; }
+.ar-columns { min-height: 44px; border-bottom: 1px solid var(--c-border); color: var(--c-muted); font-size: 14px; line-height: 1.3; text-align: left; }
+.ar-rows { margin: 0; padding: 0; list-style: none; }
+.ar-row { min-height: 64px; padding-block: 10px; color: var(--c-text); font-size: 16px; line-height: 1.4; transition: background-color .2s; }
+.ar-row + .ar-row { border-top: 1px solid var(--c-border); }
+.ar-cell { min-width: 0; text-align: left; overflow-wrap: anywhere; }
+.ar-name { font-weight: 600; }
+.ar-code, .ar-rate { font-variant-numeric: tabular-nums; }
+.ar-cell::before { display: none; }
+.ar-muted, .ar-count { color: var(--c-muted); }
+.ar-actions { display: flex; align-items: center; gap: 12px; }
+.lk .ar-edit { min-height: 40px; padding-inline: 20px; font-size: 14px; }
+.lk .ar-delete { width: 40px; height: 40px; margin: 0; }
+.ar-count { margin: 0; font-size: 14px; line-height: 1.4; }
+.ar-empty { padding: 32px 20px; text-align: center; }
+.ar-empty p { margin: 0 0 12px; }
+.ar-reset { padding: 4px 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.ar-clear:focus-visible, .ar-reset:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.ar-dialog .ar-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.ar-dialog .ar-field { align-content: start; }
+.ar-dialog .ar-error { display: block; min-height: 36px; color: #e5343d; font-size: 13px; line-height: 18px; }
+.ar-dialog [name='code'] { text-transform: uppercase; }
+@media (hover: hover) {
+  .ar-clear:hover { background: var(--c-bg-soft); color: var(--c-text); }
+}
+@media (max-width: 767px) {
+  .lk .lk-card.ar { padding: 20px; gap: 16px; }
+  .ar-tools { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; width: 100%; min-width: 0; gap: 12px; }
+  .ar-search { width: 100%; }
+  .lk .ar-add { width: 100%; font-size: 14px; }
+  .ar-search .input { font-size: 14px; }
+  .ar-table { display: block; padding: 0; }
+  .ar-columns { display: none; }
+  .ar-rows { display: grid; gap: 0; }
+  .ar-row { grid-template-columns: minmax(0, 1fr) auto; gap: 16px 12px; padding: 20px 0; }
+  .ar-row:first-child { padding-top: 4px; }
+  .ar-row:last-child { padding-bottom: 4px; }
+  .ar-identity { display: grid; gap: 4px; min-width: 0; }
+  .ar-name { font-size: 18px; line-height: 1.3; }
+  .ar-code { color: var(--c-muted); font-size: 13px; line-height: 1.3; }
+  .ar-rate-pair { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ar-rate { display: grid; align-content: start; gap: 8px; padding: 12px; border-radius: 10px; background: var(--c-bg-soft); }
+  .ar-rate::before { display: block; content: attr(data-label); color: var(--c-muted); font-size: 13px; }
+  .ar-actions { grid-column: 2; grid-row: 1; gap: 8px; }
+  .lk .ar-edit { min-height: 44px; padding-inline: 12px; }
+  .ar-edit-desktop { display: none; }
+  .ar-edit-mobile { display: inline; }
+  .lk .ar-delete { width: 44px; height: 44px; }
+  .ar-dialog .ar-fields { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .ar-row { transition: none; } }

@@ -16,7 +16,7 @@
 
 /* Большой ПК: колонки по содержимому, всё свободное место — сообщению; строки не обрезаются, а переносятся */
 @media (min-width: 1280px) {
-  .mo.lg .mo-table.lg-table:not([hidden]) { grid-template-columns: repeat(3, max-content) minmax(0, 1fr); justify-content: stretch; column-gap: 32px; }
+  .mo.lg .mo-table.lg-table:not([hidden]) { grid-template-columns: repeat(4, max-content); justify-content: space-between; column-gap: 24px; }
   .mo.lg .lg-table td.lg-msg { white-space: normal; }
 }
 @media (min-width: 1280px) and (min-height: 640px) {

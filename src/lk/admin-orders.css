@@ -1,7 +1,7 @@
 /* ---------- Админка: заказы ---------- */
 .lk .lk-card.or-card { padding: 20px 24px; }
 .or-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
-.or-per { display: flex; align-items: center; gap: 10px; color: var(--c-muted); font-size: 14px; white-space: nowrap; }
+.or-per { display: flex; align-items: center; gap: 12px; color: var(--c-muted); font-size: 14px; white-space: nowrap; }
 .or-dd--per { width: 150px; }
 .or-dd--status { width: 180px; }
 .or-tools .px-search { flex: 1 1 240px; width: auto; max-width: 420px; min-width: 0; margin-left: auto; }
@@ -14,12 +14,7 @@
 .or-table[hidden] { display: none; }
 .or-table th { height: 44px; padding: 0 16px 0 0; border-bottom: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-muted); font-size: 14px; font-weight: 400; text-align: left; white-space: nowrap; }
 .or-table td { height: 68px; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--c-border); vertical-align: middle; }
-.or-table :is(th, td):first-child { width: 160px; padding-left: 12px; }
-.or-table :is(th, td):nth-child(3) { width: 130px; }
-.or-table :is(th, td):nth-child(4) { width: 140px; }
-.or-table :is(th, td):nth-child(5) { width: 28%; }
-.or-table :is(th, td):nth-child(6) { width: 160px; }
-.or-table :is(th, td):nth-child(7) { width: 132px; padding-right: 0; }
+.or-table :is(th, td):first-child { padding-left: 12px; }
 .or-table small { display: block; margin-top: 3px; color: var(--c-muted); font-size: 13px; }
 .or-no b, .or-price b { font-weight: 600; white-space: nowrap; }
 .or-no small { white-space: nowrap; }
@@ -37,8 +32,10 @@
 .or .or-st .or-list.is-float { position: fixed; right: auto; bottom: auto; z-index: 20; }
 .lk .or-dlbtn { gap: 8px; min-height: 36px; height: 36px; padding: 0 14px; font-size: 14px; }
 .or-dlbtn svg { width: 16px; height: 16px; }
-@media (hover: hover) { .or-table tbody tr:hover td { background: var(--c-bg-soft); } }
 .or-pager.ba-pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 16px; }
+@media (min-width: 768px) {
+  .lk .or-tools:has(> .or-find) > .or-filters { gap: 24px; }
+}
 
 /* Большой ПК: страница в один экран */
 @media (min-width: 1280px) and (min-height: 640px) {
@@ -57,14 +54,13 @@
   .or-table thead { display: none; }
   .or-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; margin-bottom: 8px; padding: 16px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
   .or-table td { display: block; width: auto !important; height: auto; padding: 0 !important; border: 0; }
-  .or-table tbody tr:hover td { background: none; }
   .or-item { grid-area: 1 / 1; align-self: start; font-size: 16px; font-weight: 600; }
   .or-item small { font-weight: 400; }
   .or-st { grid-area: 1 / 2; align-self: start; justify-self: end; }
   .or-st .or-list { right: 0; left: auto; }
   .or-no { grid-area: 2 / 1; }
   .or-no b, .or-no small { display: inline; margin-right: 8px; font-size: 13px; }
-  .or-pay { grid-area: 2 / 2; justify-self: end; color: var(--c-muted); font-size: 13px; }
+  .or-payment { grid-area: 2 / 2; justify-self: end; color: var(--c-muted); font-size: 13px; }
   .or-table td.or-mail { grid-area: 3 / 1 / 4 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 4px 4px 4px 12px !important; border-radius: 10px; background: var(--c-bg-soft); }
   .or-mail a { min-width: 0; max-width: 100%; }
   .or-table td.or-price { grid-area: 4 / 1; padding-top: 4px !important; }
@@ -81,22 +77,25 @@
   .or-pager.ba-pager { display: grid; grid-template-columns: minmax(0, 1fr); }
   .or-pager .ba-more-rows { width: 100%; min-height: 44px; }
 }
-@media (max-width: 1279px) { .or-table td.or-pay:has(.sv-none), .or-table td.or-dl:has(.sv-none) { display: none; } }
+@media (max-width: 1279px) { .or-table td.or-payment:has(.sv-none), .or-table td.or-dl:has(.sv-none) { display: none; } }
 
 /* Большой ПК: колонки по ширине содержимого, свободное место делится между ними поровну */
 @media (min-width: 1280px) {
-  .or .or-table:not([hidden]) { display: grid; grid-template-columns: repeat(7, auto); align-content: start; justify-content: space-between; column-gap: 16px; }
+  .or .or-table:not([hidden]) { display: grid; grid-template-columns: max-content minmax(0, max-content) max-content max-content minmax(0, max-content) max-content max-content; align-content: start; justify-content: space-between; column-gap: 24px; padding-inline: 12px; }
+  .or .or-table > colgroup { display: none; }
+  .or .or-table :is(thead, tbody, tr) { padding-inline: 0; }
+  .or .or-table :is(th, td) { padding-inline: 12px; }
   .or .or-table :is(thead, tbody, tr) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
   .or .or-table thead { position: sticky; top: 0; z-index: 2; background: var(--c-surface); }
-  .or .or-table tr { align-items: center; padding: 0 12px; border-bottom: 1px solid var(--c-border); }
+  .or .or-table tr { align-items: stretch; padding: 0; border-bottom: 1px solid var(--c-border); }
   .or .or-table :is(th, td) { display: block; width: auto; min-width: 0; padding: 0; border: 0; background: none; white-space: nowrap; }
   .or .or-table th { position: static; height: auto; padding: 13px 0; }
-  .or .or-table td { height: auto; padding: 12px 0; }
+  .or .or-table td { display: grid; align-content: center; justify-items: start; min-height: 68px; height: auto; padding: 12px 0; }
+  .or .or-table .or-item { max-width: 240px; white-space: normal; overflow-wrap: anywhere; }
   /* Кнопка переноса прижата к правому краю колонки — у всех строк на одной линии, какой бы длины ни был email */
   .or .or-table td.or-mail { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .lk .or .or-mail .or-move { margin-left: 0; }
-  .or .or-mail a { max-width: 260px; }
-  @media (hover: hover) { .or .or-table tbody tr:hover { background: var(--c-bg-soft); } }
+  .lk .or .or-mail .or-move { flex: none; margin-left: 0; }
+  .or .or-mail a { min-width: 0; max-width: 260px; text-overflow: ellipsis; }
 }
 
 /* Список статуса — того же размера, что и сама кнопка */
@@ -118,6 +117,9 @@
 .or .or-tools { gap: 8px; margin-bottom: 8px; }
 .or .or-tools .px-search { flex: 1 1 0; max-width: 480px; margin: 0; }
 .or-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-left: auto; }
+@media (min-width: 768px) {
+  .lk .or .or-tools:has(> .or-find) > .or-filters { column-gap: 24px; }
+}
 @media (max-width: 767px) {
   .or .or-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
   .or .or-tools .px-search { max-width: none; }
@@ -128,7 +130,8 @@
 /* Мобильные заказы: добавлена колонка «Город и оператор» */
 .or--mob .or-table :is(th, td):nth-child(n) { width: auto; }
 @media (min-width: 1280px) {
-  .or.or--mob .or-table:not([hidden]) { grid-template-columns: repeat(8, auto); column-gap: 12px; }
+  .or.or--mob .or-table:not([hidden]) { grid-template-columns: max-content minmax(0, max-content) minmax(0, max-content) max-content max-content minmax(0, max-content) max-content max-content; justify-content: space-between; column-gap: 24px; }
+  .or.or--mob .or-table .or-geo { max-width: 140px; white-space: normal; overflow-wrap: anywhere; }
   .or.or--mob .or-table td.or-mail a { max-width: 210px; }
 }
 @media (max-width: 1279px) {
@@ -138,4 +141,13 @@
   .or--mob .or-table td.or-mail { grid-area: 4 / 1 / 5 / -1; }
   .or--mob .or-table td.or-price { grid-area: 5 / 1; }
   .or--mob .or-dl { grid-area: 5 / 2; }
+}
+
+/* Телефон: действие отдельно под данными, на всю внутреннюю ширину карточки.
+   Одинаково для обычных и мобильных заказов. */
+@media (max-width: 767px) {
+  .or .or-table tr { padding: 20px; row-gap: 12px; }
+  .or .or-table td.or-dl { grid-area: 5 / 1 / 6 / -1; justify-self: stretch; padding-top: 4px !important; }
+  .or.or--mob .or-table td.or-dl { grid-area: 6 / 1 / 7 / -1; }
+  .lk .or .or-dlbtn { width: 100%; min-height: 48px; height: auto; font-size: 16px; }
 }

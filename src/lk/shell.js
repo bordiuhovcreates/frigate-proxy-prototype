@@ -2,6 +2,9 @@
 import { icon, hydrateIcons } from '../icons.js';
 import { cartQty } from '../cart-count.js';
 import './calendar.js';
+import './tabs.css';
+import './list-layout.css';
+import { initTableSpacing } from './table-spacing.js';
 
 /* Иконки кабинета — набор владельца */
 const LK_ICONS = {
@@ -68,7 +71,7 @@ function item(i, page) {
     : `<li><button type="button" class="${cls}" data-soon="${i.label}">${inner}</button></li>`;
 }
 const group = (g, page, place) => {
-  const open = g.items.some((i) => i.id === page);
+  const open = g.items.some((i) => i.id === page) && !document.body.classList.contains('lk--admin');
   const id = `lk-cat-${place}-${g.cat}`;
   return `<li class="lk-cat${open ? ' is-open has-current' : ''}"><button type="button" class="lk-nav__item lk-cat__btn" data-cat aria-expanded="${open}" aria-controls="${id}">${lkIcon(g.icon)}<span>${g.title}</span>${icon('chevron')}</button>` +
     `<div class="lk-cat__body" id="${id}"><ul class="lk-nav">${g.items.map((i) => item(i, page)).join('')}</ul></div></li>`;
@@ -82,9 +85,9 @@ function openCat(cat, open) {
   });
 }
 /* Сменился раздел: раскрываем его категорию и помечаем её */
-export function markCats() {
+export function markCats(expand = true) {
   document.querySelectorAll('.lk-cat').forEach((c) => c.classList.toggle('has-current', !!c.querySelector('.is-current')));
-  document.querySelectorAll('.lk-cat.has-current').forEach((c) => openCat(c, true));
+  if (expand) document.querySelectorAll('.lk-cat.has-current').forEach((c) => openCat(c, true));
 }
 const row = (i, page, place) => {
   if (i.items) return group(i, page, place);
@@ -96,14 +99,14 @@ const list = (items, page, place) => `<ul class="lk-nav">${items.filter((i) => !
 /* ---------- Уведомления. События вымышлены, номера те же, что на страницах ---------- */
 const svg = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 /* ---------- Админка: своё меню вместо пользовательского. Названия полные, каждое в одну строку ---------- */
-const adm = (id, label, d, title = label) => ({ id: `a-${id}`, label, title, href: `#${id}`, svg: svg(d) });
-/* Пунктов много, поэтому они разложены по категориям; открыта одна, чтобы меню помещалось без прокрутки */
+const adm = (id, label, d, title = label) => ({ id: `a-${id}`, label, title, href: `#${id}`, svg: d.startsWith('<svg') ? d : svg(d) });
+/* Пунктов много, поэтому они разложены по категориям; изначально всё свёрнуто */
 const ADMIN_GROUPS = [
   { cat: 'infra', icon: 'farm', title: 'Прокси и серверы', items: [
     adm('servers', 'Серверы', '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>'),
     adm('stock', 'Наличие прокси', '<path d="M12 3l9 4.5v9L12 21l-9-4.5v-9ZM3 7.5l9 4.5 9-4.5M12 12v9"/>'),
     adm('types', 'Типы прокси', '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
-    adm('checker', 'Прокси чекер', '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>'),
+    adm('checker', 'Прокси чекер', icon('proxyChecker')),
     adm('operators', 'Операторы', '<path d="M12 11v10M8.5 7.5a5 5 0 0 0 0 7M15.5 7.5a5 5 0 0 1 0 7M5.6 4.6a9 9 0 0 0 0 12.8M18.4 4.6a9 9 0 0 1 0 12.8"/>'),
     adm('countries', 'Страны', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),
     adm('locations', 'Локации', '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'),
@@ -187,11 +190,19 @@ function mountNotices() {
   const cart = qty ? `<a class="lk-tool" href="../?cart=1" aria-label="Корзина, товаров: ${qty}">${icon('cart')}<b>${qty > 99 ? '99+' : qty}</b></a>` : '';
   // Кнопка темы — пока только на страницах, где тёмная тема готова (data-dark)
   const dark = document.body.hasAttribute('data-dark');
+  const lang = `<div class="lk-lang" role="group" aria-label="Язык сайта"><button type="button" data-lk-lang="ru" aria-pressed="true">RU</button><button type="button" data-lk-lang="en" aria-pressed="false">EN</button></div>`;
   const theme = dark ? `<button type="button" class="lk-tool" data-theme-btn aria-label="Тёмная тема" aria-pressed="${document.documentElement.dataset.theme === 'dark'}">${MOON}${SUN}</button>` : '';
-  const tools = `${theme}${cart}<button type="button" class="lk-tool" data-bell aria-haspopup="dialog">${BELL}<b></b></button>`;
+  const tools = `${lang}${theme}${cart}<button type="button" class="lk-tool" data-bell aria-haspopup="dialog">${BELL}<b></b></button>`;
   $('[data-lk-top]').insertAdjacentHTML('beforeend', `<div class="lk-tools-m">${tools}</div>`);
   // ПК: белая полоса сверху — аккаунт и уведомления
-  $('.lk-main').insertAdjacentHTML('beforebegin', `<div class="lk-bar"><div><a class="lk-user" href="./profile.html"><i aria-hidden="true">${EMAIL[0].toUpperCase()}</i><span>${EMAIL}</span></a>${tools}</div></div>`);
+  $('.lk-main').insertAdjacentHTML('beforebegin', `<div class="lk-bar"><div><a class="lk-user" href="./profile.html"><i aria-hidden="true">${EMAIL[0].toUpperCase()}</i><span>${EMAIL}</span></a><div class="lk-tools">${tools}</div></div></div>`);
+  document.querySelectorAll('[data-lk-lang]').forEach((button) => button.addEventListener('click', () => {
+    if (button.dataset.lkLang === 'en') {
+      toast('Английская версия пока не переведена', 'warn');
+      return;
+    }
+    document.querySelectorAll('[data-lk-lang]').forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.lkLang === 'ru')));
+  }));
   const box = document.createElement('dialog');
   box.className = 'lk-notices';
   box.setAttribute('aria-labelledby', 'lk-notices-t');
@@ -363,6 +374,7 @@ export function mountShell(page) {
   // Окно стало шире телефона — шторка не нужна
   matchMedia('(min-width: 768px)').addEventListener('change', (e) => e.matches && sheet.close());
   hydrateIcons();
+  initTableSpacing(document.querySelector('.lk-main'));
 }
 
 /* Вкладки страницы: адрес #имя, стрелки с клавиатуры. Возвращает функцию перехода на вкладку */
@@ -415,7 +427,7 @@ export function qr(id, label) {
 /* Выпадающий список у кнопки: на ПК под ней (нет места — над ней), на телефоне шторка */
 let menu;
 // fit — список по ширине кнопки и не выше 400 px, дальше прокрутка
-export function openMenu(btn, title, options, value, done, { fit = false } = {}) {
+export function openMenu(btn, title, options, value, done, { fit = true, compact = false } = {}) {
   if (!menu) {
     menu = document.createElement('dialog');
     menu.className = 'lk-menu';
@@ -433,7 +445,9 @@ export function openMenu(btn, title, options, value, done, { fit = false } = {})
       e.preventDefault();
       all[to].focus();
     });
-    menu.addEventListener('close', () => menu.btn?.removeAttribute('aria-expanded'));
+    menu.addEventListener('close', () => {
+      menu.btn?.removeAttribute('aria-expanded');
+    });
     addEventListener('resize', () => menu.open && menu.close());
   }
   menu.btn = btn;
@@ -443,13 +457,44 @@ export function openMenu(btn, title, options, value, done, { fit = false } = {})
   btn.setAttribute('aria-expanded', 'true');
   let r = btn.getBoundingClientRect();
   menu.classList.toggle('is-fit', fit);
+  menu.classList.toggle('is-compact', compact);
   menu.style.setProperty('--w', `${r.width}px`);
+  menu.style.setProperty('--left', `${r.left}px`);
+  menu.style.setProperty('--top', `${r.bottom + 4}px`);
+  menu.style.removeProperty('--menu-list-max-height');
+  // A modal dialog may lock the document scrollbar and shift centered layouts.
+  // Keep the current scroll position and reserve scrollbar space for the duration.
+  const scrollY = window.scrollY;
+  if (menu.open) menu.close();
+  const previousGutter = document.documentElement.style.scrollbarGutter;
+  // Внутри уже открытого окна ширина страницы зафиксирована этим окном.
+  // Добавление нового gutter здесь сдвигало и родительскую форму, и список.
+  if (!document.querySelector('dialog[open]')) document.documentElement.style.scrollbarGutter = 'stable';
+  menu.addEventListener('close', () => {
+    document.documentElement.style.scrollbarGutter = previousGutter;
+    window.scrollTo({ top: scrollY, behavior: 'instant' });
+    // Restore focus without scrolling: native dialog focus restoration can move the page.
+    btn.focus({ preventScroll: true });
+  }, { once: true });
   menu.showModal();
+  if (window.scrollY !== scrollY) window.scrollTo({ top: scrollY, behavior: 'instant' });
   // открытое окно может убрать полосу прокрутки и сдвинуть страницу — кнопку меряем заново
   r = btn.getBoundingClientRect();
-  menu.style.setProperty('--w', `${r.width}px`);
-  const h = menu.offsetHeight;
-  const below = r.bottom + 4 + h <= innerHeight - 12;
-  menu.style.setProperty('--top', `${below ? r.bottom + 4 : Math.max(12, r.top - h - 4)}px`);
-  menu.style.setProperty('--right', `${document.documentElement.clientWidth - r.right}px`);
+  const edge = 12;
+  const gap = 4;
+  const viewport = document.documentElement.clientWidth;
+  menu.style.setProperty('--w', `${Math.min(r.width, viewport - edge * 2)}px`);
+  const width = menu.getBoundingClientRect().width;
+  menu.style.setProperty('--left', `${Math.max(edge, Math.min(r.left, viewport - edge - width))}px`);
+  const floating = !matchMedia('(max-width: 767px)').matches || (compact && !menu.classList.contains('is-full'));
+  if (floating) {
+    const scale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+    const belowSpace = Math.max(0, innerHeight - r.bottom - gap - edge);
+    const aboveSpace = Math.max(0, r.top - gap - edge);
+    const below = menu.offsetHeight <= belowSpace || belowSpace >= aboveSpace;
+    const space = below ? belowSpace : aboveSpace;
+    menu.style.setProperty('--menu-list-max-height', `${Math.max(0, Math.min(366 * scale, space - 16 * scale))}px`);
+    const h = menu.offsetHeight;
+    menu.style.setProperty('--top', `${below ? r.bottom + gap : Math.max(edge, r.top - gap - h)}px`);
+  }
 }

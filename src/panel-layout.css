@@ -1,0 +1,71 @@
+/* Общие края связанных рядов поиска и фильтров.
+   Фиксируется ширина группы целиком, а не сумма независимых ширин её полей. */
+@media (min-width: 768px) {
+  .lk .mo:not(.dp) { --panel-rail: 880px; --panel-filters: 4; }
+  .lk .mo.lg { --panel-rail: 600px; --panel-filters: 3; }
+  .lk .mo:not(.dp) .mo-tools {
+    display: grid;
+    grid-template-columns: minmax(0, calc(var(--panel-rail) - 108px)) 96px minmax(0, 1fr) max-content;
+    align-items: center; gap: 12px; width: 100%;
+  }
+  .lk .mo:not(.dp) .mo-tools > .px-search { grid-column: 1; width: 100%; max-width: none; margin: 0; }
+  .lk .mo:not(.dp) .mo-tools > .mo-find { grid-column: 2; width: 96px; }
+  .lk .mo:not(.dp) .mo-tools > .mo-export { grid-column: 4; justify-self: end; margin: 0; }
+  .lk .mo:not(.dp) .mo-filters {
+    display: grid;
+    grid-template-columns: repeat(var(--panel-filters), minmax(0, calc((var(--panel-rail) - (var(--panel-filters) - 1) * 12px) / var(--panel-filters)))) minmax(0, 1fr) max-content;
+    align-items: center; gap: 12px; width: 100%;
+  }
+  .lk .mo:not(.dp) .mo-filters > .mo-dd { width: 100%; min-width: 0; }
+  .lk .mo:not(.dp) .mo-per { grid-column: -2 / -1; grid-row: 1; justify-self: end; margin: 0; }
+  .lk .mo:not(.dp) .mo-range { grid-column: 1 / span var(--panel-filters); grid-row: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .lk .mo:not(.dp) .mo-range[hidden] { display: none; }
+  .lk .mo:not(.dp) .mo-range label { display: grid; gap: 8px; min-width: 0; }
+  .lk .mo:not(.dp) .mo-range .input { width: 100%; min-width: 0; min-height: 48px; }
+  .lk .mo:not(.dp) .mo-clear { grid-column: -2 / -1; grid-row: 2; justify-self: end; align-self: end; }
+
+  .lk .or-tools:has(> .or-find) { display: grid; grid-template-columns: minmax(0, 492px) 96px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; }
+  .lk .or-tools:has(> .or-find) > .px-search { grid-column: 1; width: 100%; max-width: none; margin: 0; }
+  .lk .or-tools:has(> .or-find) > .or-find { grid-column: 2; width: 96px; }
+  .lk .or-tools:has(> .or-find) > :is(.or-filters, .an-chips) { grid-column: 3; display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin: 0; }
+  .lk .or-filters > .or-per { order: 2; }
+  .lk .cl-search { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: 12px; width: min(100%, 600px); }
+  .lk .cl-search .px-search { width: 100%; max-width: none; margin: 0; }
+
+  .lk .dp .dp-tools:has(> .dp-apply) { display: grid; grid-template-columns: minmax(0, 492px) 96px minmax(0, 1fr) max-content; gap: 12px; align-items: center; width: 100%; }
+  .lk .dp .dp-tools > .px-search { grid-column: 1; grid-row: 1; width: 100%; max-width: none; margin: 0; }
+  .lk .dp .dp-tools > .dp-apply { grid-column: 2; grid-row: 1; width: 96px; }
+  .lk .dp .dp-tools > .mo-per { grid-column: 4; grid-row: 1; justify-self: end; margin: 0; }
+}
+
+/* Общие отступы и высота контролов в одноуровневых панелях. */
+.lk :is(.op-bar, .lic-find, .ar-tools, .ap-tools, .wd-tools) { align-items: center; }
+.lk :is(.op-bar, .lic-find) > :is(.op-search, .op-select, .px-search) { min-width: 0; }
+.lk :is(.ar-tools, .ap-tools) > :is(.ar-search, .ap-search) { max-width: none; }
+.lk .ap-filterbar, .lk .ap-filters { width: 100%; }
+.lk .ap-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lk .ap-filter { justify-content: center; }
+
+/* Публичные каталоги: поиск и фильтры используют общие внешние края. */
+html body .bl-tools { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+.bl-tools .bl-search { max-width: none; }
+.bl-tools .bl-filter, .fq-tabs, .up-filter { width: 100%; }
+.bl-tools .bl-filter button, .fq-tabs button, .up-filter button { flex: 1 1 auto; justify-content: center; }
+
+@media (max-width: 767px) {
+  .lk .mo:not(.dp) .mo-tools, .lk .or-tools:has(> .or-find), .lk .cl-search { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; width: 100%; }
+  .lk :is(.mo-tools, .or-tools, .cl-search) > .px-search { width: 100%; max-width: none; margin: 0; }
+  .lk .mo:not(.dp) .mo-tools > .mo-find, .lk .or-tools > .or-find { width: 96px; }
+  .lk .mo:not(.dp) .mo-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
+  .lk .mo:not(.dp) .mo-filters > .mo-dd { width: 100%; min-width: 0; }
+  .lk .mo.lg .mo-dd--period { grid-column: 1 / -1; }
+  .lk .mo:not(.dp) .mo-range { grid-column: 1 / -1; width: 100%; }
+  .lk .mo:not(.dp) .mo-range label { display: grid; gap: 8px; min-width: 0; }
+  .lk .mo:not(.dp) .mo-range .input { width: 100%; min-width: 0; min-height: 48px; font-size: 14px; padding-inline: 12px 36px; background-position: right 10px center; background-size: 16px; }
+  .lk .mo:not(.dp) .mo-clear { grid-column: 1 / -1; justify-self: end; }
+  .lk .or-tools:has(> .or-find) > :is(.or-filters, .an-chips) { grid-column: 1 / -1; width: 100%; margin: 0; }
+  .lk .or-tools:has(> .or-find) > .an-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .lk .ap-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lk :is(.ar-tools, .ap-tools, .op-bar) { width: 100%; }
+  .lk :is(.ar-tools, .ap-tools, .op-bar) > :is(.ar-search, .ap-search, .op-search) { width: 100%; min-width: 0; }
+}

@@ -1,0 +1,42 @@
+/* Админка: сначала страницы, затем отдельная таблица вопросов выбранной страницы. */
+.afp-count { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 1.5; }
+.afp-overview { display: grid; grid-template-columns: minmax(0, max-content) max-content max-content; justify-content: space-between; column-gap: 32px; padding-inline: 24px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); }
+.afp-page-columns, .afp-page-rows, .afp-page-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: normal; align-items: center; }
+.afp-page-columns { min-height: 56px; color: var(--c-muted); font-size: 14px; }
+.afp-page-rows { margin: 0; padding: 0; list-style: none; }
+.afp-page-row { min-height: 88px; padding-block: 16px; border-top: 1px solid var(--c-border); }
+.afp-page-columns > *, .afp-page-row > * { min-width: 0; text-align: left; }
+.afp-name { display: grid; gap: 6px; }
+.lk .afp-name a { color: var(--c-text); font-size: 16px; font-weight: 500; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+.afp-name small { color: var(--c-muted); font-size: 13px; line-height: 1.4; }
+.afp-page-total { font-size: 16px; font-variant-numeric: tabular-nums; }
+.afp-page-actions { --control-compact: var(--control-height); justify-self: start; }
+.afp-workspace-head { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--c-border); }
+.afp-workspace-head h2 { margin: 0; min-width: 0; font-size: 24px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.afp-workspace-head .btn { flex: none; }
+.af .afp-table { grid-template-columns: minmax(0, max-content) repeat(2, max-content); }
+.afp-table .af-actions { justify-self: start; }
+.afp-none { margin: 0; padding: 32px 24px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); font-size: 16px; line-height: 1.5; }
+.afp-none p { margin: 8px 0 0; color: var(--c-muted); font-size: 14px; }
+.afp-page { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 1.4; }
+.afp-page b { color: var(--c-text); font-weight: 600; }
+.lk .afp-pick .op-select { width: 100%; height: 48px; min-height: 48px; border: 1px solid var(--c-border-strong); background: var(--c-surface); box-shadow: none; }
+.afp-pick .op-select > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .lk .afp-name a:hover { color: var(--c-primary-ink); } }
+@media (max-width: 767px) {
+  .afp-overview { display: block; padding: 0; border: 0; background: transparent; }
+  .afp-page-columns { display: none; }
+  .afp-page-rows { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .afp-page-row { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); }
+  .afp-page-total { display: flex; align-items: baseline; gap: 6px; font-size: 14px; }
+  .afp-page-total::before { content: 'Вопросов:'; color: var(--c-muted); font-size: 13px; }
+  .afp-page-actions { justify-self: stretch; width: 100%; }
+  .afp-page-actions .btn { width: 100%; min-width: 0; padding-inline: 8px; font-size: 14px; }
+  .afp-workspace-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-bottom: 20px; }
+  .afp-workspace-head h2 { font-size: 20px; }
+  .afp-workspace-head .btn { width: 100%; }
+  .af .afp-table { display: block; }
+  .afp-table .af-actions { justify-self: stretch; }
+  .afp-table .af-langs::before { content: 'Ответы:'; font-weight: 400; }
+  .afp-none { padding: 20px; }
+}

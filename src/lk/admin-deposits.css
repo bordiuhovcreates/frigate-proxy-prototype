@@ -23,7 +23,7 @@
 .mo-pill.dp-no { background: rgb(217 45 53 / 0.12); color: var(--c-danger, #b01e26); }
 :root[data-theme='dark'] .mo-pill.dp-no { color: #ff9ca1; }
 @media (min-width: 1280px) {
-  .mo.dp .mo-table:not([hidden]) { grid-template-columns: repeat(6, auto); }
+  .mo.dp .mo-table:not([hidden]) { grid-template-columns: repeat(6, max-content); justify-content: space-between; }
   .mo.dp .mo-client small { max-width: 320px; }
 }
 @media (max-width: 1279px) {
@@ -91,4 +91,96 @@
   .dp-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-self: stretch; }
   .dp-long { display: none; }
   .dp-brief { display: inline; }
+}
+/* ПК: каждый столбчатый график занимает всю ширину. Телефон сохраняет полосы. */
+.dp-columns { display: none; }
+@media (min-width: 768px) {
+  .dp-two { grid-template-columns: minmax(0, 1fr); }
+  .dp-columns { display: block; height: 320px; }
+  .dp .dp-bars { display: none; }
+  .dp-column { fill: var(--c-primary); }
+  [data-column]:hover .dp-column, [data-column]:focus .dp-column { opacity: .75; }
+  [data-column]:focus { outline: 2px solid var(--c-focus); }
+  .lk .dp .lk-card.dp-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 32px; padding: 16px 24px; }
+  .dp .dp-summary .dp-head { min-height: 0; margin: 0; }
+  .dp-summary .dp-head h2 { font-size: 16px; }
+}
+@media (min-width: 1280px) and (min-height: 640px) {
+  .lk .lk-main:has([data-deposits]:not([hidden])) { display: flex; flex-direction: column; height: calc(100vh - var(--lk-bar, 0px)); }
+  .lk .lk-main > [data-deposits]:not([hidden]), .mo.dp { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+  .dp > * { flex: none; }
+  .dp > .mo-card { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+  .dp .dp-scroll { flex: 1 1 0; min-height: 0; overflow: hidden; }
+  .dp[data-view='list'] .mo-per { display: none; }
+  .dp > [data-pane='days'] { display: flex; flex: 1 0 auto; flex-direction: column; }
+  .dp [data-pane='days'] .dp-chart { flex: 1 0 180px; height: auto; min-height: 180px; }
+}
+/* Общая карточка по дням: на телефоне сохраняем прежние отдельные карточки. */
+.dp-days { display: contents; }
+@media (min-width: 768px) {
+  .lk .dp .dp-days { display: flex; flex-direction: column; gap: 24px; padding: 40px; }
+  .lk .dp-days .lk-card.dp-card { padding: 0; background: transparent; box-shadow: none; }
+  .dp .dp-days .dp-head { min-height: 0; margin-bottom: 16px; }
+}
+@media (min-width: 1280px) and (min-height: 640px) {
+  .lk .dp { gap: 16px; }
+  .lk .dp > .dp-days { flex: 1 0 auto; gap: 16px; }
+  .dp-days > section { display: flex; flex: 1 0 auto; flex-direction: column; min-height: 0; }
+  .dp .dp-days .dp-chart { flex: 1 0 180px; height: auto; min-height: 180px; }
+}
+@media (min-width: 1280px) and (min-height: 640px) {
+  .dp-days > section { position: relative; }
+  .dp .dp-days .dp-head { position: absolute; z-index: 1; top: 0; left: 0; margin: 0; pointer-events: none; }
+}
+/* Верхняя панель и прокрутка графиков */
+.dp-ranking { display: grid; gap: 24px; min-width: 0; }
+@media (min-width: 768px) {
+  .dp-bar { gap: 16px; }
+  .dp-bar > label .input { width: 240px; min-height: 48px; }
+  .dp-dd--status { width: 240px; }
+  .dp-bar .cp-dd__btn, .lk .dp .btn.dp-apply { min-height: 48px; height: 48px; }
+  .dp-total { flex: 1; justify-content: space-between; gap: 16px 32px; }
+  .dp-total > div + div { padding-left: 32px; border-left: 1px solid var(--c-border); }
+  .lk .dp .lk-card.dp-summary { gap: 16px 40px; }
+}
+@media (min-width: 1280px) and (min-height: 640px) {
+  .lk .dp { gap: 24px; }
+  .lk .lk-main:has([data-deposits]:not([hidden])) > .lk-title { margin-bottom: 20px; }
+  .dp > .dp-ranking { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding: 1px 12px 1px 1px; }
+}
+@media (max-width: 767px) { .dp-ranking { gap: 16px; } }
+/* Итоги рядом с вкладками: подписи над значениями, как в сводках админки. */
+.dp-overview { display: contents; }
+@media (min-width: 768px) {
+  .dp-overview { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+  .dp-overview .dp-tabs { order: -1; flex: none; align-self: center; }
+  .lk .dp-overview .lk-card.dp-summary { display: block; flex: 0 1 740px; min-width: 0; padding: 20px 24px; }
+  .dp-overview .dp-summary .dp-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dp-overview .dp-total { display: grid; grid-template-columns: 1.25fr .8fr 1fr; gap: 24px; }
+  .dp-overview .dp-total > div { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; min-width: 0; }
+  .dp-overview .dp-total > div + div { padding-left: 24px; }
+  .dp-overview .dp-total dt { font-size: 14px; line-height: 1.2; }
+  .dp-overview .dp-total dd { font-size: 26px; line-height: 1.15; letter-spacing: -.02em; }
+}
+/* Единая панель управления: ровные ряды вместо разрозненных плашек. */
+.dp-controls { display: contents; }
+@media (min-width: 768px) {
+  .dp-controls { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+  .dp-controls .dp-bar { margin: 0; }
+  .dp-controls .dp-overview { min-height: 50px; padding-top: 16px; border-top: 1px solid var(--c-border); }
+  .lk .dp-controls .lk-card.dp-summary { flex-basis: 660px; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .dp-controls .dp-total { gap: 24px; }
+  .dp-controls .dp-total > div { min-height: 48px; gap: 6px; }
+  .dp-controls .dp-total dd { font-size: 24px; }
+  .dp-controls .dp-total dt { font-size: 14px; }
+}
+/* Прокрутка находится внутри общей панели графиков. */
+.dp-ranking-scroll { display: contents; }
+@media (min-width: 1280px) and (min-height: 640px) {
+  .dp > .dp-ranking { display: flex; padding: 12px; overflow: hidden; background: var(--c-surface); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--c-border); }
+  .dp-ranking-scroll { display: block; flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; scrollbar-width: thin; }
+  .dp-ranking .dp-two { display: contents; }
+  .lk .dp-ranking .lk-card.dp-card { padding: 28px; border-radius: 0; background: transparent; box-shadow: none; }
+  .dp-ranking-scroll .dp-two > section + section, .dp-ranking-scroll > section { border-top: 1px solid var(--c-border); }
+  .dp-ranking-scroll:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; border-radius: 6px; }
 }

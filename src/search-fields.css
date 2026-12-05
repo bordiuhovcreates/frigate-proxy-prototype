@@ -1,0 +1,34 @@
+/* Один вид поиска на сайте, в ЛК, админке и внутри списков выбора.
+   Рамка остаётся видна без наведения; составное поле получает одну рамку. */
+@layer search-fields {
+  :is(input[type='search'], .op-search, .v3-pick__search) {
+    box-sizing: border-box;
+    min-height: var(--control-height) !important;
+    border: 1px solid var(--c-border-strong) !important;
+    border-radius: var(--control-radius) !important;
+    background-color: var(--c-surface) !important;
+    color: var(--c-text) !important;
+    box-shadow: none !important;
+  }
+  input[type='search'] { height: var(--control-height) !important; }
+  input[type='search']::placeholder { color: var(--c-muted); opacity: 1; }
+  :is(input[type='search'], .op-search, .v3-pick__search):hover {
+    border-color: var(--c-muted) !important;
+  }
+  input[type='search']:focus-visible, :is(.op-search, .v3-pick__search):focus-within {
+    border-color: var(--c-primary) !important;
+    box-shadow: 0 0 0 1px var(--c-primary) !important;
+    outline: none !important;
+  }
+  input[type='search'][aria-invalid='true'] { border-color: var(--c-danger) !important; }
+  :is(.op-search, .v3-pick__search) input[type='search'] {
+    min-width: 0;
+    height: calc(var(--control-height) - 2px) !important;
+    min-height: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+}

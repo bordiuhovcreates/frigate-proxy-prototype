@@ -41,7 +41,6 @@
 .pt-partners tfoot b { padding-right: 12px; }
 .pt-partners tfoot tr > :first-child { border-radius: 10px 0 0 10px; }
 .pt-partners tfoot tr > :last-child { border-radius: 0 10px 10px 0; }
-@media (hover: hover) { .pt-table tbody tr:hover td { background: var(--c-bg-soft); } }
 
 /* Фильтр «Доступно» он же легенда: у каждого пункта точка того же цвета, что и сумма в таблице */
 .pt-dd--level :is([data-v='high'], [data-v='mid'], [data-v='low']) > span:first-child::before,
@@ -150,7 +149,6 @@
   .pt-ops tr.is-recalc { background: color-mix(in srgb, var(--c-danger) 5%, transparent); }
   .pt-ops tr.is-recalc td { background: none; }
   .pt-desc small { max-width: 360px; }
-  @media (hover: hover) { .pt .pt-table tbody tr:hover { background: var(--c-bg-soft); } .pt .pt-table tbody tr:hover td { background: none; } }
 }
 
 /* Планшет и телефон: строки карточками */
@@ -161,7 +159,6 @@
   .pt-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; margin-bottom: 8px; padding: 16px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
   .pt-table :is(td, th) { display: block; height: auto; padding: 0 !important; border: 0; background: none !important; text-align: left !important; }
   .pt-xs { display: block; margin-bottom: 2px; color: var(--c-muted); font-size: 12px; font-weight: 400; }
-  .pt-table tbody tr:hover td { background: none; }
   /* Партнёр: email и «Доступно» сверху, три суммы ниже */
   .pt-partners .pt-who { grid-column: 1 / 3; min-width: 0; font-size: 16px; }
   .pt-partners .pt-bal { grid-column: 3; grid-row: 1; justify-self: end; text-align: right !important; }

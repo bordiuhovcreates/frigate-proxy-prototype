@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/src/lk/lk.css" />
     <link rel="stylesheet" href="/src/lk/balance.css" />
     <link rel="stylesheet" href="/src/lk/proxy.css" />
+    <link rel="stylesheet" href="/src/faq.css" />
     <link rel="stylesheet" href="/src/lk/support.css" />
     <link rel="stylesheet" href="/src/dark.css" />
     <script>try{if(localStorage.getItem('frigate-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
@@ -26,40 +27,36 @@
       <div class="px-list">
         <h1 class="lk-title">Поддержка</h1>
         <div class="su-cards">
-          <button class="su-card" type="button" data-chat-open>
-            <i data-icon="chat"></i>
-            <span class="su-card__name">Онлайн-чат</span>
-            <span class="su-card__sub">Самый быстрый ответ</span>
-            <span class="su-card__meta">Заказы и&nbsp;любые вопросы</span>
-            <i class="su-card__go" data-icon="arrowRight"></i>
-          </button>
-          <a class="su-card" href="https://t.me/frigate_support_bot" target="_blank" rel="noopener">
-            <i data-icon="telegram"></i>
-            <span class="su-card__name">Telegram-бот</span>
-            <span class="su-card__sub">@frigate_support_bot</span>
-            <span class="su-card__meta">Вопросы о&nbsp;работе прокси</span>
-            <i class="su-card__go" data-icon="arrowRight"></i>
-          </a>
-          <a class="su-card" href="https://t.me/frigate_admin" target="_blank" rel="noopener">
-            <i data-icon="telegram"></i>
-            <span class="su-card__name">Администрация</span>
-            <span class="su-card__sub">@frigate_admin</span>
-            <span class="su-card__meta">Связь в&nbsp;Telegram</span>
-            <i class="su-card__go" data-icon="arrowRight"></i>
-          </a>
-          <a class="su-card" href="mailto:" data-email>
-            <i data-icon="mail"></i>
-            <span class="su-card__name">E-mail</span>
-            <span class="su-card__sub"><span data-email-text></span></span>
-            <span class="su-card__meta">Письмо администрации</span>
-            <i class="su-card__go" data-icon="arrowRight"></i>
-          </a>
+          <section class="su-card" aria-labelledby="su-contact-chat">
+            <div class="su-card__head"><i data-icon="chat" aria-hidden="true"></i><h2 id="su-contact-chat">Онлайн-чат</h2></div>
+            <p>Заказы, подключение и&nbsp;любые вопросы</p>
+            <p class="su-card__contact">Ответим за&nbsp;<span data-minutes></span>&nbsp;минут</p>
+            <button class="btn btn--primary" type="button" data-chat-open>Открыть чат</button>
+          </section>
+          <section class="su-card" aria-labelledby="su-contact-bot">
+            <div class="su-card__head"><i data-icon="telegram" aria-hidden="true"></i><h2 id="su-contact-bot">Telegram-бот</h2></div>
+            <p>Помощь по&nbsp;работе прокси</p>
+            <p class="su-card__contact">@frigate_support_bot</p>
+            <a class="btn lk-btn2" href="https://t.me/frigate_support_bot" target="_blank" rel="noopener">Написать боту</a>
+          </section>
+          <section class="su-card" aria-labelledby="su-contact-admin">
+            <div class="su-card__head"><i data-icon="telegram" aria-hidden="true"></i><h2 id="su-contact-admin">Администрация</h2></div>
+            <p>Связь с&nbsp;администрацией в&nbsp;Telegram</p>
+            <p class="su-card__contact">@frigate_admin</p>
+            <a class="btn lk-btn2" href="https://t.me/frigate_admin" target="_blank" rel="noopener">Написать</a>
+          </section>
+          <section class="su-card" aria-labelledby="su-contact-email">
+            <div class="su-card__head"><i data-icon="mail" aria-hidden="true"></i><h2 id="su-contact-email">E-mail</h2></div>
+            <p>Подробный вопрос письмом</p>
+            <p class="su-card__contact" data-email-text></p>
+            <a class="btn lk-btn2" href="mailto:" data-email>Написать на почту</a>
+          </section>
         </div>
 
         <section class="lk-card su-faq" aria-labelledby="su-faq-title">
           <h2 class="lk-card__title" id="su-faq-title">Частые вопросы</h2>
           <div class="su-tabs" role="tablist" aria-label="Категории вопросов" data-tabs></div>
-          <div class="su-list" role="tabpanel" id="su-list" data-list></div>
+          <div class="su-list fq-list" role="tabpanel" id="su-list" data-list></div>
         </section>
       </div>
     </main>

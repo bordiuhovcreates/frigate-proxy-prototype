@@ -1,3 +1,6 @@
+import { icon } from '../icons.js';
+import { mountFormatPicker } from './editor-format.js';
+
 /* Страница типа прокси: создание и правка. Поля те же, что в старой админке, собраны в блоки; RU и EN рядом */
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const svg = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -18,6 +21,12 @@ const TOOLS = [
   ['unlink', 'Убрать ссылку', '<path d="M10 14a4 4 0 0 0 5.7 0l1-1M14 10a4 4 0 0 0-5.7 0l-1 1M4 4l16 16"/>'],
   ['removeFormat', 'Очистить оформление', '<path d="M6 5h12M12 5l-3 14M15 15l5 5M20 15l-5 5"/>'],
 ];
+const TOOL_GROUPS = TOOLS.reduce((groups, tool) => {
+  if (tool) groups[groups.length - 1].push(tool);
+  else groups.push([]);
+  return groups;
+}, [[]]);
+const toolGroup = (group, index) => `<div class="tf-toolgroup" role="group" aria-label="${['Шрифт', 'Списки', 'Ссылки и очистка оформления'][index]}">${group.map(([cmd, label, path]) => `<button type="button" class="tf-tool" data-cmd="${cmd}" title="${label}" aria-label="${label}"${['bold', 'italic', 'underline', 'insertUnorderedList', 'insertOrderedList'].includes(cmd) ? ' aria-pressed="false"' : ''}>${svg(path)}</button>`).join('')}</div>`;
 
 export function typeForm(root, { type, list, onSave }) {
   const v = type ? { ...type } : { kind: 'proxy', min: 1, step: 1, ipAuth: true };
@@ -32,17 +41,21 @@ export function typeForm(root, { type, list, onSave }) {
     `<label class="sv-field sf-list"><span>${label}</span><textarea class="input" name="${name}" rows="6" spellcheck="false" placeholder="example.com&#10;example.org">${esc(v[name])}</textarea><small data-sites="${name}"></small></label>`;
   // Редактор текста: вкладки RU/EN над одним полем, панель инструментов, режим HTML
   const rte = (key, title, hint) => `<section class="lk-card sf-card tf-rte" data-rte="${key}">
-    <div class="tf-rte__head"><h2 class="lk-card__title">${title}</h2>
-      <div class="tf-lang" role="tablist" aria-label="Язык">${['ru', 'en'].map((l, i) => `<button type="button" role="tab" aria-selected="${!i}" data-lang="${l}">${l.toUpperCase()}<i data-empty-mark hidden>пусто</i></button>`).join('')}</div></div>
-    <p class="sf-hint">${hint}</p>
+    <div class="tf-rte__head">
+      <div class="tf-rte__intro"><h2 class="lk-card__title">${title}</h2><p class="sf-hint" id="tf-${key}-hint">${hint}</p></div>
+      <div class="tf-lang" role="group" aria-label="Язык: ${title}">${['ru', 'en'].map((l, i) => `<button type="button" aria-pressed="${!i}" data-lang="${l}">${l.toUpperCase()}<i data-empty-mark hidden>пусто</i></button>`).join('')}</div>
+    </div>
     <div class="tf-box">
-      <div class="tf-tools" role="toolbar" aria-label="Оформление текста">
-        <select class="tf-block" aria-label="Стиль текста" data-block><option value="p">Абзац</option><option value="h2">Заголовок 2</option><option value="h3">Заголовок 3</option></select>
-        ${TOOLS.map((t) => (t ? `<button type="button" class="tf-tool" data-cmd="${t[0]}" title="${t[1]}" aria-label="${t[1]}" aria-pressed="false">${svg(t[2])}</button>` : '<i class="tf-sep" aria-hidden="true"></i>')).join('')}
-        <button type="button" class="tf-tool tf-code-btn" data-code aria-pressed="false" title="Править HTML-код">&lt;/&gt;<span>HTML</span></button>
+      <div class="tf-tools" role="group" aria-label="Оформление текста: ${title}">
+        <div class="tf-format"><button type="button" class="tf-block" aria-haspopup="dialog" aria-expanded="false" data-block><span data-format-label>Абзац</span></button>${icon('chevron')}</div>
+        <div class="tf-formatting">
+          ${toolGroup(TOOL_GROUPS[0], 0)}
+          <div class="tf-extra" id="tf-${key}-extra">${TOOL_GROUPS.slice(1).map((group, i) => toolGroup(group, i + 1)).join('')}</div>
+        </div>
+        <button type="button" class="tf-code-btn" data-code aria-pressed="false" title="Редактировать HTML-код" aria-label="Редактировать HTML-код"><span class="tf-code-icon" aria-hidden="true">&lt;/&gt;</span><span>HTML</span></button>
       </div>
-      ${['ru', 'en'].map((l, i) => `<div class="tf-area" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${title}, ${l.toUpperCase()}" data-area="${l}"${i ? ' hidden' : ''}>${v[key + (l === 'ru' ? 'Ru' : 'En')] || ''}</div>`).join('')}
-      <textarea class="tf-html" spellcheck="false" aria-label="HTML-код" hidden></textarea>
+      ${['ru', 'en'].map((l, i) => `<div class="tf-area" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${title}, ${l.toUpperCase()}" aria-describedby="tf-${key}-hint" lang="${l}" data-area="${l}"${i ? ' hidden' : ''}>${v[key + (l === 'ru' ? 'Ru' : 'En')] || ''}</div>`).join('')}
+      <textarea class="tf-html" spellcheck="false" aria-label="${title}: HTML-код" hidden></textarea>
     </div>
   </section>`;
 
@@ -155,12 +168,27 @@ export function typeForm(root, { type, list, onSave }) {
     const html = box.querySelector('.tf-html');
     let lang = 'ru';
     let code = false;
+    let savedRange = null;
     const cur = () => areas[lang];
-    const marks = () => box.querySelectorAll('[data-lang]').forEach((b) => (b.querySelector('[data-empty-mark]').hidden = !!areas[b.dataset.lang].textContent.trim()));
+    const marks = () => {
+      box.querySelectorAll('[data-lang]').forEach((b) => {
+        const text = code && b.dataset.lang === lang ? html.value.replace(/<[^>]*>/g, '') : areas[b.dataset.lang].textContent;
+        const empty = !text.trim();
+        b.querySelector('[data-empty-mark]').hidden = !empty;
+        b.title = `${b.dataset.lang === 'ru' ? 'Русский' : 'English'}${empty ? ' — текст не добавлен' : ''}`;
+      });
+    };
+    const restoreSelection = () => {
+      cur().focus({ preventScroll: true });
+      if (!savedRange || !cur().contains(savedRange.commonAncestorContainer)) return;
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(savedRange);
+    };
     const tools = () => {
       box.querySelectorAll('[data-cmd]').forEach((b) => {
         b.disabled = code;
-        if (!code && document.activeElement === cur()) b.setAttribute('aria-pressed', document.queryCommandState(b.dataset.cmd));
+        if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', !code && document.activeElement === cur() && document.queryCommandState(b.dataset.cmd));
       });
       box.querySelector('[data-block]').disabled = code;
     };
@@ -171,44 +199,54 @@ export function typeForm(root, { type, list, onSave }) {
       html.hidden = !on;
       cur().hidden = on;
       box.querySelector('[data-code]').setAttribute('aria-pressed', on);
+      box.classList.toggle('is-code', on);
       tools();
       marks();
     };
     box.addEventListener('mousedown', (e) => {
-      if (e.target.closest('[data-cmd]')) e.preventDefault(); // выделение в тексте не сбрасывается
+      if (e.target.closest('[data-cmd], [data-block]')) e.preventDefault(); // выделение в тексте не сбрасывается
     });
     box.addEventListener('click', (e) => {
       const b = e.target.closest('[data-cmd], [data-lang], [data-code]');
       if (!b) return;
       if (b.dataset.cmd) {
+        restoreSelection();
         if (b.dataset.cmd === 'createLink') {
           const url = prompt('Адрес ссылки', 'https://');
+          restoreSelection();
           if (url && url !== 'https://') document.execCommand('createLink', false, url);
         } else document.execCommand(b.dataset.cmd);
-        cur().focus();
         tools();
+        marks();
       }
       if (b.dataset.lang && b.dataset.lang !== lang) {
         const wasCode = code;
         if (code) setCode(false);
         cur().hidden = true;
         lang = b.dataset.lang;
+        savedRange = null;
         cur().hidden = false;
-        box.querySelectorAll('[data-lang]').forEach((x) => x.setAttribute('aria-selected', x === b));
+        box.querySelectorAll('[data-lang]').forEach((x) => x.setAttribute('aria-pressed', x === b));
         if (wasCode) setCode(true);
+        tools();
+        marks();
       }
       if (b.hasAttribute('data-code')) setCode(!code);
     });
-    box.querySelector('[data-block]').addEventListener('change', (e) => {
-      cur().focus();
-      document.execCommand('formatBlock', false, `<${e.target.value}>`);
+    const formatPicker = mountFormatPicker(box.querySelector('[data-block]'), [['p', 'Абзац'], ['h2', 'Заголовок 2'], ['h3', 'Заголовок 3']], (value) => {
+      restoreSelection();
+      document.execCommand('formatBlock', false, `<${value}>`);
+      tools();
+      marks();
     });
     box.addEventListener('input', marks);
     document.addEventListener('selectionchange', () => {
       if (!box.isConnected || code || document.activeElement !== cur()) return;
+      const selection = getSelection();
+      if (selection.rangeCount && cur().contains(selection.getRangeAt(0).commonAncestorContainer)) savedRange = selection.getRangeAt(0).cloneRange();
       tools();
-      const blockEl = getSelection().anchorNode?.parentElement?.closest('h2, h3, p, li');
-      box.querySelector('[data-block]').value = ['H2', 'H3'].includes(blockEl?.tagName) ? blockEl.tagName.toLowerCase() : 'p';
+      const blockEl = selection.anchorNode?.parentElement?.closest('h2, h3, p, li');
+      formatPicker.set(['H2', 'H3'].includes(blockEl?.tagName) ? blockEl.tagName.toLowerCase() : 'p');
     });
     marks();
     box.collect = () => {

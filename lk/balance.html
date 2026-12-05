@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/src/styles.css" />
     <link rel="stylesheet" href="/src/lk/lk.css" />
     <link rel="stylesheet" href="/src/lk/balance.css" />
+    <link rel="stylesheet" href="/src/lk/balance-topup.css" />
     <link rel="stylesheet" href="/src/dark.css" />
     <script>try{if(localStorage.getItem('frigate-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
     <script type="module" src="/src/theme.js"></script>
@@ -24,7 +25,7 @@
       <h1 class="lk-title">Баланс</h1>
 
       <section class="lk-card ba-card" aria-label="Баланс и пополнение">
-        <div>
+        <div class="ba-card__summary">
           <p class="ba-card__label">На счёте</p>
           <p class="ba-sum" data-balance></p>
         </div>
@@ -59,7 +60,7 @@
     </main>
 
     <!-- Пополнение: на ПК окно, на телефоне шторка с закреплённым низом -->
-    <dialog class="ba-dialog" data-dialog aria-labelledby="ba-d-title">
+    <dialog class="ba-dialog bt-dialog" data-dialog aria-labelledby="ba-d-title">
       <form class="ba-form" data-topup novalidate>
         <header class="ba-form__head">
           <h2 class="lk-card__title" id="ba-d-title" tabindex="-1" autofocus>Пополнение баланса</h2>
@@ -76,7 +77,7 @@
           </div>
           <fieldset class="ba-set">
             <legend>Способ оплаты</legend>
-            <div class="ba-methods" data-methods></div>
+            <button class="bt-selected" type="button" data-choose-method aria-controls="bt-method-picker" aria-expanded="false"><span class="bt-selected-icon" data-payment-icon aria-hidden="true"></span><span class="bt-selected-name" data-payment-name></span><span class="bt-selected-arrow" data-icon="chevron" aria-hidden="true"></span></button>
           </fieldset>
         </div>
         <footer class="ba-form__foot">
@@ -85,14 +86,24 @@
             <div><dt>Комиссия</dt><dd data-t-fee></dd></div>
             <div class="ba-total__main"><dt>К&nbsp;оплате</dt><dd data-t-total></dd></div>
           </dl>
+          <div class="bt-agreement">
           <label class="pf-consent ba-consent" data-consent>
             <input type="checkbox" data-agree />
             <span class="pf-consent__box" data-icon="check"></span>
-            <span>Прочитал «Вопросы и&nbsp;ответы» и&nbsp;согласен с&nbsp;условиями использования. Возврат средств после покупки не&nbsp;предусмотрен.</span>
+            <span>Ознакомился с <a class="nt-link" href="../faq.html">вопросами и ответами</a> и согласен с <a class="nt-link" href="../terms.html">условиями покупки и возврата</a>.</span>
           </label>
+          <p class="op-error bt-consent-error" data-consent-error role="alert"></p>
+          </div>
           <button type="submit" class="btn btn--primary pf-id__btn" data-pay></button>
         </footer>
       </form>
+      <section class="bt-picker" id="bt-method-picker" data-payment-picker hidden>
+        <header class="bt-picker-head"><button class="icon-btn icon-btn--plain" type="button" data-payment-back aria-label="К пополнению баланса"><span data-icon="arrowLeft"></span></button><h2 class="lk-card__title" id="bt-picker-title" tabindex="-1">Способ оплаты</h2><button class="icon-btn icon-btn--plain" type="button" data-close-topup aria-label="Закрыть"><span data-icon="close"></span></button></header>
+        <label class="bt-search"><span data-icon="search" aria-hidden="true"></span><input class="input" type="search" data-payment-search placeholder="Найти способ оплаты" aria-label="Поиск способа оплаты" autocomplete="off"><button class="icon-btn icon-btn--plain" type="button" data-payment-clear aria-label="Очистить поиск" hidden><span data-icon="close"></span></button></label>
+        <p class="bt-count" data-payment-count role="status"></p>
+        <div class="bt-options-frame" data-payment-frame><ul class="bt-options" data-payment-options aria-label="Способы оплаты"></ul></div>
+        <div class="bt-empty" data-payment-empty hidden><p>Способы оплаты не найдены</p><button class="btn lk-btn2" type="button" data-payment-reset>Сбросить поиск</button></div>
+      </section>
     </dialog>
 
     <nav class="lk-bottom" data-lk-bottom aria-label="Основное меню"></nav>

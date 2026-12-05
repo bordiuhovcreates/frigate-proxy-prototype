@@ -61,7 +61,9 @@
 
 /* Большой ПК: колонки по ширине содержимого, свободное место делится между ними поровну */
 @media (min-width: 1280px) {
-  .mo .mo-table:not([hidden]) { display: grid; grid-template-columns: repeat(2, auto) minmax(0, auto) repeat(3, auto); align-content: start; justify-content: space-between; column-gap: 16px; }
+  .mo .mo-table:not([hidden]) { display: grid; grid-template-columns: repeat(6, max-content); align-content: start; justify-content: space-between; column-gap: 24px; }
+  .mo .mo-table :is(thead, tbody, tr) { padding-inline: 0; }
+  .mo .mo-table :is(th, td) { padding-inline: 12px; }
   .mo .mo-table :is(thead, tbody, tr) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
   .mo .mo-table thead { position: sticky; top: 0; z-index: 2; background: var(--c-surface); }
   .mo .mo-table tr { align-items: center; padding: 0 12px; border-bottom: 1px solid var(--c-border); }
@@ -69,7 +71,6 @@
   .mo .mo-table th { padding: 13px 0; }
   .mo .mo-client small { max-width: 240px; }
   .mo .mo-what small { max-width: 260px; }
-  @media (hover: hover) { .mo .mo-table tbody tr:hover { background: var(--c-bg-soft); } }
 }
 
 /* Большой ПК: страница в один экран */

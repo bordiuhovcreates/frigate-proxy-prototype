@@ -1,36 +1,13 @@
 // Вход в административный режим: второй фактор поверх обычного кабинета.
 // Прототип принимает любой правильный по виду код — настоящую проверку (TOTP, повтор кода, резервные коды, сроки) делает сервер.
 import { icon } from '../icons.js';
+import { adminSecurity } from './admin-security-model.js';
 
-const KEY = 'frigate-admin';
-const MAX = 8 * 3600e3;
-const IDLE = 60 * 60e3;
-const BACKUP_LEFT = 10;
 const MODES = {
   app: { name: 'Google Authenticator', label: 'Код', placeholder: '6 цифр', mode: 'numeric', auto: 'one-time-code', max: 6, hint: 'Код из приложения на телефоне' },
-  backup: { name: 'Резервный код', label: 'Резервный код', placeholder: 'Введите резервный код', mode: 'text', auto: 'off', max: 32, hint: `Осталось резервных кодов: ${BACKUP_LEFT}` },
+  backup: { name: 'Резервный код', label: 'Резервный код', placeholder: 'Введите резервный код', mode: 'text', auto: 'off', max: 32 },
 };
-
-let memory = null; // без хранилища вход живёт до перезагрузки
-const read = () => {
-  try {
-    return JSON.parse(localStorage.getItem(KEY));
-  } catch {
-    return memory;
-  }
-};
-const write = (v) => {
-  memory = v;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(v));
-  } catch {
-    /* см. выше */
-  }
-};
-const alive = () => {
-  const s = read();
-  return !!s && Date.now() - s.since < MAX && Date.now() - s.seen < IDLE;
-};
+const alive = () => adminSecurity.alive();
 
 export function adminGate() {
   let gate = null;
@@ -51,6 +28,9 @@ export function adminGate() {
       </fieldset>
       <div class="gate__field">
         <label class="sr-only" for="gate-code"></label>
+        <div class="gate__digits" role="group" aria-label="Код из шести цифр" data-gate-digits>
+          ${Array.from({ length: 6 }, (_, i) => `<input class="gate__digit" type="text" inputmode="numeric" maxlength="1" autocomplete="${i === 0 ? 'one-time-code' : 'off'}" aria-label="Цифра ${i + 1} из 6" data-gate-digit="${i}" />`).join('')}
+        </div>
         <input class="input gate__input" id="gate-code" name="code" spellcheck="false" autocapitalize="off" aria-describedby="gate-hint gate-error" />
         <div class="gate__note"><p id="gate-hint"></p><p class="gate__error" id="gate-error" role="alert"></p></div>
       </div>
@@ -61,7 +41,7 @@ export function adminGate() {
         <div>
           <p>Обычный личный кабинет доступен без административного режима. Для управления сайтом требуется Google Authenticator или другое приложение с поддержкой TOTP.</p>
           <p>При потере телефона используйте резервный код. Уже использованный код не принимается повторно — дождитесь следующего кода приложения.</p>
-          <p>Режим действует до 8 часов, с повторным подтверждением после 60 минут без запросов к админке. Если потеряны и приложение, и все резервные коды, потребуется отдельная проверка личности владельцем сервера.</p>
+          <p>Режим действует до 24 часов, с повторным подтверждением после 2 часов без запросов к админке. Если потеряны и приложение, и все резервные коды, потребуется отдельная проверка личности владельцем сервера.</p>
         </div>
       </details>
       <a class="gate__back" href="./proxy.html">Вернуться в личный кабинет</a>
@@ -72,6 +52,8 @@ export function adminGate() {
 
     const form = gate.querySelector('form');
     const input = form.elements.code;
+    const digits = [...form.querySelectorAll('[data-gate-digit]')];
+    const digitWrap = form.querySelector('[data-gate-digits]');
     const error = form.querySelector('#gate-error');
     const clear = () => {
       error.textContent = '';
@@ -80,9 +62,12 @@ export function adminGate() {
     const setMode = () => {
       const m = MODES[form.elements.mode.value];
       form.querySelector('label[for="gate-code"]').textContent = m.label;
-      form.querySelector('#gate-hint').textContent = m.hint;
+      form.querySelector('#gate-hint').textContent = form.elements.mode.value === 'backup' ? `Осталось резервных кодов: ${adminSecurity.remaining()}` : m.hint;
       Object.assign(input, { value: '', placeholder: m.placeholder, inputMode: m.mode, autocomplete: m.auto, maxLength: m.max });
       input.classList.toggle('is-digits', m.mode === 'numeric');
+      digitWrap.hidden = m.mode !== 'numeric';
+      input.hidden = m.mode === 'numeric';
+      digits.forEach((d) => { d.value = ''; d.removeAttribute('aria-invalid'); });
       clear();
     };
     setMode();
@@ -93,31 +78,64 @@ export function adminGate() {
       if (form.elements.mode.value === 'app') input.value = input.value.replace(/\D/g, '');
       clear();
     });
+    const syncDigits = (value, focusAt = value.length, start = 0) => {
+      const incoming = value.replace(/\D/g, '');
+      const base = digits.map((d) => d.value).join('');
+      const code = (incoming.length > 1 ? incoming : `${base.slice(0, start)}${incoming}${base.slice(start + incoming.length)}`).slice(0, 6);
+      input.value = code;
+      digits.forEach((d, i) => {
+        d.value = code[i] || '';
+        d.classList.toggle('is-filled', !!code[i]);
+      });
+      clear();
+      if (code.length === 6) form.requestSubmit();
+      else digits[Math.min(focusAt, 5)]?.focus({ preventScroll: true });
+    };
+    digits.forEach((digit, i) => {
+      digit.addEventListener('focus', () => digit.select());
+      digit.addEventListener('input', () => syncDigits(digit.value, i + 1, i));
+      digit.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          const values = digits.map((d) => d.value);
+          const at = digit.value ? i : Math.max(0, i - 1);
+          values[at] = '';
+          syncDigits(values.join(''), at, 0);
+          digits[at].focus({ preventScroll: true });
+        }
+        if (e.key === 'ArrowLeft' && i) { e.preventDefault(); digits[i - 1].focus(); }
+        if (e.key === 'ArrowRight' && i < 5) { e.preventDefault(); digits[i + 1].focus(); }
+      });
+      digit.addEventListener('paste', (e) => {
+        const value = e.clipboardData?.getData('text') || '';
+        if (/\d/.test(value)) { e.preventDefault(); syncDigits(value, 5, i); }
+      });
+    });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const app = form.elements.mode.value === 'app';
       const v = input.value.trim();
-      const msg = !v ? 'Введите код.' : app && v.length !== 6 ? 'Код из приложения — 6 цифр.' : !app && v.length < 6 ? 'Код слишком короткий.' : '';
+      const msg = adminSecurity.confirm(form.elements.mode.value, v).error || '';
       if (msg) {
         error.textContent = msg;
         input.setAttribute('aria-invalid', 'true');
-        return input.focus();
+        if (app) digits.forEach((d) => d.setAttribute('aria-invalid', 'true'));
+        return (form.elements.mode.value === 'app' ? digits[0] : input).focus();
       }
-      write({ since: Date.now(), seen: Date.now() });
       rest().forEach((el) => (el.inert = false));
       document.documentElement.classList.remove('is-gated');
       gate.remove();
       gate = null;
       document.querySelector('#lk-main')?.focus({ preventScroll: true });
     });
-    input.focus({ preventScroll: true });
+    digits[0].focus({ preventScroll: true });
   }
 
-  // Действие в админке продлевает 60 минут; срок вышел — снова просим код
+  // Действие в админке продлевает 2 часа; срок вышел — снова просим код
   const touch = () => {
     if (gate) return;
     if (!alive()) return open();
-    write({ ...read(), seen: Date.now() });
+    adminSecurity.touch();
   };
   ['pointerdown', 'keydown'].forEach((t) => addEventListener(t, touch, true));
   addEventListener('hashchange', touch);

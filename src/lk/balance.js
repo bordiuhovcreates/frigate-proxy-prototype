@@ -1,6 +1,7 @@
 import data from '../data.json';
 import { icon } from '../icons.js';
-import { mountShell, toast, BALANCE } from './shell.js';
+import { mountShell, BALANCE } from './shell.js';
+import { mountTopup } from './balance-topup.js';
 
 mountShell('balance');
 
@@ -10,92 +11,10 @@ const rub = (n) => `${new Intl.NumberFormat('ru-RU').format(n)} ₽`;
 
 $('[data-balance]').textContent = rub(BALANCE);
 
-/* ---------- Пополнение ----------
-   Комиссию знаем только у СБП (5 %); у остальных способов её должен прислать сервер */
-const FEE = { sbp: 5 };
-const methods = [...data.payments.methods, ...data.payments.extra];
-const MAIN = data.payments.methods.length;
-$('[data-methods]').innerHTML =
-  methods
-    .map(
-      (m, i) =>
-        `<label class="ba-method${i >= MAIN ? ' ba-method--extra' : ''}"><input type="radio" name="method" value="${m.id}"${i ? '' : ' checked'} /><span>${icon(m.icon)}${m.label || m.full}</span></label>`
-    )
-    .join('') +
-  `<button type="button" class="ba-more" data-more-methods aria-expanded="false">Ещё ${methods.length - MAIN}</button>`;
-$('[data-chips]').innerHTML = [500, 1000, 3000, 5000]
-  .map((n) => `<button type="button" class="ba-chip" data-sum="${n}">${rub(n)}</button>`)
-  .join('');
-
+/* ---------- Пополнение ---------- */
 const dialog = $('[data-dialog]');
-function openTopup() {
-  setError('');
-  $('[data-consent]').classList.remove('is-error');
-  dialog.showModal();
-}
-const sum = $('#ba-sum');
-const value = () => Number(sum.value.replace(/\D/g, ''));
-const setError = (text) => {
-  sum.setAttribute('aria-invalid', String(!!text));
-  $('#ba-sum-err').textContent = text;
-};
-function render() {
-  const m = methods.find((x) => x.id === $('input[name="method"]:checked').value);
-  const v = value();
-  const fee = FEE[m.id];
-  const total = fee === undefined ? null : Math.round(v * (1 + fee / 100));
-  $('[data-t-sum]').textContent = rub(v);
-  $('[data-t-fee]').textContent = total === null ? 'Может взять система' : `${fee} %, ${rub(total - v)}`;
-  $('[data-t-total]').textContent = total === null ? `от\u00a0${rub(v)}` : rub(total);
-  $('[data-pay]').textContent = v ? `Пополнить на ${rub(v)}` : 'Пополнить';
-  $$('[data-sum]').forEach((c) => c.setAttribute('aria-pressed', String(Number(c.dataset.sum) === v)));
-}
-document.addEventListener('change', (e) => {
-  if (e.target.name === 'method') render();
-  if (e.target.matches('[data-agree]')) $('[data-consent]').classList.remove('is-error');
-});
-sum.addEventListener('input', () => {
-  sum.value = sum.value.replace(/\D/g, '');
-  setError('');
-  render();
-});
-document.addEventListener('click', (e) => {
-  const chip = e.target.closest('[data-sum]');
-  if (chip) {
-    sum.value = chip.dataset.sum;
-    setError('');
-    render();
-  }
-  const more = e.target.closest('[data-more-methods]');
-  if (more) {
-    const open = more.getAttribute('aria-expanded') !== 'true';
-    more.setAttribute('aria-expanded', String(open));
-    more.textContent = open ? 'Свернуть' : `Ещё ${methods.length - MAIN}`;
-    // Выбранный способ не должен остаться невидимым
-    if (!open && methods.findIndex((m) => m.id === $('input[name="method"]:checked').value) >= MAIN) {
-      $('input[name="method"]').checked = true;
-      render();
-    }
-  }
-  if (e.target.closest('[data-open-topup]')) openTopup();
-  if (e.target === dialog || e.target.closest('[data-close-topup]')) dialog.close();
-});
-$('[data-topup]').addEventListener('submit', (e) => {
-  e.preventDefault();
-  if (!value()) {
-    setError('Введите сумму');
-    sum.focus();
-    return;
-  }
-  if (!$('[data-agree]').checked) {
-    $('[data-consent]').classList.add('is-error');
-    $('[data-agree]').focus();
-    toast('Отметьте согласие', 'warn');
-    return;
-  }
-  toast('Открываем страницу оплаты');
-});
-render();
+const { open: openTopup } = mountTopup(dialog, [...data.payments.methods, ...data.payments.extra], { sbp: 5 });
+document.addEventListener('click', (e) => { if (e.target.closest('[data-open-topup]')) openTopup(); });
 
 /* ---------- История: вымышленные операции. ?state=empty — пустая, ?state=few — без страниц ---------- */
 const OPS = [

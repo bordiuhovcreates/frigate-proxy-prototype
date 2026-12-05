@@ -1,5 +1,6 @@
 import { icon } from '../icons.js';
 import { toast, lkIcon } from './shell.js';
+import { rentalRemaining } from './rental-remaining.js';
 
 /* ---------- Карточка клиента в админке: #clients/ID/вкладка ----------
    Все данные вымышленные: адреса из учебных диапазонов, логины и пароли случайные */
@@ -310,6 +311,7 @@ export function clientPage(root, c, tab, back) {
     const pg = paged(units, q ? 'Прокси' : 'Строки');
     const groupRow = ({ group, list: g }) => {
       const first = g.reduce((a, b) => (b.end < a.end ? b : a));
+      const remaining = rentalRemaining(first.end);
       const geo = [...new Set(g.map((x) => (x.mobile ? `${x.city}, ${x.op}` : 'Россия')))];
       const autos = g.filter((x) => x.auto).length;
       const ids = g.map((x) => x.id).sort((a, b) => a - b);
@@ -319,7 +321,7 @@ export function clientPage(root, c, tab, back) {
           <td>${first.mobile ? 'Мобильные приватные' : 'Серверные IPv4'}</td>
           <td class="cp-muted cp-ordcell"><span class="cp-xs">Заказ </span>${group} <span class="cp-grp__n">${g.length} шт.</span></td>
           <td>${esc(geo[0])}${geo.length > 1 ? ` <span class="cp-muted">+${geo.length - 1}</span>` : ''}</td>
-          <td class="cp-date${left(first.end) <= 3 ? ' is-soon' : ''}">${fmt(first.end).split(',')[0]}</td>
+          <td class="cp-date${remaining.soon ? ' is-soon' : ''}" title="Ближайшее окончание аренды: ${fmt(first.end)}">${remaining.text}</td>
           <td class="cp-muted">${autos === 0 ? 'Выключено' : autos === g.length ? 'Включено' : `Включено у ${autos}`}</td>
           <td class="cp-end"><button type="button" class="icon-btn icon-btn--plain cp-chev cp-grp__go" aria-label="Открыть заказ ${group}">${CHEV}</button></td>
         </tr>`;
@@ -356,18 +358,18 @@ export function clientPage(root, c, tab, back) {
         <label class="px-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="ID, заказ, город, IP" aria-label="Поиск прокси" value="${esc(s.q || '')}" data-pxq /></label>
       </div>
       ${ordHead}
-      ${inOrd.length ? `<div class="cp-scroll"><div class="cp-ordlist">${pg.rows.map((p) => proxyCard(p)).join('')}</div></div>${foot}` : list.length ? `<div class="cp-scroll"><table class="cp-table cp-pxt"><thead><tr><th scope="col"><input type="checkbox" class="cp-cb" data-sel-all${on ? ' checked' : ''} aria-label="Выбрать все в списке" /></th><th scope="col">ID</th><th scope="col">Тип</th><th scope="col">Заказ</th><th scope="col">Локация</th><th scope="col">Действует до</th><th scope="col">Автопродление</th><th scope="col"><span class="sr-only">Подробнее</span></th></tr></thead>
+      ${inOrd.length ? `<div class="cp-scroll"><div class="cp-ordlist">${pg.rows.map((p) => proxyCard(p)).join('')}</div></div>${foot}` : list.length ? `<div class="cp-scroll"><table class="cp-table cp-pxt"><thead><tr><th scope="col"><input type="checkbox" class="cp-cb" data-sel-all${on ? ' checked' : ''} aria-label="Выбрать все в списке" /></th><th scope="col">ID</th><th scope="col">Тип</th><th scope="col">Заказ</th><th scope="col">Локация</th><th scope="col">Осталось</th><th scope="col">Автопродление</th><th scope="col"><span class="sr-only">Подробнее</span></th></tr></thead>
       <tbody>${pg.rows.map((p) => {
         if (p.group) return groupRow(p);
         const open = s.open.has(p.id);
-        const d = left(p.end);
+        const remaining = rentalRemaining(p.end);
         return `<tr class="cp-pxrow${open ? ' is-open' : ''}${s.sel.has(p.id) ? ' is-sel' : ''}" data-toggle-px="${p.id}">
           <td><input type="checkbox" class="cp-cb" data-sel="${p.id}"${s.sel.has(p.id) ? ' checked' : ''} aria-label="Выбрать прокси ${p.id}" /></td>
           <td class="cp-strong"><button type="button" class="cp-copy cp-idcopy" data-copy="${p.id}" data-what="ID" title="Скопировать ID"><span>${p.id}</span>${COPY}</button></td>
           <td>${p.mobile ? 'Мобильный приватный' : 'Серверный IPv4'}</td>
           <td class="cp-muted"><button type="button" class="cp-orderlink" data-q-order="${p.order}" title="Показать все прокси заказа ${p.order}"><span class="cp-xs">Заказ </span>${p.order}</button> <span class="cp-grp__n is-one">${ofOrder(p.order).length} шт.</span></td>
           <td>${p.mobile ? `${esc(p.city)}, ${esc(p.op)}` : 'Россия'}</td>
-          <td class="cp-date${d <= 3 ? ' is-soon' : ''}" title="Осталось ${d} д.">${fmt(p.end).split(',')[0]}</td>
+          <td class="cp-date${remaining.soon ? ' is-soon' : ''}" title="Действует до ${fmt(p.end)}">${remaining.text}</td>
           <td class="cp-muted">${p.auto ? 'Включено' : 'Выключено'}</td>
           <td class="cp-end"><button type="button" class="icon-btn icon-btn--plain cp-chev" aria-expanded="${open}" aria-label="${open ? 'Скрыть' : 'Показать'} прокси ${p.id}">${CHEV}</button></td>
         </tr>${open ? `<tr class="cp-pxdet"><td colspan="8">${proxyCard(p)}</td></tr>` : ''}`;

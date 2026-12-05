@@ -13,6 +13,10 @@ $('#mp-countries').innerHTML = countries
   .map((c) => `<li><a href="./?tariff=${TYPE}&amp;country=${c.id}"><i style="background:${c.flag}" aria-hidden="true"></i><b>${c.name}</b><span>${c.stock[TYPE]} шт.</span></a></li>`)
   .join('');
 $('#mp-buy').textContent = `Купить прокси от ${rub(Math.min(...Object.values(data.prices[TYPE]).filter(Boolean)))}`;
+document.querySelectorAll('[data-type-price]').forEach((el) => {
+  const price = data.prices[TYPE]?.[el.dataset.typePrice];
+  el.textContent = price == null ? 'уточните цену' : rub(price);
+});
 
 const QUESTIONS = ['Чем отличаются', 'Какая скорость', 'ограничение по объёму', 'Какие страны', 'отпечаток операционной'];
 const all = faq.flatMap(([, , list]) => list);

@@ -1,0 +1,15 @@
+/* Короткие текстовые блоки не оставляют одинокий хвост на последней строке.
+   Локальные прежние `pretty` уступают общему правилу владельца. */
+@layer text-flow {
+  :is(.fq-list details[open], .faq__item[open]) > summary {
+    background: transparent !important;
+    color: var(--c-text) !important;
+  }
+  :is(h1, h2, h3, h4, h5, h6, p, li, dd, summary, .su-answer) {
+    text-wrap: balance !important;
+  }
+  /* Код, адреса и табличные значения сохраняют собственный способ переноса. */
+  :is(pre, code, pre *, .compare :is(th, td), .lk table :is(th, td)) {
+    text-wrap: revert-layer !important;
+  }
+}

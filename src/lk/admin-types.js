@@ -51,7 +51,7 @@ export function mountTypes(root) {
       <button type="button" class="btn btn--primary ty-add" data-add><i class="btn-plus" aria-hidden="true"></i>Добавить тип</button>
     </div>
     <section class="lk-card ty-card" aria-label="Типы товаров">
-      <table class="ty-table"><thead><tr><th scope="col">ID</th><th scope="col">Название</th><th scope="col">Txtid</th><th scope="col">Активен</th><th scope="col"><span class="sr-only">Действия</span></th></tr></thead><tbody data-rows></tbody></table>
+      <table class="ty-table"><thead><tr><th scope="col">ID</th><th scope="col">Название</th><th scope="col">Txtid</th><th scope="col">Активен</th><th scope="col">Действия</th></tr></thead><tbody data-rows></tbody></table>
       <div class="ba-empty" data-empty hidden><p>Ничего не нашлось</p><button type="button" class="btn lk-btn2" data-reset>Показать все</button></div>
     </section>
   </div>

@@ -85,8 +85,8 @@ function slots(cur, all) {
   return [1, 0, cur - 1, cur, cur + 1, 0, all];
 }
 function action(o) {
-  if (!o.paid) return `<button type="button" class="btn lk-btn2 or-pay" data-pay="${o.n}" aria-haspopup="dialog" aria-label="Оплатить заказ ${o.n}">Оплатить</button>`;
-  if (o.link) return `<a class="pf-act" href="${o.link}" aria-label="Показать прокси заказа ${o.n}">Показать прокси</a>`;
+  if (!o.paid) return `<button type="button" class="btn btn--primary or-pay" data-pay="${o.n}" aria-haspopup="dialog" aria-label="Оплатить заказ ${o.n}">Оплатить</button>`;
+  if (o.link) return `<a class="btn lk-btn2 or-show" href="${o.link}" aria-label="Показать прокси заказа ${o.n}">Показать прокси</a>`;
   return `<span class="or-none">${o.fresh ? 'Выдаём прокси' : 'Срок истёк'}</span>`;
 }
 const status = (o) => `<span class="lk-badge${o.paid ? ' is-ok' : ''}">${icon(o.paid ? 'checkCircle' : 'clock')}${o.paid ? 'Оплачен' : 'Не оплачен'}</span>`;

@@ -90,7 +90,6 @@
   .an .an-table :is(th, td) { display: block; width: auto; height: auto; min-width: 0; padding: 0; border: 0; background: none; }
   .an .an-table th { padding: 13px 0; }
   .an .an-table td { padding: 14px 0; }
-  @media (hover: hover) { .an .an-table tbody tr:hover { background: var(--c-bg-soft); } }
 }
 
 /* Планшет и телефон: регистрация карточкой — email и прибыль, ID, дата и активация, телефон и IP */

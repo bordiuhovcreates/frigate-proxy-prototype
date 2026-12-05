@@ -1,10 +1,12 @@
 /* ЛК: «Баланс». Общие стили — lk.css */
-.ba-card { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1520px; }
+.ba-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; max-width: 1520px; }
+.lk .ba-card { padding: 28px; }
+.ba-card__summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; min-width: 0; min-height: 48px; }
 .ba-card p { margin: 0; line-height: 1.2; }
 .ba-card__label { color: var(--c-muted); font-size: 16px; }
-.lk .ba-sum { margin-top: 8px; font-size: 40px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
-.ba-card__actions { display: flex; gap: 12px; }
-.ba-card__actions .btn { min-height: 52px; padding: 0 32px; }
+.lk .ba-sum { margin-top: 0; font-size: 32px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.ba-card__actions { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 12px; }
+.ba-card__actions .btn { min-height: 48px; padding: 0 20px; }
 
 /* ---------- История ---------- */
 .ba-history { display: flex; flex-direction: column; max-width: 1520px; margin-top: 24px; }
@@ -74,8 +76,10 @@
 .ba-consent.is-error { color: var(--c-danger); }
 
 @media (max-width: 767px) {
-  .ba-card { display: grid; justify-content: stretch; gap: 16px; }
-  .lk .ba-sum { margin-top: 4px; font-size: 32px; }
+  .ba-card { grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 16px; }
+  .lk .ba-card { padding: 20px; }
+  .ba-card__summary { justify-content: space-between; gap: 16px; }
+  .lk .ba-sum { margin-top: 0; font-size: 32px; }
   .ba-card__actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .ba-card__actions .btn { min-height: 48px; padding: 0 12px; }
   .ba-card__actions .btn--primary { order: -1; }

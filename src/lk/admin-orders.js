@@ -12,7 +12,7 @@ const KINDS = [['Мобильные приватные прокси', 1, 1, 339.
 const PAYS = ['СБП', 'СБП', 'Криптовалюта', 'Личный кошелёк'];
 const WITH_MAIL = CLIENTS.filter((c) => c.email);
 const START = Date.UTC(2026, 11, 5, 5, 59);
-const ORDERS = Array.from({ length: 640 }, (_, i) => {
+export const ORDERS = Array.from({ length: 640 }, (_, i) => {
   const [item, qty, days, price] = KINDS[(i * 3 + (i >> 2)) % KINDS.length];
   const paid = !(i % 9 < 3 || i % 17 === 8);
   const d = new Date(START - i * 3720000 - ((i * 977) % 1800) * 1000);
@@ -87,11 +87,11 @@ export function mountOrders(root, { mobile = false } = {}) {
     <td class="or-item"><span>${o.item}</span><small>${o.qty} шт. · ${o.days} дн.</small></td>
     ${mobile ? `<td class="or-geo"><span>${o.city}</span><small>${o.operator}</small></td>` : ''}
     <td class="or-price"><b>${money(o.price)}</b>${o.off ? `<small>скидка ${o.off}%</small>` : ''}</td>
-    <td class="or-pay">${o.pay || '<span class="sv-none">—</span>'}</td>
+    <td class="or-payment">${o.pay || '<span class="sv-none">—</span>'}</td>
     <td class="or-mail"><a href="#clients/${o.client.id}" title="${esc(o.client.email)}">${esc(o.client.email)}</a><button type="button" class="icon-btn icon-btn--plain or-move" data-move aria-label="Перенести заказ ${o.no} на другой email" title="Перенести на другой email">${lkIcon('refresh')}</button></td>
     <td class="or-st"><div class="cp-dd"><button type="button" class="or-pill${o.paid ? ' is-ok' : ''}" aria-haspopup="true" aria-expanded="false" aria-label="Статус заказа ${o.no}" data-or-dd><span>${o.paid ? 'Оплачен' : 'Не оплачен'}</span>${CHEV}</button>
       <ul class="cp-dd__list or-list" hidden>${[[1, 'Оплачен'], [0, 'Не оплачен']].map(([v, t]) => `<li><button type="button" class="cp-dd__opt" data-paid="${v}" aria-pressed="${!!v === o.paid}">${t}</button></li>`).join('')}</ul></div></td>
-    <td class="or-dl">${o.paid ? `<button type="button" class="btn lk-btn2 or-dlbtn" data-dl aria-label="Скачать прокси заказа ${o.no}">${lkIcon('download')}<span>Скачать</span></button>` : '<span class="sv-none">—</span>'}</td>
+    <td class="or-dl">${o.paid ? `<button type="button" class="btn lk-btn2 or-dlbtn" data-dl aria-label="Скачать прокси заказа ${o.no}"><span>Скачать</span></button>` : '<span class="sv-none">—</span>'}</td>
   </tr>`;
 
   function draw() {

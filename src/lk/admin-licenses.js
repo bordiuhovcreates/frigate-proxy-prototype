@@ -76,7 +76,7 @@ export function mountLicenses(root) {
     $('[data-states-pick] span').innerHTML = `${tab === 'requests' ? 'Статус' : 'Состояние'}: <strong>${name}</strong> <b>${n}</b>`;
     $('[data-states-pick]').insertAdjacentHTML('beforeend', $('[data-states-pick] svg') ? '' : icon('chevron'));
   }
-  const panel = (bar, names, extra = '') => `<section class="lk-card sv-card lic-card"><div class="sv-bar">${bar}</div><div class="lic-tbl">${cols(...names)}<ul class="lic-list" data-rows></ul></div>${extra}</section>`;
+  const panel = (bar, names, extra = '', layout = '') => `<section class="lk-card sv-card lic-card"><div class="sv-bar">${bar}</div><div class="lic-tbl${layout ? ` lic-tbl--${layout}` : ''}">${cols(...names)}<ul class="lic-list" data-rows></ul></div>${extra}</section>`;
 
   function licList() {
     const { q, state } = view.lic;
@@ -86,7 +86,7 @@ export function mountLicenses(root) {
     fillPick('', state);
     $('[data-states]').innerHTML = chip(!state, 'data-count=""', 'Все', licenses.length) + COUNTS.map(([k, , g]) => chip(state === k, `data-count="${k}"`, CHIPS[k], total(g))).join('');
     $('[data-rows]').innerHTML = found.map((l) => `<li><a class="lic-row lic-row--lic" href="#licenses/id/${l.id}" aria-label="Открыть лицензию ${l.id}: ${esc(l.email)}">
-      ${cell('ID', `<b>№${l.id}</b>`)}${cell('Клиент', esc(l.email), ' is-wide')}${cell('Отпечаток', `<code>${short(l.fp)}</code>`)}${cell('Seats', l.seats || '∞')}${cell('Функции', funcs(l))}${cell('Истекает', ruDate(l.until))}${cell('Статус', badge(l))}${GO}
+      ${cell('ID', `<b>№${l.id}</b>`)}${cell('Клиент', esc(l.email), ' is-wide')}${cell('Отпечаток', `<code>${short(l.fp)}</code>`)}${cell('Seats', l.seats || '∞')}${cell('Функции', funcs(l))}${cell('Истекает', ruDate(l.until))}${cell('Статус', badge(l) + GO, ' lic-cell--state')}
     </a></li>`).join('') || empty('Лицензии не найдены');
   }
 
@@ -119,7 +119,7 @@ export function mountLicenses(root) {
 
   const LIST = {
     '': () => `${tabs('')}<dl class="sv-sum lic-sum" data-sum></dl>
-      ${panel(`<div class="sv-chips" role="group" aria-label="Состояние" data-states></div>${pick}${search(view.lic.q, 'ID, клиент или отпечаток')}`, ['ID', 'Клиент', 'Отпечаток', 'Seats', 'Функции', 'Истекает', 'Статус', ''])}`,
+      ${panel(`<div class="sv-chips" role="group" aria-label="Состояние" data-states></div>${pick}${search(view.lic.q, 'ID, клиент или отпечаток')}`, ['ID', 'Клиент', 'Отпечаток', 'Seats', 'Функции', 'Истекает', 'Статус'], '', 'licenses')}`,
     requests: () => `${tabs('requests')}${panel(`<div class="sv-chips" role="group" aria-label="Статус заявки" data-states></div>${pick}<div class="lic-find">${select('mode', MODES[view.req.mode] || 'Все режимы')}${search(view.req.q, 'Заявка, заказ или клиент')}</div>`, ['Заявка', 'Клиент', 'Режим', 'Модемы / дни', 'Статус', 'Ключ'], '<div class="lic-more" data-more></div>')}`,
     boxes: () => `${tabs('boxes')}${panel(`<h2 class="lic-h">Регистрации коробок</h2>${search(view.box.q, 'Отпечаток, hostname, клиент или IP')}`, ['Отпечаток', 'Hostname', 'Клиент', 'Версия', 'LAN IP', 'Устройства', 'Лицензия', 'Последний контакт', ''])}`,
   };

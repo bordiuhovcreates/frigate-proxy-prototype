@@ -4,23 +4,38 @@
 .lk .st-chips .ba-chip { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; font-size: 15px; }
 .st-chips b { font-weight: 500; opacity: 0.65; }
 .lk .st-add { min-height: 44px; height: 44px; }
-.lk .lk-card.st-card { padding: 8px 24px; }
-.st-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.st-table thead th { height: 52px; padding: 0 12px; border-bottom: 1px solid var(--c-border); color: var(--c-muted); font-size: 14px; font-weight: 400; text-align: right; }
-.st-table thead th:first-child { text-align: left; }
-.st-table thead th:not(:first-child) { width: 15%; }
-.st-table tbody :is(th, td) { height: 48px; padding: 4px 12px; border-bottom: 1px solid var(--c-border); text-align: right; }
+.lk .lk-card.st-card { padding: 12px 24px; }
+.st-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 6px; font-size: 15px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.st-table thead th { height: 56px; padding: 0 12px 12px; border-bottom: 1px solid var(--c-border); color: var(--c-muted); font-size: 14px; font-weight: 400; text-align: left; vertical-align: bottom; }
+.st-table tbody :is(th, td) { height: 64px; padding: 10px 12px; border: 0; background: var(--c-surface); text-align: left; }
 .st-table tbody th { font-weight: 400; text-align: left; }
-.st-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.st-table tbody tr > :first-child { border-radius: 10px 0 0 10px; }
+.st-table tbody tr > :last-child { border-radius: 0 10px 10px 0; }
 .st-table a { color: var(--c-text); text-decoration: none; }
 .st-table a:hover { color: var(--c-primary-ink); }
 .st-table .st-group th { font-weight: 600; }
-.st-table .is-title :is(th, td) { height: 56px; background: var(--c-bg-soft); }
+.st-table .is-title :is(th, td) { height: 68px; background: var(--c-bg-soft); font-weight: 600; }
 .st-table .st-sub th { padding-left: 36px; }
 .st-table .is-low :is(th, td) { background: rgb(229 52 61 / 0.08); }
 .st-table .is-low .st-n:first-of-type { color: #e5343d; font-weight: 600; }
-.st-state span { color: var(--c-primary-ink); font-size: 14px; font-weight: 600; }
-.st-table .is-hidden :is(a, .st-n, .st-state span) { color: var(--c-muted); font-weight: 400; }
+.st-state span { display: inline-flex; align-items: center; gap: 8px; color: var(--c-primary-ink); font-size: 14px; font-weight: 600; }
+.st-state span::before { content: ''; width: 8px; height: 8px; flex: none; border-radius: 50%; background: currentColor; }
+.st-table .is-hidden .st-state span { color: var(--c-muted); font-weight: 500; }
+.st-table .is-title .st-state span { padding: 4px 10px; border-radius: 999px; background: var(--c-primary-soft); }
+.st-table .is-hidden.is-title .st-state span { background: var(--c-bg-soft); }
+@media (min-width: 768px) {
+  .lk .lk-card.st-card { padding: 20px 28px; }
+  .st-table { margin-top: 0; }
+  .st-table thead th { height: 64px; padding: 0 16px 14px; vertical-align: bottom; }
+  .st-table tbody :is(th, td) { height: 68px; padding: 12px 16px; }
+  .st-table .is-title :is(th, td) { height: 72px; }
+  .st-table .st-sub th { padding-left: 40px; }
+  .st-table .st-state span { min-height: 30px; padding: 5px 12px; border-radius: 999px; background: var(--c-primary-soft); }
+  .st-table .is-hidden .st-state span { background: var(--c-bg-soft); }
+  .st-table tbody tr:not(.is-title) :is(th, td) { background: transparent; }
+  .st-table tbody tr.is-low :is(th, td) { background: color-mix(in srgb, var(--c-danger, #d92d35) 5%, var(--c-surface)); }
+  .st-table .is-low :is(th, td) { background: color-mix(in srgb, var(--c-danger, #d92d35) 5%, var(--c-surface)); }
+}
 @media (max-width: 767px) {
   .st-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 16px; }
   .st-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -34,6 +49,8 @@
   .st-table tbody th { grid-column: 1 / 3; }
   .st-state { grid-area: 1 / 3; }
   .st-table tbody .st-n { text-align: left; }
+  .st-state span { font-size: 13px; }
+  .st-table .is-title .st-state span { padding: 0; background: transparent; }
   .st-n::before { content: attr(data-label); display: block; margin-bottom: 2px; color: var(--c-muted); font-size: 12px; font-weight: 400; }
   .st-table tr.is-title { margin-top: 16px; background: var(--c-bg-soft); }
   .is-title .st-n { display: none; }
@@ -43,7 +60,5 @@
 /* ПК: список в один экран */
 @media (min-width: 768px) {
   .st-bar { margin-bottom: 16px; }
-  .lk .lk-card.st-card { padding: 4px 24px; }
-  .st-table thead th { height: 40px; }
-  .st-table tbody :is(th, td), .st-table .is-title :is(th, td) { height: var(--st-h, 48px); padding-block: 0; line-height: 1.15; }
+  .st-table tbody :is(th, td), .st-table .is-title :is(th, td) { line-height: 1.3; }
 }

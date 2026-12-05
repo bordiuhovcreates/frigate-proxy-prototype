@@ -5,8 +5,7 @@
 .pr-table[hidden] { display: none; }
 .pr-table th { height: 44px; padding: 0 16px 0 0; border-bottom: 1px solid var(--c-border); color: var(--c-muted); font-size: 14px; font-weight: 400; text-align: left; white-space: nowrap; }
 .pr-table td { height: 60px; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--c-border); vertical-align: middle; }
-.pr-table tr > :first-child { width: 72px; padding-left: 12px; }
-.pr-table tr > :last-child { width: 1%; padding-right: 4px; text-align: right; }
+.pr-table tr > :first-child { padding-left: 12px; }
 .pr-id { color: var(--c-muted); }
 .pr-name b { display: block; font-weight: 600; }
 .pr-name small { display: block; margin-top: 2px; color: var(--c-muted); font-size: 13px; }
@@ -14,7 +13,6 @@
 .pr-props i { display: inline-block; margin: 2px 4px 2px 0; padding: 4px 10px; border-radius: 99px; background: var(--c-bg-soft); color: var(--c-muted); font-size: 12px; font-style: normal; font-weight: 600; line-height: 1.2; white-space: nowrap; }
 .pr-types em { color: var(--c-muted); font-style: normal; white-space: nowrap; }
 .pr-acts div { display: inline-flex; gap: 4px; }
-@media (hover: hover) { .pr-table tbody tr:hover td { background: var(--c-bg-soft); } }
 
 /* Окно */
 .pr-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -38,7 +36,6 @@
   .pr-table tr > .pr-props { grid-area: 3 / 1 / 4 / -1; }
   .pr-table tr > .pr-types { grid-area: 4 / 1 / 5 / -1; font-size: 14px; }
   .pr-table tr > td:is(.pr-props, .pr-types):has(> .sv-none) { display: none; }
-  .pr-table tbody tr:hover td { background: none; }
 }
 @media (max-width: 767px) { .pr-two, .pr-dialog .pr-kinds .px-opts { grid-template-columns: minmax(0, 1fr); } }
 

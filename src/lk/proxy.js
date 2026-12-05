@@ -1,6 +1,8 @@
 import data from '../data.json';
 import { icon, hydrateIcons } from '../icons.js';
 import { mountShell, toast, lkIcon, openMenu, qr as drawQr, BALANCE } from './shell.js';
+import { rentalRemaining } from './rental-remaining.js';
+import { needsRenewal } from './proxy-renewal.js';
 
 mountShell('proxy');
 
@@ -40,7 +42,7 @@ function build() {
         ip: mobile ? `203.0.113.${10 + i}` : `192.0.2.${10 + i}`,
         port: 30065 + i,
         login: `user${id % 10000}`, pass: `demo${id % 9973}`,
-        until, auto: o % 3 === 2 ? 30 : 0,
+        until, rentalDays: ORDER_DAYS[o % 6] + Math.floor(o / 6), auto: o % 3 === 2 ? 30 : 0,
         interval: 0, print: 'Android', allow: [], comment: COMMENTS[i % 6],
         status: '', bytes: Array.from({ length: 30 }, (_, d) => Math.round(((d * 53 + i * 31) % 97) * (d % 7 > 4 ? 2 : 5))),
       });
@@ -50,7 +52,7 @@ function build() {
 }
 const state = new URLSearchParams(location.search).get('state');
 const ALL = build();
-const items = state === 'empty' ? [] : state === 'few' ? [0, 1, 4].map((i) => ALL[i]) : ALL;
+const items = (state === 'empty' ? [] : state === 'few' ? [0, 1, 4].map((i) => ALL[i]) : ALL).filter((p) => p && +p.until > Date.now());
 const byId = (id) => items.find((p) => p.id === Number(id));
 const selected = new Set();
 let type = 'all';
@@ -59,8 +61,8 @@ let quick = 'all';
 
 const date = (d) => d.toLocaleDateString('ru-RU');
 const time = (d) => d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-// По календарным дням: одинаковые даты в таблице подсвечены одинаково
-const soon = (p) => new Date(p.until).setHours(0, 0, 0, 0) - new Date(NOW).setHours(0, 0, 0, 0) <= 3 * DAY;
+// Плитка, фильтр и красный срок используют одно правило ручного продления.
+const soon = (p) => needsRenewal(p);
 const autoText = (n) => (n ? `На ${n === 1 ? '1 день' : `${n} дней`}` : 'Выключено');
 const rotate = (p) => `https://example.com/rotate/${p.id}`;
 const line = (p, scheme) => `${scheme}://${p.login}:${p.pass}@${p.host}:${p.port}`;
@@ -101,7 +103,7 @@ $('[data-bulk]').innerHTML = [
   .join('');
 
 const inQuick = { all: () => true, soon, auto: (p) => p.auto > 0 };
-$('[data-tiles]').innerHTML = [['all', 'Активные', 'proxy'], ['soon', 'Закончатся за 3 дня', 'clock'], ['auto', 'Автопродление', 'refresh']]
+$('[data-tiles]').innerHTML = [['all', 'Активные', 'proxy'], ['soon', 'Нужно продлить', 'clock'], ['auto', 'С автопродлением', 'refresh']]
   .map(([id, t, i]) => `<button type="button" class="px-tile" data-quick="${id}"><span class="px-tile__ic">${lkIcon(i)}</span><span class="px-tile__t">${t}</span><b></b></button>`)
   .join('');
 
@@ -133,15 +135,16 @@ const check = (p) =>
 const FLAG = data.countries[0].flag; // все прокси в макете из России
 const days = (n) => `${n} ${n === 1 ? 'день' : 'дней'}`;
 function row(p) {
-  const warn = soon(p);
+  const remaining = rentalRemaining(p.until);
+  const deadline = remaining.days <= 1 ? 'urgent' : remaining.days <= 3 ? 'near' : 'safe';
   return `<tr class="${selected.has(p.id) ? 'is-sel' : ''}"><td class="c-check">${check(p)}</td>
     <td class="c-addr"><div><span class="flag" style="background:${FLAG}" aria-hidden="true"></span><a class="px-open" href="#${p.id}" aria-label="Открыть прокси ${p.id}">${p.id}</a><button type="button" class="px-ic" data-copy-row="${p.id}" aria-label="Скопировать прокси ${p.id} с логином и паролем" title="Скопировать с логином и паролем">${COPY}</button></div></td>
     <td class="c-type">${TYPES[p.type].name}</td>
     <td class="c-geo">${p.geo}</td>
-    <td class="c-date${warn ? ' is-soon' : ''}">${date(p.until)}${warn ? '<span class="sr-only">, скоро закончится</span>' : ''}</td>
+    <td class="c-date is-${deadline}" title="Действует до ${date(p.until)}, ${time(p.until)}">${remaining.text}</td>
     <td class="c-auto${p.auto ? '' : ' px-off'}">${p.auto ? `На ${days(p.auto)}` : 'Выключено'}</td>
-    <td class="c-note"><button type="button" class="px-memo${p.comment ? '' : ' is-empty'}" data-row-comment="${p.id}" title="${p.comment ? esc(p.comment) : 'Добавить комментарий'}">${p.comment ? esc(p.comment) : 'Добавить'}</button></td>
-    <td class="c-more"><span class="px-go" aria-hidden="true">${icon('arrowRight')}</span></td></tr>`;
+    <td class="c-note"><button type="button" class="px-memo${p.comment ? '' : ' is-empty'}" data-row-comment="${p.id}" aria-label="${p.comment ? 'Изменить комментарий' : 'Добавить комментарий'} к прокси ${p.id}" title="${p.comment ? esc(p.comment) : 'Добавить комментарий'}">${p.comment ? esc(p.comment) : phone.matches ? 'Добавить комментарий' : 'Добавить'}</button></td>
+    <td class="c-more"><a class="btn btn--sm lk-btn2 px-settings" href="#${p.id}" aria-label="Настроить прокси ${p.id}">Настроить</a></td></tr>`;
 }
 function renderSel() {
   // Выбранное не теряется при смене страницы; недоступное фильтру тоже остаётся выбранным
@@ -151,14 +154,19 @@ function renderSel() {
   document.body.classList.toggle('has-sel', n > 0 && !$('[data-list]').hidden);
   $$('[data-do]', $('[data-bulk]')).forEach((b) => b.setAttribute('aria-disabled', String(!n)));
   $('.px-count [data-clear]').classList.toggle('is-hidden', !n);
-  $('[data-sel-count]').textContent = `Выбрано ${n}`;
   const on = list.filter((p) => selected.has(p.id)).length;
+  $('[data-sel-count]').textContent = n ? `Выбрано ${n}${n > on ? ` · вне фильтра: ${n - on}` : ''}` : `Найдено ${list.length}`;
   $$('[data-all]').forEach((b) => {
+    b.setAttribute('aria-label', `Выбрать все найденные прокси: ${list.length}`);
     b.checked = list.length > 0 && on === list.length;
     b.indeterminate = on > 0 && on < list.length;
   });
 }
 function renderList() {
+  // Закончившаяся аренда остаётся в истории заказов, а не в активных прокси.
+  for (let i = items.length - 1; i >= 0; i -= 1) {
+    if (+items[i].until <= Date.now()) { selected.delete(items[i].id); items.splice(i, 1); }
+  }
   if ($('[data-list]').hidden) return;
   const list = found();
   $('.px-tbl').hidden = !list.length;
@@ -166,13 +174,16 @@ function renderList() {
   $('.px-bar').hidden = !items.length;
   $('[data-tiles]').hidden = !items.length;
   $$('[data-quick]').forEach((b) => {
+    const count = items.filter(inQuick[b.dataset.quick]).length;
     b.setAttribute('aria-pressed', String(b.dataset.quick === quick));
-    $('b', b).textContent = items.filter(inQuick[b.dataset.quick]).length;
+    b.classList.toggle('is-warning', b.dataset.quick === 'soon' && count > 0);
+    $('b', b).textContent = count;
   });
   $('[data-empty]').hidden = !!list.length;
-  $('[data-empty] p').textContent = items.length ? 'Ничего не нашлось' : 'У вас пока нет прокси';
+  $('[data-empty] p').textContent = !items.length ? 'У вас пока нет прокси' : quick === 'soon' && type === 'all' && !query.trim() ? 'Сейчас нет прокси, которые нужно продлить' : 'Ничего не нашлось';
   $('[data-empty] a').hidden = !!items.length;
   $('[data-empty] button').hidden = !items.length;
+  $('[data-renew-hint]').hidden = quick !== 'soon' || !items.length;
   $$('[data-type]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
   const first = (page - 1) * size;
   if (list.length) size = fit();
@@ -183,6 +194,7 @@ function renderList() {
   const rows = list.slice(from, page * size);
   $('[data-rows]').innerHTML = rows.map(row).join('');
   pager.classList.toggle('is-off', all === 1);
+  pager.hidden = !list.length;
   $('[data-count]').textContent = list.length ? phone.matches ? `Показано ${rows.length} из ${list.length}` : `Прокси ${from + 1}–${from + rows.length} из ${list.length}` : '';
   const arrow = (key, to, label, ic) =>
     `<button type="button" class="ba-page ba-page--arrow" data-key="${key}" data-page="${to}" aria-label="${label}"${to < 1 || to > all ? ' aria-disabled="true"' : ''}>${icon(ic)}</button>`;
@@ -411,14 +423,17 @@ const DLG = {
         location.href = './balance.html#topup';
         return false;
       }
-      target.forEach((p) => (p.until = new Date(+p.until + (x.days ? x.days * DAY : 4 * 36e5))));
+      target.forEach((p) => {
+        p.until = new Date(+p.until + (x.days ? x.days * DAY : 4 * 36e5));
+        p.rentalDays = x.days || 1 / 6;
+      });
       items.sort((a, b) => a.until - b.until || b.id - a.id);
       return `Продлено на ${x.label}`;
     },
   },
   auto: {
     title: 'Автопродление', ok: 'Сохранить',
-    body: () => radios('auto', [[1, '1 день'], [7, '7 дней'], [30, '30 дней'], [0, 'Выключить']], same((p) => p.auto) || 30) + '<p class="lk-text px-hint">Деньги за новый срок спишутся с баланса.</p>',
+    body: () => radios('auto', [[1, '1 день'], [7, '7 дней'], [30, '30 дней'], [0, 'Выключить']], same((p) => p.auto) ?? 30) + '<p class="lk-text px-hint">Деньги за новый срок спишутся с баланса.</p>',
     done: () => {
       target.forEach((p) => (p.auto = Number(val('auto'))));
       return Number(val('auto')) ? 'Автопродление включено' : 'Автопродление выключено';
@@ -544,6 +559,7 @@ document.addEventListener('click', (e) => {
   }
   if (get('reset')) {
     type = quick = 'all';
+    page = 1;
     query = $('[data-search]').value = '';
     renderList();
   }

@@ -39,6 +39,8 @@ const slots = (page, all) => (all <= 7 ? Array.from({ length: all }, (_, i) => i
 
 export function mountDeposits(root) {
   const phone = matchMedia('(max-width: 767px)');
+  const oneScreen = matchMedia('(min-width: 768px) and (max-aspect-ratio: 1920 / 640) and (max-width: 1919.98px), (min-width: 1920px) and (min-height: 640px)');
+  let size = 20;
   const filter = { status: 'all', from: '', to: '', per: '10', q: '' };
   let status = 'all'; // выбран в списке, действует после «Применить»
   const state = { page: 1 };
@@ -78,15 +80,43 @@ export function mountDeposits(root) {
   const TABS = [['list', 'Список', 'Список', '#deposits'], ['days', 'По дням', 'По дням', '#deposits/days'], ['top', 'Категории и топ-10', 'Топ', '#deposits/top']];
   const nav = Object.assign(document.createElement('nav'), { className: 'an-seg dp-tabs', ariaLabel: 'Вид' });
   nav.innerHTML = TABS.map(([id, long, brief, href]) => `<a href="${href}" data-tab="${id}"><span class="dp-long">${long}</span><span class="dp-brief">${brief}</span></a>`).join('');
-  charts.forEach((c) => { c.closest('section').dataset.pane = 'days'; });
+  const daily = document.createElement('div');
+  daily.className = 'lk-card dp-days';
+  daily.dataset.pane = 'days';
+  charts[0].closest('section').before(daily);
+  charts.forEach(c => daily.append(c.closest('section')));
   $('.dp-two').dataset.pane = 'top';
   $('[data-top]').closest('section').dataset.pane = 'top';
+  const ranking = document.createElement('div');
+  ranking.className = 'dp-ranking';
+  ranking.dataset.pane = 'top';
+  ranking.setAttribute('role', 'region');
+  ranking.setAttribute('aria-label', 'Графики по категориям и топ-10');
+  $('.dp-two').before(ranking);
+  const rankingScroll = document.createElement('div');
+  rankingScroll.className = 'dp-ranking-scroll';
+  rankingScroll.tabIndex = 0;
+  rankingScroll.setAttribute('role', 'group');
+  rankingScroll.setAttribute('aria-label', 'Прокрутка графиков категорий и топ-10');
+  rankingScroll.append($('.dp-two'), $('[data-top]').closest('section'));
+  ranking.append(rankingScroll);
   $('.mo-card').dataset.pane = 'list';
   $('[data-period-form]').after($('.dp-total').closest('section'), nav);
+  $('.dp-total').closest('section').classList.add('dp-summary');
+  const overview = document.createElement('div');
+  overview.className = 'dp-overview';
+  $('.dp-summary').before(overview);
+  overview.append($('.dp-summary'), nav);
+  const controls = document.createElement('div');
+  controls.className = 'dp-controls';
+  $('[data-period-form]').before(controls);
+  controls.append($('[data-period-form]'), overview);
   function tab() {
     const now = TABS.find(([, , , href]) => href === location.hash)?.[0] || 'list';
     root.querySelectorAll('[data-pane]').forEach((x) => { x.hidden = x.dataset.pane !== now; });
     nav.querySelectorAll('a').forEach((a) => (a.dataset.tab === now ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    $('.dp').dataset.view = now;
+    requestAnimationFrame(() => { fit(); drawBars(); charts.forEach(drawChart); });
   }
 
   function compute() {
@@ -117,14 +147,61 @@ export function mountDeposits(root) {
   }
   const bar = (name, value, share, i) => `<li><span class="dp-name">${i ? `<em>${i}</em>` : ''}${name}</span><b>${value}</b><i style="--w:${Math.max(0.5, share * 100)}%" aria-hidden="true"></i></li>`;
   const none = '<li class="dp-none">За этот период депозитов нет</li>';
+  function columns(box, groups, by, top10 = false) {
+    let chart = box.previousElementSibling;
+    if (!chart?.classList.contains('dp-columns')) {
+      chart = document.createElement('div');
+      chart.className = 'an-chart dp-columns';
+      box.before(chart);
+    }
+    if (phone.matches || !chart.clientWidth) return;
+    const W = chart.clientWidth, H = chart.clientHeight, B = 70;
+    const { step, top } = ticks(Math.max(0, ...groups.map(g => g[by])));
+    const f = by === 'sum' ? short : num;
+    const L = 16 + f(top).length * 7, w = W - L - 12, h = H - B - 12;
+    const y = v => 12 + h * (1 - v / top);
+    let svg = '';
+    for (let v = 0; v <= top; v += step) svg += `<line class="an-grid" x1="${L}" x2="${W-12}" y1="${y(v)}" y2="${y(v)}"/><text class="an-ax" x="${L-8}" y="${y(v)+4}" text-anchor="end">${f(v)}</text>`;
+    groups.forEach((g, i) => {
+      const x = L + w * (i + .5) / groups.length, bw = Math.min(48, w / groups.length * .55);
+      const name = top10 ? g.client.email : g.k;
+      const label = top10 ? `#${g.client.id}` : name;
+      const lines = []; let line = '';
+      label.replaceAll('/', '/ ').replaceAll('_', '_ ').split(' ').forEach(word => {
+        if (line && (line + word).length > Math.max(9, w / groups.length / 6)) { lines.push(line); line = ''; }
+        line += (line ? ' ' : '') + word;
+      });
+      if (line) lines.push(line);
+      const value = (by === 'sum' ? rub : num)(g[by]);
+      const body = `<rect class="dp-column" x="${x-bw/2}" y="${y(g[by])}" width="${bw}" height="${Math.max(1,y(0)-y(g[by]))}" rx="3"/><text class="an-ax" x="${x}" y="${H-B+20}" text-anchor="middle">${lines.map((t,k) => `<tspan x="${x}" dy="${k ? 14 : 0}">${esc(t)}</tspan>`).join('')}</text>`;
+      svg += top10 ? `<a href="#clients/${g.client.id}" data-column="${i}" aria-label="${esc(name)}, ${value}">${body}</a>` : `<g tabindex="0" data-column="${i}" aria-label="${esc(name)}, ${value}">${body}</g>`;
+    });
+    chart.innerHTML = groups.length ? `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${svg}</svg><div class="an-tip" hidden></div>` : '<p>За этот период депозитов нет</p>';
+    const tip = chart.querySelector('.an-tip');
+    const show = el => {
+      const g = groups[+el.dataset.column];
+      tip.innerHTML = `<b>${esc(top10 ? g.client.email : g.k)}</b><strong>${(by === 'sum' ? rub : num)(g[by])}</strong>`;
+      tip.hidden = false;
+      tip.style.left = `${Math.max(0, Math.min(W-tip.offsetWidth, L+w*(+el.dataset.column+.5)/groups.length))}px`;
+    };
+    chart.querySelectorAll('[data-column]').forEach(el => {
+      el.addEventListener('pointerenter', () => show(el));
+      el.addEventListener('focus', () => show(el));
+      el.addEventListener('blur', () => { tip.hidden = true; });
+      el.addEventListener('keydown', e => { if (e.key === 'Escape') tip.hidden = true; });
+    });
+    chart.onpointerleave = () => { if (tip) tip.hidden = true; };
+  }
   function drawBars() {
     root.querySelectorAll('[data-cats]').forEach((box) => {
       const by = box.dataset.cats;
       const cats = group((o) => o.type).sort((x, y) => y[by] - x[by]);
       box.innerHTML = cats.length ? cats.map((g) => bar(esc(g.k), (by === 'sum' ? rub : num)(g[by]), g[by] / cats[0][by])).join('') : none;
+      columns(box, cats, by);
     });
     const top = group((o) => o.client.id).sort((x, y) => y.sum - x.sum).slice(0, 10);
     $('[data-top]').innerHTML = top.length ? top.map((g, i) => bar(`<a href="#clients/${g.client.id}" title="${esc(g.client.email)}">${esc(g.client.email)}</a>`, rub(g.sum), g.sum / top[0].sum, i + 1)).join('') : none;
+    columns($('[data-top]'), top, 'sum', true);
   }
 
   function geo(chart) {
@@ -137,7 +214,8 @@ export function mountDeposits(root) {
     const L = 12 + f(top).length * 7;
     const w = W - L - 12;
     const n = days.length;
-    return { metric, color, W, H, f, step, top, L, w, n, x: (i) => (n === 1 ? L + w / 2 : L + (i * w) / (n - 1)), y: (v) => 12 + (H - 42) * (1 - v / top) };
+    const T = oneScreen.matches ? 36 : 12;
+    return { metric, color, W, H, f, step, top, L, w, n, x: (i) => (n === 1 ? L + w / 2 : L + (i * w) / (n - 1)), y: (v) => T + (H - T - 30) * (1 - v / top) };
   }
   function drawChart(chart) {
     if (root.hidden || !chart.clientWidth) return;
@@ -184,7 +262,7 @@ export function mountDeposits(root) {
   function drawList() {
     const q = filter.q.trim().toLowerCase().replace(/^#/, '');
     const list = items.filter((o) => !q || String(o.id).includes(q) || o.client.email.toLowerCase().includes(q));
-    const per = phone.matches ? 10 : +filter.per;
+    const per = phone.matches ? 10 : oneScreen.matches ? size : +filter.per;
     const all = Math.max(1, Math.ceil(list.length / per));
     state.page = Math.min(state.page, all);
     const from = phone.matches ? 0 : (state.page - 1) * per;
@@ -200,7 +278,17 @@ export function mountDeposits(root) {
       : arrow(state.page - 1, 'Предыдущая страница', 'arrowLeft') + slots(state.page, all).map((n) => (n ? `<button type="button" class="ba-page ba-page--num" data-page="${n}" aria-label="Страница ${n}"${n === state.page ? ' aria-current="page"' : ''}>${n}</button>` : '<span class="ba-page ba-page--num" aria-hidden="true">…</span>')).join('') + arrow(state.page + 1, 'Следующая страница', 'arrowRight');
     $('[data-pager]').innerHTML = `<p class="ba-pager__count" aria-live="polite">${count}</p><div class="ba-pager__pages">${pages}</div>`;
   }
-  function draw() { compute(); state.page = 1; drawTotals(); charts.forEach(drawChart); drawBars(); drawList(); }
+  function fit() {
+    if (root.hidden || $('.dp').dataset.view !== 'list') return;
+    size = 20;
+    drawList();
+    const box = $('.dp-scroll');
+    const rows = [...box.querySelectorAll('tbody tr')];
+    if (!oneScreen.matches || !rows.length || !box.clientHeight) return;
+    size = Math.max(1, Math.floor((box.clientHeight - box.querySelector('thead').offsetHeight) / Math.max(...rows.map(r => r.offsetHeight))));
+    drawList();
+  }
+  function draw() { compute(); state.page = 1; drawTotals(); charts.forEach(drawChart); drawBars(); fit(); }
 
   const closeAll = (but) => root.querySelectorAll('.cp-dd').forEach((d) => {
     if (d === but) return;
@@ -265,12 +353,13 @@ export function mountDeposits(root) {
   addEventListener('resize', () => {
     clearTimeout(resizing);
     resizing = setTimeout(() => {
-      if (root.hidden || innerWidth === width) return;
+      if (root.hidden || (phone.matches && innerWidth === width)) return;
       width = innerWidth;
-      charts.forEach(drawChart); drawBars(); drawList();
+      charts.forEach(drawChart); drawBars(); fit();
     }, 150);
   });
   let shown = false;
+  charts.forEach(chart => new ResizeObserver(() => drawChart(chart)).observe(chart));
   return function route() {
     tab();
     if (!shown) draw();

@@ -1,0 +1,111 @@
+/* Прокси чекер: те же поля и колонки, новый общий стиль кабинета. */
+.ck { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; }
+.lk .ck .lk-card { padding: 28px; }
+.ck-form-head, .ck-form-foot, .ck-results-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.ck-limit, .ck-input-count, .ck-summary, .ck-hint { color: var(--c-muted); font-size: 14px; line-height: 1.5; }
+.ck-limit { white-space: nowrap; }
+.ck-hint { margin: 12px 0 20px; }
+.ck-hint code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--c-text); }
+.ck .ck-input { display: block; width: 100%; min-height: 184px; margin: 0; padding: 16px 20px; font-family: ui-monospace, Consolas, monospace; font-size: 14px; line-height: 1.8; resize: vertical; }
+.ck-input[aria-invalid='true'] { border-color: var(--c-danger); }
+.ck-input[readonly] { opacity: .7; }
+.ck-input-error { margin: 10px 0 0; color: var(--c-danger); font-size: 14px; line-height: 1.5; }
+.ck-form-foot { margin-top: 20px; }
+.ck-form-actions, .ck-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ck-form-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-left: auto; }
+.ck-form-actions .btn { white-space: nowrap; }
+.ck-result-actions .btn { gap: 8px; }
+.ck-result-actions svg { flex: none; width: 18px; height: 18px; }
+.ck-summary { margin: 12px 0 20px; }
+.ck-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.ck-filters .ba-chip { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ck-filters b { opacity: .65; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ck-message { margin: 0 0 20px; padding: 12px 16px; border-radius: 10px; background: var(--c-bg-soft); color: var(--c-muted); font-size: 14px; line-height: 1.5; }
+.ck-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; margin-bottom: 20px; color: var(--c-muted); font-size: 13px; }
+.ck-progress progress { width: 100%; height: 8px; overflow: hidden; border: 0; border-radius: 10px; background: var(--c-bg-soft); accent-color: var(--c-primary); }
+.ck-progress progress::-webkit-progress-bar { background: var(--c-bg-soft); border-radius: 10px; }
+.ck-progress progress::-webkit-progress-value { background: var(--c-primary); border-radius: 10px; }
+.ck-progress progress::-moz-progress-bar { background: var(--c-primary); border-radius: 10px; }
+
+/* Одна сетка для всех строк: крайние колонки у краёв, промежутки равны.
+   Длинные названия могут переноситься, а текст всегда остаётся слева. */
+.ck-table { display: grid; grid-template-columns: max-content minmax(0, max-content) repeat(4, minmax(0, max-content)) max-content max-content; justify-content: space-between; column-gap: 24px; min-width: 0; padding-inline: 12px; }
+.ck-cols, .ck-rows, .ck-row { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; column-gap: normal; min-width: 0; }
+.ck-cols { align-items: center; border-bottom: 1px solid var(--c-border); color: var(--c-muted); font-size: 14px; }
+.ck-cols > div { min-width: 0; text-align: left; }
+.ck-cols button { display: inline-flex; align-items: center; gap: 5px; min-height: 48px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ck-cols [aria-sort] button { color: var(--c-text); font-weight: 600; }
+.ck-sort { display: inline-block; width: 10px; flex: none; }
+.ck-row { align-items: center; min-height: 76px; padding-block: 16px; border-bottom: 1px solid var(--c-border); font-size: 15px; line-height: 1.45; }
+.ck-cell { display: block; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+.ck-cell--proxy { max-width: 280px; }
+.ck-cell--organization { max-width: 160px; }
+.ck-cell--city, .ck-cell--region { max-width: 128px; }
+.ck-cell--country { max-width: 112px; }
+.ck-label { display: none; }
+.ck-proxy { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.ck-address { display: grid; gap: 4px; min-width: 0; }
+.ck-address code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.6; }
+.ck-address small { color: var(--c-muted); font-size: 12px; line-height: 1.5; }
+.ck .ck-copy { flex: none; color: var(--c-muted); }
+.ck-copy svg { width: 16px; height: 16px; }
+.ck-number, .ck-dash { color: var(--c-muted); }
+.ck-cell--number, .ck-cell--ip { font-variant-numeric: tabular-nums; }
+.ck-state { display: inline-flex; align-items: center; gap: 8px; color: var(--c-muted); font-size: 14px; white-space: nowrap; }
+.ck-state > i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.ck-state.is-working { color: var(--c-primary-ink); }
+.ck-state:is(.is-failed, .is-invalid) { color: var(--c-danger); }
+.ck-state.is-checking { color: var(--c-primary-ink); }
+.ck-state.is-checking > i { background: transparent; width: 14px; height: 14px; border: 2px solid var(--c-border); border-top-color: currentColor; animation: ck-spin .8s linear infinite; }
+.ck-empty { display: grid; justify-items: center; gap: 12px; padding: 48px 20px; text-align: center; }
+.ck-empty-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 10px; background: var(--c-bg-soft); color: var(--c-muted); }
+.ck-empty-icon svg { width: 24px; height: 24px; }
+.ck-empty h3 { margin: 0; font-size: 18px; font-weight: 500; }
+.ck-empty p { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 1.5; }
+.ck-ellipsis { display: grid; place-items: center; min-width: 32px; color: var(--c-muted); }
+.ck .ba-page svg { width: 16px; height: 16px; }
+.ck button:disabled { opacity: .45; cursor: default; }
+@media (hover: hover) {
+  .ck-cols button:hover { color: var(--c-primary-ink); }
+  .ck-copy:hover { background: var(--c-primary-soft); color: var(--c-primary-ink); }
+}
+@keyframes ck-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ck-state.is-checking > i { animation: none; } }
+
+@media (max-width: 767px) {
+  .ck { gap: 20px; }
+  .lk .ck .lk-card { padding: 20px; }
+  .ck-form-head { align-items: baseline; gap: 8px; }
+  .ck-limit { font-size: 12px; }
+  .ck-hint { margin-block: 12px 16px; font-size: 14px; }
+  .ck-hint code { font-size: 12px; }
+  .ck .ck-input { min-height: 184px; padding: 12px; font-size: 16px; line-height: 1.65; }
+  .ck-form-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 16px; }
+  .ck-form-actions { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+  .ck-form-actions [type='submit'] { grid-row: 1; }
+  .lk .ck .ck-results { padding: 0; background: transparent; box-shadow: none; }
+  .ck-results-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ck-result-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ck-result-actions .btn { font-size: 14px; }
+  .ck-result-actions svg { width: 16px; height: 16px; }
+  .ck-summary { font-size: 13px; line-height: 1.6; margin-block: 12px 16px; }
+  .ck-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .ck-filters .ba-chip { flex: 1 1 auto; font-size: 13px; padding-inline: 12px; }
+  .ck-message { margin-bottom: 16px; }
+  .ck-progress { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ck-table, .ck-rows { display: block; padding: 0; }
+  .ck-cols { display: none; }
+  .ck-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px 12px; min-height: 0; margin-bottom: 12px; padding: 20px; border: 0; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+  .ck-cell { max-width: none; font-size: 14px; }
+  .ck-label { display: block; margin-bottom: 4px; color: var(--c-muted); font-size: 12px; }
+  .ck-cell--number { grid-area: 1 / 1; align-self: center; }
+  .ck-cell--number .ck-label { display: inline; margin-right: 4px; }
+  .ck-cell--status { grid-area: 1 / 2; justify-self: end; align-self: center; }
+  .ck-cell--status .ck-label, .ck-cell--proxy .ck-label { display: none; }
+  .ck-cell--proxy { grid-column: 1 / -1; grid-row: 2; padding-bottom: 12px; border-bottom: 1px solid var(--c-border); }
+  .ck-address code { font-size: 13px; }
+  .ck-proxy { align-items: flex-start; }
+  .ck-state { font-size: 12px; gap: 6px; }
+  .ck-empty { padding: 40px 20px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+  .ck-empty h3 { font-size: 17px; }
+}
