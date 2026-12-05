@@ -61,7 +61,7 @@ export default defineConfig({
   base: './',
   build: {
     rollupOptions: {
-      input: ['index.html', 'contacts.html', 'about.html', 'faq.html', 'proxy-farm.html', 'farm-assembly.html', 'mobile-proxy.html', 'mobile-elite.html', 'mobile-shared.html', 'server-proxy.html', 'available-proxies.html', 'partner-program.html', 'privacy.html', 'terms.html', 'updates.html', 'stocks.html', 'blog.html', ...readdirSync('blog').map((f) => 'blog/' + f), ...['profile', 'balance', 'proxy', 'orders', 'farm', 'partners', 'api', 'support'].map((p) => `lk/${p}.html`)],
+      input: ['index.html', 'contacts.html', 'about.html', 'faq.html', 'proxy-farm.html', 'farm-assembly.html', 'mobile-proxy.html', 'mobile-elite.html', 'mobile-shared.html', 'server-proxy.html', 'available-proxies.html', 'partner-program.html', 'privacy.html', 'terms.html', 'updates.html', 'stocks.html', 'blog.html', ...readdirSync('blog').map((f) => 'blog/' + f), ...['profile', 'balance', 'proxy', 'orders', 'farm', 'partners', 'servers', 'api', 'support', 'admin'].map((p) => `lk/${p}.html`)],
     },
   },
   css: { postcss: { plugins: [autoscale] } },

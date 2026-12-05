@@ -1,4 +1,6 @@
 // Светлая / тёмная тема: выбор хранится в localStorage и общий для всех страниц
+import './dialog-fit.js';
+
 const KEY = 'frigate-theme';
 const root = document.documentElement;
 const btn = document.getElementById('theme-btn');

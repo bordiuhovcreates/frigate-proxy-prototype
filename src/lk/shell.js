@@ -1,6 +1,7 @@
 /* Каркас ЛК: меню, верх и нижняя панель. Одинаковый для всех страниц кабинета */
 import { icon, hydrateIcons } from '../icons.js';
 import { cartQty } from '../cart-count.js';
+import './calendar.js';
 
 /* Иконки кабинета — набор владельца */
 const LK_ICONS = {
@@ -10,8 +11,10 @@ const LK_ICONS = {
   orders: ['0 0 24 24', '<path d="M8,0A5.006,5.006,0,0,0,3,5V23a1,1,0,0,0,1.564.825L6.67,22.386l2.106,1.439a1,1,0,0,0,1.13,0l2.1-1.439,2.1,1.439a1,1,0,0,0,1.131,0l2.1-1.438,2.1,1.437A1,1,0,0,0,21,23V5a5.006,5.006,0,0,0-5-5Zm6,14H8a1,1,0,0,1,0-2h6a1,1,0,0,1,0,2Zm3-5a1,1,0,0,1-1,1H8A1,1,0,0,1,8,8h8A1,1,0,0,1,17,9Z"/>'],
   farm: ['0 0 24 24', '<path d="M22,1H10.037V4H8V1H6V4H3.963V1H2A2,2,0,0,0,0,3V5A2,2,0,0,0,2,7H22a2,2,0,0,0,2-2V3A2,2,0,0,0,22,1Z"/><path d="M22,9H10.037v3H8V9H6v3H3.963V9H2a2,2,0,0,0-2,2v2a2,2,0,0,0,2,2H22a2,2,0,0,0,2-2V11A2,2,0,0,0,22,9Z"/><path d="M22,17H10.037v3H8V17H6v3H3.963V17H2a2,2,0,0,0-2,2v2a2,2,0,0,0,2,2H22a2,2,0,0,0,2-2V19A2,2,0,0,0,22,17Z"/>'],
   partner: ['0 0 24 24', '<path d="m7.5 13a4.5 4.5 0 1 1 4.5-4.5 4.505 4.505 0 0 1 -4.5 4.5zm6.5 11h-13a1 1 0 0 1 -1-1v-.5a7.5 7.5 0 0 1 15 0v.5a1 1 0 0 1 -1 1zm3.5-15a4.5 4.5 0 1 1 4.5-4.5 4.505 4.505 0 0 1 -4.5 4.5zm-1.421 2.021a6.825 6.825 0 0 0 -4.67 2.831 9.537 9.537 0 0 1 4.914 5.148h6.677a1 1 0 0 0 1-1v-.038a7.008 7.008 0 0 0 -7.921-6.941z"/>'],
+  servers: ['0 0 24 24', '<path d="M17.5 7a6 6 0 0 0-11.3-.9A4.75 4.75 0 0 0 7 15.5h4V18H9.7a2 2 0 0 0-.4 .6H3a1 1 0 0 0 0 2h6.3a3 3 0 0 0 5.4 0H21a1 1 0 0 0 0-2h-6.3a2 2 0 0 0-.4-.6H13v-2.5h4a4.25 4.25 0 0 0 .5-8.500Z"/>'],
   api: ['0 0 24 24', '<path d="M19,0H5C2.243,0,0,2.243,0,5v14c0,2.757,2.243,5,5,5h14c2.757,0,5-2.243,5-5V5c0-2.757-2.243-5-5-5ZM7.293,12.705l2.583,2.583c.391,.391,.391,1.023,0,1.414-.195,.195-.451,.293-.707,.293s-.512-.098-.707-.293l-2.583-2.583c-.567-.566-.879-1.32-.879-2.122s.312-1.555,.879-2.122l2.583-2.583c.391-.391,1.023-.391,1.414,0s.391,1.023,0,1.414l-2.583,2.583c-.189,.189-.293,.44-.293,.707s.104,.519,.293,.708Zm10.828,1.419l-2.583,2.583c-.195,.195-.451,.293-.707,.293s-.512-.098-.707-.293c-.391-.391-.391-1.023,0-1.414l2.583-2.583c.188-.189,.293-.44,.293-.708s-.104-.518-.293-.707l-2.583-2.584c-.391-.391-.391-1.024,0-1.414,.391-.391,1.023-.391,1.414,0l2.583,2.583c.566,.566,.879,1.32,.879,2.121s-.312,1.555-.879,2.122Z"/>'],
   support: ['0 0 24 24', '<path d="m13-.004H5C2.243-.004,0,2.239,0,4.996v12.854c0,.793.435,1.519,1.134,1.894.318.171.667.255,1.015.255.416,0,.831-.121,1.191-.36l3.963-2.643h5.697c2.757,0,5-2.243,5-5v-7C18,2.239,15.757-.004,13-.004Zm11,9v12.854c0,.793-.435,1.519-1.134,1.894-.318.171-.667.255-1.015.256-.416,0-.831-.121-1.19-.36l-3.964-2.644h-5.697c-1.45,0-2.747-.631-3.661-1.62l.569-.38h5.092c3.859,0,7-3.141,7-7v-7c0-.308-.027-.608-.065-.906,2.311.44,4.065,2.469,4.065,4.906Z"/>'],
+  admin: ['0 0 24 24', '<path d="M12,0 3,3.4V11c0,6.1 3.8,10.8 9,13 5.2-2.2 9-6.9 9-13V3.4Zm4.7,9.7-5.2,5.2a1,1,0,0,1-1.4,0L7.3,12.1a1,1,0,0,1,1.4-1.4l2.1,2.1 4.5-4.5a1,1,0,0,1,1.4,1.4Z" fill-rule="evenodd"/>'],
   exit: ['0 0 512 512', '<path d="M487.06,195.669l-82.752-82.752c-8.475-8.185-21.98-7.95-30.165,0.525c-7.985,8.267-7.985,21.374,0,29.641l82.752,82.752 c2.459,2.507,4.607,5.301,6.4,8.32c-0.32,0-0.576-0.171-0.896-0.171l0,0l-334.592,0.683c-11.782,0-21.333,9.551-21.333,21.333 c0,11.782,9.551,21.333,21.333,21.333l0,0l334.464-0.683c0.597,0,1.088-0.299,1.664-0.341c-1.892,3.609-4.292,6.928-7.125,9.856 l-82.752,82.752c-8.475,8.185-8.71,21.69-0.525,30.165c8.185,8.475,21.69,8.71,30.165,0.525c0.178-0.172,0.353-0.347,0.525-0.525 l82.752-82.752c33.313-33.323,33.313-87.339,0-120.661L487.06,195.669z"/><path d="M149.374,469.333h-42.667c-35.346,0-64-28.654-64-64V106.667c0-35.346,28.654-64,64-64h42.667 c11.782,0,21.333-9.551,21.333-21.333S161.157,0,149.374,0h-42.667C47.827,0.071,0.112,47.786,0.041,106.667v298.667 C0.112,464.214,47.827,511.93,106.708,512h42.667c11.782,0,21.333-9.551,21.333-21.333 C170.708,478.885,161.157,469.333,149.374,469.333z"/>'],
   bell: ['0 0 24 24', '<path d="M4.068,18H19.724a3,3,0,0,0,2.821-4.021L19.693,6.094A8.323,8.323,0,0,0,11.675,0h0A8.321,8.321,0,0,0,3.552,6.516l-2.35,7.6A3,3,0,0,0,4.068,18Z"/><path d="M7.1,20a5,5,0,0,0,9.8,0Z"/>'],
   download: ['0 0 512 512', '<path d="M210.731,386.603c24.986,25.002,65.508,25.015,90.51,0.029c0.01-0.01,0.019-0.019,0.029-0.029l68.501-68.501 c7.902-8.739,7.223-22.23-1.516-30.132c-8.137-7.357-20.527-7.344-28.649,0.03l-62.421,62.443l0.149-329.109 C277.333,9.551,267.782,0,256,0l0,0c-11.782,0-21.333,9.551-21.333,21.333l-0.192,328.704L172.395,288 c-8.336-8.33-21.846-8.325-30.176,0.011c-8.33,8.336-8.325,21.846,0.011,30.176L210.731,386.603z"/><path d="M490.667,341.333L490.667,341.333c-11.782,0-21.333,9.551-21.333,21.333V448c0,11.782-9.551,21.333-21.333,21.333H64 c-11.782,0-21.333-9.551-21.333-21.333v-85.333c0-11.782-9.551-21.333-21.333-21.333l0,0C9.551,341.333,0,350.885,0,362.667V448 c0,35.346,28.654,64,64,64h384c35.346,0,64-28.654,64-64v-85.333C512,350.885,502.449,341.333,490.667,341.333z"/>'],
@@ -35,11 +38,21 @@ const ITEMS = [
   { id: 'farm', label: 'ProxyFarm', icon: 'farm', href: './farm.html' },
   { group: 'Дополнительно' },
   { id: 'partner', label: 'Партнёрам', icon: 'partner', href: './partners.html' },
+  { id: 'servers', label: 'Партнёрские сервера', icon: 'servers', href: './servers.html' },
   { id: 'api', label: 'API', icon: 'api', href: './api.html' },
   { id: 'support', label: 'Поддержка', icon: 'support', href: './support.html' },
   { sep: true },
+  { id: 'admin', label: 'Админ', icon: 'admin', admin: true, href: './admin.html' },
   { id: 'exit', label: 'Выйти', icon: 'exit', href: '../' },
 ];
+// Пункт «Админ» видят только администраторы. В макете роль не проверяется: скрыть можно так — localStorage 'frigate-role' = 'user'. На сайте роль отдаёт сервер
+export const isAdmin = () => {
+  try {
+    return localStorage.getItem('frigate-role') !== 'user';
+  } catch {
+    return true;
+  }
+};
 export const BALANCE = 1250;
 const BUY = '../#quickbuy';
 const EMAIL = 'user@example.com';
@@ -48,8 +61,8 @@ const LOGO = `<a class="logo" href="../" aria-label="Frigate Proxy — на гл
 const $ = (s, r = document) => r.querySelector(s);
 
 function item(i, page) {
-  const cls = `lk-nav__item${i.id === page ? ' is-current' : ''}${i.id === 'exit' ? ' is-exit' : ''}`;
-  const inner = `${lkIcon(i.icon)}<span>${i.label}</span>${i.sum ? `<b>${i.sum}</b>` : ''}`;
+  const cls = `lk-nav__item${i.id === page ? ' is-current' : ''}${i.id === 'exit' ? ' is-exit' : ''}${i.admin ? ' is-admin' : ''}`;
+  const inner = `${i.svg || lkIcon(i.icon)}<span>${i.label}</span>${i.sum ? `<b>${i.sum}</b>` : ''}`;
   return i.href
     ? `<li><a class="${cls}" href="${i.href}"${i.id === page ? ' aria-current="page"' : ''}>${inner}</a></li>`
     : `<li><button type="button" class="${cls}" data-soon="${i.label}">${inner}</button></li>`;
@@ -58,10 +71,34 @@ const row = (i, page) => {
   if (i.group) return `<li class="lk-nav__group">${i.group}</li>`;
   return i.sep ? '<li class="lk-nav__sep" aria-hidden="true"></li>' : item(i, page);
 };
-const list = (items, page) => `<ul class="lk-nav">${items.map((i) => row(i, page)).join('')}</ul>`;
+const list = (items, page) => `<ul class="lk-nav">${items.filter((i) => !i.admin || isAdmin()).map((i) => row(i, page)).join('')}</ul>`;
 
 /* ---------- Уведомления. События вымышлены, номера те же, что на страницах ---------- */
 const svg = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+/* ---------- Админка: своё меню вместо пользовательского. Названия полные, каждое в одну строку ---------- */
+const adm = (id, label, d, title = label) => ({ id: `a-${id}`, label, title, href: `#${id}`, svg: svg(d) });
+export const ADMIN_ITEMS = [
+  adm('servers', 'Серверы', '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>'),
+  adm('clients', 'Клиенты', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4a6.5 6.5 0 0 1 3.5 5.6"/>'),
+  adm('orders-mob', 'Заказы (мобильные)', '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/>', 'Заказы (мобильные)'),
+  adm('orders', 'Заказы', '<path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6M9 12h6"/>'),
+  adm('partners', 'Статистика по партнёрам', '<path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>'),
+  adm('analytics', 'Аналитика', '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'),
+  adm('logger', 'Логгер', '<path d="M4 6h16M4 12h16M4 18h10"/>'),
+  adm('logger-2', 'Логгер 2', '<path d="M6 2.5h9l4 4v15H6ZM9 11h7M9 15h7"/>', 'Денежные операции'),
+  adm('stock', 'Наличие прокси', '<path d="M12 3l9 4.5v9L12 21l-9-4.5v-9ZM3 7.5l9 4.5 9-4.5M12 12v9"/>'),
+  adm('types', 'Типы прокси', '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+  adm('checker', 'Прокси чекер', '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>'),
+  adm('coupons', 'Купоны', '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4ZM14 7v10"/>'),
+  adm('operators', 'Операторы', '<path d="M12 11v10M8.5 7.5a5 5 0 0 0 0 7M15.5 7.5a5 5 0 0 1 0 7M5.6 4.6a9 9 0 0 0 0 12.8M18.4 4.6a9 9 0 0 1 0 12.8"/>'),
+  adm('locations', 'Локации', '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  adm('licenses', 'Лицензии', '<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3"/>'),
+  adm('mailing', 'Telegram-рассылки', '<path d="M21 3L3 10.5l6.5 3L12.5 20ZM9.5 13.5L21 3"/>', 'Telegram-рассылки'),
+  adm('security', 'Безопасность администратора', '<path d="M12 3l8 3v5c0 5-3.3 8.5-8 10-4.7-1.5-8-5-8-10V6Z"/>', 'Безопасность администратора'),
+  { sep: true },
+  { id: 'cabinet', label: 'Личный кабинет', icon: 'profile', href: './profile.html' },
+];
+
 const BELL = lkIcon('bell');
 const MOON = '<svg class="theme-btn__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15,24a12.021,12.021,0,0,1-8.914-3.966,11.9,11.9,0,0,1-3.02-9.309A12.122,12.122,0,0,1,13.085.152a13.061,13.061,0,0,1,5.031.205,2.5,2.5,0,0,1,1.108,4.226c-4.56,4.166-4.164,10.644.807,14.41a2.5,2.5,0,0,1-.7,4.32A13.894,13.894,0,0,1,15,24Z"/></svg>';
 const SUN = '<svg class="theme-btn__sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,17c-2.76,0-5-2.24-5-5s2.24-5,5-5,5,2.24,5,5-2.24,5-5,5Zm1-13V1c0-.55-.45-1-1-1s-1,.45-1,1v3c0,.55,.45,1,1,1s1-.45,1-1Zm0,19v-3c0-.55-.45-1-1-1s-1,.45-1,1v3c0,.55,.45,1,1,1s1-.45,1-1ZM5,12c0-.55-.45-1-1-1H1c-.55,0-1,.45-1,1s.45,1,1,1h3c.55,0,1-.45,1-1Zm19,0c0-.55-.45-1-1-1h-3c-.55,0-1,.45-1,1s.45,1,1,1h3c.55,0,1-.45,1-1ZM6.71,6.71c.39-.39,.39-1.02,0-1.41l-2-2c-.39-.39-1.02-.39-1.41,0s-.39,1.02,0,1.41l2,2c.2,.2,.45,.29,.71,.29s.51-.1,.71-.29Zm14,14c.39-.39,.39-1.02,0-1.41l-2-2c-.39-.39-1.02-.39-1.41,0s-.39,1.02,0,1.41l2,2c.2,.2,.45,.29,.71,.29s.51-.1,.71-.29Zm-16,0l2-2c.39-.39,.39-1.02,0-1.41s-1.02-.39-1.41,0l-2,2c-.39,.39-.39,1.02,0,1.41,.2,.2,.45,.29,.71,.29s.51-.1,.71-.29ZM18.71,6.71l2-2c.39-.39,.39-1.02,0-1.41s-1.02-.39-1.41,0l-2,2c-.39,.39-.39,1.02,0,1.41,.2,.2,.45,.29,.71,.29s.51-.1,.71-.29Z"/></svg>';
@@ -222,27 +259,32 @@ export function toast(text, kind = 'ok') {
 document.addEventListener('close', (e) => $('[data-lk-toast]', e.target) && ($('dialog[open]') || document.body).append($('[data-lk-toast]')), true);
 
 export function mountShell(page) {
+  const admin = ADMIN_ITEMS.some((i) => i.id === page);
+  const items = admin ? ADMIN_ITEMS : ITEMS;
+  document.body.classList.toggle('lk--admin', admin);
   $('[data-lk-top]').innerHTML = LOGO;
   $('[data-lk-side]').innerHTML =
-    `${LOGO}<a class="btn btn--primary lk-side__buy" href="${BUY}">Купить прокси</a>` +
-    `<nav aria-label="Основное меню">${list(ITEMS, page)}</nav>`;
+    `${LOGO}${admin ? '' : `<a class="btn btn--primary lk-side__buy" href="${BUY}">Купить прокси</a>`}` +
+    `<nav aria-label="${admin ? 'Меню администратора' : 'Основное меню'}">${list(items, page)}</nav>`;
 
   mountNotices();
-  const main = ['proxy', 'buy', 'balance'].includes(page) ? page : 'more';
+  const main = (admin ? ['a-servers', 'a-clients', 'a-orders'] : ['proxy', 'buy', 'balance']).includes(page) ? page : 'more';
   const tab = (id, label, ic, attrs, tag = 'button') =>
     `<${tag} class="lk-tab${main === id ? ' is-current' : ''}" ${tag === 'button' ? 'type="button" ' : ''}${attrs}>${lkIcon(ic)}<span>${label}</span></${tag}>`;
   $('[data-lk-bottom]').innerHTML =
-    tab('proxy', 'Прокси', 'proxy', 'href="./proxy.html"', 'a') +
-    tab('buy', 'Купить', 'cart', `href="${BUY}"`, 'a') +
-    tab('balance', 'Баланс', 'balance', 'href="./balance.html"', 'a') +
+    (admin
+      ? tab('a-servers', 'Серверы', 'proxy', 'href="#servers"', 'a') + tab('a-clients', 'Клиенты', 'partner', 'href="#clients"', 'a') + tab('a-orders', 'Заказы', 'orders', 'href="#orders"', 'a')
+      : tab('proxy', 'Прокси', 'proxy', 'href="./proxy.html"', 'a') +
+        tab('buy', 'Купить', 'cart', `href="${BUY}"`, 'a') +
+        tab('balance', 'Баланс', 'balance', 'href="./balance.html"', 'a')) +
     tab('more', 'Меню', 'other', 'data-more aria-haspopup="dialog"');
 
   const sheet = document.createElement('dialog');
-  sheet.className = 'lk-sheet';
+  sheet.className = `lk-sheet${admin ? ' lk-sheet--full' : ''}`;
   sheet.setAttribute('aria-label', 'Меню кабинета');
   sheet.innerHTML =
     `<div class="lk-sheet__in"><div class="lk-sheet__head"><p><span class="lk-user"><i aria-hidden="true">${EMAIL[0].toUpperCase()}</i><span>${EMAIL}</span></span></p><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></div>` +
-    list(ITEMS, page) +
+    list(items, page) +
     '</div>';
   document.body.append(sheet);
 

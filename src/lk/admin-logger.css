@@ -1,0 +1,37 @@
+/* ---------- Админка: логгер (#logger). Общее оформление — в admin-money.css ---------- */
+/* Памятка, где искать действия админа: обычный текст, не кнопки */
+.lg-hint { display: grid; gap: 2px; margin: 0 0 8px; padding: 0; list-style: none; color: var(--c-muted); font-size: 13px; line-height: 1.45; }
+.lg-hint b { color: var(--c-text); font-weight: 600; }
+
+.lg-mod button { padding: 0; border: 0; background: none; color: var(--c-text); font: inherit; font-weight: 500; cursor: pointer; }
+.lg-mod button:hover { color: var(--c-primary-ink); text-decoration: underline; }
+.lg-msg { line-height: 1.4; overflow-wrap: anywhere; }
+.lg-msg a { color: var(--c-primary-ink); text-decoration: none; }
+.lg-msg a:hover { text-decoration: underline; }
+/* Цвет типа записи: info — серый, info_admin — синий, success — зелёный, warning — янтарный, danger — красный */
+.mo-pill.lg-pill--success { background: var(--c-primary-soft); color: var(--c-primary-ink); }
+.mo-pill.lg-pill--info_admin { background: color-mix(in srgb, #2f6fed 14%, transparent); color: color-mix(in srgb, #2f6fed 75%, var(--c-text)); }
+.mo-pill.lg-pill--warning { background: color-mix(in srgb, #e59a00 16%, transparent); color: color-mix(in srgb, #b87400 70%, var(--c-text)); }
+.mo-pill.lg-pill--danger { background: color-mix(in srgb, var(--c-danger) 12%, transparent); color: var(--c-danger); }
+
+/* Большой ПК: колонки по содержимому, всё свободное место — сообщению; строки не обрезаются, а переносятся */
+@media (min-width: 1280px) {
+  .mo.lg .mo-table.lg-table:not([hidden]) { grid-template-columns: repeat(3, max-content) minmax(0, 1fr); justify-content: stretch; column-gap: 32px; }
+  .mo.lg .lg-table td.lg-msg { white-space: normal; }
+}
+@media (min-width: 1280px) and (min-height: 640px) {
+  .lk .lk-main:has([data-logger]:not([hidden])) { display: flex; flex-direction: column; height: calc(100vh - var(--lk-bar, 0px)); }
+  .lk .lk-main > [data-logger]:not([hidden]) { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+}
+
+/* Планшет и телефон: запись карточкой — модуль и тип, сообщение, номер с датой */
+@media (max-width: 1279px) {
+  .lg-table .lg-mod { grid-area: 1 / 1; font-size: 16px; }
+  .lg-table .lg-mod button { font-weight: 600; }
+  .lg-table .lg-type { grid-area: 1 / 2; justify-self: end; }
+  .lg-table .lg-msg { grid-area: 2 / 1 / 3 / -1; min-width: 0; font-size: 14px; }
+  .lg-table .mo-id { grid-area: 3 / 1 / 4 / -1; color: var(--c-muted); }
+}
+@media (max-width: 767px) {
+  .lg-hint { gap: 8px; margin-bottom: 12px; }
+}

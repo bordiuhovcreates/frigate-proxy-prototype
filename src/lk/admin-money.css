@@ -1,0 +1,134 @@
+/* ---------- Админка: денежные операции (#logger-2) ---------- */
+.lk .lk-card.mo-card { padding: 20px 24px; }
+.mo-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.mo-tools .px-search { flex: 1 1 0; width: auto; max-width: 480px; min-width: 0; margin: 0; }
+.lk .mo-tools .mo-find { flex: none; min-height: 44px; height: 44px; padding: 0 28px; font-size: 16px; }
+.lk .mo-tools .mo-export { flex: none; gap: 8px; min-height: 44px; height: 44px; margin-left: auto; padding: 0 16px; font-size: 15px; }
+.mo-export svg { width: 16px; height: 16px; }
+.mo-export:disabled { opacity: 0.5; cursor: default; }
+
+.mo-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.mo-dd--type { width: 180px; }
+.mo-dd--method { width: 260px; }
+.mo-dd--period { width: 210px; }
+.mo-dd--status { width: 170px; }
+.mo-dd--per { width: 96px; }
+.mo-dd .cp-dd__btn > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Выбранный фильтр заметен: рамка и текст цвета акцента */
+.mo-dd .cp-dd__btn.is-set { border-color: var(--c-primary); color: var(--c-primary-ink); font-weight: 600; }
+.mo-per { display: flex; align-items: center; gap: 10px; margin-left: auto; color: var(--c-muted); font-size: 14px; white-space: nowrap; }
+.mo-clear { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--c-primary-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.mo-clear:hover { text-decoration: underline; }
+.mo-clear:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; border-radius: 6px; }
+.mo-clear[hidden], .mo-range[hidden] { display: none; }
+.mo-range { display: flex; align-items: center; gap: 8px; }
+.mo-range label { display: flex; align-items: center; gap: 6px; color: var(--c-muted); font-size: 14px; }
+.mo-range .input { width: 150px; min-height: 44px; }
+
+/* Список того же размера, что и кнопка; длинный — с прокруткой внутри */
+.mo-list { padding: 4px; gap: 2px; border-radius: 10px; max-height: min(420px, calc(100vh - 260px)); overflow: auto; scrollbar-width: thin; }
+.mo-list li { display: block; }
+.mo-list .cp-dd__opt { width: 100%; min-height: 32px; padding: 0 9px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 14px; text-align: left; }
+.mo-list .cp-dd__opt:hover { background: var(--c-bg-soft); }
+.mo-list .cp-dd__opt[aria-pressed='true'] { color: var(--c-primary-ink); font-weight: 600; }
+.mo-list__group { padding: 10px 9px 4px; color: var(--c-muted); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }
+.mo-list__group:first-child { padding-top: 6px; }
+
+/* Итоги по найденным операциям */
+.mo-sum { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.mo-sum:empty { display: none; }
+.mo-sum > div { display: flex; flex-direction: column; gap: 2px; min-width: 170px; padding: 10px 14px; border-radius: 10px; background: var(--c-bg-soft); }
+.mo-sum dt { color: var(--c-muted); font-size: 13px; }
+.mo-sum dd { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mo-sum dd small { margin-left: 8px; color: var(--c-muted); font-size: 13px; font-weight: 400; }
+.mo-sum .is-in dd { color: var(--c-primary-ink); }
+
+.mo-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.mo-table[hidden] { display: none; }
+.mo-table th { color: var(--c-muted); font-size: 14px; font-weight: 400; text-align: left; white-space: nowrap; }
+.mo-table small { display: block; margin-top: 3px; overflow: hidden; color: var(--c-muted); font-size: 13px; text-overflow: ellipsis; }
+.mo-id b { font-weight: 600; }
+.mo-client a { color: var(--c-primary-ink); font-weight: 500; text-decoration: none; }
+.mo-client a:hover { text-decoration: underline; }
+.mo-amount b { font-weight: 600; white-space: nowrap; }
+.mo-amount.is-in b { color: var(--c-primary-ink); }
+.mo-bal { white-space: nowrap; }
+.mo-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 8px; background: var(--c-bg-soft); color: var(--c-muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.mo-pill.is-ok { background: var(--c-primary-soft); color: var(--c-primary-ink); }
+/* Незавершённая попытка оплаты не изменила баланс — строка приглушена */
+.mo-table tr.is-fail .mo-amount b { color: var(--c-muted); font-weight: 500; text-decoration: line-through; }
+.mo-pager.ba-pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 16px; }
+
+/* Большой ПК: колонки по ширине содержимого, свободное место делится между ними поровну */
+@media (min-width: 1280px) {
+  .mo .mo-table:not([hidden]) { display: grid; grid-template-columns: repeat(2, auto) minmax(0, auto) repeat(3, auto); align-content: start; justify-content: space-between; column-gap: 16px; }
+  .mo .mo-table :is(thead, tbody, tr) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+  .mo .mo-table thead { position: sticky; top: 0; z-index: 2; background: var(--c-surface); }
+  .mo .mo-table tr { align-items: center; padding: 0 12px; border-bottom: 1px solid var(--c-border); }
+  .mo .mo-table :is(th, td) { display: block; min-width: 0; padding: 12px 0; white-space: nowrap; }
+  .mo .mo-table th { padding: 13px 0; }
+  .mo .mo-client small { max-width: 240px; }
+  .mo .mo-what small { max-width: 260px; }
+  @media (hover: hover) { .mo .mo-table tbody tr:hover { background: var(--c-bg-soft); } }
+}
+
+/* Большой ПК: страница в один экран */
+@media (min-width: 1280px) and (min-height: 640px) {
+  .lk .lk-main:has([data-money]:not([hidden])) { display: flex; flex-direction: column; height: calc(100vh - var(--lk-bar, 0px)); }
+  .lk .lk-main > [data-money]:not([hidden]), .mo { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+  .lk .lk-card.mo-card { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+  .mo-card > * { flex: none; }
+  .mo-card > .mo-scroll { flex: 1 1 0; min-height: 0; overflow: hidden auto; scrollbar-width: none; }
+}
+
+/* Планшет и телефон: операция карточкой — назначение и сумма, клиент, номер с датой и статус */
+@media (max-width: 1279px) {
+  .lk .lk-card.mo-card { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .mo-table, .mo-table tbody { display: block; }
+  .mo-table thead { display: none; }
+  .mo-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; margin-bottom: 8px; padding: 16px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+  .mo-table td { display: block; padding: 0; }
+  .mo-what { grid-area: 1 / 1; font-size: 16px; font-weight: 600; }
+  .mo-what small { font-weight: 400; }
+  .mo-amount { grid-area: 1 / 2; align-self: start; }
+  .mo-amount b { font-size: 18px; }
+  .mo-client { grid-area: 2 / 1 / 3 / -1; display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 8px 12px; border-radius: 10px; background: var(--c-bg-soft); }
+  .mo-client small { min-width: 0; margin: 0; white-space: nowrap; }
+  .mo-id { grid-area: 3 / 1; }
+  .mo-id b, .mo-id small { display: inline; margin-right: 8px; font-size: 13px; }
+  .mo-id b { font-weight: 500; }
+  .mo-st { grid-area: 3 / 2; justify-self: end; }
+  .mo-bal { grid-area: 4 / 1 / 5 / -1; color: var(--c-muted); font-size: 13px; }
+  .mo-bal::before { content: 'Баланс после: '; }
+  .mo-bal:has(.sv-none) { display: none; }
+  .mo-sum { gap: 8px; }
+  .mo-sum > div { flex: 1 1 150px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+}
+@media (max-width: 767px) {
+  .mo-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .mo-tools .px-search { max-width: none; }
+  .lk .mo-tools .mo-find { padding: 0 18px; font-size: 14px; }
+  .lk .mo-tools .mo-export { display: none; }
+  .mo-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mo-filters .mo-dd { width: auto; }
+  .mo-range { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mo-range .input { width: 100%; min-width: 0; }
+  .mo-clear { grid-column: 1 / -1; justify-self: start; }
+  .mo-per { display: none; }
+  .mo-sum > div { min-width: 0; flex-basis: 100%; flex-direction: row; align-items: baseline; justify-content: space-between; }
+  .mo-sum dd { font-size: 16px; }
+  .mo-pager.ba-pager { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .mo-pager .ba-more-rows { width: 100%; min-height: 44px; }
+}
+
+/* Список «Модуль»: поиск сверху, способ жирным, его модули с отступом */
+.mo-dd--method .mo-list { max-height: min(480px, calc(100vh - 240px)); }
+.mo-list__find { position: sticky; top: -4px; z-index: 1; margin: -4px -4px 2px; padding: 4px; background: var(--c-surface); }
+.mo-list__find .input { width: 100%; min-height: 36px; font-size: 14px; }
+.mo-list li[hidden] { display: none; }
+.mo-list .cp-dd__opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mo-list .cp-dd__opt i { color: var(--c-muted); font-size: 12px; font-style: normal; font-weight: 400; }
+.mo-list .mo-opt--method { font-weight: 600; }
+.mo-list .mo-opt--mod { min-height: 30px; padding-left: 21px; color: var(--c-muted); font-size: 13px; line-height: 1.25; white-space: normal; }
+.mo-list .mo-opt--mod:hover { color: var(--c-text); }
+.mo-list__none { padding: 10px 9px; color: var(--c-muted); font-size: 14px; }

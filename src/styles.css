@@ -5043,6 +5043,22 @@ body.dd-open {
   .modal__head {
     padding-top: 6px;
   }
+
+  /* Окно, которому тесно в шторке, — на весь экран (класс ставит src/dialog-fit.js) */
+  .modal.is-full {
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .modal.is-full .modal__inner::before {
+    display: none;
+  }
+
+  .modal.is-full .modal__head {
+    padding-top: calc(16px + env(safe-area-inset-top));
+  }
 }
 
 /* Mobile: без горизонтальных лент — всё видно сразу сеткой 2×2 */

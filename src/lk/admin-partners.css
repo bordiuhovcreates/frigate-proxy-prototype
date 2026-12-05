@@ -1,0 +1,220 @@
+/* ---------- Админка: статистика по партнёрам и страница партнёра ---------- */
+.pt { display: grid; gap: 20px; min-width: 0; }
+.pt > * { min-width: 0; }
+.pt .sv-sum { margin: 0; }
+.pt .sv-sum .is-ok dd { color: var(--c-primary-ink); }
+.pt-hint { margin: 6px 0 0; color: var(--c-muted); font-size: 13px; line-height: 1.3; }
+
+/* Поиск как в «Клиентах»: слева с кнопкой «Найти», фильтры справа */
+.pt .or-tools { gap: 8px; margin-bottom: 8px; }
+.pt .or-tools .px-search { flex: 1 1 0; max-width: 480px; margin: 0; }
+.pt-dd--level { width: 240px; }
+
+/* Таблицы */
+.pt-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.pt-table[hidden] { display: none; }
+.pt-table th { height: 44px; padding: 0 16px; border-bottom: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-muted); font-size: 14px; font-weight: 400; text-align: left; white-space: nowrap; }
+.pt-table td { height: 64px; padding: 10px 16px; border-bottom: 1px solid var(--c-border); vertical-align: middle; }
+.pt-table :is(th, td):first-child { padding-left: 12px; }
+.pt-table :is(th, td):last-child { padding-right: 12px; }
+.pt-table small { display: block; margin-top: 3px; color: var(--c-muted); font-size: 13px; font-weight: 400; }
+.pt-table a { color: var(--c-primary-ink); font-weight: 500; text-decoration: none; }
+.pt-table a:hover { text-decoration: underline; }
+.pt-num { white-space: nowrap; }
+.pt-xs { display: none; }
+.pt-sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pt-sort svg { opacity: 0.4; }
+.pt-sort.is-on { color: var(--c-text); font-weight: 600; }
+.pt-sort.is-on svg { opacity: 1; color: var(--c-primary-ink); }
+.pt-sort:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+
+/* Список партнёров */
+.pt-partners tbody tr { cursor: pointer; }
+.pt-who a { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }
+.pt .sv-sum dd { white-space: nowrap; }
+.pt-avail { white-space: nowrap; display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 8px; font-weight: 600; }
+.pt-avail.is-high { background: color-mix(in srgb, var(--c-danger) 10%, transparent); color: var(--c-danger); }
+.pt-avail.is-mid { background: var(--c-warn-soft, #fff3d6); color: var(--c-warn, #7a4b00); }
+.pt-avail.is-low { background: var(--c-primary-soft); color: var(--c-primary-ink); }
+.pt-partners tfoot :is(th, td) { height: 52px; border-bottom: 0; background: var(--c-bg-soft); color: var(--c-text); font-weight: 600; }
+.pt-partners tfoot th small { display: inline; margin-left: 6px; }
+.pt-partners tfoot b { padding-right: 12px; }
+.pt-partners tfoot tr > :first-child { border-radius: 10px 0 0 10px; }
+.pt-partners tfoot tr > :last-child { border-radius: 0 10px 10px 0; }
+@media (hover: hover) { .pt-table tbody tr:hover td { background: var(--c-bg-soft); } }
+
+/* Фильтр «Доступно» он же легенда: у каждого пункта точка того же цвета, что и сумма в таблице */
+.pt-dd--level :is([data-v='high'], [data-v='mid'], [data-v='low']) > span:first-child::before,
+.pt-dd--level .cp-dd__opt:is([data-v='high'], [data-v='mid'], [data-v='low'])::before { content: ''; flex: none; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; vertical-align: 1px; }
+.pt-dd--level [data-v='high'] > span:first-child::before, .pt-dd--level .cp-dd__opt[data-v='high']::before { background: var(--c-danger); }
+.pt-dd--level [data-v='mid'] > span:first-child::before, .pt-dd--level .cp-dd__opt[data-v='mid']::before { background: var(--c-warn-border, #e9b949); }
+.pt-dd--level [data-v='low'] > span:first-child::before, .pt-dd--level .cp-dd__opt[data-v='low']::before { background: var(--c-primary); }
+.pt-dd--level .cp-dd__opt { justify-content: flex-start; gap: 0; }
+
+/* Календарь */
+.pt-date { position: relative; }
+.pt-date .is-empty { color: var(--c-muted); }
+.pt-cal { position: absolute; top: calc(100% + 6px); left: 0; z-index: 12; width: 296px; padding: 12px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-surface); box-shadow: 0 12px 32px rgb(14 23 38 / 0.14); }
+.pt-cal[hidden] { display: none; }
+.pt-dates .pt-date:last-child .pt-cal { left: auto; right: 0; }
+.pt-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.pt-cal__head b { font-size: 15px; font-weight: 600; }
+.pt-cal__nav { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; color: var(--c-text); cursor: pointer; }
+.pt-cal__nav:hover { background: var(--c-bg-soft); }
+.pt-cal__week, .pt-cal__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.pt-cal__week span { padding: 4px 0; color: var(--c-muted); font-size: 12px; text-align: center; }
+.pt-cal__days button { height: 36px; border: 0; border-radius: 8px; background: none; color: var(--c-text); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.pt-cal__days button:hover { background: var(--c-bg-soft); }
+.pt-cal__days .is-out { color: var(--c-muted); opacity: 0.55; }
+.pt-cal__days .is-today { box-shadow: inset 0 0 0 1px var(--c-primary); }
+.pt-cal__days .is-in { border-radius: 0; background: var(--c-primary-soft); }
+.pt-cal__days .is-on { background: var(--c-primary); color: #fff; font-weight: 600; }
+.pt-cal__days .is-on:hover { background: var(--c-primary); }
+.pt-cal__foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--c-border); }
+.pt-cal__foot button { min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--c-primary-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pt-cal__foot button:hover { background: var(--c-bg-soft); }
+.pt-cal button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
+@media (min-width: 768px) { .pt-dialog[open] { overflow: visible; } }
+.pt-dialog .or-list .cp-dd__opt { min-height: 40px; padding-block: 8px; white-space: normal; line-height: 1.25; }
+.pt-dialog .cp-dd__btn > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Шапка партнёра */
+.lk .lk-card.pt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; padding: 20px 24px; }
+.pt-ava { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--c-primary-soft); color: var(--c-primary-ink); font-size: 22px; font-weight: 600; }
+.pt-id { flex: 1 1 280px; min-width: 0; }
+.pt-id h2 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.pt-id p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 6px 0 0; color: var(--c-muted); font-size: 14px; }
+.pt-id p a { color: var(--c-primary-ink); font-weight: 500; text-decoration: none; }
+.pt-id p a:hover { text-decoration: underline; }
+.pt-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.lk .pt-acts .btn { gap: 8px; min-height: 48px; padding: 0 24px; }
+
+/* Операции */
+.pt-tools { flex-wrap: wrap; }
+.pt-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.lk .pt-kinds .ba-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; font-size: 14px; }
+.pt-kinds .ba-chip b { font-weight: 500; opacity: 0.6; }
+.pt .pt-tools .px-search { flex: 1 1 0; max-width: 420px; }
+.pt-op b, .pt-op a { font-weight: 600; white-space: nowrap; }
+.pt-op small { white-space: nowrap; }
+.pt-desc { min-width: 0; }
+.pt-desc small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-tag { display: inline-flex; align-items: center; min-height: 22px; margin-right: 8px; padding: 0 8px; border-radius: 6px; background: var(--c-bg-soft); color: var(--c-muted); font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
+.pt-tag.is-renew { background: var(--c-primary-soft); color: var(--c-primary-ink); }
+.pt-tag.is-recalc { background: color-mix(in srgb, var(--c-danger) 12%, transparent); color: var(--c-danger); }
+.pt-tag.is-payout { background: var(--c-warn-soft, #fff3d6); color: var(--c-warn, #7a4b00); }
+.pt-what { font-weight: 500; }
+.pt-note { display: inline-grid; place-items: center; width: 20px; height: 20px; color: var(--c-warn, #7a4b00); vertical-align: -4px; cursor: help; }
+.pt-comm.is-plus { color: var(--c-primary-ink); font-weight: 600; }
+.pt-comm.is-minus { color: var(--c-danger); font-weight: 600; }
+.pt-balcell b { font-weight: 600; }
+.pt-ops tr.is-recalc td { background: color-mix(in srgb, var(--c-danger) 5%, transparent); }
+
+/* Окна */
+.cp-field > .pt-amount { display: grid; margin: 0; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.lk .pt-amount .btn { min-height: 48px; padding: 0 20px; }
+.pt-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; }
+.pt-methods legend { margin-bottom: 8px; padding: 0; color: var(--c-muted); font-size: 14px; }
+.lk .pt-methods .ba-chip { display: grid; align-content: center; justify-items: start; gap: 2px; min-height: 60px; padding: 8px 14px; font-size: 15px; text-align: left; white-space: normal; }
+.pt-methods .ba-chip small { font-size: 12px; font-weight: 400; opacity: 0.75; }
+.pt-calc { margin: 0; padding: 12px 16px; border-radius: 10px; background: var(--c-bg-soft); font-size: 14px; line-height: 1.4; }
+.pt-calc .is-bad { color: var(--c-danger); font-weight: 600; }
+.pt-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pt-dialog select.input { width: 100%; }
+
+/* Большой ПК: страница в один экран, строк столько, сколько влезает */
+@media (min-width: 1280px) and (min-height: 640px) {
+  .lk .lk-main:has([data-partners]:not([hidden])) { display: flex; flex-direction: column; height: calc(100vh - var(--lk-bar, 0px)); }
+  .lk .lk-main > [data-partners]:not([hidden]), .pt { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+  .pt > * { flex: none; }
+  .pt > .pt-card { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+  .pt-card > * { flex: none; }
+  .pt-card > .or-scroll { flex: 1 1 0; min-height: 0; overflow: hidden auto; scrollbar-width: none; }
+  .pt-table thead th { position: sticky; top: 0; z-index: 2; }
+  .pt-table tbody tr { height: var(--pt-row, auto); }
+  .pt-table tbody td { height: auto; }
+}
+/* Большой ПК: как в «Заказах» — всё по левому краю, колонки по ширине содержимого, свободное место поровну между ними */
+@media (min-width: 1280px) {
+  .pt .pt-table:not([hidden]) { display: grid; align-content: start; justify-content: space-between; column-gap: 24px; }
+  .pt .pt-partners:not([hidden]) { grid-template-columns: repeat(5, auto); }
+  .pt .pt-ops:not([hidden]) { grid-template-columns: repeat(6, auto); }
+  .pt .pt-table :is(thead, tbody, tfoot, tr) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+  .pt .pt-table thead { position: sticky; top: 0; z-index: 2; background: var(--c-surface); }
+  .pt .pt-table tr { align-items: center; padding: 0 12px; border-bottom: 1px solid var(--c-border); }
+  .pt .pt-table :is(th, td) { display: block; width: auto; height: auto; min-width: 0; padding: 12px 0; border: 0; background: none; text-align: left; }
+  .pt .pt-table thead th { position: static; padding: 13px 0; }
+  .pt .pt-table tfoot tr { border: 0; border-radius: 10px; background: var(--c-bg-soft); }
+  .pt .pt-table tfoot :is(th, td) { height: auto; padding: 14px 0; background: none; border-radius: 0; }
+  .pt-partners tfoot b { padding: 0; }
+  .pt-ops tr.is-recalc { background: color-mix(in srgb, var(--c-danger) 5%, transparent); }
+  .pt-ops tr.is-recalc td { background: none; }
+  .pt-desc small { max-width: 360px; }
+  @media (hover: hover) { .pt .pt-table tbody tr:hover { background: var(--c-bg-soft); } .pt .pt-table tbody tr:hover td { background: none; } }
+}
+
+/* Планшет и телефон: строки карточками */
+@media (max-width: 1279px) {
+  .pt .lk-card.pt-card { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .pt-table, .pt-table tbody, .pt-table tfoot { display: block; }
+  .pt-table thead { display: none; }
+  .pt-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; margin-bottom: 8px; padding: 16px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+  .pt-table :is(td, th) { display: block; height: auto; padding: 0 !important; border: 0; background: none !important; text-align: left !important; }
+  .pt-xs { display: block; margin-bottom: 2px; color: var(--c-muted); font-size: 12px; font-weight: 400; }
+  .pt-table tbody tr:hover td { background: none; }
+  /* Партнёр: email и «Доступно» сверху, три суммы ниже */
+  .pt-partners .pt-who { grid-column: 1 / 3; min-width: 0; font-size: 16px; }
+  .pt-partners .pt-bal { grid-column: 3; grid-row: 1; justify-self: end; text-align: right !important; }
+  .pt-partners tfoot tr { background: var(--c-bg-soft); box-shadow: none; }
+  .pt-partners tfoot th { grid-column: 1 / 3; align-self: center; }
+  .pt-partners tfoot .pt-bal .pt-xs { display: none; }
+  .pt-partners tfoot b { padding: 0; font-size: 17px; }
+  .pt-partners tfoot tr > :is(:first-child, :last-child) { border-radius: 0; }
+  /* Операция: описание и номер, ниже суммы */
+  .pt-ops .pt-desc { grid-column: 1 / -1; grid-row: 1; }
+  .pt-ops .pt-op { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+  .pt-ops .pt-op small { margin: 0; }
+  .pt-ops .pt-price { grid-column: 1; }
+  .pt-ops .pt-comm { grid-column: 2; }
+  .pt-ops .pt-balcell { grid-column: 3; }
+  .pt-ops td:nth-child(5) { display: none; }
+  .pt-ops tr.is-recalc { background: color-mix(in srgb, var(--c-danger) 5%, var(--c-surface)); }
+  .pt-tag { margin-bottom: 4px; }
+  .pt-what { display: block; }
+  .lk .lk-card.pt-head { padding: 16px; }
+}
+@media (max-width: 767px) {
+  .pt { gap: 12px; }
+  .pt .sv-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pt .sv-sum div { padding: 14px 16px; }
+  .pt .sv-sum dd { font-size: 17px; }
+  .pt .sv-sum dt { font-size: 12px; }
+  .pt-long { display: none; }
+  .pt-id { flex: 1 1 0; }
+  .pt .or-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .pt .or-tools .px-search { max-width: none; }
+  .lk .pt .or-tools .or-find { width: auto; padding: 0 18px; font-size: 14px; }
+  .pt .or-filters { grid-column: 1 / -1; display: grid; margin: 0; }
+  .pt-dd--level { width: auto; }
+  /* Табы на телефоне — сеткой от края до края, без прокрутки за экран: «Все» на всю ширину, остальные по два */
+  .pt-kinds { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; }
+  .lk .pt-kinds .ba-chip { justify-content: center; min-width: 0; padding: 0 8px; }
+  .pt-kinds .ba-chip:first-child { grid-column: 1 / -1; }
+  .pt-ava { width: 48px; height: 48px; font-size: 19px; }
+  .pt-id h2 { font-size: 18px; }
+  .pt-acts { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .lk .pt-acts .btn { padding: 0 12px; font-size: 15px; }
+  .pt-methods { grid-template-columns: minmax(0, 1fr); }
+  .lk .pt-methods .ba-chip { min-height: 52px; }
+  .pt-dates { grid-template-columns: minmax(0, 1fr); }
+  /* Операция на телефоне: цена и партнёрские в две колонки, баланс отдельной строкой */
+  .pt-ops tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pt-ops .pt-price { grid-column: 1; }
+  .pt-ops .pt-comm { grid-column: 2; }
+  .pt-ops .pt-balcell { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding-top: 10px !important; border-top: 1px solid var(--c-border); }
+  .pt-ops .pt-balcell .pt-xs { margin: 0; }
+  .pt-ops .pt-balcell small { margin: 0 0 0 auto; }
+  .pt .or-pager.ba-pager { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .pt-cal { left: 0 !important; right: auto !important; width: 100%; }
+  .pt .or-pager .ba-more-rows { width: 100%; min-height: 44px; }
+}

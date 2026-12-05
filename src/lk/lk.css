@@ -2,7 +2,7 @@
    Личный кабинет. Токены, шрифт, кнопки и поля — из src/styles.css.
    Пишем в обычных px: автоскейл ПК делает vite.config.js
    ========================================================================== */
-.lk { min-height: 100svh; background: var(--c-section-soft); }
+.lk { --lk-side: 360px; min-height: 100svh; background: var(--c-section-soft); }
 .lk [hidden] { display: none !important; }
 .lk :is(a, button):focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .lk-main:focus { outline: none; }
@@ -13,7 +13,7 @@
   inset: 0 auto 0 0;
   display: flex;
   flex-direction: column;
-  width: 320px;
+  width: var(--lk-side);
   padding: 40px;
   overflow-y: auto;
   background: var(--c-bg-soft);
@@ -63,7 +63,7 @@
 .lk-side .lk-side__mail { padding: 0; }
 
 /* ---------- Содержимое ---------- */
-.lk-main { display: block; margin-left: 320px; padding: 40px; }
+.lk-main { display: block; margin-left: var(--lk-side); padding: 40px; }
 .lk-title { margin-bottom: 32px; margin-top: 0; font-size: 40px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; text-align: left; }
 .lk-title,
 .lk-grid { max-width: 1520px; }
@@ -303,6 +303,10 @@
     color: var(--c-text);
     overflow-y: auto;
   }
+  /* Длинное меню админки — на весь экран, шапка с крестиком остаётся сверху при прокрутке */
+  .lk-sheet--full[open] { inset: 0; height: 100svh; max-height: none; border-radius: 0; }
+  .lk-sheet--full .lk-sheet__in { padding-top: 0; }
+  .lk-sheet--full .lk-sheet__head { position: sticky; top: 0; z-index: 1; margin: 0 -20px 8px; padding: 12px 20px; background: var(--c-surface); border-bottom: 1px solid var(--c-border); }
   .lk-sheet .lk-nav__item:is(.is-current, :hover) { background: var(--c-bg-soft); }
   .lk-sheet .lk-nav__sep { margin: 8px 0; }
   .lk-sheet .lk-nav { gap: 2px; }
@@ -408,7 +412,7 @@ a.lk-tool { text-decoration: none; } .lk-bar a.lk-tool { margin-left: auto; marg
 }
 @media (min-width: 768px) {
   body.lk { padding-top: var(--lk-bar); min-height: 100vh; }
-  .lk-bar { position: fixed; z-index: 10; inset: 0 0 auto 320px; display: block; height: var(--lk-bar); padding: 0 40px; background: var(--c-surface); border-bottom: 1px solid var(--c-border); }
+  .lk-bar { position: fixed; z-index: 10; inset: 0 0 auto var(--lk-side); display: block; height: var(--lk-bar); padding: 0 40px; background: var(--c-surface); border-bottom: 1px solid var(--c-border); }
   .lk-bar > div { display: flex; align-items: center; justify-content: space-between; max-width: 1520px; height: 100%; }
   .lk-bar .lk-user { font-size: 16px; }
   .lk.ba .lk-main { height: calc(100vh - var(--lk-bar)); }
@@ -424,7 +428,7 @@ a.lk-tool { text-decoration: none; } .lk-bar a.lk-tool { margin-left: auto; marg
 
 /* ПК: колонка 1520 px и верхняя полоса по центру области справа от меню (заметно только шире 1920) */
 @media (min-width: 768px) {
-  .lk .lk-main { padding-inline: max(40px, calc((100% - 320px - 1520px) / 2)); }
+  .lk .lk-main { padding-inline: max(40px, calc((100% - var(--lk-side) - 1520px) / 2)); }
   .lk-bar > div { margin-inline: auto; }
 }
 
@@ -525,3 +529,48 @@ a.lk-tool { text-decoration: none; } .lk-bar a.lk-tool { margin-left: auto; marg
 /* Галочка в кабинете — того же размера и белая */
 html body .pf-consent .pf-consent__box svg { width: 12px; height: 12px; }
 html body .pf-consent input:checked + .pf-consent__box { color: #fff; }
+
+/* Раздел администратора: всегда подсвечен, чтобы отличался от пунктов пользователя */
+.lk .lk-nav__item.is-admin { background: var(--c-primary-soft); }
+.lk .lk-nav__item.is-admin svg { color: var(--c-primary); }
+@media (hover: hover) {
+  .lk .lk-nav__item.is-admin:hover { box-shadow: inset 0 0 0 1px var(--c-primary); }
+}
+
+/* Меню админки: пунктов много, строки плотнее; название всегда в одну строку */
+@media (min-width: 768px) {
+  .lk--admin .lk-side .lk-nav { gap: 2px; margin-top: 32px; }
+  .lk--admin .lk-side .lk-nav__item { flex: none; min-height: 42px; }
+}
+.lk-nav__item span { white-space: nowrap; }
+
+/* ---------- Календарь (calendar.js) ---------- */
+.lk input[type='date'] { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a828c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; padding-right: 40px; }
+.lk input[type='date']::-webkit-calendar-picker-indicator { display: none; }
+.lk-cal { position: fixed; inset: var(--top) auto auto var(--left); width: 320px; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--c-surface); color: var(--c-text); box-shadow: 0 12px 48px rgb(14 23 38 / 0.16), inset 0 0 0 1px var(--c-border); }
+.lk-cal::backdrop { background: transparent; }
+.lk-cal__in { padding: 16px; }
+.lk-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.lk-cal__head b { font-size: 16px; font-weight: 600; }
+.lk-cal__week, .lk-cal__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.lk-cal__week span { padding: 4px 0; color: var(--c-muted); font-size: 12px; text-align: center; }
+.lk-cal button { display: grid; place-items: center; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--c-text); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.lk-cal .lk-cal__nav { width: 40px; background: var(--c-bg-soft); }
+.lk-cal__days .is-out { color: var(--c-muted); }
+.lk-cal__days .is-today { box-shadow: inset 0 0 0 1px var(--c-primary); }
+.lk-cal__days .is-in { border-radius: 0; background: var(--c-primary-soft); }
+.lk-cal__days .is-on { background: var(--c-primary); color: #fff; font-weight: 600; }
+.lk-cal button:disabled { opacity: 0.35; cursor: default; }
+.lk-cal__foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--c-border); }
+.lk-cal .lk-cal__foot button { padding: 0 12px; color: var(--c-primary-ink); font-weight: 600; }
+.lk-cal button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
+@media (hover: hover) {
+  .lk-cal button:not(:disabled):hover, .lk-cal .lk-cal__nav:hover { background: var(--c-primary); color: #fff; }
+}
+@media (max-width: 767px) {
+  .lk-cal { inset: auto 0 0; width: 100%; border-radius: 10px 10px 0 0; }
+  .lk-cal::backdrop { background: rgb(14 23 38 / 0.5); }
+  .lk-cal__in { padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); }
+  .lk-cal button { height: 44px; }
+  .lk-cal .lk-cal__nav { width: 44px; }
+}

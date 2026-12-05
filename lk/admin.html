@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru" data-dim>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Админка — Frigate Proxy</title>
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/lk/lk.css" />
+    <link rel="stylesheet" href="/src/lk/balance.css" />
+    <link rel="stylesheet" href="/src/lk/proxy.css" />
+    <link rel="stylesheet" href="/src/lk/admin.css" />
+    <link rel="stylesheet" href="/src/lk/admin-orders.css" />
+    <link rel="stylesheet" href="/src/lk/admin-partners.css" />
+    <link rel="stylesheet" href="/src/lk/admin-analytics.css" />
+    <link rel="stylesheet" href="/src/lk/admin-money.css" />
+    <link rel="stylesheet" href="/src/lk/admin-logger.css" />
+    <link rel="stylesheet" href="/src/lk/admin-types.css" />
+    <link rel="stylesheet" href="/src/lk/admin-stock.css" />
+    <link rel="stylesheet" href="/src/dark.css" />
+    <script>try{if(localStorage.getItem('frigate-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    <script type="module" src="/src/theme.js"></script>
+  </head>
+  <body class="lk" data-dark>
+    <a class="skip-link" href="#lk-main">Перейти к содержимому</a>
+
+    <!-- Каркас: меню слева на ПК, верхняя и нижняя панели на телефоне. Содержимое вставляет src/lk/shell.js -->
+    <header class="lk-top" data-lk-top></header>
+    <aside class="lk-side" data-lk-side></aside>
+
+    <main class="lk-main" id="lk-main" tabindex="-1">
+      <h1 class="lk-title" data-admin-title>Серверы</h1>
+      <div data-servers hidden></div>
+      <div data-clients hidden></div>
+      <div data-orders hidden></div>
+      <div data-partners hidden></div>
+      <div data-analytics hidden></div>
+      <div data-money hidden></div>
+      <div data-logger hidden></div>
+      <div data-types hidden></div>
+      <div data-stock hidden></div>
+      <section class="lk-card" data-soon-card><p>Раздел ещё не готов.</p></section>
+    </main>
+
+    <nav class="lk-bottom" data-lk-bottom aria-label="Основное меню"></nav>
+    <div class="lk-toast" data-lk-toast role="status"></div>
+
+    <script type="module" src="/src/lk/admin.js"></script>
+  </body>
+</html>

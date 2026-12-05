@@ -103,6 +103,9 @@
   .ba-form { display: flex; flex-direction: column; width: 100%; min-height: 0; padding: 0; }
   .ba-form__head { flex: none; margin: 0; padding: 12px 20px 8px; }
   .ba-form__body { flex: 0 1 auto; min-height: 0; gap: 6px; padding: 0 20px 12px; overflow-y: auto; }
+  /* Окно, которому тесно в шторке, — на весь экран: ba-dialog--full вручную или is-full автоматически (src/dialog-fit.js) */
+  .ba-dialog:is(.ba-dialog--full, .is-full)[open] { inset: 0; height: 100dvh; max-height: none; border-radius: 0; }
+  .ba-dialog:is(.ba-dialog--full, .is-full) .ba-form__body { flex: 1 1 auto; }
   .ba-chips { gap: 6px; }
   .ba-methods { grid-template-columns: 1fr 1fr; gap: 6px; }
   .ba-method span { min-height: 48px; }

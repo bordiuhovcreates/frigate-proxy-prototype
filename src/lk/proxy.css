@@ -200,6 +200,9 @@
   .px-form__foot { bottom: 0; }
   .px-form__body { gap: 12px; }
   .px-form__foot .btn { min-height: 48px; }
+  /* На весь экран: форма тянется на всю высоту, кнопки прижаты к низу */
+  .ba-dialog:is(.ba-dialog--full, .is-full) .px-form { display: flex; flex-direction: column; min-height: 100%; }
+  .ba-dialog:is(.ba-dialog--full, .is-full) .px-form__foot { margin-top: auto; }
   .px-custom { min-height: 48px; font-size: 16px; }
   .px .px-total { padding: 12px 0 0; gap: 8px; background: none; }
   .px-dialog[data-kind='download'] .ba-set:nth-child(2) .px-opts { grid-template-columns: 1fr; gap: 6px; }
