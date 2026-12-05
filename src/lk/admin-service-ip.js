@@ -64,7 +64,7 @@ export function mountServiceIp(root) {
         <ul class="ip-out" data-out></ul>
       </section>
       <section class="lk-card ip-card" aria-labelledby="ip-list-title">
-        <div class="ip-head"><h2 class="lk-card__title" id="ip-list-title">Список адресов</h2><button type="button" class="btn btn--primary op-add" data-add>+ Добавить адрес</button></div>
+        <div class="ip-head"><h2 class="lk-card__title" id="ip-list-title">Список адресов</h2><button type="button" class="btn btn--primary op-add" data-add><i class="btn-plus" aria-hidden="true"></i>Добавить адрес</button></div>
         <div class="ip-cols" aria-hidden="true"><span>Адрес</span><span>Набор</span><span>Комментарий</span><span>Изменён</span><span>Включён</span><span></span></div>
         <ul class="ip-list" data-rows></ul>
       </section>

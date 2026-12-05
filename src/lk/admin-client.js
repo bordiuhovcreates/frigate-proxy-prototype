@@ -140,7 +140,7 @@ export function clientPage(root, c, tab, back) {
             <p class="cp4-meta"><button type="button" class="cp-copy" data-copy="${s.id}" data-what="ID" title="Скопировать ID"><span>ID ${s.id}</span>${COPY}</button><span>Клиент с ${esc(s.date.slice(0, 10).split('-').reverse().join('.'))}</span></p>
           </div>
           <div class="cp3-bal"><span>Баланс</span><b data-bal></b><small data-usdt></small></div>
-          <div class="cp4-btns"><button type="button" class="btn btn--primary" data-topup>+ Пополнить баланс</button><button type="button" class="btn lk-btn2" data-tg-write>Написать в Telegram</button></div>
+          <div class="cp4-btns"><button type="button" class="btn btn--primary" data-topup><i class="btn-plus" aria-hidden="true"></i>Пополнить баланс</button><button type="button" class="btn lk-btn2" data-tg-write>Написать в Telegram</button></div>
         </div>
         <dl class="cp4-facts">
           <div><dt>Телефон</dt><dd>${s.phone ? `<button type="button" class="cp-copy" data-copy="${esc(s.phone)}" data-what="Телефон" title="Скопировать"><span>${esc(s.phone)}</span>${COPY}</button>` : '<span class="cp-muted">не указан</span>'}</dd></div>
@@ -261,7 +261,7 @@ export function clientPage(root, c, tab, back) {
         </section>
       </div>
       <footer class="cp-px__foot">
-        <div class="cp-renew"><input class="input cp-in" type="number" min="0" inputmode="numeric" placeholder="дн." aria-label="Продлить на дней" data-days="${p.id}" /><input class="input cp-in" type="number" min="0" max="23" inputmode="numeric" placeholder="ч." aria-label="Продлить на часов" data-hours="${p.id}" /><button type="button" class="btn btn--primary cp-sm" data-renew="${p.id}">+ Продлить</button></div>
+        <div class="cp-renew"><input class="input cp-in" type="number" min="0" inputmode="numeric" placeholder="дн." aria-label="Продлить на дней" data-days="${p.id}" /><input class="input cp-in" type="number" min="0" max="23" inputmode="numeric" placeholder="ч." aria-label="Продлить на часов" data-hours="${p.id}" /><button type="button" class="btn btn--primary cp-sm" data-renew="${p.id}"><i class="btn-plus" aria-hidden="true"></i>Продлить</button></div>
         <div class="cp-row"><button type="button" class="btn lk-btn2 cp-sm" data-creds="${p.id}">Лог/Пас</button><button type="button" class="btn lk-btn2 cp-sm" data-dl="${p.id}">Скачать</button>${p.mobile ? `<button type="button" class="btn lk-btn2 cp-sm" data-pick="${p.id}">Выбрать IP</button><button type="button" class="btn lk-btn2 cp-sm" data-modem="${p.id}">Замена IP модема</button>` : `<button type="button" class="btn lk-btn2 cp-sm" data-srvip="${p.id}">Замена IP</button>`}</div>
       </footer>
     </article>`;

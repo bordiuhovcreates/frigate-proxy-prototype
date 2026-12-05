@@ -1140,3 +1140,19 @@
   .cl-card > * { flex: none; }
   .cl-card > .cl-scroll { flex: 1 1 0; min-height: 0; overflow: hidden; }
 }
+
+/* Окно удаления и других опасных действий — одно и то же во всех разделах, какой бы ширины ни были окна раздела */
+@media (min-width: 768px) {
+  .lk dialog.ba-dialog.ba-dialog:has(> .px-form > .px-form__foot > .sv-danger[type='submit']) { width: min(760px, calc(100vw - 32px)); max-width: calc(100vw - 32px); }
+}
+
+/* Значки действий в строке: между ними воздух, а обводка фокуса — внутри кнопки и на соседнюю не наезжает */
+.lk .sv-act:focus-visible { outline-offset: -2px; }
+@media (min-width: 768px) { .lk .sv-act + .sv-act { margin-left: 8px; } }
+
+/* «Удалить»: наведение — темнее с мягкой тенью, нажатие — чуть вжимается */
+.lk .btn.sv-danger { transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s, scale 0.1s; }
+@media (hover: hover) { .lk .btn.sv-danger:hover { background: #b01e26; border-color: #b01e26; color: #fff; box-shadow: 0 8px 20px rgb(217 45 53 / 0.35); } }
+.lk .btn.sv-danger:active { background: #9a1a21; border-color: #9a1a21; box-shadow: none; scale: 0.98; }
+.lk .btn.sv-danger:focus-visible { outline: 2px solid #d92d35; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .lk .btn.sv-danger { transition: none; } .lk .btn.sv-danger:active { scale: 1; } }

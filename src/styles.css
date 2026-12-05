@@ -18976,3 +18976,8 @@ html[data-theme='dark'] #test-success .btn.test-done__buy { background: #26344c;
 @media (min-width: 768px) and (hover: hover) {
   html body #partner .btn.pbanner__btn.pbanner__btn:hover { border-color: transparent; background: transparent; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55); color: #fff; }
 }
+
+/* «Отзывы»: кнопка осталась одна — главная, зелёная */
+html body #reviews .reviews__actions .btn.btn--primary:not(#_) { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+@media (hover: hover) { html body #reviews .reviews__actions .btn.btn--primary:not(#_):hover { background: var(--c-primary-hover, #278336); border-color: var(--c-primary-hover, #278336); color: #fff; } }
+html body #reviews .reviews__actions .btn.btn--primary:not(#_) .reviews__bonus { background: #fff; color: var(--c-primary); }

@@ -43,7 +43,7 @@ export function mountLocations(root) {
       <label class="op-search">${icon('search')}<input type="search" placeholder="Название, ID или ID партнёра" aria-label="Поиск локации" data-search /></label>
       <button type="button" class="op-select" aria-haspopup="dialog" data-country><span data-country-text></span>${icon('chevron')}</button>
       <button type="button" class="op-select" aria-haspopup="dialog" data-type><span data-type-text></span>${icon('chevron')}</button>
-      <button type="button" class="btn btn--primary op-add" data-add>+ Добавить локацию</button>
+      <button type="button" class="btn btn--primary op-add" data-add><i class="btn-plus" aria-hidden="true"></i>Добавить локацию</button>
     </div>
     <ul class="op-grid cn-grid lc-grid" aria-label="Локации" data-rows></ul>
     <div class="ba-empty" data-empty hidden><p>Ничего не нашлось</p><button type="button" class="btn lk-btn2" data-reset>Показать все</button></div>

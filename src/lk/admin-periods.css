@@ -1,0 +1,51 @@
+/* ---------- Админка: периоды аренды. Поля и плитки-флажки — общие с операторами и странами ---------- */
+.lk .lk-card.pr-card { padding: 20px 24px; }
+.pr-bar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.pr-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.pr-table[hidden] { display: none; }
+.pr-table th { height: 44px; padding: 0 16px 0 0; border-bottom: 1px solid var(--c-border); color: var(--c-muted); font-size: 14px; font-weight: 400; text-align: left; white-space: nowrap; }
+.pr-table td { height: 60px; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--c-border); vertical-align: middle; }
+.pr-table tr > :first-child { width: 72px; padding-left: 12px; }
+.pr-table tr > :last-child { width: 1%; padding-right: 4px; text-align: right; }
+.pr-id { color: var(--c-muted); }
+.pr-name b { display: block; font-weight: 600; }
+.pr-name small { display: block; margin-top: 2px; color: var(--c-muted); font-size: 13px; }
+.pr-sql code, .pr-example { font-family: ui-monospace, Consolas, monospace; font-size: 14px; white-space: nowrap; }
+.pr-props i { display: inline-block; margin: 2px 4px 2px 0; padding: 4px 10px; border-radius: 99px; background: var(--c-bg-soft); color: var(--c-muted); font-size: 12px; font-style: normal; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.pr-types em { color: var(--c-muted); font-style: normal; white-space: nowrap; }
+.pr-acts div { display: inline-flex; gap: 4px; }
+@media (hover: hover) { .pr-table tbody tr:hover td { background: var(--c-bg-soft); } }
+
+/* Окно */
+.pr-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pr-hint { margin: 8px 0 0; color: var(--c-muted); font-size: 13px; line-height: 1.5; text-wrap: pretty; }
+.pr-example { min-height: 28px; margin-left: 6px; padding: 0 10px; border: 0; border-radius: 7px; background: var(--c-bg-soft); color: var(--c-text); font-size: 13px; cursor: pointer; }
+@media (hover: hover) { .pr-example:hover { background: var(--c-primary); color: #fff; } }
+.pr-dialog .pr-kinds .px-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+/* Планшет и телефон: период карточкой */
+@media (max-width: 1023px) {
+  .lk .lk-card.pr-card { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .pr-bar .op-add { width: 100%; }
+  .pr-table, .pr-table tbody { display: block; }
+  .pr-table thead { display: none; }
+  .pr-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; margin-bottom: 8px; padding: 16px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+  .pr-table tr > td { display: block; width: auto; height: auto; padding: 0; border: 0; background: none; text-align: left; }
+  .pr-table tr > .pr-id { display: none; }
+  .pr-table tr > .pr-name { grid-area: 1 / 1; }
+  .pr-table tr > .pr-acts { grid-area: 1 / 2; }
+  .pr-table tr > .pr-sql { grid-area: 2 / 1 / 3 / -1; color: var(--c-muted); }
+  .pr-table tr > .pr-props { grid-area: 3 / 1 / 4 / -1; }
+  .pr-table tr > .pr-types { grid-area: 4 / 1 / 5 / -1; font-size: 14px; }
+  .pr-table tr > td:is(.pr-props, .pr-types):has(> .sv-none) { display: none; }
+  .pr-table tbody tr:hover td { background: none; }
+}
+@media (max-width: 767px) { .pr-two, .pr-dialog .pr-kinds .px-opts { grid-template-columns: minmax(0, 1fr); } }
+
+/* Окно шире и плитки ниже: все 14 типов и «Сохранить» видны без прокрутки */
+@media (min-width: 768px) {
+  .lk .pr-dialog.pr-dialog { width: min(760px, calc(100vw - 32px)); max-width: none; }
+  .pr-dialog .pr-flags .px-opts, .pr-dialog .pr-kinds .px-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pr-dialog .cn-props .ba-method span { min-height: 44px; height: 100%; padding-block: 6px; font-size: 14px; line-height: 1.25; }
+}
+@media (max-width: 1023px) { .pr-table tr > td:nth-child(n) { width: auto; padding: 0; } }

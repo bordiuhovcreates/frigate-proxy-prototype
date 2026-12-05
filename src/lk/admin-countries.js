@@ -39,7 +39,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 export function mountCountries(root) {
   root.innerHTML = `<div class="cn-bar">
       <p class="cn-hint" id="cn-hint">Порядок стран меняется перетаскиванием за ≡</p>
-      <button type="button" class="btn btn--primary op-add" data-add>+ Добавить страну</button>
+      <button type="button" class="btn btn--primary op-add" data-add><i class="btn-plus" aria-hidden="true"></i>Добавить страну</button>
     </div>
     <ol class="op-grid cn-grid" aria-label="Страны" data-rows></ol>
     <div class="ba-empty" data-empty hidden><p>Стран пока нет</p></div>

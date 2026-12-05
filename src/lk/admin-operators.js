@@ -79,7 +79,7 @@ export function mountOperators(root) {
   root.innerHTML = `<div class="op-bar">
       <label class="op-search">${icon('search')}<input type="search" placeholder="Поиск по названию" aria-label="Поиск оператора" data-search /></label>
       <button type="button" class="op-select" aria-haspopup="dialog" data-country><span data-country-text></span><b data-count aria-live="polite"></b>${icon('chevron')}</button>
-      <button type="button" class="btn btn--primary op-add" data-add>+ Добавить оператора</button>
+      <button type="button" class="btn btn--primary op-add" data-add><i class="btn-plus" aria-hidden="true"></i>Добавить оператора</button>
     </div>
     <ul class="op-grid" aria-label="Операторы" data-rows></ul>
     <div class="ba-empty" data-empty hidden><p>Ничего не нашлось</p><button type="button" class="btn lk-btn2" data-reset>Показать всех</button></div>

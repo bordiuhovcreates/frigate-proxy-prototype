@@ -1,0 +1,275 @@
+import { icon } from '../icons.js';
+import { LIST as CLIENTS } from './admin-clients.js';
+import { curve, ticks } from './admin-analytics.js';
+
+/* ---------- Админка: депозиты (#deposits). Данные вымышленные ---------- */
+const pad = (n) => String(n).padStart(2, '0');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const num = (n) => new Intl.NumberFormat('ru-RU').format(Math.round(n));
+const rub = (n) => `${num(n)} ₽`;
+const short = (n) => (n >= 1000 ? `${(n / 1000).toLocaleString('ru-RU')} тыс.` : num(n));
+const DAY = 86400000;
+const TODAY = Date.UTC(2026, 11, 5);
+const FIRST = TODAY - 30 * DAY;
+const NOW = TODAY + 14 * 3600000;
+const isoDay = (t) => new Date(t).toISOString().slice(0, 10);
+const dm = (t) => { const d = new Date(t); return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}`; };
+
+// Тип депозита — как в старой админке; повтор в списке задаёт частоту
+const MIX = [...Array(43).fill('Fast payment system'), ...Array(17).fill('Cryptocurrency'), ...Array(28).fill('recalc'), ...Array(3).fill('FKWallet RUB'), ...Array(2).fill('VISA/MasterCard/MIR - RUB'), ...Array(2).fill('Cashless payment'), 'admin_deposit', 'WebMoney WMT', 'WebMoney WMZ', 'Volet', 'refund', 'SberPay', 'ЮMoney'];
+let seed = 11;
+const rnd = (n) => { seed = (seed * 16807) % 2147483647; return seed % n; };
+const PEOPLE = CLIENTS.filter((c) => c.email).filter((_, i) => i % 17 === 0).slice(0, 90);
+const LIST = Array.from({ length: 289 }, () => {
+  const type = MIX[rnd(MIX.length)];
+  const base = [100, 300, 500, 750, 1105, 2462, 4050, 5000][rnd(8)];
+  const amount = type === 'Cashless payment' ? 15000 + rnd(40) * 1000 : rnd(14) === 0 ? 10000 + rnd(8) * 2500 : base;
+  return { t: FIRST + Math.floor((rnd(100000) / 100000) * (NOW - FIRST)), type, amount, ok: rnd(7) !== 0, client: PEOPLE[Math.floor((rnd(1000) / 1000) ** 2 * PEOPLE.length)] };
+}).sort((a, b) => b.t - a.t);
+LIST.forEach((o, i) => {
+  const d = new Date(o.t);
+  Object.assign(o, { id: 10279301 - i * 3 - (i % 2), date: `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`, time: `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}` });
+});
+
+const PERIODS = [['30', 'За 30 дней'], ['7', 'За 7 дней'], ['custom', 'Свой период']];
+const STATUS = [['all', 'Все статусы'], ['ok', 'Оплачен'], ['fail', 'Не оплачен']];
+const PER = [10, 20, 30, 50, 100, 500, 1000, 10000].map((n) => [String(n), String(n)]);
+const METRICS = [['sum', 'Сумма депозитов', 'var(--c-primary)', rub], ['count', 'Количество', '#2f8fd8', num], ['avg', 'Средний депозит', '#e0a100', rub]];
+const CHEV = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const slots = (page, all) => (all <= 7 ? Array.from({ length: all }, (_, i) => i + 1) : page <= 4 ? [1, 2, 3, 4, 5, 0, all] : page >= all - 3 ? [1, 0, all - 4, all - 3, all - 2, all - 1, all] : [1, 0, page - 1, page, page + 1, 0, all]);
+
+export function mountDeposits(root) {
+  const phone = matchMedia('(max-width: 767px)');
+  const filter = { period: '30', status: 'all', from: isoDay(TODAY - 6 * DAY), to: isoDay(TODAY), per: '10', q: '' };
+  const state = { metric: 'sum', by: 'sum', page: 1, at: -1, top: false };
+  let days = [];
+  let items = [];
+
+  const dd = (name, list, label) => `<div class="cp-dd mo-dd dp-dd--${name}" data-name="${name}"><button type="button" class="cp-dd__btn" aria-haspopup="true" aria-expanded="false" aria-label="${label}" data-dp-dd><span>${list.find(([id]) => id === filter[name])[1]}</span><span class="cp-dd__chev" aria-hidden="true">${CHEV}</span></button>
+    <ul class="cp-dd__list mo-list" hidden>${list.map(([id, t]) => `<li><button type="button" class="cp-dd__opt" data-v="${id}" aria-pressed="${id === filter[name]}">${t}</button></li>`).join('')}</ul></div>`;
+  const date = (key, text, label) => `<label><span>${text}</span><input class="input" type="date" data-${key} value="${filter[key]}" min="${isoDay(FIRST)}" max="${isoDay(TODAY)}" aria-label="${label}" /></label>`;
+
+  root.innerHTML = `<div class="mo dp">
+    <div class="dp-bar">${dd('period', PERIODS, 'Период')}<div class="mo-range" data-range hidden>${date('from', 'с', 'Начало периода')}${date('to', 'по', 'Конец периода')}</div>${dd('status', STATUS, 'Статус депозита')}</div>
+    <section class="lk-card dp-card" aria-label="Депозиты по дням">
+      <div class="dp-metrics" role="group" aria-label="Показатель на графике">${METRICS.map(([id, t, c]) => `<button type="button" data-metric="${id}" aria-pressed="${id === state.metric}" style="--c:${c}"><span><i aria-hidden="true"></i>${t}</span><b data-total="${id}"></b></button>`).join('')}</div>
+      <div class="an-chart dp-chart" data-chart tabindex="0" aria-label="График по дням. Стрелками влево и вправо — значения по дням"><svg aria-hidden="true"></svg><div class="an-tip dp-tip" data-tip hidden></div></div>
+    </section>
+    <div class="dp-two">
+      <section class="lk-card dp-card" aria-label="По категориям">
+        <header class="dp-head"><h2>По категориям</h2><div class="an-seg" role="group" aria-label="Считать по"><button type="button" data-by="sum" aria-pressed="true">Сумма</button><button type="button" data-by="count" aria-pressed="false">Количество</button></div></header>
+        <ol class="dp-bars" data-cats></ol>
+      </section>
+      <section class="lk-card dp-card" aria-label="Топ 10 пользователей">
+        <header class="dp-head"><h2>Топ 10 по сумме депозитов</h2></header>
+        <ol class="dp-bars dp-bars--top" data-top></ol>
+      </section>
+    </div>
+    <section class="lk-card sv-card mo-card dp-card" aria-label="Список депозитов">
+      <form class="mo-tools dp-tools" role="search">
+        <label class="px-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="№ депозита или email" aria-label="Поиск по номеру депозита или email" data-q /></label>
+        <div class="mo-per"><span>Показать по</span>${dd('per', PER, 'Показать по')}</div>
+      </form>
+      <div class="dp-scroll"><table class="mo-table"><thead><tr><th scope="col">ID и дата</th><th scope="col">Пользователь</th><th scope="col">Тип</th><th scope="col" class="mo-r">Сумма</th><th scope="col">Статус</th></tr></thead><tbody data-rows></tbody></table>
+        <div class="ba-empty" data-empty hidden><p>Депозитов не нашлось</p><button type="button" class="btn lk-btn2" data-reset>Показать все</button></div></div>
+      <nav class="ba-pager mo-pager" aria-label="Страницы списка" data-pager></nav>
+    </section>
+  </div>`;
+  const $ = (q) => root.querySelector(q);
+  const chart = $('[data-chart]');
+
+  function compute() {
+    let a = FIRST;
+    let b = TODAY;
+    if (filter.period === '7') a = TODAY - 6 * DAY;
+    if (filter.period === 'custom') {
+      a = Date.parse(filter.from) || FIRST;
+      b = Date.parse(filter.to) || TODAY;
+      if (a > b) [a, b] = [b, a];
+    }
+    items = LIST.filter((o) => o.t >= a && o.t < b + DAY && (filter.status === 'all' || o.ok === (filter.status === 'ok')));
+    days = Array.from({ length: Math.round((b - a) / DAY) + 1 }, (_, k) => ({ t: a + k * DAY, sum: 0, count: 0, avg: 0 }));
+    for (const o of items) { const d = days[Math.floor((o.t - a) / DAY)]; d.sum += o.amount; d.count++; }
+    days.forEach((d) => { d.avg = d.count ? d.sum / d.count : 0; });
+  }
+
+  function drawTotals() {
+    const sum = items.reduce((s, o) => s + o.amount, 0);
+    const total = { sum, count: items.length, avg: items.length ? sum / items.length : 0 };
+    METRICS.forEach(([id, , , f]) => { $(`[data-total="${id}"]`).textContent = f(total[id]); });
+  }
+
+  function group(key) {
+    const map = new Map();
+    for (const o of items) {
+      const k = key(o);
+      const g = map.get(k) || { k, sum: 0, count: 0, client: o.client };
+      g.sum += o.amount; g.count++;
+      map.set(k, g);
+    }
+    return [...map.values()];
+  }
+  const bar = (name, value, share, i) => `<li><span class="dp-name">${i ? `<em>${i}</em>` : ''}${name}</span><b>${value}</b><i style="--w:${Math.max(0.5, share * 100)}%" aria-hidden="true"></i></li>`;
+  const none = '<li class="dp-none">За этот период депозитов нет</li>';
+  function drawBars() {
+    const by = state.by;
+    const cats = group((o) => o.type).sort((x, y) => y[by] - x[by]);
+    const f = by === 'sum' ? rub : num;
+    $('[data-cats]').innerHTML = cats.length ? cats.map((g) => bar(esc(g.k), f(g[by]), g[by] / cats[0][by])).join('') : none;
+    const top = group((o) => o.client.id).sort((x, y) => y.sum - x.sum).slice(0, 10);
+    const limit = phone.matches && !state.top ? 5 : 10;
+    $('[data-top]').innerHTML = top.length ? top.slice(0, limit).map((g, i) => bar(`<a href="#clients/${g.client.id}" title="${esc(g.client.email)}">${esc(g.client.email)}</a>`, rub(g.sum), g.sum / top[0].sum, i + 1)).join('')
+      + (phone.matches && top.length > 5 ? `<li class="dp-more"><button type="button" class="btn lk-btn2" data-more-top>${state.top ? 'Свернуть' : `Показать все ${top.length}`}</button></li>` : '') : none;
+  }
+
+  function geo() {
+    const W = chart.clientWidth;
+    const H = chart.clientHeight;
+    const f = state.metric === 'count' ? num : short;
+    const { step, top } = ticks(Math.max(0, ...days.map((d) => d[state.metric])));
+    const L = 12 + f(top).length * 7;
+    const w = W - L - 12;
+    const n = days.length;
+    return { W, H, f, step, top, L, w, n, x: (i) => (n === 1 ? L + w / 2 : L + (i * w) / (n - 1)), y: (v) => 12 + (H - 42) * (1 - v / top) };
+  }
+  function drawChart() {
+    if (root.hidden || !chart.clientWidth) return;
+    const g = geo();
+    const color = METRICS.find(([id]) => id === state.metric)[2];
+    const every = Math.max(1, Math.ceil(g.n / Math.max(2, Math.floor(g.w / 56))));
+    let s = '';
+    for (let v = 0; v <= g.top; v += g.step) s += `<line class="an-grid" x1="${g.L}" x2="${g.W - 12}" y1="${g.y(v)}" y2="${g.y(v)}"/><text class="an-ax" x="${g.L - 8}" y="${g.y(v) + 4}" text-anchor="end">${g.f(v)}</text>`;
+    days.forEach((d, i) => { if (!((g.n - 1 - i) % every)) s += `<text class="an-ax" x="${g.x(i)}" y="${g.H - 8}" text-anchor="${g.n > 1 && i === g.n - 1 ? 'end' : 'middle'}">${dm(d.t)}</text>`; });
+    const p = days.map((d, i) => [g.x(i), g.y(d[state.metric])]);
+    if (g.n > 1) { const line = curve(p); s += `<path class="an-area" d="${line}L${g.x(g.n - 1)},${g.y(0)}L${g.x(0)},${g.y(0)}Z" fill="${color}"/><path class="an-line" d="${line}" stroke="${color}"/>`; }
+    if (g.n <= 31) s += p.map(([x, y]) => `<circle class="an-dot" cx="${x}" cy="${y}" r="${phone.matches ? 3 : 4}" fill="${color}"/>`).join('');
+    const el = chart.querySelector('svg');
+    el.setAttribute('viewBox', `0 0 ${g.W} ${g.H}`);
+    el.setAttribute('width', g.W);
+    el.setAttribute('height', g.H);
+    el.innerHTML = `${s}<g data-hover></g>`;
+    hover(-1);
+  }
+  function hover(i) {
+    const mark = chart.querySelector('[data-hover]');
+    const tip = $('[data-tip]');
+    state.at = i;
+    if (!mark) return;
+    if (i < 0) { mark.innerHTML = ''; tip.hidden = true; return; }
+    const g = geo();
+    const d = days[i];
+    const px = g.x(i);
+    const color = METRICS.find(([id]) => id === state.metric)[2];
+    mark.innerHTML = `<line class="an-guide" x1="${px}" x2="${px}" y1="12" y2="${g.H - 30}"/><circle class="an-dot" cx="${px}" cy="${g.y(d[state.metric])}" r="5.5" fill="${color}"/>`;
+    tip.innerHTML = `<b>${dm(d.t)}.${new Date(d.t).getUTCFullYear()}</b>${METRICS.map(([id, t, c, f]) => `<span style="--c:${c}"><i></i>${t}<strong>${f(d[id])}</strong></span>`).join('')}`;
+    tip.hidden = false;
+    const tw = tip.offsetWidth;
+    tip.style.left = `${Math.max(0, Math.min(g.W - tw, px + 14 + tw > g.W ? px - 14 - tw : px + 14))}px`;
+  }
+
+  const row = (o) => `<tr class="${o.ok ? '' : 'is-fail'}${o.type === 'recalc' ? ' dp-recalc' : ''}">
+    <td class="mo-id"><b>${o.id}</b><small>${o.date}, ${o.time}</small></td>
+    <td class="mo-client"><a href="#clients/${o.client.id}" title="Открыть карточку клиента">${o.client.id}</a><small title="${esc(o.client.email)}">${esc(o.client.email)}</small></td>
+    <td class="mo-what">${esc(o.type)}</td>
+    <td class="mo-r mo-amount"><b>${rub(o.amount)}</b></td>
+    <td class="mo-st"><span class="mo-pill ${o.ok ? 'is-ok' : 'dp-no'}">${o.ok ? 'Оплачен' : 'Не оплачен'}</span></td>
+  </tr>`;
+  function drawList() {
+    const q = filter.q.trim().toLowerCase().replace(/^#/, '');
+    const list = items.filter((o) => !q || String(o.id).includes(q) || o.client.email.toLowerCase().includes(q));
+    const per = phone.matches ? 10 : +filter.per;
+    const all = Math.max(1, Math.ceil(list.length / per));
+    state.page = Math.min(state.page, all);
+    const from = phone.matches ? 0 : (state.page - 1) * per;
+    const rows = list.slice(from, state.page * per);
+    $('[data-rows]').innerHTML = rows.map(row).join('');
+    $('.mo-table').hidden = !list.length;
+    $('[data-empty]').hidden = !!list.length;
+    const arrow = (to, label, ic) => `<button type="button" class="ba-page ba-page--arrow" data-page="${to}" aria-label="${label}"${to < 1 || to > all ? ' aria-disabled="true"' : ''}>${icon(ic)}</button>`;
+    const rest = Math.min(per, list.length - rows.length);
+    const count = list.length ? (phone.matches ? `Показано ${num(rows.length)} из ${num(list.length)}` : `Депозиты ${num(from + 1)}–${num(from + rows.length)} из ${num(list.length)}`) : '';
+    const pages = all === 1 ? ''
+      : phone.matches ? (rest ? `<button type="button" class="btn lk-btn2 ba-more-rows" data-page="${state.page + 1}">Показать ещё ${rest}</button>` : '')
+      : arrow(state.page - 1, 'Предыдущая страница', 'arrowLeft') + slots(state.page, all).map((n) => (n ? `<button type="button" class="ba-page ba-page--num" data-page="${n}" aria-label="Страница ${n}"${n === state.page ? ' aria-current="page"' : ''}>${n}</button>` : '<span class="ba-page ba-page--num" aria-hidden="true">…</span>')).join('') + arrow(state.page + 1, 'Следующая страница', 'arrowRight');
+    $('[data-pager]').innerHTML = `<p class="ba-pager__count" aria-live="polite">${count}</p><div class="ba-pager__pages">${pages}</div>`;
+  }
+  function draw() { compute(); state.page = 1; drawTotals(); drawChart(); drawBars(); drawList(); }
+
+  const closeAll = (but) => root.querySelectorAll('.cp-dd').forEach((d) => {
+    if (d === but) return;
+    d.querySelector('.cp-dd__list').hidden = true;
+    d.querySelector('[data-dp-dd]').setAttribute('aria-expanded', 'false');
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.dp .cp-dd')) closeAll(); });
+  root.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+  root.addEventListener('click', (e) => {
+    const get = (q) => e.target.closest(q);
+    const btn = get('[data-dp-dd]');
+    if (btn) {
+      const box = btn.closest('.cp-dd');
+      const list = box.querySelector('.cp-dd__list');
+      closeAll(box);
+      list.hidden = !list.hidden;
+      return btn.setAttribute('aria-expanded', String(!list.hidden));
+    }
+    const opt = get('[data-v]');
+    if (opt) {
+      const box = opt.closest('.cp-dd');
+      const name = box.dataset.name;
+      filter[name] = opt.dataset.v;
+      box.querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', x === opt));
+      box.querySelector('[data-dp-dd] span').textContent = opt.textContent;
+      closeAll();
+      $('[data-range]').hidden = filter.period !== 'custom';
+      if (name === 'per') { state.page = 1; return drawList(); }
+      return draw();
+    }
+    const press = (key, el) => root.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute('aria-pressed', x === el));
+    const metric = get('[data-metric]');
+    if (metric) { state.metric = metric.dataset.metric; press('metric', metric); return drawChart(); }
+    const by = get('[data-by]');
+    if (by) { state.by = by.dataset.by; press('by', by); return drawBars(); }
+    if (get('[data-more-top]')) { state.top = !state.top; return drawBars(); }
+    const to = get('[data-page]');
+    if (to) { if (to.getAttribute('aria-disabled')) return; state.page = +to.dataset.page; return drawList(); }
+    if (get('[data-reset]')) { $('[data-q]').value = filter.q = ''; return drawList(); }
+  });
+  root.addEventListener('change', (e) => {
+    if (!e.target.matches('[data-from], [data-to]')) return;
+    filter.from = $('[data-from]').value;
+    filter.to = $('[data-to]').value;
+    draw();
+  });
+  $('form').addEventListener('submit', (e) => e.preventDefault());
+  $('[data-q]').addEventListener('input', (e) => { filter.q = e.target.value; state.page = 1; drawList(); });
+  const at = (e) => {
+    const g = geo();
+    return g.n === 1 ? 0 : Math.max(0, Math.min(g.n - 1, Math.round(((e.clientX - chart.getBoundingClientRect().left - g.L) / g.w) * (g.n - 1))));
+  };
+  chart.addEventListener('pointermove', (e) => hover(at(e)));
+  chart.addEventListener('pointerdown', (e) => hover(at(e)));
+  chart.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hover(-1); });
+  chart.addEventListener('keydown', (e) => {
+    const go = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (e.key === 'Escape') return hover(-1);
+    if (!go) return;
+    e.preventDefault();
+    hover(state.at < 0 ? (go > 0 ? 0 : days.length - 1) : Math.max(0, Math.min(days.length - 1, state.at + go)));
+  });
+  let resizing;
+  let width = innerWidth;
+  addEventListener('resize', () => {
+    clearTimeout(resizing);
+    resizing = setTimeout(() => {
+      if (root.hidden || innerWidth === width) return;
+      width = innerWidth;
+      drawChart(); drawBars(); drawList();
+    }, 150);
+  });
+  let shown = false;
+  return function route() {
+    if (!shown) draw();
+    else drawChart();
+    shown = true;
+  };
+}

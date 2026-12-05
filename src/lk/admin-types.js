@@ -48,7 +48,7 @@ export function mountTypes(root) {
     <div class="ty-bar">
       <div class="ty-chips" role="group" aria-label="Фильтр типов" data-filters></div>
       <label class="px-search ty-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="Название, txtid или ID" aria-label="Поиск типа" data-search /></label>
-      <button type="button" class="btn btn--primary ty-add" data-add>+ Добавить тип</button>
+      <button type="button" class="btn btn--primary ty-add" data-add><i class="btn-plus" aria-hidden="true"></i>Добавить тип</button>
     </div>
     <section class="lk-card ty-card" aria-label="Типы товаров">
       <table class="ty-table"><thead><tr><th scope="col">ID</th><th scope="col">Название</th><th scope="col">Txtid</th><th scope="col">Активен</th><th scope="col"><span class="sr-only">Действия</span></th></tr></thead><tbody data-rows></tbody></table>

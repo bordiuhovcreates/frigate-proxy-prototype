@@ -58,7 +58,7 @@ function buckets(period) {
 }
 
 // Монотонная кривая: плавная, но без провалов ниже нуля между точками
-function curve(p) {
+export function curve(p) {
   const n = p.length;
   if (n < 2) return '';
   const dx = [], m = [], t = [];
@@ -71,7 +71,7 @@ function curve(p) {
   return d;
 }
 // «Круглый» шаг делений оси: 1, 2, 5, 10, 20…
-function ticks(max) {
+export function ticks(max) {
   const peak = Math.max(1, max) * 1.15; // запас сверху: пик не упирается в край графика
   const raw = peak / 4;
   const p = 10 ** Math.floor(Math.log10(raw));

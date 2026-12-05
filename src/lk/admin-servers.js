@@ -54,7 +54,7 @@ export function mountServers(root) {
   root.innerHTML = `<div data-list>
     <div class="sv-top">
       <div class="sv-kinds" role="group" aria-label="Тип серверов" data-kinds></div>
-      <div class="sv-add"><button type="button" class="btn btn--primary" data-add>+ <span class="sv-xs">Добавить </span>сервер</button><button type="button" class="btn lk-btn2" data-add="mobile">+ Мобильный<span class="sv-xs"> сервер</span></button></div>
+      <div class="sv-add"><button type="button" class="btn btn--primary" data-add><i class="btn-plus" aria-hidden="true"></i><span class="sv-xs">Добавить </span>сервер</button><button type="button" class="btn lk-btn2" data-add="mobile"><i class="btn-plus" aria-hidden="true"></i>Мобильный<span class="sv-xs"> сервер</span></button></div>
     </div>
     <dl class="sv-sum" data-sum></dl>
     <section class="lk-card sv-card" aria-label="Список серверов">

@@ -2,7 +2,7 @@ import { icon } from '../icons.js';
 import { toast, lkIcon } from './shell.js';
 import { LIST as CLIENTS } from './admin-clients.js';
 
-/* ---------- Админка: заказы (#orders). Данные вымышленные ---------- */
+/* ---------- Админка: заказы (#orders) и мобильные заказы (#orders-mob). Данные вымышленные ---------- */
 const pad = (n) => String(n).padStart(2, '0');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const money = (n) => `${n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₽`;
@@ -32,6 +32,11 @@ const ORDERS = Array.from({ length: 640 }, (_, i) => {
 // Старый заказ — чтобы проверять поиск по давним номерам
 ORDERS.push({ no: 84050, date: '18.06.2020', time: '14:21', item: 'Мобильные приватные прокси', qty: 1, days: 1, price: 1, off: 99, pay: 'Qiwi', client: WITH_MAIL[5], paid: true });
 
+// Город и оператор — только у мобильных; «Заказы (мобильные)» — выборка из тех же заказов, статус и email общие
+const GEO = [['Новосибирск', 'Билайн'], ['Минусинск', 'Теле2'], ['Гомель', 'A1'], ['Москва', 'Билайн'], ['Москва', 'Yota'], ['Алматы', 'Билайн'], ['Хабаровск', 'Yota']];
+const MOBILE = ORDERS.filter((o) => !o.item.startsWith('Серверные'));
+MOBILE.forEach((o, i) => { [o.city, o.operator] = GEO[(i * 3 + (i >> 3)) % GEO.length]; });
+
 const STATUS = [['all', 'Все статусы'], ['unpaid', 'Не оплачен'], ['paid', 'Оплачен']];
 const PER = [['fit', 'По экрану'], ...[10, 20, 30, 50, 100, 200, 500, 1000, 2000].map((n) => [String(n), String(n)])];
 const CHEV = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -43,23 +48,26 @@ function slots(page, all) {
   return [1, 0, page - 1, page, page + 1, 0, all];
 }
 
-export function mountOrders(root) {
+export function mountOrders(root, { mobile = false } = {}) {
+  const source = mobile ? MOBILE : ORDERS;
+  const titleId = mobile ? 'om-d-title' : 'or-d-title';
+  const hint = mobile ? 'Поиск по №, email, городу или оператору...' : 'Поиск по № заказа или email...';
   const dd = (name, list, value, label) => `<div class="cp-dd or-dd or-dd--${name}"><button type="button" class="cp-dd__btn" aria-haspopup="true" aria-expanded="false" aria-label="${label}" data-or-dd><span>${list.find(([id]) => id === value)[1]}</span><span class="cp-dd__chev" aria-hidden="true">${CHEV}</span></button>
     <ul class="cp-dd__list or-list" hidden>${list.map(([id, t]) => `<li><button type="button" class="cp-dd__opt" data-set="${name}" data-v="${id}" aria-pressed="${id === value}">${t}</button></li>`).join('')}</ul></div>`;
-  root.innerHTML = `<div class="or"><section class="lk-card sv-card or-card" aria-label="Список заказов">
+  root.innerHTML = `<div class="or${mobile ? ' or--mob' : ''}"><section class="lk-card sv-card or-card" aria-label="${mobile ? 'Список мобильных заказов' : 'Список заказов'}">
     <form class="or-tools" role="search">
-      <label class="px-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="Поиск по № заказа или email..." aria-label="Поиск по номеру заказа или email" data-q /></label>
+      <label class="px-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="${hint}" aria-label="${mobile ? 'Поиск по номеру заказа, email, городу или оператору' : 'Поиск по номеру заказа или email'}" data-q /></label>
       <button type="submit" class="btn btn--primary or-find">Найти</button>
       <div class="or-filters">
         <div class="or-per"><span>Показать по</span>${dd('per', PER, 'fit', 'Показать по')}</div>
         ${dd('status', STATUS, 'all', 'Статус заказа')}
       </div>
     </form>
-    <div class="or-scroll" data-scroll><table class="or-table"><thead><tr><th scope="col">Заказ</th><th scope="col">Товар</th><th scope="col">Цена</th><th scope="col">Платёжка</th><th scope="col">Email</th><th scope="col">Статус</th><th scope="col">Скачать</th></tr></thead><tbody data-rows></tbody></table>
+    <div class="or-scroll" data-scroll><table class="or-table"><thead><tr><th scope="col">Заказ</th><th scope="col">Товар</th>${mobile ? '<th scope="col">Город и оператор</th>' : ''}<th scope="col">Цена</th><th scope="col">Платёжка</th><th scope="col">Email</th><th scope="col">Статус</th><th scope="col">Скачать</th></tr></thead><tbody data-rows></tbody></table>
       <div class="ba-empty" data-empty hidden><p>Ничего не нашлось</p><button type="button" class="btn lk-btn2" data-reset>Показать все</button></div></div>
     <nav class="ba-pager or-pager" aria-label="Страницы списка"><p class="ba-pager__count" aria-live="polite" data-count></p><div class="ba-pager__pages" data-pages></div></nav>
   </section>
-  <dialog class="ba-dialog px-dialog cp-dialog" data-dialog aria-labelledby="or-d-title"></dialog></div>`;
+  <dialog class="ba-dialog px-dialog cp-dialog" data-dialog aria-labelledby="${titleId}"></dialog></div>`;
   const $ = (q) => root.querySelector(q);
   const phone = matchMedia('(max-width: 767px)');
   const oneScreen = matchMedia('(min-width: 1280px) and (min-height: 640px)');
@@ -71,11 +79,13 @@ export function mountOrders(root) {
 
   const found = () => {
     const q = filter.q.trim().toLowerCase();
-    return ORDERS.filter((o) => (filter.status === 'all' || o.paid === (filter.status === 'paid')) && (!q || String(o.no).includes(q) || o.client.email.includes(q)));
+    const match = (o) => String(o.no).includes(q) || o.client.email.includes(q) || (mobile && `${o.city} ${o.operator}`.toLowerCase().includes(q));
+    return source.filter((o) => (filter.status === 'all' || o.paid === (filter.status === 'paid')) && (!q || match(o)));
   };
   const row = (o) => `<tr data-no="${o.no}">
     <td class="or-no"><b>${o.no}</b><small>${o.date}, ${o.time}</small></td>
     <td class="or-item"><span>${o.item}</span><small>${o.qty} шт. · ${o.days} дн.</small></td>
+    ${mobile ? `<td class="or-geo"><span>${o.city}</span><small>${o.operator}</small></td>` : ''}
     <td class="or-price"><b>${money(o.price)}</b>${o.off ? `<small>скидка ${o.off}%</small>` : ''}</td>
     <td class="or-pay">${o.pay || '<span class="sv-none">—</span>'}</td>
     <td class="or-mail"><a href="#clients/${o.client.id}" title="${esc(o.client.email)}">${esc(o.client.email)}</a><button type="button" class="icon-btn icon-btn--plain or-move" data-move aria-label="Перенести заказ ${o.no} на другой email" title="Перенести на другой email">${lkIcon('refresh')}</button></td>
@@ -168,7 +178,7 @@ export function mountOrders(root) {
     }
     if (get('[data-move]')) {
       moving = byRow(e.target);
-      dialog.innerHTML = `<form class="px-form" novalidate><header class="ba-form__head"><div><h2 class="lk-card__title" id="or-d-title">Перенести заказ ${moving.no}</h2><p class="cp-d-sub">Сейчас: ${esc(moving.client.email)}</p></div><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></header>
+      dialog.innerHTML = `<form class="px-form" novalidate><header class="ba-form__head"><div><h2 class="lk-card__title" id="${titleId}">Перенести заказ ${moving.no}</h2><p class="cp-d-sub">Сейчас: ${esc(moving.client.email)}</p></div><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></header>
         <div class="cp-d-body"><label class="pf-field cp-field"><span>ID или email клиента</span><input class="input" name="to" placeholder="client@example.com" autocomplete="off" required /></label><p class="cp-note">Заказ и его прокси перейдут на этот аккаунт.</p></div>
         <footer class="px-form__foot"><button type="button" class="btn lk-btn2" data-close>Отмена</button><button type="submit" class="btn btn--primary">Перенести</button></footer></form>`;
       dialog.showModal();
@@ -225,9 +235,6 @@ export function mountOrders(root) {
       fit();
     }, 150);
   });
-  let shown = false;
-  return function route() {
-    if (!shown) fit();
-    shown = true;
-  };
+  // Статус и email общие для обоих списков — перерисовываем при каждом заходе
+  return fit;
 }

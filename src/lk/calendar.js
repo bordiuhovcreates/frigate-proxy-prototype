@@ -91,6 +91,8 @@ function open(el) {
   const base = el.value || (el.max && el.max < now ? el.max : now);
   month = parse(`${base.slice(0, 7)}-01`);
   draw();
+  // Окно той же ширины, что и поле
+  box.style.setProperty('--width', `${el.getBoundingClientRect().width}px`);
   box.showModal();
   // ПК: под полем, нет места — над ним; на телефоне это шторка снизу
   const r = el.getBoundingClientRect();

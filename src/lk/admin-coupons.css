@@ -1,0 +1,219 @@
+/* ---------- Админка: купоны ---------- */
+.lk .lk-card.cu-card { padding: 20px 24px; }
+.cu-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.cu-bar .cu-search { flex: 1 1 0; max-width: 480px; min-width: 0; margin: 0; }
+.cu-bar .op-add { flex: none; }
+.cu-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.cu-table[hidden] { display: none; }
+.cu-table th { height: 52px; padding: 0 16px 0 0; border-bottom: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-muted); font-size: 14px; font-weight: 400; text-align: left; }
+.cu-table td { height: 54px; padding: 6px 16px 6px 0; border-bottom: 1px solid var(--c-border); vertical-align: middle; white-space: nowrap; }
+.cu-table tr > :first-child { width: 44px; padding-left: 12px; }
+.cu-table tr > :last-child { width: 1%; padding-right: 4px; text-align: right; }
+.cu-prod small { display: block; color: var(--c-muted); font-size: 13px; }
+.cu-prod em { color: var(--c-muted); font-style: normal; }
+.cu-every { color: var(--c-muted); }
+.cu-off b { font-weight: 600; }
+.cu-yes { color: var(--c-primary-ink); font-weight: 600; }
+.cu-code button { padding: 6px 10px; border: 0; border-radius: 7px; background: var(--c-bg-soft); color: var(--c-ink-text, var(--c-ink)); font-family: ui-monospace, Consolas, monospace; font-size: 14px; cursor: pointer; }
+.cu-acts div { display: inline-flex; gap: 4px; }
+@media (hover: hover) {
+  .cu-table tbody tr:hover td { background: var(--c-bg-soft); }
+  .cu-code button:hover { background: var(--c-primary); color: #fff; }
+}
+.cu-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 16px; }
+.cu-foot .ba-pager__count { margin: 0; }
+.cu-foot .ba-pager__pages { margin-left: auto; }
+.lk .cu-foot .cu-bulk { min-height: 40px; height: 40px; padding: 0 16px; font-size: 14px; }
+.cu-allm { display: none; }
+
+/* Окно */
+.cu-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cu-codes.input { width: 100%; height: auto; min-height: 84px; padding-block: 12px; resize: vertical; font-family: ui-monospace, Consolas, monospace; line-height: 1.4; }
+.cu-dialog .cu-set .px-opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@media (min-width: 768px) {
+  .lk .cu-dialog.cu-dialog { width: min(760px, calc(100vw - 32px)); max-width: none; }
+  .cu-dialog .cn-props .ba-method span { min-height: 40px; padding-block: 6px; font-size: 14px; white-space: nowrap; }
+}
+
+/* Большой ПК: страница в один экран */
+@media (min-width: 1280px) and (min-height: 640px) {
+  .lk .lk-main:has([data-coupons]:not([hidden])) { display: flex; flex-direction: column; height: calc(100vh - var(--lk-bar, 0px)); }
+  .lk .lk-main > [data-coupons]:not([hidden]), .cu { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+  .lk .lk-card.cu-card { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+  .cu-card > * { flex: none; }
+  .cu-card > .cu-scroll { flex: 1 1 0; min-height: 0; overflow: hidden auto; scrollbar-width: none; }
+  .cu-table th { position: sticky; top: 0; z-index: 2; }
+}
+
+/* Планшет и телефон: купон карточкой */
+@media (max-width: 1279px) {
+  .lk .lk-card.cu-card { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .cu-table, .cu-table tbody { display: block; }
+  .cu-table thead { display: none; }
+  .cu-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; margin-bottom: 8px; padding: 16px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+  .cu-table tr > td { display: block; width: auto; height: auto; padding: 0; border: 0; background: none; text-align: left; white-space: normal; }
+  .cu-table tbody tr:hover td { background: none; }
+  .cu-table tr > .cu-pick { grid-area: 1 / 1; }
+  .cu-table tr > .cu-code { grid-area: 1 / 2; }
+  .cu-table tr > .cu-off { grid-area: 1 / 3; justify-self: end; font-size: 18px; }
+  .cu-table tr > .cu-prod { grid-area: 2 / 1 / 3 / -1; }
+  .cu-table tr > :is(.cu-flag, .cu-until) { display: flex; grid-column: 1 / -1; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .cu-table tr > :is(.cu-flag, .cu-until)::before { content: attr(data-label); color: var(--c-muted); }
+  .cu-table tr > :is(.cu-flag, .cu-until):has(> .sv-none:only-child) { display: none; }
+  .cu-table tr > .cu-acts { grid-column: 1 / -1; justify-self: end; }
+  .cu-allm { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; cursor: pointer; }
+}
+@media (max-width: 767px) {
+  .cu-bar { display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
+  .cu-bar .cu-search { max-width: none; }
+  .cu-bar .op-add { width: 100%; }
+  .cu-foot { justify-content: space-between; }
+  .cu-foot .ba-pager__count { order: 1; width: 100%; }
+  .cu-foot .ba-pager__pages { order: 2; width: 100%; margin: 0; }
+  .cu-foot .ba-more-rows { width: 100%; min-height: 44px; }
+  .cu-two { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Окно в три колонки и плотнее — на ПК помещается без прокрутки */
+.cu-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cu-source { align-items: start; }
+.cu-source .cu-codes.input { min-height: 48px; height: 48px; padding-block: 12px; }
+@media (min-width: 768px) {
+  .lk .cu-dialog.cu-dialog { width: min(880px, calc(100vw - 32px)); }
+}
+@media (max-width: 767px) {
+  .cu-three { grid-template-columns: minmax(0, 1fr); }
+  .cu-source .cu-codes.input { height: 96px; }
+}
+@media (max-width: 1279px) {
+  .cu-table tr > td:nth-child(n) { width: auto; padding: 0; }
+  .cu-table tr > .cu-prod { grid-area: 2 / 1 / 3 / 3; }
+  .cu-table tr > .cu-acts { grid-area: 2 / 3; justify-self: end; }
+}
+
+/* Товары в окне: плитки со значком; выбранная и под курсором — зелёная, с галочкой */
+.cu-goods { position: relative; }
+.cu-picked button { padding: 0; border: 0; background: none; color: var(--c-primary-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.cu-products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 48px; gap: 8px; max-height: 188px; margin-top: 10px; overflow: hidden auto; scrollbar-width: thin; }
+.cu-item { position: relative; display: block; min-width: 0; cursor: pointer; }
+.cu .cu-item input { position: absolute; opacity: 0; pointer-events: none; }
+.cu-item > span { display: flex; align-items: center; gap: 10px; height: 100%; padding: 0 10px 0 8px; border-radius: 10px; background: var(--c-bg-soft); transition: background-color 0.15s, color 0.15s; }
+.cu-item i { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--c-surface); color: var(--c-primary-ink); }
+.cu-item i svg { width: 18px; height: 18px; }
+.cu-item b { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; line-height: 1.2; text-wrap: balance; }
+.cu-item em { display: grid; flex: none; visibility: hidden; }
+.cu-item em svg { width: 18px; height: 18px; }
+.cu-item input:checked + span { background: var(--c-primary); color: #fff; }
+.cu-item input:checked + span em { visibility: visible; }
+.cu-item input:checked + span i { background: rgb(255 255 255 / 0.16); color: #fff; }
+.cu-item input:focus-visible + span { outline: 2px solid var(--c-focus); outline-offset: -2px; }
+@media (hover: hover) {
+  .cu-item:hover > span { background: var(--c-primary); color: #fff; }
+  .cu-item:hover i { background: rgb(255 255 255 / 0.16); color: #fff; }
+  .cu-picked button:hover { text-decoration: underline; }
+}
+@media (max-width: 767px) {
+  .cu-products { grid-template-columns: minmax(0, 1fr); max-height: 272px; margin-top: 8px; }
+}
+
+/* Окно купона: больше воздуха, плитки крупнее */
+.cu-dialog .cu-two, .cu-dialog .cu-three, .cu-dialog .cu-set .px-opts { column-gap: 16px; }
+.cu-dialog .cu-set .px-opts { row-gap: 10px; }
+.cu-dialog .cn-props .ba-method span { padding-inline: 20px; }
+@media (min-width: 768px) {
+  .lk .cu-dialog.cu-dialog { width: min(960px, calc(100vw - 32px)); }
+  .cu-dialog .px-form__body { gap: 20px; }
+  .cu-dialog .cn-props .ba-method span { min-height: 48px; }
+  .cu-products { grid-auto-rows: 52px; gap: 10px; max-height: 176px; }
+  .cu-item > span { gap: 12px; padding: 0 14px 0 10px; }
+  .cu-dialog [data-form] .px-form__foot { gap: 16px; }
+  .lk .cu-dialog [data-form] .px-form__foot .btn { min-height: 52px; padding-inline: 32px; }
+}
+
+.cu-goods__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 22px; color: var(--c-muted); font-size: 14px; line-height: 1.2; }
+.cu-picked { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 13px; }
+
+/* «Период» выглядит как соседние поля: белый, с такой же рамкой */
+.cu-dialog .op-field .op-select { min-height: 48px; height: 48px; background: var(--c-surface); box-shadow: none; border: 1px solid var(--c-border-strong); }
+
+/* Отметки: воздух над блоком, между плитками и перед кнопками */
+.cu-dialog .cu-options { column-gap: 24px; margin-block: 8px; }
+.cu-dialog .cu-set legend { margin-bottom: 4px; }
+.cu-dialog .cu-set .px-opts { row-gap: 12px; margin-top: 8px; }
+@media (min-width: 768px) {
+  .cu-dialog .cn-props.cu-set .ba-method span { min-height: 52px; padding-inline: 24px; }
+  .cu-products { max-height: 166px; }
+}
+
+/* Названия товаров — всегда в одну строку, плитки одинаковые */
+.cu-item b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 768px) {
+  .lk .cu-dialog.cu-dialog { width: min(1120px, calc(100vw - 32px)); }
+}
+@media (max-width: 767px) {
+  /* галочка встаёт на место значка и не отнимает ширину у названия */
+  .cu-item > span { gap: 8px; padding: 0 8px; }
+  .cu-item em { position: absolute; top: 50%; left: 15px; translate: 0 -50%; }
+  .cu-item input:checked + span i svg { visibility: hidden; }
+}
+@media (max-width: 359px) {
+  .cu-item i { width: 24px; height: 24px; }
+  .cu-item em { left: 11px; }
+  .cu-item b { font-size: 12px; }
+}
+
+/* Свои флажки списка: скруглённые, выбранный — зелёный с белой галочкой, строка подсвечена */
+.cu :is([data-pick], [data-all]) { appearance: none; display: inline-grid; flex: none; place-content: center; width: 22px; height: 22px; margin: 0; border: 1px solid var(--c-border-strong); border-radius: 7px; background: var(--c-surface); vertical-align: middle; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
+.cu :is([data-pick], [data-all])::before { content: ''; width: 12px; height: 9px; background: #fff; clip-path: polygon(0 52%, 13% 38%, 37% 63%, 87% 0, 100% 14%, 37% 100%); scale: 0; transition: scale 0.15s; }
+.cu :is([data-pick], [data-all]):is(:checked, :indeterminate) { border-color: var(--c-primary); background: var(--c-primary); }
+.cu :is([data-pick], [data-all]):checked::before { scale: 1; }
+.cu [data-all]:indeterminate::before { height: 2px; clip-path: none; scale: 1; }
+.cu :is([data-pick], [data-all]):focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.cu-table tbody tr:has([data-pick]:checked) td { background: var(--c-primary-soft); }
+.cu-table tbody tr:has([data-pick]:checked) .cu-code button { background: var(--c-surface); }
+@media (hover: hover) { .cu :is([data-pick], [data-all]):hover { border-color: var(--c-primary); } }
+@media (max-width: 1279px) {
+  .cu-table tbody tr:has([data-pick]:checked) { background: var(--c-primary-soft); box-shadow: inset 0 0 0 1px var(--c-primary); }
+  .cu-table tbody tr:has([data-pick]:checked) td { background: none; }
+}
+
+/* «Удалить выбранные»: пока ничего не отмечено — спокойная серая, с выбором — ровная красная, как «Удалить» */
+.lk .cu-foot .cu-bulk { border: 0; padding-inline: 24px; transition: background-color 0.2s, box-shadow 0.2s; }
+.lk .cu-foot .cu-bulk[aria-disabled='true'] { background: var(--c-bg-soft); color: var(--c-muted); box-shadow: none; cursor: default; }
+.lk .cu-foot .cu-bulk[aria-disabled='false'] { background: #d92d35; color: #fff; }
+@media (hover: hover) { .lk .cu-foot .cu-bulk[aria-disabled='false']:hover { background: #b01e26; color: #fff; box-shadow: 0 8px 20px rgb(217 45 53 / 0.35); } }
+.lk .cu-foot .cu-bulk:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+
+/* Телефон и планшет: аккуратная карточка — код и скидка, товары, метки, внизу действия */
+@media (max-width: 1279px) {
+  .cu .cu-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; margin-bottom: 12px; padding: 20px; }
+  .cu .cu-table tr > .cu-pick { order: 1; margin-right: 4px; }
+  .cu .cu-table tr > .cu-code { order: 2; flex: 1 1 0; min-width: 0; }
+  .cu .cu-code button { min-height: 36px; max-width: 100%; overflow: hidden; padding: 0 12px; text-overflow: ellipsis; }
+  .cu .cu-table tr > .cu-off { order: 3; font-size: 22px; line-height: 1; }
+  .cu .cu-table tr > .cu-prod { order: 4; width: 100%; padding-top: 4px; font-size: 14px; }
+  .cu .cu-prod > span:first-child::before { content: 'Товары: '; color: var(--c-muted); }
+  .cu .cu-every { color: inherit; }
+  /* «Да» — метка с названием свойства; «Нет» не показываем */
+  .cu .cu-table tr > :is(.cu-flag, .cu-until) { order: 5; display: inline-flex; gap: 6px; min-height: 28px; align-items: center; font-size: 13px; line-height: 1.2; }
+  .cu .cu-table tr > :is(.cu-flag, .cu-until):has(> .sv-none) { display: none; }
+  .cu .cu-table tr > .cu-flag:has(> .cu-yes) { padding: 0 12px; border-radius: 99px; background: var(--c-primary-soft); color: var(--c-primary-ink); font-weight: 600; }
+  .cu .cu-flag:has(> .cu-yes)::before { color: inherit; }
+  .cu .cu-flag > .cu-yes { display: none; }
+  .cu .cu-table tr > :is(.cu-flag:not(:has(> *)), .cu-until) { order: 6; width: 100%; justify-content: space-between; }
+  .cu .cu-table tr > .cu-acts { order: 7; width: 100%; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--c-border); }
+  .cu .cu-acts > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .lk .cu .cu-acts .sv-act { width: 100%; height: 44px; margin: 0; border-radius: 10px; background: var(--c-bg-soft); }
+  .lk .cu .cu-acts .sv-act.is-del { background: color-mix(in srgb, var(--c-danger) 10%, transparent); color: var(--c-danger); }
+  .cu .cu-table tbody tr:has([data-pick]:checked) .cu-flag:has(> .cu-yes), .lk .cu .cu-table tbody tr:has([data-pick]:checked) .sv-act:not(.is-del) { background: var(--c-surface); }
+  .cu .cu-allm { gap: 12px; }
+  .cu :is([data-pick], [data-all]) { width: 24px; height: 24px; }
+}
+
+/* Список товаров: на ПК полоса прокрутки стоит отдельно от плиток; на телефоне своей прокрутки нет — листается всё окно */
+.cu-products { padding-right: 14px; scrollbar-gutter: stable; }
+@media (max-width: 767px) {
+  .cu-dialog .cu-products { max-height: none; overflow: visible; padding-right: 0; scrollbar-gutter: auto; }
+  .cu .cu-table tbody tr { column-gap: 6px; }
+  .cu .cu-table tr > .cu-flag:has(> .cu-yes) { padding: 0 9px; font-size: 12px; }
+}

@@ -1,0 +1,64 @@
+/* ---------- Админка: депозиты (#deposits). Таблица и списки — из «Денежных операций» ---------- */
+.mo.dp { display: grid; flex: none; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; }
+.dp [hidden] { display: none !important; }
+.dp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.dp-dd--period { width: 220px; }
+.dp-dd--status { width: 180px; }
+.dp-dd--per { width: 104px; }
+.dp .dp-card { min-width: 0; margin: 0; padding: 20px 24px; }
+.dp-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; }
+.dp-metrics button { display: grid; gap: 6px; min-width: 0; padding: 16px 20px; border: 0; border-radius: 10px; background: var(--c-bg-soft); color: var(--c-text); font: inherit; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 2px transparent; transition: box-shadow 0.15s; }
+.dp-metrics span { display: flex; align-items: center; gap: 8px; color: var(--c-muted); font-size: 14px; line-height: 1.2; }
+.dp-metrics i { width: 10px; height: 10px; flex: none; border-radius: 3px; background: var(--c); }
+.dp-metrics b { font-size: 24px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dp-metrics button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--c); }
+@media (hover: hover) { .dp-metrics button:hover { box-shadow: inset 0 0 0 2px var(--c); } }
+.dp-metrics button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.dp .dp-chart { height: 300px; }
+.dp .dp-tip { min-width: 250px; }
+.dp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.dp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin-bottom: 16px; }
+.dp-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.dp-bars { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.dp-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; font-size: 14px; line-height: 1.3; }
+.dp-bars b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dp-bars i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: linear-gradient(var(--c-primary), var(--c-primary)) 0 0 / var(--w) 100% no-repeat var(--c-bg-soft); }
+.dp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dp-name em { display: inline-block; min-width: 24px; color: var(--c-muted); font-style: normal; }
+.dp-name a { color: var(--c-primary-ink); font-weight: 500; text-decoration: none; }
+.dp-name a:hover { text-decoration: underline; }
+.dp-bars .dp-none, .dp-bars .dp-more { display: block; color: var(--c-muted); }
+.dp-more .btn { width: 100%; min-height: 44px; }
+.dp-tools { justify-content: space-between; }
+.dp-recalc td { opacity: 0.6; }
+.mo-pill.dp-no { background: rgb(217 45 53 / 0.12); color: var(--c-danger, #b01e26); }
+:root[data-theme='dark'] .mo-pill.dp-no { color: #ff9ca1; }
+@media (min-width: 1280px) {
+  .mo.dp .mo-table:not([hidden]) { grid-template-columns: repeat(5, auto); }
+  .mo.dp .mo-client small { max-width: 320px; }
+}
+@media (max-width: 1279px) {
+  .dp-two { grid-template-columns: minmax(0, 1fr); }
+  .lk .dp .lk-card.mo-card { padding: 0; }
+}
+@media (max-width: 767px) {
+  .mo.dp { gap: 12px; }
+  .dp-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dp-bar .mo-dd { width: auto; }
+  .dp-bar .mo-range { grid-row: 2; }
+  .dp .dp-card { padding: 20px; }
+  .dp-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 16px; }
+  .dp-metrics button { padding: 14px; }
+  .dp-metrics button:first-child { grid-column: 1 / -1; }
+  .dp-metrics span { font-size: 13px; }
+  .dp-metrics b { font-size: 20px; }
+  .dp .dp-chart { height: 240px; }
+  .dp .dp-tip { min-width: 0; width: min(250px, 84%); }
+  .dp-head { margin-bottom: 16px; }
+  .dp-head .an-seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .dp-head h2 { font-size: 16px; }
+  .dp-tools.mo-tools { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1279px) {
+  .dp .mo-table td.mo-client { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 10px 12px; }
+}
