@@ -384,6 +384,7 @@
   .px-tbl tbody tr:last-child { border-bottom: 0; }
   .px-tbl :is(th, td) { min-width: 0; width: auto; height: auto; padding: 0; border: 0; background: transparent; }
   .px-tbl th { color: var(--c-muted); font-size: 14px; font-weight: 400; white-space: nowrap; }
+  .px-tbl .c-more { padding-inline-end: 12px; }
   .px-tbl .px-open::after { inset: 0; }
   .px-tbl td:is(.c-type, .c-geo, .c-auto, .c-note) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .px-tbl .c-addr div { gap: 12px; }
