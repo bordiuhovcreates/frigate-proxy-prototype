@@ -1,8 +1,30 @@
-/* Контуры действий на мягком зелёном фоне. Меняется только цвет рамки
-   и линейных иконок: заливки, текст, размеры и семантика действий сохраняются. */
+/* Контуры и текст на мягком зелёном фоне. Цвета задаются по роли;
+   заливки, размеры, состояния действий и предупреждающие цвета сохраняются. */
 @layer selection-outlines {
-  :root { --selection-outline: #477951; }
-  html[data-theme='dark'] { --selection-outline: #9bcba8; }
+  :root {
+    --selection-outline: #6a8172;
+    --selection-text: #264b36;
+    --selection-muted: #536d5c;
+    --selection-link: #2e6b43;
+  }
+  html[data-theme='dark'] {
+    --selection-outline: #7f9f8c;
+    --selection-text: #e0efe5;
+    --selection-muted: #adc6b5;
+    --selection-link: #b4dcc1;
+  }
+
+  /* Локальные токены перекрашивают данные, подписи и ссылки выбранной строки,
+     не затрагивая красные/жёлтые статусы, белые галочки и главные кнопки. */
+  :is(.px-tbl tr.is-sel, .cp-pxt tr.is-sel, .cp-px.is-sel,
+      .cu-table tr:has([data-pick]:checked), .zb-server-row:has(input:checked)) {
+    --c-text: var(--selection-text);
+    --c-ink-text: var(--selection-text);
+    --c-muted: var(--selection-muted);
+    --c-primary-ink: var(--selection-link);
+    --c-link: var(--selection-link);
+    color: var(--selection-text);
+  }
 
   :is(.px-tbl tr.is-sel, .cp-pxt tr.is-sel, .cp-px.is-sel,
       .cu-table tr:has([data-pick]:checked), .zb-server-row:has(input:checked),
