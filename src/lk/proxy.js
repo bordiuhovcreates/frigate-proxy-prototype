@@ -362,7 +362,7 @@ const ONE = {
       renderDetail();
       $('[data-one="print"]').focus({ preventScroll: true });
       toast(`Отпечаток: ${v}`);
-    }),
+    }, { fit: false }),
 };
 
 /* ---------- Окна ---------- */
