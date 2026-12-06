@@ -1,0 +1,53 @@
+/* Выбранные прокси — отдельные плашки. Рисуем фон внутри строки:
+   вертикальные поля дают зазор, не меняя высоту и общую сетку таблицы. */
+.lk .lk-main :is(.px-tbl, .cp-pxt) tbody tr.is-sel {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+.lk .lk-main :is(.px-tbl, .cp-pxt) tbody tr.is-sel::before {
+  content: '';
+  position: absolute;
+  inset: 2px 0;
+  z-index: -1;
+  border-radius: 10px;
+  background: var(--c-primary-soft);
+  pointer-events: none;
+}
+.lk .lk-main :is(.px-tbl, .cp-pxt) tbody tr.is-sel > td {
+  background: transparent;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+/* Общая граница принадлежит и предыдущей строке/шапке. Скрываем её,
+   сохраняя толщину, и возвращаем автоматически при снятии выбора. */
+.lk .lk-main :is(.px-tbl, .cp-pxt) tbody tr:has(+ tr.is-sel),
+.lk .lk-main :is(.px-tbl, .cp-pxt) tbody tr:has(+ tr.is-sel) > td,
+.lk .lk-main :is(.px-tbl, .cp-pxt):has(tbody > tr:first-child.is-sel) thead :is(tr, th) {
+  border-bottom-color: transparent;
+}
+.lk .lk-main :is(.px-tbl, .cp-pxt) tbody tr.is-sel + tr,
+.lk .lk-main :is(.px-tbl, .cp-pxt) tbody tr.is-sel + tr > td { border-top-color: transparent; }
+@media (min-width: 768px) {
+  /* Псевдоэлемент прямо у нативного tr создаёт анонимную ячейку и сдвигает
+     колонки. В таблице клиента фон рисуем внутри существующих ячеек. */
+  .lk .lk-main .cp-pxt tbody tr.is-sel::before { content: none; }
+  .lk .lk-main .cp-pxt tbody tr.is-sel > td { position: relative; isolation: isolate; }
+  .lk .lk-main .cp-pxt tbody tr.is-sel > td::before {
+    content: '';
+    position: absolute;
+    inset: 2px 0;
+    z-index: -1;
+    background: var(--c-primary-soft);
+    pointer-events: none;
+  }
+  .lk .lk-main .cp-pxt tbody tr.is-sel > td:first-child::before { border-radius: 10px 0 0 10px; }
+  .lk .lk-main .cp-pxt tbody tr.is-sel > td:last-child::before { border-radius: 0 10px 10px 0; }
+}
+@media (max-width: 767px) {
+  /* В пользовательском списке на телефоне выбор обозначен галочкой;
+     сохраняем прежний фон и полноширинные действия мобильной карточки. */
+  .lk .lk-main .px-tbl tbody tr.is-sel::before { content: none; }
+}

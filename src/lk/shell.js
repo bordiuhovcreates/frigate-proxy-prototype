@@ -4,6 +4,7 @@ import { cartQty } from '../cart-count.js';
 import './calendar.js';
 import './tabs.css';
 import './list-layout.css';
+import './proxy-selection.css';
 import { initTableSpacing } from './table-spacing.js';
 
 /* Иконки кабинета — набор владельца */

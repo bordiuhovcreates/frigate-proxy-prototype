@@ -393,9 +393,6 @@
   .px-tbl .px-ic { width: 32px; height: 32px; margin-left: 0; }
   .px-tbl .px-ic svg { width: 18px; height: 18px; }
   .px-tbl tr.is-sel { background: var(--c-primary-soft); border-bottom-color: transparent; }
-  /* Отмеченные подряд — одна плашка: скругление только по краям, между строками тонкая линия в тон */
-  .px-tbl tr.is-sel:has(+ .is-sel) { border-bottom-color: var(--c-border); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-  .px-tbl tr.is-sel + .is-sel { border-top-left-radius: 0; border-top-right-radius: 0; }
   .px-memo { width: 100%; }
 }
 @media (hover: hover) and (min-width: 768px) {

@@ -194,7 +194,6 @@ html[data-theme='dark'] :is(input, textarea)::placeholder { color: #8394b3; opac
   html[data-theme='dark'] .lk .px-tbl th { background: transparent; }
   html[data-theme='dark'] .lk .px-tbl td { border-bottom-color: var(--c-border); }
   html[data-theme='dark'] .lk .px-tbl tr:last-child td, html[data-theme='dark'] .lk .px-tbl tr.is-sel td { border-bottom-color: transparent; }
-  html[data-theme='dark'] .lk .px-tbl tr.is-sel:has(+ .is-sel) td { border-bottom-color: rgb(110 224 138 / 0.16); }
 }
 /* QR всегда тёмный на белом, иначе сканеры могут его не прочитать */
 html[data-theme='dark'] .lk .px-qr { border-radius: 10px; background: #fff; color: #0e1726; }
