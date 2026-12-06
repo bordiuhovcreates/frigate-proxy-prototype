@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon, hydrateIcons } from '../icons.js';
 import { mountShell, initTabs, toast, openMenu } from './shell.js';
 
@@ -54,7 +55,7 @@ const LISTS = {
 function draw(name) {
   const l = LISTS[name];
   const box = $(`[data-list="${name}"]`);
-  const size = l.size || 10;
+  const size = listSizes[name].value;
   const all = Math.max(1, Math.ceil(l.items.length / size));
   l.page = Math.min(all, l.page || 1);
   const from = (l.page - 1) * size;
@@ -70,8 +71,7 @@ function draw(name) {
   const nums = Array.from({ length: all }, (_, i) => i + 1).filter((n) => n === 1 || n === all || Math.abs(n - l.page) <= 1);
   $('[data-pages]', box).innerHTML = all === 1 ? '' : btn(l.page - 1, 'Предыдущая страница', icon('arrowLeft'), 'ba-page--arrow') + nums.map((n, i) => `${n - nums[i - 1] > 1 ? '<span class="ba-page" aria-hidden="true">…</span>' : ''}${btn(n, `Страница ${n}`, n, 'ba-page--num')}`).join('') + btn(l.page + 1, 'Следующая страница', icon('arrowRight'), 'ba-page--arrow');
 }
-// «Строк на странице» — у списков, как на старом сайте
-$$('[data-list]:not([data-list="cities"]) .ps-head').forEach((h) => h.insertAdjacentHTML('beforeend', '<p class="ps-size"><span>Строк на странице:</span><button type="button" class="ps-dd" data-size aria-haspopup="dialog" aria-label="Строк на странице: 10"><span>10</span></button></p>'));
+const listSizes = Object.fromEntries(Object.keys(LISTS).map((name) => [name, createPageSize($('[data-list="' + name + '"]'), 'servers-' + name, () => { LISTS[name].page = 1; draw(name); })]));
 
 function pick(btn, title, options, value, done) {
   openMenu(btn, title, options, value, done);
@@ -140,16 +140,6 @@ document.addEventListener('click', (e) => {
     server = v;
     money();
   });
-  const size = get('[data-size]');
-  if (size) {
-    const name = size.closest('[data-list]').dataset.list;
-    pick(size, 'Строк на странице', ['10', '50', '100', '500'], String(LISTS[name].size || 10), (v) => {
-      Object.assign(LISTS[name], { size: Number(v), page: 1 });
-      $('span', size).textContent = v;
-      size.setAttribute('aria-label', `Строк на странице: ${v}`);
-      draw(name);
-    });
-  }
   const to = get('[data-page]');
   if (to && !to.getAttribute('aria-disabled')) {
     const name = to.closest('[data-list]').dataset.list;

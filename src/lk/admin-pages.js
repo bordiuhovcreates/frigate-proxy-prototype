@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast, openMenu } from './shell.js';
 import { blankPage, blankLocale, seedPages, loadPage, cleanHtml, safeUrl, esc } from './admin-pages-data.js';
@@ -30,6 +31,7 @@ const slugify = (text) => {
 };
 
 export function mountPages(root) {
+  const pageSize = createPageSize(root, 'pages', () => { view.page = 1; drawList(); });
   let store = read();
   const seeds = seedPages();
   const drafts = new Map();
@@ -141,7 +143,7 @@ export function mountPages(root) {
     const found = pages().filter((p) => (!view.type || p.type === view.type) && query.every((word) => `${p.id} ${p.ru.h1} ${p.en.h1} ${path(p)} ${path(p, 'en')}`.toLocaleLowerCase('ru-RU').replace(/ё/g, 'е').includes(word)));
     if (view.sort === 'name') found.sort((a, b) => a.ru.h1.localeCompare(b.ru.h1, 'ru'));
     if (view.sort === 'id') found.sort((a, b) => b.id - a.id);
-    const range = pageRange(found.length, view.page, SIZE, phone.matches);
+    const range = pageRange(found.length, view.page, pageSize.value, phone.matches);
     view.page = range.page;
     $('[data-reset]').classList.toggle('is-unavailable', !view.q && !view.type && view.sort === 'source');
     $('[data-reset]').disabled = !view.q && !view.type && view.sort === 'source';
@@ -149,7 +151,7 @@ export function mountPages(root) {
     $('[data-rows]').innerHTML = found.slice(range.from, range.to).map((p) => `<li class="pg-row"><span class="pg-id">${p.id}</span><a class="pg-page-link" href="#pages/edit/${p.id}" aria-label="Редактировать: ${esc(p.ru.h1 || p.en.h1 || 'Без названия')}"><strong>${esc(p.ru.h1 || p.en.h1 || 'Без названия')}</strong><small title="${esc(path(p))}">${esc(path(p))}</small>${drafts.get(String(p.id))?.dirty ? '<em>Есть изменения</em>' : ''}</a><span class="pg-kind" data-id="${p.id}">${p.type === 'blog' ? 'Блог' : 'Страница'}</span><div class="pg-row-actions"><a class="btn lk-btn2" href="#pages/edit/${p.id}"><span class="pg-edit-desktop">Редактировать</span><span class="pg-action-label">Изменить</span></a><button class="sv-act" type="button" data-preview-page="${p.id}" aria-label="Просмотр: ${esc(p.ru.h1)}" title="Просмотр">${icon('eye')}<span class="pg-action-label">Просмотр</span></button><button class="sv-act pg-delete" type="button" data-delete-page="${p.id}" aria-label="Удалить: ${esc(p.ru.h1)}" title="Удалить">${icon('trash')}<span class="pg-action-label">Удалить</span></button></div></li>`).join('') || '<li class="pg-empty"><b>Страницы не найдены</b><p>Попробуйте другое название, адрес или ID.</p></li>';
     $('[data-shown]').textContent = found.length ? phone.matches ? `Показано ${range.to} из ${found.length}` : `Страницы ${range.from + 1}–${range.to} из ${found.length}` : 'Показано 0 из 0';
     const arrow = (to, label, name) => `<button type="button" class="ba-page ba-page--arrow" data-pg-page="${to}" aria-label="${label}"${to < 1 || to > range.all ? ' aria-disabled="true"' : ''}>${icon(name)}</button>`;
-    const rest = Math.min(SIZE, found.length - range.to);
+    const rest = Math.min(pageSize.value, found.length - range.to);
     $('[data-pg-buttons]').innerHTML = range.all === 1 ? '' : phone.matches
       ? rest ? `<button type="button" class="btn lk-btn2 ba-more-rows" data-pg-page="${range.page + 1}">Показать ещё ${rest}</button>` : ''
       : arrow(range.page - 1, 'Предыдущая страница', 'arrowLeft') + pageSlots(range.page, range.all).map((n) => n ? `<button type="button" class="ba-page ba-page--num" data-pg-page="${n}" aria-label="Страница ${n}"${n === range.page ? ' aria-current="page"' : ''}>${n}</button>` : '<span class="ba-page ba-page--num" aria-hidden="true">…</span>').join('') + arrow(range.page + 1, 'Следующая страница', 'arrowRight');

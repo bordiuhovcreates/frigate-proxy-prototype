@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon, hydrateIcons } from '../icons.js';
 import { mountShell, initTabs, toast } from './shell.js';
 
@@ -83,7 +84,9 @@ const wrap = $('.px-wrap');
 const pager = $('[data-pager]');
 let filter = 'all';
 let page = 1;
-let size = 10;
+let size = 25;
+const pageSize = createPageSize(document.querySelector('#lk-main'), 'partners', () => { size = pageSize.value; page = 1; render(); wrap.scrollTop = 0; });
+size = pageSize.value;
 const inFilter = { all: () => true, due: (x) => !x.paid, paid: (x) => x.paid };
 $('[data-filter]').innerHTML = [['all', 'Все'], ['due', 'Не выплачено'], ['paid', 'Выплачено']]
   .map(([id, t]) => `<button type="button" class="ba-chip" data-state="${id}">${t}</button>`)
@@ -91,12 +94,8 @@ $('[data-filter]').innerHTML = [['all', 'Все'], ['due', 'Не выплаче�
 const day = (d) => d.toLocaleDateString('ru-RU');
 const time = (d) => d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 function fit() {
-  if (phone.matches || !wrap.clientHeight) return 10;
-  const px = 3.5 * parseFloat(getComputedStyle(document.documentElement).fontSize); // 56 px с автоскейлом
-  const free = wrap.clientHeight - $('.pa-table thead').offsetHeight;
-  const n = Math.max(3, Math.floor(free / px));
-  wrap.style.setProperty('--row', `${Math.max(px, Math.floor((free / n) * 100) / 100 - 0.02)}px`);
-  return n;
+  wrap.style.setProperty('--row', '3.5rem');
+  return pageSize.value;
 }
 function slots(cur, all) {
   if (all <= 7) return Array.from({ length: all }, (_, i) => i + 1);

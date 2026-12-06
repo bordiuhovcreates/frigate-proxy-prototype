@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast, openMenu } from './shell.js';
 import { mountPageEditor } from './admin-page-editor.js';
@@ -16,6 +17,7 @@ export const neutralHtml = (value) => {
 export const hasText = (value) => !!new DOMParser().parseFromString(value, 'text/html').body.textContent.trim() || /<(img|video)\b/i.test(value);
 
 export function mountFaq(root) {
+  const pageSize = createPageSize(root, 'faq', () => { page = 1; rows(); });
   let items = readFaq(localStorage), query = '', category = '', page = 1, draft = null, rich = null, lang = 'ru', deleting = null, mediaDone = null;
   const phone = matchMedia('(max-width: 767px)');
   root.innerHTML = '<div class="af" data-af-view></div><dialog class="ba-dialog pg-dialog af-dialog" data-af-dialog aria-labelledby="af-dialog-title"></dialog>';
@@ -29,12 +31,12 @@ export function mountFaq(root) {
   function rows() {
     const q = query.trim().toLocaleLowerCase('ru-RU');
     const found = items.filter((x) => (!category || x.categoryRu === category) && `${x.questionRu} ${x.questionEn} ${x.categoryRu} ${x.categoryEn}`.toLocaleLowerCase('ru-RU').includes(q));
-    const range = pageRange(found.length, page, SIZE, phone.matches); page = range.page;
+    const range = pageRange(found.length, page, pageSize.value, phone.matches); page = range.page;
     $('[data-af-count]').textContent = `Найдено: ${found.length}`;
     $('[data-af-rows]').innerHTML = found.slice(range.from, range.to).map((x) => `<li class="af-row"><a class="af-question" href="#faq/edit/${x.id}">${esc(x.questionRu)}</a><span class="af-category">${esc(x.categoryRu)}<small lang="en">${esc(x.categoryEn || '—')}</small></span><span class="af-langs" aria-label="Заполненные языки"><b class="is-ready" title="Русский ответ">RU</b><b${x.questionEn && hasText(x.answerEn) ? ' class="is-ready" title="Английский ответ"' : ' title="Английский ответ не заполнен"'}>EN</b></span><div class="af-actions"><a class="sv-act" href="#faq/edit/${x.id}" aria-label="Изменить вопрос ${esc(x.questionRu)}" title="Изменить">${EDIT}<span>Изменить</span></a><button class="sv-act is-del" type="button" data-af-delete="${x.id}" aria-label="Удалить вопрос ${esc(x.questionRu)}" title="Удалить">${icon('trash')}<span>Удалить</span></button></div></li>`).join('') || '<li class="af-empty"><b>Вопросы не найдены</b><p>Измените запрос или категорию.</p></li>';
     $('[data-af-shown]').textContent = found.length ? `Вопросы ${range.from + 1}–${range.to} из ${found.length}` : 'Вопросов нет';
     const button = (to, text, content) => `<button class="ba-page${typeof content === 'number' ? '' : ' ba-page--arrow'}" type="button" data-af-page="${to}" aria-label="${text}"${to < 1 || to > range.all ? ' disabled aria-disabled="true"' : ''}${to === page && typeof content === 'number' ? ' aria-current="page"' : ''}>${content}</button>`;
-    $('[data-af-pages]').innerHTML = range.all === 1 ? '' : phone.matches ? range.to < found.length ? `<button class="btn lk-btn2 ba-more-rows" type="button" data-af-page="${page + 1}">Показать ещё ${Math.min(SIZE, found.length - range.to)}</button>` : '' : button(page - 1, 'Предыдущая страница', icon('arrowLeft')) + pageSlots(page, range.all).map((n) => n ? button(n, `Страница ${n}`, n) : '<span class="ba-page" aria-hidden="true">…</span>').join('') + button(page + 1, 'Следующая страница', icon('arrowRight'));
+    $('[data-af-pages]').innerHTML = range.all === 1 ? '' : phone.matches ? range.to < found.length ? `<button class="btn lk-btn2 ba-more-rows" type="button" data-af-page="${page + 1}">Показать ещё ${Math.min(pageSize.value, found.length - range.to)}</button>` : '' : button(page - 1, 'Предыдущая страница', icon('arrowLeft')) + pageSlots(page, range.all).map((n) => n ? button(n, `Страница ${n}`, n) : '<span class="ba-page" aria-hidden="true">…</span>').join('') + button(page + 1, 'Следующая страница', icon('arrowRight'));
   }
   function list() {
     title('FAQ'); rich = null;

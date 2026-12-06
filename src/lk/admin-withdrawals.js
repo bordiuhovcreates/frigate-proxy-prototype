@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { openMenu, toast } from './shell.js';
 import { LIST as CLIENTS } from './admin-clients.js';
@@ -13,6 +14,7 @@ const START = Date.UTC(2026, 11, 3, 7, 25);
 const PEOPLE = CLIENTS.filter((c) => c.email).slice(0, 12);
 
 export function mountWithdrawals(root) {
+  const pageSize = createPageSize(root, 'withdrawals', () => { page = 1; render(); });
   const phone = matchMedia('(max-width: 767px)');
   const items = Array.from({ length: 94 }, (_, i) => ({
     id: 7100 - i, created: START - i * DAY, client: PEOPLE[i % PEOPLE.length],
@@ -44,9 +46,9 @@ export function mountWithdrawals(root) {
     $('[data-summary]').innerHTML = `<div><dt>Ожидают оплаты</dt><dd>${waiting.length}</dd></div><div><dt>К выплате</dt><dd>${rub(waiting.reduce((n, o) => n + o.amount, 0))}</dd></div><div><dt>Оплачено заявок</dt><dd>${items.length - waiting.length}</dd></div>`;
     const q = query.toLowerCase().trim();
     const list = items.filter((o) => (status === STATUSES[0] || o.paid === (status === STATUSES[2])) && `${o.id} ${o.client.email} ${o.wallet}`.toLowerCase().includes(q));
-    const total = Math.max(1, Math.ceil(list.length / 10));
+    const total = Math.max(1, Math.ceil(list.length / pageSize.value));
     page = Math.min(page, total);
-    const rows = list.slice(phone.matches ? 0 : (page - 1) * 10, page * 10);
+    const rows = list.slice(phone.matches ? 0 : (page - 1) * pageSize.value, page * pageSize.value);
     $('[data-rows]').innerHTML = rows.map((o) => `<tr>
       <td data-label="Дата заявки"><span>${date(o.created)}</span><small>Заявка #${o.id}</small></td>
       <td data-label="Пользователь"><a href="#clients/${o.client.id}">${esc(o.client.email)}</a></td>
@@ -60,7 +62,7 @@ export function mountWithdrawals(root) {
     $('[data-count]').textContent = `Найдено: ${list.length}`;
     $('[data-reset]').hidden = !query && status === STATUSES[0];
     const button = (p, label, disabled = false) => `<button type="button" class="ba-page" data-page="${p}"${disabled ? ' disabled' : ''}${p === page ? ' aria-current="page"' : ''}>${label}</button>`;
-    $('[data-pager]').innerHTML = `<p class="ba-pager__count">${list.length ? `${phone.matches ? 'Показано' : 'Заявки'} ${phone.matches ? rows.length : `${(page - 1) * 10 + 1}–${Math.min(page * 10, list.length)}`} из ${list.length}` : ''}</p><div class="ba-pager__pages">${phone.matches ? page < total ? `<button type="button" class="btn lk-btn2" data-page="${page + 1}">Показать ещё</button>` : '' : total > 1 ? button(page - 1, '←', page === 1) + Array.from({ length: total }, (_, i) => button(i + 1, i + 1)).join('') + button(page + 1, '→', page === total) : ''}</div>`;
+    $('[data-pager]').innerHTML = `<p class="ba-pager__count">${list.length ? `${phone.matches ? 'Показано' : 'Заявки'} ${phone.matches ? rows.length : `${(page - 1) * pageSize.value + 1}–${Math.min(page * pageSize.value, list.length)}`} из ${list.length}` : ''}</p><div class="ba-pager__pages">${phone.matches ? page < total ? `<button type="button" class="btn lk-btn2" data-page="${page + 1}">Показать ещё</button>` : '' : total > 1 ? button(page - 1, '←', page === 1) + Array.from({ length: total }, (_, i) => button(i + 1, i + 1)).join('') + button(page + 1, '→', page === total) : ''}</div>`;
   }
   function openPayment(o) {
     dialog.innerHTML = `<form class="px-form" data-confirm="${o.id}"><header class="px-form__head"><h2 id="wd-title">Оплата заявки #${o.id}</h2><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></header>

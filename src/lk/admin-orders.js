@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast, lkIcon } from './shell.js';
 import { LIST as CLIENTS } from './admin-clients.js';
@@ -49,6 +50,7 @@ function slots(page, all) {
 }
 
 export function mountOrders(root, { mobile = false } = {}) {
+  const pageSize = createPageSize(root, mobile ? 'admin-orders-mobile' : 'admin-orders', () => { page = 1; fit(); });
   const source = mobile ? MOBILE : ORDERS;
   const titleId = mobile ? 'om-d-title' : 'or-d-title';
   const hint = mobile ? 'Поиск по №, email, городу или оператору...' : 'Поиск по № заказа или email...';
@@ -59,7 +61,7 @@ export function mountOrders(root, { mobile = false } = {}) {
       <label class="px-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="${hint}" aria-label="${mobile ? 'Поиск по номеру заказа, email, городу или оператору' : 'Поиск по номеру заказа или email'}" data-q /></label>
       <button type="submit" class="btn btn--primary or-find">Найти</button>
       <div class="or-filters">
-        <div class="or-per"><span>Показать по</span>${dd('per', PER, 'fit', 'Показать по')}</div>
+        <div class="or-per" data-page-size-legacy><span>Показать по</span>${dd('per', PER, 'fit', 'Показать по')}</div>
         ${dd('status', STATUS, 'all', 'Статус заказа')}
       </div>
     </form>
@@ -74,7 +76,7 @@ export function mountOrders(root, { mobile = false } = {}) {
   const dialog = $('[data-dialog]');
   const filter = { q: '', status: 'all', per: 'fit' };
   let page = 1;
-  let size = 20;
+  let size = pageSize.value;
   let moving = null;
 
   const found = () => {
@@ -96,7 +98,7 @@ export function mountOrders(root, { mobile = false } = {}) {
 
   function draw() {
     const list = found();
-    const per = phone.matches ? 10 : size;
+    const per = pageSize.value;
     const all = Math.max(1, Math.ceil(list.length / per));
     page = Math.min(page, all);
     const from = phone.matches ? 0 : (page - 1) * per;
@@ -114,16 +116,7 @@ export function mountOrders(root, { mobile = false } = {}) {
 
   // «По экрану»: на большом ПК столько строк, сколько влезает без прокрутки
   function fit() {
-    if (root.hidden) return;
-    if (filter.per !== 'fit') { size = +filter.per; return draw(); }
-    size = oneScreen.matches ? 40 : 20;
-    draw();
-    const box = $('[data-scroll]');
-    const rows = [...box.querySelectorAll('tbody tr')];
-    if (!oneScreen.matches || !rows.length || !box.clientHeight) return;
-    const row1 = Math.max(...rows.map((r) => r.offsetHeight));
-    size = Math.max(3, Math.floor((box.clientHeight - box.querySelector('thead').offsetHeight) / row1));
-    draw();
+    if (root.hidden) return; size = pageSize.value; draw();
   }
 
   const closeAll = (but) => root.querySelectorAll('.cp-dd').forEach((d) => {

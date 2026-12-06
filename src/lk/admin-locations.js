@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast, openMenu } from './shell.js';
 import { countryNames } from './admin-countries.js';
@@ -39,6 +40,7 @@ const phone = matchMedia('(max-width: 767px)');
 const wide = matchMedia('(min-width: 1280px)');
 
 export function mountLocations(root) {
+  const pageSize = createPageSize(root, "locations", () => { page = 1; render(); });
   root.innerHTML = `<div class="op-bar lc-bar">
       <label class="op-search">${icon('search')}<input type="search" placeholder="Название, ID или ID партнёра" aria-label="Поиск локации" data-search /></label>
       <button type="button" class="op-select" aria-haspopup="dialog" data-country><span data-country-text></span>${icon('chevron')}</button>
@@ -58,7 +60,7 @@ export function mountLocations(root) {
   let page = 1;
   let rows = 10; // строк на странице ПК — подбираются под высоту экрана
   const cols = () => (wide.matches ? 4 : 2);
-  const perPage = () => (phone.matches ? 20 : rows * cols());
+  const perPage = () => pageSize.value;
 
   function found() {
     const q = query.trim().toLowerCase();
@@ -82,8 +84,8 @@ export function mountLocations(root) {
     page = Math.min(page, pages);
     const from = phone.matches ? 0 : (page - 1) * per;
     const shown = all.slice(from, page * per);
-    grid.style.setProperty('--rows4', rows);
-    grid.style.setProperty('--rows2', rows);
+    grid.style.setProperty('--rows4', Math.max(1, Math.ceil(shown.length / 4)));
+    grid.style.setProperty('--rows2', Math.max(1, Math.ceil(shown.length / 2)));
     grid.innerHTML = shown.map(item).join('');
     grid.hidden = !all.length;
     $('[data-empty]').hidden = !!all.length;
@@ -100,17 +102,7 @@ export function mountLocations(root) {
   }
   // ПК: на странице столько строк, сколько влезает в экран вместе с листалкой
   function fit() {
-    if (root.hidden) return;
-    render();
-    const tile = grid.querySelector('.lc-item');
-    if (phone.matches || !tile) return;
-    const gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
-    const free = innerHeight - (grid.getBoundingClientRect().top + scrollY) - $('.lc-pager').offsetHeight - 24;
-    const next = Math.max(5, Math.floor((free + gap) / (tile.offsetHeight + gap)));
-    if (next !== rows) {
-      rows = next;
-      render();
-    }
+    if (!root.hidden) render();
   }
   const reset = () => { page = 1; render(); };
 

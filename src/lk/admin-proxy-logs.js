@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast } from './shell.js';
 import { serverOptions } from './admin-servers.js';
@@ -15,6 +16,7 @@ const codeName = (code) => PROXY_CODES.find((c) => c.code === code)?.label || '�
 const badge = (code) => `<span class="l3-code${code === 0 ? ' is-ok' : ' is-error'}">${code === 0 ? '0 · OK' : code}</span>`;
 
 export function mountProxyLogs(root) {
+  const pageSize = createPageSize(root, 'proxy-logs', () => { page = 1; render(); });
   const logs = createProxyLogs(serverOptions(), CLIENTS);
   const phone = matchMedia('(max-width: 767px)');
   const defaults = () => ({ q: '', from: PROXY_LOG_DAY - 7 * DAY, to: PROXY_LOG_DAY, serverId: null, domain: '', code: null, onlyErrors: false });
@@ -50,7 +52,7 @@ export function mountProxyLogs(root) {
   </div><dialog class="ba-dialog ba-dialog--full l3-picker" data-l3-picker aria-labelledby="l3-picker-title"></dialog><dialog class="ba-dialog px-dialog sv-dialog l3-detail" data-l3-detail aria-labelledby="l3-detail-title"></dialog>`;
   const $ = (s) => root.querySelector(s);
   const form = $('[data-l3-form]'), picker = $('[data-l3-picker]'), detail = $('[data-l3-detail]');
-  const perPage = () => phone.matches ? 8 : 10;
+  const perPage = () => pageSize.value;
   const getServer = (id) => serverOptions().find((s) => s.id === id);
   const updatePicks = () => {
     $('#l3-server-value').textContent = draft.serverId === null ? 'Все серверы' : `#${draft.serverId} · ${getServer(draft.serverId)?.name || 'Сервер удалён'}`;

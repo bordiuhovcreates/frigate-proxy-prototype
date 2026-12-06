@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import data from '../data.json';
 import { icon } from '../icons.js';
 import { mountShell, BALANCE } from './shell.js';
@@ -61,16 +62,14 @@ const phone = matchMedia('(max-width: 767px)');
 const wrap = $('.ba-table-wrap');
 const pager = $('[data-pager]');
 let page = 1;
-let size = 10;
+let size = 25;
+const pageSize = createPageSize(document.querySelector('#lk-main'), 'balance', () => { size = pageSize.value; page = 1; renderHistory(); wrap.scrollTop = 0; });
+size = pageSize.value;
 $('.ba-history').classList.toggle('is-paged', ops.length > 0);
 
 function fit() {
-  if (phone.matches) return 10;
-  const px = 3 * parseFloat(getComputedStyle(document.documentElement).fontSize); // 48 px с автоскейлом
-  const free = wrap.clientHeight - $('.ba-table thead').offsetHeight;
-  const n = Math.max(3, Math.floor(free / px));
-  wrap.style.setProperty('--row', `${Math.max(px, Math.floor((free / n) * 100) / 100 - 0.02)}px`);
-  return n;
+  wrap.style.setProperty('--row', '3rem');
+  return pageSize.value;
 }
 // Всегда не больше 7 мест, чтобы кнопки не сдвигались под курсором
 function slots(cur, all) {

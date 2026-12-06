@@ -186,8 +186,8 @@ function markRead(ids) {
 }
 function mountNotices() {
   const qty = cartQty();
-  // Корзина — только с товаром; открывается на главной
-  const cart = qty ? `<a class="lk-tool" href="../?cart=1" aria-label="Корзина, товаров: ${qty}">${icon('cart')}<b>${qty > 99 ? '99+' : qty}</b></a>` : '';
+  // Одна корзина с главной, окно открывается поверх текущего раздела.
+  const cart = `<button type="button" class="lk-tool" data-lk-cart aria-haspopup="dialog" aria-label="Корзина, товаров: ${qty}"${qty ? '' : ' hidden'}>${icon('cart')}<b>${qty > 99 ? '99+' : qty}</b></button>`;
   // Кнопка темы — пока только на страницах, где тёмная тема готова (data-dark)
   const dark = document.body.hasAttribute('data-dark');
   const lang = `<div class="lk-lang" role="group" aria-label="Язык сайта"><button type="button" data-lk-lang="ru" aria-pressed="true">RU</button><button type="button" data-lk-lang="en" aria-pressed="false">EN</button></div>`;
@@ -196,6 +196,26 @@ function mountNotices() {
   $('[data-lk-top]').insertAdjacentHTML('beforeend', `<div class="lk-tools-m">${tools}</div>`);
   // ПК: белая полоса сверху — аккаунт и уведомления
   $('.lk-main').insertAdjacentHTML('beforebegin', `<div class="lk-bar"><div><a class="lk-user" href="./profile.html"><i aria-hidden="true">${EMAIL[0].toUpperCase()}</i><span>${EMAIL}</span></a><div class="lk-tools">${tools}</div></div></div>`);
+  let cartModule;
+  document.querySelectorAll('[data-lk-cart]').forEach(button => button.addEventListener('click', async () => {
+    button.disabled = true;
+    try {
+      const module = await (cartModule ||= import('./cart.js'));
+      module.openCabinetCart({ email: EMAIL, toast });
+    } catch {
+      cartModule = null;
+      toast('Не удалось открыть корзину. Попробуйте ещё раз.', 'warn');
+    } finally { button.disabled = false; }
+  }));
+  addEventListener('storage', event => {
+    if (event.key !== 'frigate-cart') return;
+    const count = cartQty();
+    document.querySelectorAll('[data-lk-cart]').forEach(button => {
+      button.hidden = !count;
+      button.setAttribute('aria-label', `Корзина, товаров: ${count}`);
+      button.querySelector('b').textContent = count > 99 ? '99+' : count;
+    });
+  });
   document.querySelectorAll('[data-lk-lang]').forEach((button) => button.addEventListener('click', () => {
     if (button.dataset.lkLang === 'en') {
       toast('Английская версия пока не переведена', 'warn');

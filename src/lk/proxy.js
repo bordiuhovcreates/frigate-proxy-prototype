@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import data from '../data.json';
 import { icon, hydrateIcons } from '../icons.js';
 import { mountShell, toast, lkIcon, openMenu, qr as drawQr, BALANCE } from './shell.js';
@@ -88,7 +89,9 @@ const phone = matchMedia('(max-width: 767px)');
 const wrap = $('.px-wrap');
 const pager = $('[data-pager]');
 let page = 1;
-let size = 10;
+let size = 25;
+const pageSize = createPageSize(document.querySelector('#lk-main'), 'proxy', () => { size = pageSize.value; page = 1; renderList(); wrap.scrollTop = 0; });
+size = pageSize.value;
 
 $('[data-types]').innerHTML = [['all', 'Все'], ['mobile', 'Мобильные'], ['server', 'Серверные']]
   .map(([id, t]) => `<button type="button" class="ba-chip" data-type="${id}">${t}</button>`)
@@ -117,12 +120,8 @@ function found() {
   );
 }
 function fit() {
-  if (phone.matches) return 10;
-  const px = 4 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-  const free = wrap.clientHeight - $('.px-tbl thead').offsetHeight;
-  const n = Math.max(3, Math.floor(free / px));
-  wrap.style.setProperty('--row', `${Math.max(px, Math.floor((free / n) * 100) / 100 - 0.02)}px`);
-  return n;
+  wrap.style.setProperty('--row', '4rem');
+  return pageSize.value;
 }
 function slots(cur, all) {
   if (all <= 7) return Array.from({ length: all }, (_, i) => i + 1);

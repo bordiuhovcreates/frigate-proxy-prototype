@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { clientPage } from './admin-client.js';
 
@@ -32,6 +33,7 @@ function slots(page, all) {
 }
 
 export function mountClients(root) {
+  const pageSize = createPageSize(root, "clients", () => { page = 1; fit(); });
   root.innerHTML = `<div data-list><section class="lk-card sv-card cl-card" aria-label="Список клиентов">
     <form class="cl-search" role="search">
       <label class="px-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="Поиск по email, телефону или Telegram..." aria-label="Поиск по email, телефону или Telegram" data-q /></label>
@@ -63,27 +65,16 @@ export function mountClients(root) {
 
   // Большой ПК: на странице столько клиентов, сколько влезает в экран без прокрутки
   const oneScreen = matchMedia('(min-width: 1024px) and (min-height: 640px)');
-  let size = SIZE;
+  let size = pageSize.value;
   function fit() {
-    const first = (page - 1) * size;
-    page = 1;
-    size = SIZE;
-    render();
-    const box = $('[data-scroll]');
-    const rows = [...box.querySelectorAll('tbody tr')];
-    if (oneScreen.matches && rows.length && box.clientHeight) {
-      const row1 = Math.max(...rows.map((r) => r.offsetHeight));
-      size = Math.max(3, Math.floor((box.clientHeight - box.querySelector('thead').offsetHeight) / row1));
-    }
-    page = Math.floor(first / size) + 1;
-    render();
+    if (root.hidden) return; size = pageSize.value; render();
   }
 
   function render() {
     const list = found();
     const all = Math.max(1, Math.ceil(list.length / size));
     page = Math.min(page, all);
-    const per = phone.matches ? SIZE : size;
+    const per = pageSize.value;
     const from = phone.matches ? 0 : (page - 1) * per;
     const rows = list.slice(from, page * per);
     $('[data-rows]').innerHTML = rows.map(row).join('');

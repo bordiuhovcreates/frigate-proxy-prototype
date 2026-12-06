@@ -1,4 +1,4 @@
-/* Корзина вне главной: только число товаров, само окно открывается на главной (?cart=1) */
+/* Общий счётчик сохранённой корзины; ЛК и админка открывают её собственным окном. */
 export function cartQty() {
   try {
     const list = JSON.parse(localStorage.getItem('frigate-cart'));

@@ -1,0 +1,21 @@
+.lk .list-page-size { display: inline-flex; align-items: center; gap: 10px; flex: none; margin-right: auto; color: var(--c-muted); font-size: 14px; line-height: 1.4; white-space: nowrap; }
+.lk .list-page-size .btn { --control-compact: 44px; --button-padding: 12px; min-width: 112px; gap: 12px; color: var(--c-text); font-size: 16px; font-variant-numeric: tabular-nums; }
+.lk .list-page-size svg { flex: none; width: 16px; height: 16px; }
+.lk .ba-pager.has-page-size:not([hidden]) { display: flex; visibility: visible; opacity: 1; }
+.lk [data-page-size-legacy] { display: none !important; }
+.lk .list-size-scope [data-scroll] { overflow-y: auto; }
+@media (min-width: 768px) {
+  .lk .list-size-scope :is([data-scroll], .px-wrap) { padding-right: 16px; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--c-border-strong) transparent; overscroll-behavior: contain; border-bottom: 1px solid var(--c-border); }
+  .lk .list-size-scope :is([data-scroll], .px-wrap) thead { position: sticky; top: 0; z-index: 2; background: var(--c-surface); }
+  .lk .list-size-scope :is([data-scroll], .px-wrap)::-webkit-scrollbar { width: 6px; height: 6px; }
+  .lk .list-size-scope :is([data-scroll], .px-wrap)::-webkit-scrollbar-thumb { border-radius: 8px; background: var(--c-border-strong); }
+  .lk .list-size-scope :is([data-scroll], .px-wrap)::-webkit-scrollbar-track { background: transparent; }
+  .lk .list-size-scope :is([data-scroll], .px-wrap)::-webkit-scrollbar-button { display: none; }
+}
+@media (hover: hover) { .lk .list-page-size .btn:hover { color: #fff; } }
+@media (max-width: 767px) {
+  .lk .list-page-size { width: 100%; justify-content: space-between; margin: 0; }
+  .lk .ba-pager.has-page-size > .ba-pager__pages { width: 100%; }
+  .lk .cu-foot.has-page-size .list-page-size { order: 1; }
+  .lk .list-page-size .btn { --control-compact: 44px; }
+}

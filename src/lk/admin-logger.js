@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { LIST as CLIENTS } from './admin-clients.js';
 
@@ -68,6 +69,7 @@ function slots(page, all) {
 }
 
 export function mountLogger(root) {
+  const pageSize = createPageSize(root, 'logger', () => { page = 1; draw(); });
   const dd = (name, list, value, label) => `<div class="cp-dd mo-dd mo-dd--${name}"><button type="button" class="cp-dd__btn" aria-haspopup="true" aria-expanded="false" aria-label="${label}" data-lg-dd><span>${list.find(([id]) => id === value)[1]}</span><span class="cp-dd__chev" aria-hidden="true">${CHEV}</span></button>
     <ul class="cp-dd__list mo-list" hidden>${list.map(([id, txt]) => `<li><button type="button" class="cp-dd__opt" data-set="${name}" data-v="${id}" aria-pressed="${id === value}">${txt}</button></li>`).join('')}</ul></div>`;
   root.innerHTML = `<div class="mo lg"><section class="lk-card sv-card mo-card" aria-label="Логгер">
@@ -81,7 +83,7 @@ export function mountLogger(root) {
       ${dd('period', PERIODS, 'all', 'Период')}
       <div class="mo-range" data-range hidden><label><span>с</span><input class="input" type="date" data-from max="${isoDay(NOW)}" aria-label="Начало периода" /></label><label><span>по</span><input class="input" type="date" data-to max="${isoDay(NOW)}" aria-label="Конец периода" /></label></div>
       <button type="button" class="mo-clear" data-clear hidden>Сбросить фильтры</button>
-      <div class="mo-per"><span>Показать по</span>${dd('per', PER, '10', 'Показать по')}</div>
+      <div class="mo-per" data-page-size-legacy><span>Показать по</span>${dd('per', PER, '10', 'Показать по')}</div>
     </div>
     <ul class="lg-hint"><li>Ручное пополнение баланса админом — модуль <b>users</b>, тип <b>info_admin</b></li><li>Ручное подтверждение заказа админом — модуль <b>orders</b>, тип <b>info_admin</b></li></ul>
     <div class="mo-scroll" data-scroll><table class="mo-table lg-table"><thead><tr><th scope="col">Запись</th><th scope="col">Модуль</th><th scope="col">Тип</th><th scope="col">Сообщение</th></tr></thead><tbody data-rows></tbody></table>
@@ -126,7 +128,7 @@ export function mountLogger(root) {
 
   function draw() {
     const list = found();
-    const per = phone.matches ? 10 : +filter.per;
+    const per = pageSize.value;
     const all = Math.max(1, Math.ceil(list.length / per));
     page = Math.min(page, all);
     const from = phone.matches ? 0 : (page - 1) * per;

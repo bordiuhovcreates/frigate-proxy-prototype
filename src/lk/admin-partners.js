@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast } from './shell.js';
 import { LIST as CLIENTS } from './admin-clients.js';
@@ -104,12 +105,13 @@ function slots(page, all) {
 }
 
 export function mountPartners(root) {
+  const pageSize = createPageSize(root, "admin-partners", () => { list.page = 1; one.page = 1; fit(); });
   const phone = matchMedia('(max-width: 767px)');
   // То же условие, в которое сборка (автоскейл) превращает «@media (min-width: 1280px) and (min-height: 640px)» в CSS
   const oneScreen = matchMedia('(min-width: 768px) and (max-aspect-ratio: 1920 / 640) and (max-width: 1919.98px), (min-width: 768px) and (min-height: 640px) and (min-width: 1920px)');
   const list = { q: '', level: 'all', sort: 'bal', dir: -1, page: 1 };
   const one = { kind: 'all', q: '', page: 1 };
-  let size = 20;
+  let size = pageSize.value;
   let partner = null;
 
   const $ = (q) => root.querySelector(q);
@@ -118,7 +120,7 @@ export function mountPartners(root) {
   const pager = (page, all) => (all === 1 ? '' : phone.matches ? '' : `<button type="button" class="ba-page ba-page--arrow" data-page="${page - 1}" aria-label="Предыдущая страница"${page < 2 ? ' aria-disabled="true"' : ''}>${icon('arrowLeft')}</button>${slots(page, all).map((n) => (n ? `<button type="button" class="ba-page ba-page--num" data-page="${n}" aria-label="Страница ${n}"${n === page ? ' aria-current="page"' : ''}>${n}</button>` : '<span class="ba-page ba-page--num" aria-hidden="true">…</span>')).join('')}<button type="button" class="ba-page ba-page--arrow" data-page="${page + 1}" aria-label="Следующая страница"${page >= all ? ' aria-disabled="true"' : ''}>${icon('arrowRight')}</button>`);
   // Общая часть страниц: на ПК — страницы, на телефоне — «Показать ещё»
   function paged(items, state, noun) {
-    const per = phone.matches ? 10 : size;
+    const per = pageSize.value;
     const all = Math.max(1, Math.ceil(items.length / per));
     state.page = Math.min(state.page, phone.matches ? Math.max(1, Math.ceil(items.length / per)) : all);
     const from = phone.matches ? 0 : (state.page - 1) * per;
@@ -353,19 +355,7 @@ export function mountPartners(root) {
   const draw = () => (partner ? drawOps(partner) : drawList());
   const found = () => (partner ? foundOps(partner) : foundPartners());
   function fit() {
-    if (root.hidden) return;
-    size = oneScreen.matches ? 40 : 20;
-    const box = $('[data-scroll]');
-    box.style.removeProperty('--pt-row');
-    draw();
-    const rows = [...box.querySelectorAll('tbody tr')];
-    if (!oneScreen.matches || !rows.length || !box.clientHeight) return;
-    const row1 = Math.max(...rows.map((r) => r.offsetHeight));
-    const free = box.clientHeight - box.querySelector('thead').offsetHeight - (box.querySelector('tfoot')?.offsetHeight || 0) - 1;
-    size = Math.max(3, Math.floor(free / row1));
-    draw();
-    // Остаток делим между строками, чтобы таблица доходила ровно до пагинации, без пустой полосы
-    if (found().length >= size) box.style.setProperty('--pt-row', `${Math.floor(free / size)}px`);
+    if (root.hidden) return; size = pageSize.value; $('[data-scroll]')?.style.removeProperty('--pt-row'); draw();
   }
   const closeAll = (but) => root.querySelectorAll('.cp-dd').forEach((d) => {
     if (d === but) return;

@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast, lkIcon } from './shell.js';
 import { pageRange, pageSlots } from './admin-pages-pagination.js';
@@ -11,6 +12,7 @@ const SIZE = 20;
 // Сервер подключается передачей checkProxy в mountChecker.
 // Без адаптера доступна валидация; доступность и география не выдумываются.
 export function mountChecker(root, { checkProxy = null } = {}) {
+  const pageSize = createPageSize(root, 'checker', () => { page = 1; render(); });
   const phone = matchMedia('(max-width: 767px)');
   let rows = [], filter = 'all', page = 1, busy = false, submitted = null;
   let sort = { key: 'city', dir: 1 };
@@ -56,7 +58,7 @@ export function mountChecker(root, { checkProxy = null } = {}) {
   function render() {
     const count = counts();
     const found = checkerRows(rows, filter, sort);
-    const range = pageRange(found.length, page, SIZE, phone.matches);
+    const range = pageRange(found.length, page, pageSize.value, phone.matches);
     page = range.page;
     const shown = found.slice(range.from, range.to);
     const completed = rows.filter((row) => !['queued', 'checking'].includes(row.status)).length;
@@ -87,7 +89,7 @@ export function mountChecker(root, { checkProxy = null } = {}) {
     $('[data-ck-pager]').hidden = !found.length;
     const button = (n, text, attrs = '') => `<button type="button" class="ba-page${attrs.includes('aria-label') ? ' ba-page--arrow' : ''}" data-ck-page="${n}" ${attrs}>${text}</button>`;
     $('[data-ck-pager]').innerHTML = `<p class="ba-pager__count">Прокси ${found.length ? range.from + 1 : 0}–${range.to} из ${found.length}</p><div class="ba-pager__pages">${phone.matches
-      ? (range.to < found.length ? `<button type="button" class="btn lk-btn2 ba-more-rows" data-ck-page="${page + 1}">Показать ещё ${Math.min(SIZE, found.length - range.to)}</button>` : '')
+      ? (range.to < found.length ? `<button type="button" class="btn lk-btn2 ba-more-rows" data-ck-page="${page + 1}">Показать ещё ${Math.min(pageSize.value, found.length - range.to)}</button>` : '')
       : range.all > 1 ? button(page - 1, icon('arrowLeft'), `aria-label="Предыдущая страница"${page === 1 ? ' disabled' : ''}`) + pageSlots(page, range.all).map((n) => n ? button(n, n, n === page ? 'aria-current="page"' : '') : '<span class="ck-ellipsis">…</span>').join('') + button(page + 1, icon('arrowRight'), `aria-label="Следующая страница"${page === range.all ? ' disabled' : ''}`) : ''}</div>`;
     syncInput();
   }

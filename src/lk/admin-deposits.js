@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { LIST as CLIENTS } from './admin-clients.js';
 import { curve, ticks } from './admin-analytics.js';
@@ -38,9 +39,10 @@ const CHEV = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke
 const slots = (page, all) => (all <= 7 ? Array.from({ length: all }, (_, i) => i + 1) : page <= 4 ? [1, 2, 3, 4, 5, 0, all] : page >= all - 3 ? [1, 0, all - 4, all - 3, all - 2, all - 1, all] : [1, 0, page - 1, page, page + 1, 0, all]);
 
 export function mountDeposits(root) {
+  const pageSize = createPageSize(root, "deposits", () => { state.page = 1; fit(); });
   const phone = matchMedia('(max-width: 767px)');
   const oneScreen = matchMedia('(min-width: 768px) and (max-aspect-ratio: 1920 / 640) and (max-width: 1919.98px), (min-width: 1920px) and (min-height: 640px)');
-  let size = 20;
+  let size = pageSize.value;
   const filter = { status: 'all', from: '', to: '', per: '10', q: '' };
   let status = 'all'; // выбран в списке, действует после «Применить»
   const state = { page: 1 };
@@ -63,7 +65,7 @@ export function mountDeposits(root) {
     <section class="lk-card dp-card" aria-label="Топ 10 пользователей"><header class="dp-head"><h2>Топ 10 пользователей по сумме депозитов</h2></header><ol class="dp-bars dp-bars--top" data-top></ol></section>
     <section class="lk-card sv-card mo-card dp-card" aria-label="Список депозитов">
       <form class="mo-tools dp-tools" role="search" data-find>
-        <div class="mo-per"><span>Показать по</span>${dd('per', PER, 'Показать по')}</div>
+        <div class="mo-per" data-page-size-legacy><span>Показать по</span>${dd('per', PER, 'Показать по')}</div>
         <label class="px-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="# депозит или email" aria-label="Номер депозита или email" data-q /></label>
         <button type="submit" class="btn btn--primary dp-apply">Фильтр</button>
       </form>
@@ -262,7 +264,7 @@ export function mountDeposits(root) {
   function drawList() {
     const q = filter.q.trim().toLowerCase().replace(/^#/, '');
     const list = items.filter((o) => !q || String(o.id).includes(q) || o.client.email.toLowerCase().includes(q));
-    const per = phone.matches ? 10 : oneScreen.matches ? size : +filter.per;
+    const per = pageSize.value;
     const all = Math.max(1, Math.ceil(list.length / per));
     state.page = Math.min(state.page, all);
     const from = phone.matches ? 0 : (state.page - 1) * per;
@@ -279,14 +281,7 @@ export function mountDeposits(root) {
     $('[data-pager]').innerHTML = `<p class="ba-pager__count" aria-live="polite">${count}</p><div class="ba-pager__pages">${pages}</div>`;
   }
   function fit() {
-    if (root.hidden || $('.dp').dataset.view !== 'list') return;
-    size = 20;
-    drawList();
-    const box = $('.dp-scroll');
-    const rows = [...box.querySelectorAll('tbody tr')];
-    if (!oneScreen.matches || !rows.length || !box.clientHeight) return;
-    size = Math.max(1, Math.floor((box.clientHeight - box.querySelector('thead').offsetHeight) / Math.max(...rows.map(r => r.offsetHeight))));
-    drawList();
+    if (root.hidden || $('.dp').dataset.view !== 'list') return; size = pageSize.value; drawList();
   }
   function draw() { compute(); state.page = 1; drawTotals(); charts.forEach(drawChart); drawBars(); fit(); }
 

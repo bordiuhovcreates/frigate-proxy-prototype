@@ -1,3 +1,5 @@
+import { mountPaymentOptions } from './payment-options.js';
+import { unitPrice as commercePrice, checkCoupon as commerceCoupon, calc as commerceCalc } from './commerce-pricing.js';
 import data from './data.json';
 import FAQ from './faq-data.js';
 import { bindDigitCode } from './digit-code.js';
@@ -170,12 +172,7 @@ const countriesFor = (typeId) => data.countries.filter((c) => c.stock[typeId] !=
 const stockOf = (country, typeId = state.type) => country?.stock[typeId] ?? 0;
 const isMobileType = (typeId = state.type) => typeById[typeId].kind === 'mobile';
 
-function unitPrice(typeId, countryId, periodId) {
-  const base = data.prices[typeId]?.[periodId];
-  if (base == null) return null;
-  const factor = countryById[countryId]?.priceFactor ?? 1;
-  return factor === 1 ? base : Math.round((base * factor) / 10) * 10;
-}
+function unitPrice(typeId, countryId, periodId) { return commercePrice(typeId, countryId, periodId); }
 
 const priceFrom = (typeId) => Math.min(...Object.values(data.prices[typeId]).filter((v) => v != null));
 const kindFrom = (kind) => Math.min(...types.filter((t) => t.kind === kind).map((t) => priceFrom(t.id)));
@@ -224,36 +221,9 @@ const typesLabel = (list) => {
   return list.map((id) => typeById[id].name.replace(/^./, (c) => c.toLowerCase())).join(', ');
 };
 
-function checkCoupon(raw, s = state) {
-  const code = (raw || '').trim().toUpperCase();
-  if (!code) return { ok: false, empty: true };
-  const promo = data.promos.find((p) => p.code?.toUpperCase() === code);
-  if (!promo) return { ok: false, level: 'error', msg: 'Такого купона нет — проверьте написание.' };
-  if (promo.validUntil && new Date(`${promo.validUntil}T23:59:59`) < new Date())
-    return { ok: false, level: 'error', msg: 'Срок действия купона истёк.' };
-  if (promo.types && !promo.types.includes(s.type))
-    return { ok: false, promo, level: 'warn', msg: `Купон ${promo.code} действует только на ${typesLabel(promo.types)}.` };
-  if (promo.countries && !promo.countries.includes(s.country))
-    return { ok: false, promo, level: 'warn', msg: `Купон ${promo.code} действует только на ${promo.countriesLabel}.` };
-  if (promo.periods && !promo.periods.includes(s.period))
-    return {
-      ok: false,
-      promo,
-      level: 'warn',
-      msg: `Купон ${promo.code} действует при аренде на ${promo.periods.map((p) => periodById[p].label).join(', ')}.`,
-    };
-  if (promo.minQty && s.qty < promo.minQty)
-    return { ok: false, promo, level: 'warn', msg: `Купон ${promo.code} действует от ${promo.minQty} шт.` };
-  return { ok: true, promo, level: 'ok', msg: `Купон ${promo.code} применён: −${promo.discount}%` };
-}
+function checkCoupon(raw, s = state) { return commerceCoupon(raw, s); }
 
-function calc(s = state) {
-  const unit = unitPrice(s.type, s.country, s.period);
-  const subtotal = unit * s.qty;
-  const check = checkCoupon(s.coupon, s);
-  const discount = check.ok ? Math.round((subtotal * check.promo.discount) / 100) : 0;
-  return { unit, subtotal, discount, total: subtotal - discount, check };
-}
+function calc(s = state) { return commerceCalc(s); }
 
 /* ==========================================================================
    Статичные блоки из data.json
@@ -1304,28 +1274,7 @@ function applyCheckoutCoupon() {
   if (!$('#checkout-coupon-ok').hidden) $('#checkout-coupon-clear').focus();
 }
 
-function renderPayOptions() {
-  const { methods, extra } = data.payments;
-  const tile = (m, checked, cls = '') => `<label class="pay-option${cls}"><input type="radio" name="pay" value="${m.id}"${checked ? ' checked' : ''}>
-        <span class="pay-option__body">${icon(m.icon)}<span class="pay-option__name">${esc(m.full ?? m.label)}</span></span></label>`;
-  const box = $('#pay-options');
-  // на ПК первые два дополнительных видны сразу (ровные три ряда), на телефоне — только основные
-  const PC_EXTRA = 2;
-  const more = (n) => `Ещё ${n} ${plural(n, ['способ', 'способа', 'способов'])}`;
-  const moreText = `<span class="pay-more__mob">${more(extra.length)}</span><span class="pay-more__pc">${more(extra.length - PC_EXTRA)}</span>`;
-  box.innerHTML =
-    methods.map((m, i) => tile(m, i === 0)).join('') +
-    extra.map((m, i) => tile(m, false, ` pay-option--extra${i < PC_EXTRA ? ' pay-option--pc' : ''}`)).join('') +
-    `<button type="button" class="pay-option__body pay-more" aria-expanded="false" aria-controls="pay-options"><span class="pay-more__text">${moreText}</span><span class="pay-more__chev">${icon('chevron')}</span></button>`;
-  const btn = $('.pay-more', box);
-  btn.addEventListener('click', () => {
-    const open = box.classList.toggle('is-open');
-    btn.setAttribute('aria-expanded', String(open));
-    $('.pay-more__text', btn).innerHTML = open ? 'Свернуть' : moreText;
-    // на телефоне подкручиваем, чтобы раскрытый список был виден над кнопкой оплаты
-    if (open && mqSmall.matches) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  });
-}
+function renderPayOptions() { mountPaymentOptions($('#pay-options')); }
 
 function resetForm(formSel, successSel) {
   const form = $(formSel);

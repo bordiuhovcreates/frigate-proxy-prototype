@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast, lkIcon } from './shell.js';
 import { LIST as CLIENTS } from './admin-clients.js';
@@ -103,6 +104,7 @@ function slots(page, all) {
 }
 
 export function mountMoney(root) {
+  const pageSize = createPageSize(root, "money", () => { page = 1; fit(); });
   const dd = (name, list, value, label) => `<div class="cp-dd mo-dd mo-dd--${name}"><button type="button" class="cp-dd__btn" aria-haspopup="true" aria-expanded="false" aria-label="${label}" data-mo-dd><span>${list.find(([id]) => id === value)[1]}</span><span class="cp-dd__chev" aria-hidden="true">${CHEV}</span></button>
     <ul class="cp-dd__list mo-list" hidden>${list.map(([id, txt]) => (id.startsWith('-') ? `<li class="mo-list__group" role="presentation">${txt}</li>` : `<li><button type="button" class="cp-dd__opt" data-set="${name}" data-v="${id}" aria-pressed="${id === value}">${txt}</button></li>`)).join('')}</ul></div>`;
   root.innerHTML = `<div class="mo"><section class="lk-card sv-card mo-card" aria-label="Денежные операции">
@@ -118,7 +120,7 @@ export function mountMoney(root) {
       <div class="mo-range" data-range hidden><label><span>с</span><input class="input" type="date" data-from min="${isoDay(NOW - 60 * DAY)}" max="${isoDay(NOW)}" aria-label="Начало периода" /></label><label><span>по</span><input class="input" type="date" data-to min="${isoDay(NOW - 60 * DAY)}" max="${isoDay(NOW)}" aria-label="Конец периода" /></label></div>
       ${dd('status', STATUS, 'all', 'Статус операции')}
       <button type="button" class="mo-clear" data-clear hidden>Сбросить фильтры</button>
-      <div class="mo-per"><span>Показать по</span>${dd('per', PER, '10', 'Показать по')}</div>
+      <div class="mo-per" data-page-size-legacy><span>Показать по</span>${dd('per', PER, '10', 'Показать по')}</div>
     </div>
     <dl class="mo-sum" aria-live="polite" data-sum></dl>
     <div class="mo-scroll" data-scroll><table class="mo-table"><thead><tr><th scope="col">Операция</th><th scope="col">Клиент</th><th scope="col">Назначение</th><th scope="col" class="mo-r">Сумма</th><th scope="col" class="mo-r">Баланс после</th><th scope="col">Статус</th></tr></thead><tbody data-rows></tbody></table>
@@ -130,7 +132,7 @@ export function mountMoney(root) {
   const START = { q: '', type: 'all', method: 'all', period: 'all', status: 'all', from: '', to: '' };
   const filter = { ...START, per: '10' };
   let page = 1;
-  let size = 10;
+  let size = pageSize.value;
 
   function span() {
     const p = filter.period;
@@ -178,7 +180,7 @@ export function mountMoney(root) {
     $('[data-sum]').innerHTML = list.length ? `<div class="is-in"><dt>Пополнения</dt><dd>+${rub(total(okIn))}<small>${num(okIn.length)} шт.</small></dd></div>
       <div class="is-out"><dt>Списания</dt><dd>−${rub(total(okOut))}<small>${num(okOut.length)} шт.</small></dd></div>
       <div><dt>Не завершены</dt><dd>${num(fails)}<small>не изменили баланс</small></dd></div>` : '';
-    const per = phone.matches ? 10 : size;
+    const per = pageSize.value;
     const all = Math.max(1, Math.ceil(list.length / per));
     page = Math.min(page, all);
     const from = phone.matches ? 0 : (page - 1) * per;
@@ -197,9 +199,7 @@ export function mountMoney(root) {
   }
 
   function fit() {
-    if (root.hidden) return;
-    size = +filter.per;
-    draw();
+    if (root.hidden) return; size = pageSize.value; draw();
   }
 
   const closeAll = (but) => root.querySelectorAll('.cp-dd').forEach((d) => {

@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { LIST as CLIENTS } from './admin-clients.js';
 
@@ -80,12 +81,13 @@ export function ticks(max) {
 }
 
 export function mountAnalytics(root) {
+  const pageSize = createPageSize(root, "analytics", () => { state.page = 1; fit(); });
   const phone = matchMedia('(max-width: 767px)');
   // То же условие, в которое сборка (автоскейл) превращает «@media (min-width: 1280px) and (min-height: 640px)» в CSS
   const oneScreen = matchMedia('(min-width: 768px) and (max-aspect-ratio: 1920 / 640) and (max-width: 1919.98px), (min-width: 768px) and (min-height: 640px) and (min-width: 1920px)');
   const state = { period: 'week', q: '', act: false, tel: false, page: 1, hide: new Set(), at: -1 };
   let view = 'list';
-  let size = 20;
+  let size = pageSize.value;
   let data = null;
 
   root.innerHTML = `<div class="an">
@@ -153,7 +155,7 @@ export function mountAnalytics(root) {
   const slots = (page, all) => (all <= 7 ? Array.from({ length: all }, (_, i) => i + 1) : page <= 4 ? [1, 2, 3, 4, 5, 0, all] : page >= all - 3 ? [1, 0, all - 4, all - 3, all - 2, all - 1, all] : [1, 0, page - 1, page, page + 1, 0, all]);
   function drawList() {
     const items = found();
-    const per = phone.matches ? 10 : size;
+    const per = pageSize.value;
     const all = Math.max(1, Math.ceil(items.length / per));
     state.page = Math.min(state.page, all);
     const from = phone.matches ? 0 : (state.page - 1) * per;
@@ -174,15 +176,7 @@ export function mountAnalytics(root) {
   }
   // На большом ПК строк столько, сколько влезает в экран без прокрутки
   function fit() {
-    if (root.hidden || view !== 'list') return;
-    size = 20;
-    drawList();
-    const box = $('[data-scroll]');
-    const rows = [...box.querySelectorAll('tbody tr')];
-    if (!oneScreen.matches || !rows.length || !box.clientHeight) return;
-    const one = Math.max(...rows.map((r) => r.offsetHeight));
-    size = Math.max(3, Math.floor((box.clientHeight - box.querySelector('thead').offsetHeight) / one));
-    drawList();
+    if (root.hidden || view !== 'list') return; size = pageSize.value; drawList();
   }
 
   /* ---------- График ---------- */

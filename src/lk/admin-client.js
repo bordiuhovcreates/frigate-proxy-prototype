@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast, lkIcon } from './shell.js';
 import { rentalRemaining } from './rental-remaining.js';
@@ -125,6 +126,7 @@ const IPS = [
 ];
 
 export function clientPage(root, c, tab, back) {
+  const pageSize = createPageSize(root, 'admin-client', () => { page = 1; size = pageSize.value; panel.innerHTML = VIEWS[tab](); });
   const s = cache.get(c.id) || cache.set(c.id, build(c)).get(c.id);
   tab = ALIAS[tab] || tab;
   if (!TABS.some(([id]) => id === tab)) tab = 'wallet';
@@ -172,25 +174,21 @@ export function clientPage(root, c, tab, back) {
   /* ---------- Общие куски ---------- */
   const sum = (items) => `<dl class="sv-sum cp-sum">${items.map(([t, v, cls = '']) => `<div class="${cls}"><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   const empty = (t) => `<p class="cp-empty">${t}</p>`;
-  let size = 20; // на ПК подбирается под высоту экрана, см. fit()
+  let size = pageSize.value;
   const phone = matchMedia('(max-width: 767px)');
   function paged(list, what = 'Записи') {
-    // Телефон, «Заказы» и «Прокси»: вместо страниц «Показать ещё», как в ЛК клиента
-    if (phone.matches && (tab === 'orders' || tab === 'proxy')) {
-      page = Math.min(page, Math.max(1, Math.ceil(list.length / 10)));
-      const rows = list.slice(0, page * 10);
-      const rest = Math.min(10, list.length - rows.length);
-      const more = list.length > 10 ? `<nav class="ba-pager cp-pager cp-morebox" aria-label="Показать ещё"><p class="ba-pager__count">Показано ${rows.length} из ${list.length}</p>${rest ? `<button type="button" class="btn lk-btn2 ba-more-rows" data-page="${page + 1}">Показать ещё ${rest}</button>` : ''}</nav>` : '';
-      return { rows, pages: more, pager: more };
-    }
+    size = pageSize.value;
     const all = Math.max(1, Math.ceil(list.length / size));
     page = Math.min(page, all);
-    // Как в ЛК: стрелки по краям, номера, многоточие при большом числе страниц
-    const arrow = (to, label, ic) => `<button type="button" class="ba-page ba-page--arrow" data-page="${to}" aria-label="${label}"${to < 1 || to > all ? ' aria-disabled="true"' : ''}>${icon(ic)}</button>`;
-    const nums = all <= 7 ? Array.from({ length: all }, (_, i) => i + 1)
-      : page <= 4 ? [1, 2, 3, 4, 5, 0, all] : page >= all - 3 ? [1, 0, all - 4, all - 3, all - 2, all - 1, all] : [1, 0, page - 1, page, page + 1, 0, all];
-    const pages = all === 1 ? '' : `<div class="ba-pager__pages cp-pages">${arrow(page - 1, 'Предыдущая страница', 'arrowLeft')}${nums.map((n) => (n ? `<button type="button" class="ba-page ba-page--num" data-page="${n}" aria-label="Страница ${n}"${n === page ? ' aria-current="page"' : ''}>${n}</button>` : '<span class="ba-page ba-page--num" aria-hidden="true">…</span>')).join('')}${arrow(page + 1, 'Следующая страница', 'arrowRight')}</div>`;
-    return { rows: list.slice((page - 1) * size, page * size), pages, pager: all === 1 ? '' : `<nav class="ba-pager cp-pager" aria-label="Страницы"><p class="ba-pager__count">${what} ${(page - 1) * size + 1}–${Math.min(page * size, list.length)} из ${list.length}</p><div class="ba-pager__pages">${arrow(page - 1, 'Предыдущая страница', 'arrowLeft')}${nums.map((n) => (n ? `<button type="button" class="ba-page ba-page--num" data-page="${n}" aria-label="Страница ${n}"${n === page ? ' aria-current="page"' : ''}>${n}</button>` : '<span class="ba-page ba-page--num" aria-hidden="true">…</span>')).join('')}${arrow(page + 1, 'Следующая страница', 'arrowRight')}</div></nav>` };
+    const from = phone.matches ? 0 : (page - 1) * size;
+    const rows = list.slice(from, page * size);
+    const button = (to, label, content, current = false) => '<button type="button" class="ba-page" data-page="' + to + '" aria-label="' + label + '"' + (to < 1 || to > all ? ' aria-disabled="true"' : '') + (current ? ' aria-current="page"' : '') + '>' + content + '</button>';
+    const nums = all <= 7 ? Array.from({ length: all }, (_, i) => i + 1) : page <= 4 ? [1,2,3,4,5,0,all] : page >= all - 3 ? [1,0,all-4,all-3,all-2,all-1,all] : [1,0,page-1,page,page+1,0,all];
+    const rest = Math.min(size, list.length - rows.length);
+    const controls = phone.matches ? (rest ? '<button type="button" class="btn lk-btn2 ba-more-rows" data-page="' + (page + 1) + '">Показать ещё ' + rest + '</button>' : '') : all > 1 ? button(page - 1, 'Предыдущая страница', icon('arrowLeft')) + nums.map(n => n ? button(n, 'Страница ' + n, n, n === page) : '<span class="ba-page" aria-hidden="true">…</span>').join('') + button(page + 1, 'Следующая страница', icon('arrowRight')) : '';
+    const count = list.length ? phone.matches ? 'Показано ' + rows.length : what + ' ' + (from + 1) + '–' + (from + rows.length) : 'Нет записей';
+    const pager = '<nav class="ba-pager cp-pager" aria-label="Страницы списка"><p class="ba-pager__count">' + count + ' из ' + list.length + '</p><div class="ba-pager__pages">' + controls + '</div></nav>';
+    return { rows, pages: pager, pager };
   }
   const head = (title, sub = '') => `<header class="ba-form__head"><div><h2 class="lk-card__title" id="cp-d-title">${title}</h2>${sub ? `<p class="cp-d-sub">${sub}</p>` : ''}</div><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></header>`;
   let onSubmit = null;
@@ -424,15 +422,7 @@ export function clientPage(root, c, tab, back) {
   // ПК: на странице столько строк, сколько влезает в экран, — остальное на следующих страницах
   const oneScreen = matchMedia('(min-width: 1024px) and (min-height: 640px)');
   function fit() {
-    page = 1;
-    size = oneScreen.matches ? 50 : 20; // пробная отрисовка, чтобы измерить строки
-    panel.innerHTML = VIEWS[tab]();
-    const box = oneScreen.matches && (panel.querySelector('.cp-scroll') || panel.querySelector(':scope > .cp-card:last-child'));
-    const rows = box ? [...box.querySelectorAll(':scope > table > tbody > tr:not(.cp-pxdet)')] : [];
-    if (!rows.length || !box.clientHeight) return;
-    const pager = box.classList.contains('cp-scroll') ? 0 : box.querySelector('.cp-pager')?.offsetHeight || 76;
-    const row = Math.max(...rows.map((r) => r.offsetHeight));
-    size = Math.max(3, Math.floor((box.clientHeight - box.querySelector('thead').offsetHeight - pager) / row));
+    size = pageSize.value;
     panel.innerHTML = VIEWS[tab]();
   }
   let resizing;

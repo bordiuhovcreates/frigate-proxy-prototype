@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast, openMenu } from './shell.js';
 
@@ -11,23 +12,20 @@ let records = SEED.map(([ru, en, module, fee, flags], i) => ({ id: i + 1, ru, en
 let filter = 'all'; let query = '';
 
 export function mountPayments(root) {
+  const pageSize = createPageSize(root, "payments", () => { page = 1; perPage = pageSize.value; render(); });
   root.innerHTML = `<div class="ap lk-card" data-list>
 
     <div class="ap-tools"><div class="ap-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="Поиск по названию или классу" aria-label="Поиск платёжной системы" data-search><button type="button" class="ap-clear" data-clear aria-label="Очистить поиск" hidden>${icon('close')}</button></div><button class="btn btn--primary ap-add" type="button" data-add><i class="btn-plus" aria-hidden="true"></i> Добавить систему</button></div>
     <div class="ap-filterbar"><div class="ap-filters" role="group" aria-label="Фильтр платёжных систем" data-filters></div></div>
-    <section class="ap-list" aria-label="Платёжные системы"><div class="ap-columns" aria-hidden="true"><span>Название RU / EN</span><span>Класс системы</span><span>Надбавка</span><span>Где показывается</span><span>Действия</span></div><div data-rows></div><div class="ap-empty" data-empty hidden>Ничего не найдено. Измените запрос или фильтр.</div></section><nav class="ba-pager ap-pager" aria-label="Страницы платёжных систем" data-pager></nav>
+    <section class="ap-list" data-scroll aria-label="Платёжные системы"><div class="ap-columns" aria-hidden="true"><span>Название RU / EN</span><span>Класс системы</span><span>Надбавка</span><span>Где показывается</span><span>Действия</span></div><div data-rows></div><div class="ap-empty" data-empty hidden>Ничего не найдено. Измените запрос или фильтр.</div></section><nav class="ba-pager ap-pager" aria-label="Страницы платёжных систем" data-pager></nav>
   </div><section class="ap-form-view" data-form hidden></section>
   `;
   const $ = (s) => root.querySelector(s);
   let page = 1;
-  let perPage = 8;
+  let perPage = pageSize.value;
   const phone = matchMedia('(max-width: 767px)');
   function fit() {
-    if (root.hidden || $('[data-list]').hidden) return;
-    const scale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
-    const available = Math.min(innerHeight, $('[data-list]').getBoundingClientRect().bottom) - $('.ap-columns').getBoundingClientRect().bottom - 100 * scale;
-    const next = phone.matches ? 8 : Math.max(1, Math.floor(available / (84 * scale)));
-    if (next !== perPage) { perPage = next; render(); }
+    if (root.hidden || $('[data-list]').hidden) return; const next = pageSize.value; if (next !== perPage) { perPage = next; render(); }
   }
   addEventListener('resize', fit);
   const visible = () => records.filter((x) => filter === 'all' || (filter === 'site' ? x.ruOn || x.enOn : filter === 'client' ? x.client : x.partner)).filter((x) => !query || `${x.ru} ${x.en} ${x.module} ${x.code}`.toLowerCase().includes(query.trim().toLowerCase()));

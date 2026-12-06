@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast, openMenu } from './shell.js';
 import { LICENSES, REQUESTS, BOXES } from './admin-licenses-data.js';
@@ -54,7 +55,8 @@ const chip = (on, attr, name, n) => `<button type="button" class="ba-chip" aria-
 const empty = (text) => `<li class="lic-empty">${text}</li>`;
 
 export function mountLicenses(root) {
-  const view = { lic: { q: '', state: '' }, req: { q: '', mode: '', status: '', shown: PAGE }, box: { q: '' } };
+  const pageSize = createPageSize(root, 'license-requests', () => { view.req.shown = pageSize.value; reqList(); });
+  const view = { lic: { q: '', state: '' }, req: { q: '', mode: '', status: '', shown: pageSize.value }, box: { q: '' } };
   let preset = null; // что подставить в форму выпуска: из заявки или коробки
   root.innerHTML = `<div class="lic" data-view></div><dialog class="ba-dialog px-dialog sv-dialog" data-dialog aria-labelledby="lic-d-title"></dialog>`;
   const $ = (s) => root.querySelector(s);
@@ -104,7 +106,7 @@ export function mountLicenses(root) {
       ${cell('Заявка', `<b>#${r.id}</b>${r.order ? `<small>заказ #${r.order}</small>` : ''}`)}${cell('Клиент', esc(r.email), ' is-wide')}${cell('Режим', `${MODES[r.mode]}${r.mode === 'renew' ? ` №${r.license}` : ''}`)}${cell('Модемы / дни', `${r.modems} / ${r.days}`)}${cell('Статус', `<span class="lic-st is-${r.status}">${STATUSES[r.status]}</span>`)}${cell('Ключ', key(r))}
     </div></li>`).join('') || empty('Заявки не найдены');
     const rest = found.length - shown;
-    $('[data-more]').innerHTML = rest > 0 ? `<button type="button" class="btn lk-btn2" data-show>Показать ещё ${Math.min(rest, PAGE)}</button>` : '';
+    $('[data-more]').innerHTML = rest > 0 ? `<button type="button" class="btn lk-btn2" data-show>Показать ещё ${Math.min(rest, pageSize.value)}</button>` : '';
   }
 
   function boxList() {
@@ -120,7 +122,7 @@ export function mountLicenses(root) {
   const LIST = {
     '': () => `${tabs('')}<dl class="sv-sum lic-sum" data-sum></dl>
       ${panel(`<div class="sv-chips" role="group" aria-label="Состояние" data-states></div>${pick}${search(view.lic.q, 'ID, клиент или отпечаток')}`, ['ID', 'Клиент', 'Отпечаток', 'Seats', 'Функции', 'Истекает', 'Статус'], '', 'licenses')}`,
-    requests: () => `${tabs('requests')}${panel(`<div class="sv-chips" role="group" aria-label="Статус заявки" data-states></div>${pick}<div class="lic-find">${select('mode', MODES[view.req.mode] || 'Все режимы')}${search(view.req.q, 'Заявка, заказ или клиент')}</div>`, ['Заявка', 'Клиент', 'Режим', 'Модемы / дни', 'Статус', 'Ключ'], '<div class="lic-more" data-more></div>')}`,
+    requests: () => `${tabs('requests')}${panel(`<div class="sv-chips" role="group" aria-label="Статус заявки" data-states></div>${pick}<div class="lic-find">${select('mode', MODES[view.req.mode] || 'Все режимы')}${search(view.req.q, 'Заявка, заказ или клиент')}</div>`, ['Заявка', 'Клиент', 'Режим', 'Модемы / дни', 'Статус', 'Ключ'], '<div class="lic-more ba-pager" data-more></div>')}`,
     boxes: () => `${tabs('boxes')}${panel(`<h2 class="lic-h">Регистрации коробок</h2>${search(view.box.q, 'Отпечаток, hostname, клиент или IP')}`, ['Отпечаток', 'Hostname', 'Клиент', 'Версия', 'LAN IP', 'Устройства', 'Лицензия', 'Последний контакт', ''])}`,
   };
   const FILL = { '': licList, requests: reqList, boxes: boxList };
@@ -319,7 +321,7 @@ export function mountLicenses(root) {
       const tab = location.hash.split('/')[1] || '';
       const v = view[{ requests: 'req', boxes: 'box' }[tab] || 'lic'];
       v.q = e.target.value.trim().toLowerCase();
-      if ('shown' in v) v.shown = PAGE;
+      if ('shown' in v) v.shown = pageSize.value;
       return FILL[tab]();
     }
     if (e.target.type === 'checkbox') return;
@@ -347,7 +349,7 @@ export function mountLicenses(root) {
     }
     const status = get('[data-status]')?.dataset.status;
     if (status !== undefined) {
-      Object.assign(view.req, { status, shown: PAGE });
+      Object.assign(view.req, { status, shown: pageSize.value });
       reqList();
       return $(`[data-status="${status}"]`).focus({ preventScroll: true });
     }
@@ -359,7 +361,7 @@ export function mountLicenses(root) {
       const options = stateOptions(tab).map(([k, name, n]) => [k, `${name} · ${n}`]);
       return openMenu(states, tab ? 'Статус' : 'Состояние', options.map(([, t]) => t), options.find(([k]) => k === v[key])[1], (t) => {
         v[key] = options.find(([, x]) => x === t)[0];
-        if (tab) v.shown = PAGE;
+        if (tab) v.shown = pageSize.value;
         FILL[tab]();
       }, { fit: true });
     }
@@ -368,12 +370,12 @@ export function mountLicenses(root) {
       const all = 'Все режимы';
       return openMenu(filter, 'Режим', [all, ...Object.values(MODES)], MODES[view.req.mode] || all, (v) => {
         view.req.mode = Object.keys(MODES).find((k) => MODES[k] === v) || '';
-        view.req.shown = PAGE;
+        view.req.shown = pageSize.value;
         filter.querySelector('span').textContent = v;
         reqList();
       }, { fit: true });
     }
-    if (get('[data-show]')) { view.req.shown += PAGE; return reqList(); }
+    if (get('[data-show]')) { view.req.shown += pageSize.value; return reqList(); }
     const req = get('[data-issue]');
     if (req) {
       const r = requests.find((x) => x.id === Number(req.dataset.issue));

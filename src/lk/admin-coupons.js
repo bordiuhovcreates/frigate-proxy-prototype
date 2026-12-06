@@ -1,3 +1,4 @@
+import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast, openMenu, lkIcon } from './shell.js';
 import { periodNames } from './admin-periods.js';
@@ -42,6 +43,7 @@ function slots(page, all) {
 }
 
 export function mountCoupons(root) {
+  const pageSize = createPageSize(root, "coupons", () => { page = 1; fit(); });
   root.innerHTML = `<div class="cu"><section class="lk-card cu-card" aria-label="Купоны">
       <div class="cu-bar">
         <label class="px-search cu-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="Поиск по коду купона..." aria-label="Поиск по коду купона" data-q /></label>
@@ -49,7 +51,7 @@ export function mountCoupons(root) {
       </div>
       <div class="cu-scroll" data-scroll><table class="cu-table"><thead><tr><th scope="col"><input type="checkbox" data-all aria-label="Выбрать все на странице" /></th><th scope="col">Товары</th><th scope="col">Скидка</th><th scope="col">Много&shy;разовый</th><th scope="col">Новая покупка</th><th scope="col">Продление</th><th scope="col">До</th><th scope="col">Код купона</th><th scope="col">Города</th><th scope="col">Огр. юзер</th><th scope="col">Действия</th></tr></thead><tbody data-rows></tbody></table>
         <div class="ba-empty" data-empty hidden><p>Ничего не нашлось</p></div></div>
-      <div class="cu-foot">
+      <div class="cu-foot ba-pager">
         <label class="cu-allm"><input type="checkbox" data-all /><span>Выбрать все</span></label>
         <button type="button" class="btn lk-btn2 cu-bulk" data-bulk>Удалить выбранные</button>
         <p class="ba-pager__count" aria-live="polite" data-count></p>
@@ -64,7 +66,7 @@ export function mountCoupons(root) {
   const picked = new Set();
   let query = '';
   let page = 1;
-  let size = 20;
+  let size = pageSize.value;
   let shownRows = [];
 
   const found = () => list.filter((c) => c.code.toLowerCase().includes(query.trim().toLowerCase()));
@@ -101,7 +103,7 @@ export function mountCoupons(root) {
   }
   function draw() {
     const all = found();
-    const per = phone.matches ? 10 : size;
+    const per = pageSize.value;
     const pages = Math.max(1, Math.ceil(all.length / per));
     page = Math.min(page, pages);
     const from = phone.matches ? 0 : (page - 1) * per;
@@ -119,14 +121,7 @@ export function mountCoupons(root) {
   }
   // На большом ПК столько строк, сколько влезает без прокрутки
   function fit() {
-    if (root.hidden) return;
-    size = oneScreen.matches ? 40 : 20;
-    draw();
-    const box = $('[data-scroll]');
-    const first = box.querySelector('tbody tr');
-    if (!oneScreen.matches || !first || !box.clientHeight) return;
-    size = Math.max(3, Math.floor((box.clientHeight - box.querySelector('thead').offsetHeight) / first.offsetHeight));
-    draw();
+    if (root.hidden) return; size = pageSize.value; draw();
   }
 
   /* --- окна --- */
