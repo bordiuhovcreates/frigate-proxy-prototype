@@ -74,7 +74,7 @@ async function copy(text, done) {
     await navigator.clipboard.writeText(text);
     toast(done);
   } catch {
-    toast('Не удалось скопировать', 'warn');
+    toast('Не удалось скопировать', 'error');
   }
 }
 

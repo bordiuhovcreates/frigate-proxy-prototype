@@ -1,6 +1,7 @@
 import { icon, hydrateIcons } from './icons.js';
 import data from './data.json';
 import { cartQty } from './cart-count.js';
+import { renderNotification } from './notification.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -9,13 +10,10 @@ $$('[data-support-minutes]').forEach((el) => (el.textContent = data.support.resp
 
 $('#footer-rating').textContent = data.reviewSummary.label;
 
-let timer;
-function toast(text) {
+function toast(text, kind = 'ok') {
   const t = $('#toast');
-  t.textContent = text;
+  renderNotification(t, text, kind, () => t.classList.remove('is-visible'));
   t.classList.add('is-visible');
-  clearTimeout(timer);
-  timer = setTimeout(() => t.classList.remove('is-visible'), 3000);
 }
 
 /* ---------- Шапка ---------- */
@@ -80,9 +78,9 @@ document.addEventListener('click', (e) => {
   const stub = e.target.closest('[data-stub]');
   if (stub) {
     e.preventDefault();
-    toast(stub.dataset.stubText || `${stub.dataset.stub}: страница появится позже`);
+    toast(stub.dataset.stubText || `${stub.dataset.stub}: страница появится позже`, 'info');
   }
-  if (e.target.closest('[data-lang="en"]')) toast('Английская версия в прототипе не переведена');
+  if (e.target.closest('[data-lang="en"]')) toast('Английская версия в прототипе не переведена', 'info');
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;

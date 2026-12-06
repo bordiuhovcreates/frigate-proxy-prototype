@@ -38,7 +38,7 @@ export function mountNews(root) {
       status.textContent = 'Сохранено';
     } catch {
       status.textContent = 'Не удалось сохранить';
-      toast('Браузер не разрешил сохранить изменения', 'warn');
+      toast('Браузер не разрешил сохранить изменения', 'error');
     }
   });
   return () => {};

@@ -20,7 +20,7 @@ tablist.addEventListener('keydown', (event) => {
   next.focus(); next.click();
 });
 
-/* Состояния для просмотра: ?state=new | ok | error | password (без параметра — обычный вид).
+/* Состояния для просмотра: ?state=new | ok | error | password | email-unavailable (без параметра — обычный вид).
    Данные вымышленные, сервера нет */
 const mode = new URLSearchParams(location.search).get('state');
 const state = {
@@ -30,6 +30,8 @@ const state = {
   id: mode === 'ok' ? 'ok' : mode === 'error' ? 'error' : 'none',
 };
 let emailSent = false;
+let emailUnavailable = false;
+const EMAIL_UNAVAILABLE = 'Письмо не отправлено.\nНапишите в поддержку.';
 const NOTES = {
   none: 'Номер телефона в Т‑Банке должен совпадать с привязанным к аккаунту.',
   busy: 'Проверяем данные в T‑ID.',
@@ -45,11 +47,18 @@ function render() {
     el.innerHTML = `${state[key] ? icon('checkCircle') : ''}<span class="pf-sr">${state[key] ? 'Подтверждён' : 'Не подтверждён'}</span>`;
     el.title = state[key] ? 'Подтверждён' : '';
   }
-  $('[data-email-confirm]').hidden = state.email;
+  $('[data-email-confirm]').hidden = state.email || emailUnavailable;
   $('[data-email-change]').hidden = !state.email;
+  $('[data-email-support]').hidden = state.email || !emailUnavailable;
   const emailNote = $('[data-email-note]');
   emailNote.hidden = state.email;
-  emailNote.textContent = state.email ? '' : emailSent ? 'Письмо отправлено. Проверьте почту и «Спам».' : 'Письмо с подтверждением придёт на этот адрес.';
+  emailNote.classList.toggle('is-unavailable', emailUnavailable && !state.email);
+  emailNote.textContent = state.email ? '' : emailUnavailable ? 'Подтверждение почты недоступно. ' : emailSent ? 'Письмо отправлено. Проверьте почту и «Спам».' : 'Письмо с подтверждением придёт на этот адрес.';
+  if (emailUnavailable && !state.email) {
+    const support = document.createElement('a');
+    support.href = './support.html'; support.textContent = 'Обратитесь в поддержку.';
+    emailNote.append(support);
+  }
   if (state.email) { wait = 0; $('[data-email-confirm]').disabled = false; }
   const phoneBtn = $('[data-open="phone"]');
   phoneBtn.textContent = state.phone ? 'Изменить телефон' : 'Подтвердить телефон';
@@ -213,10 +222,17 @@ document.addEventListener('click', (e) => {
 
   const mail = e.target.closest('[data-email-confirm]');
   if (mail && !wait) {
+    // Демонстрация ответа сервера о недоступности отправки, без реальной рассылки.
+    if (mode === 'email-unavailable') {
+      emailUnavailable = true; emailSent = false; render();
+      toast(EMAIL_UNAVAILABLE, 'error');
+      $('[data-email-support]').focus({ preventScroll: true });
+      return;
+    }
     wait = 60;
     emailSent = true;
-    $('[data-email-note]').textContent = 'Письмо отправлено. Проверьте почту и «Спам».';
-    toast('Письмо отправлено, проверьте почту');
+    render();
+    toast('Письмо отправлено.\nПроверьте почту и спам.');
     tickEmail(mail);
   }
 
@@ -260,7 +276,7 @@ async function copy(text) {
     await navigator.clipboard.writeText(text);
     toast('Скопировано');
   } catch {
-    toast('Не удалось скопировать, выделите текст', 'warn');
+    toast('Не удалось скопировать, выделите текст', 'error');
   }
 }
 const COMMAND = '/connect 000000';

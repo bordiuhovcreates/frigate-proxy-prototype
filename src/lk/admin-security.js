@@ -38,7 +38,7 @@ export function mountSecurity(root) {
   }
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); toast('Скопировано'); }
-    catch { toast('Не удалось скопировать. Выделите текст и скопируйте вручную.', 'warn'); }
+    catch { toast('Не удалось скопировать. Выделите текст и скопируйте вручную.', 'error'); }
   }
   root.addEventListener('click', (e) => {
     const get = (s) => e.target.closest(s);

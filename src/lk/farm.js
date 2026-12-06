@@ -384,7 +384,7 @@ async function copy(text) {
     await navigator.clipboard.writeText(text);
     toast('Скопировано');
   } catch {
-    toast('Не удалось скопировать', 'warn');
+    toast('Не удалось скопировать', 'error');
   }
 }
 document.addEventListener('click', (e) => {

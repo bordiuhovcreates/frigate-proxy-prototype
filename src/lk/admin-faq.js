@@ -25,7 +25,7 @@ export function mountFaq(root) {
   const $ = (s) => view.querySelector(s);
   const save = (next) => {
     try { localStorage.setItem(KEY, JSON.stringify(next)); items = next; return true; }
-    catch { toast('Не удалось сохранить FAQ в браузере', 'warn'); return false; }
+    catch { toast('Не удалось сохранить FAQ в браузере', 'error'); return false; }
   };
   const title = (text) => { document.querySelector('[data-admin-title]').textContent = text; document.title = `${text} — Админка`; };
   function rows() {

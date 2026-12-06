@@ -146,7 +146,7 @@ export function mountChecker(root, { checkProxy = null } = {}) {
     if (button.dataset.ckCopy) {
       const row = rows.find((item) => item.id === Number(button.dataset.ckCopy));
       if (row) try { await navigator.clipboard.writeText(row.raw); toast('Прокси скопирован'); }
-      catch { toast('Не удалось скопировать. Выделите запись в списке прокси.'); }
+      catch { toast('Не удалось скопировать. Выделите запись в списке прокси.', 'error'); }
     }
     if (button.hasAttribute('data-ck-export') && !busy) {
       const url = URL.createObjectURL(new Blob([checkerCSV(checkerRows(rows, filter, sort))], { type: 'text/csv;charset=utf-8' }));

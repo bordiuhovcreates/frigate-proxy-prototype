@@ -38,7 +38,7 @@
           <div data-pane="rows">
             <h2 class="lk-card__title">Данные для входа</h2>
             <div class="pf-rows">
-              <div class="pf-row"><p class="pf-row__label">E-mail</p><p class="pf-row__value"><span>user@example.com</span><i class="pf-mark" data-status="email"></i></p><p class="pf-feedback" data-email-note role="status"></p><button type="button" class="btn lk-btn2 pf-action" data-email-confirm>Подтвердить e-mail</button><a class="btn lk-btn2 pf-action" data-email-change href="../#support">Изменить e-mail</a></div>
+              <div class="pf-row pf-row--email"><p class="pf-row__label">E-mail</p><div class="pf-email-content"><p class="pf-row__value"><span>user@example.com</span><i class="pf-mark" data-status="email"></i></p><p class="pf-feedback" id="profile-email-status" data-email-note role="status" aria-live="polite"></p></div><button type="button" class="btn lk-btn2 pf-action" data-email-confirm aria-describedby="profile-email-status">Подтвердить e-mail</button><a class="btn lk-btn2 pf-action" data-email-change href="../#support">Изменить e-mail</a><a class="btn lk-btn2 pf-action" data-email-support href="./support.html" hidden>Написать в поддержку</a></div>
               <div class="pf-row"><p class="pf-row__label">Телефон</p><p class="pf-row__value"><span data-phone>+7&nbsp;900&nbsp;000-00-00</span><i class="pf-mark" data-status="phone"></i></p><button type="button" class="btn lk-btn2 pf-action" data-open="phone" aria-haspopup="dialog"></button></div>
               <div class="pf-row"><p class="pf-row__label">Пароль</p><p class="pf-row__value"><span>••••••••••</span></p><button type="button" class="btn lk-btn2 pf-action" data-open="pass" aria-haspopup="dialog">Изменить пароль</button></div>
             </div>

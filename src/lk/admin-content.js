@@ -39,7 +39,7 @@ export function mountContent(root) {
   const dialog = root.querySelector('[data-content-dialog]');
   const persist = () => {
     try { localStorage.setItem(KEY, JSON.stringify({ blocks, removed: seeded.map((item) => item.id).filter((id) => !blocks.some((b) => b.id === id)) })); return true; }
-    catch { toast('Не удалось сохранить изменения в браузере', 'warn'); return false; }
+    catch { toast('Не удалось сохранить изменения в браузере', 'error'); return false; }
   };
   const drawList = () => {
     editorId = null;

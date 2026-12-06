@@ -210,7 +210,7 @@ export function mountProxyLogs(root) {
     if (!button) return;
     const log = logs.find((l) => l.id === +button.dataset.l3Copy);
     try { await navigator.clipboard.writeText([...detail.querySelectorAll('.l3-facts > div')].map((el) => `${el.querySelector('dt').textContent}: ${el.querySelector('dd').textContent}`).join('\n') + `\nРезультат: ${log.code} · ${codeName(log.code)}`); toast('Запись скопирована'); }
-    catch { toast('Не удалось скопировать запись', 'warn'); }
+    catch { toast('Не удалось скопировать запись', 'error'); }
   });
   root.addEventListener('click', (e) => {
     const pick = e.target.closest('[data-l3-pick]');

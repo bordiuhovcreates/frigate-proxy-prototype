@@ -267,7 +267,7 @@ export function mountCoupons(root) {
       period.querySelector('span').textContent = v;
     }, { fit: true });
     const copy = get('[data-copy]');
-    if (copy) return navigator.clipboard?.writeText(copy.dataset.copy).then(() => toast('Код скопирован'), () => toast('Не удалось скопировать'));
+    if (copy) return navigator.clipboard?.writeText(copy.dataset.copy).then(() => toast('Код скопирован'), () => toast('Не удалось скопировать', 'error'));
     if (get('[data-bulk]')) return picked.size ? openDelete([...picked]) : toast('Сначала отметьте купоны');
     const to = get('[data-page]');
     if (to) {

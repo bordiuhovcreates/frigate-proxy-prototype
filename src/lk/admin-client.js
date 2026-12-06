@@ -34,7 +34,7 @@ const fmt = (t) => { const d = new Date(t); return `${pad(d.getDate())}.${pad(d.
 const at = (s) => new Date(s).getTime();
 const left = (end) => Math.max(0, Math.ceil((end - Date.now()) / DAY));
 const rnd = (n) => Array.from({ length: n }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join('');
-const copy = (text, what) => navigator.clipboard?.writeText(text).then(() => toast(`${what} скопирован`), () => toast('Не удалось скопировать', 'warn'));
+const copy = (text, what) => navigator.clipboard?.writeText(text).then(() => toast(`${what} скопирован`), () => toast('Не удалось скопировать', 'error'));
 
 // Данные клиента собираем один раз и держим, пока открыта админка: правки не теряются при переходах
 const cache = new Map();

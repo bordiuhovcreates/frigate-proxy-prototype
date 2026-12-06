@@ -11,6 +11,9 @@ const alive = () => adminSecurity.alive();
 
 export function adminGate() {
   let gate = null;
+  let enrollmentCleanup = null;
+  let enrollmentRender = 0;
+  let forceSetup = import.meta.env.DEV && new URLSearchParams(location.search).get('setup') === '1';
   const rest = () => [...document.body.children].filter((el) => el !== gate && !el.matches('script'));
 
   function open() {
@@ -18,10 +21,45 @@ export function adminGate() {
     document.querySelectorAll('dialog[open]').forEach((d) => d.close());
     gate = document.createElement('div');
     gate.className = 'gate';
+    document.body.append(gate);
+    rest().forEach((el) => (el.inert = true));
+    document.documentElement.classList.add('is-gated');
+    if (forceSetup || !adminSecurity.isConfigured()) return renderEnrollment();
+    renderLogin();
+  }
+
+  async function renderEnrollment() {
+    const request = ++enrollmentRender;
+    const current = gate;
+    enrollmentCleanup?.(); enrollmentCleanup = null;
+    gate.className = 'gate gate--enrollment';
+    gate.innerHTML = '<section class="gate__card" aria-live="polite"><h1 class="gate__title">Настройка входа в админку</h1><p class="gate__lead">Готовим настройку аутентификатора…</p><a class="gate__back" href="./proxy.html">Вернуться в личный кабинет</a></section>';
+    try {
+      const { mountEnrollment } = await import('./admin-enrollment.js');
+      if (request !== enrollmentRender || gate !== current || !current.isConnected) return;
+      enrollmentCleanup = mountEnrollment(gate, () => {
+        enrollmentCleanup?.(); enrollmentCleanup = null;
+        forceSetup = false;
+        const url = new URL(location.href); url.searchParams.delete('setup');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+        renderLogin(true);
+      });
+    } catch {
+      if (request !== enrollmentRender || gate !== current || !current.isConnected) return;
+      adminSecurity.cancelEnrollment();
+      gate.innerHTML = '<section class="gate__card"><h1 class="gate__title">Не удалось открыть настройку</h1><p class="gate__lead">Проверьте соединение и попробуйте ещё раз.</p><button class="btn btn--primary" type="button" data-gate-retry>Повторить</button><a class="gate__back" href="./proxy.html">Вернуться в личный кабинет</a></section>';
+      // Браузер может запомнить ошибку загрузки ES-модуля до обновления страницы.
+      gate.querySelector('[data-gate-retry]').addEventListener('click', () => location.reload(), { once: true });
+    }
+  }
+
+  function renderLogin(enrolled = false) {
+    enrollmentRender++;
+    gate.className = 'gate';
     gate.innerHTML = `<form class="gate__card" novalidate aria-labelledby="gate-title">
       <span class="gate__logo" aria-hidden="true">${icon('logo')}</span>
       <h1 class="gate__title" id="gate-title">Вход в&nbsp;административный режим</h1>
-      <p class="gate__lead">Подтвердите вход кодом</p>
+      <p class="gate__lead">${enrolled ? 'Аутентификатор подключён. Подтвердите вход кодом.' : 'Подтвердите вход кодом'}</p>
       <fieldset class="gate__modes">
         <legend class="sr-only">Способ подтверждения</legend>
         ${Object.entries(MODES).map(([k, m], i) => `<label><input type="radio" name="mode" value="${k}"${i ? '' : ' checked'} /><span>${m.name}</span></label>`).join('')}
@@ -46,9 +84,6 @@ export function adminGate() {
       </details>
       <a class="gate__back" href="./proxy.html">Вернуться в личный кабинет</a>
     </form>`;
-    document.body.append(gate);
-    rest().forEach((el) => (el.inert = true));
-    document.documentElement.classList.add('is-gated');
 
     const form = gate.querySelector('form');
     const input = form.elements.code;
@@ -141,6 +176,13 @@ export function adminGate() {
   addEventListener('hashchange', touch);
   const check = () => !alive() && open();
   setInterval(check, 30e3);
-  addEventListener('pageshow', check);
-  check();
+  addEventListener('pagehide', () => {
+    enrollmentRender++;
+    if (enrollmentCleanup) { enrollmentCleanup(); enrollmentCleanup = null; gate?.replaceChildren(); }
+  });
+  addEventListener('pageshow', (event) => {
+    if (event.persisted && gate?.classList.contains('gate--enrollment')) renderEnrollment();
+    else check();
+  });
+  if (forceSetup) open(); else check();
 }

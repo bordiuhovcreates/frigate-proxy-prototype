@@ -58,7 +58,7 @@ export function mountPages(root) {
   };
   const persist = (next) => {
     try { localStorage.setItem(KEY, JSON.stringify(next)); store = next; return true; }
-    catch { toast('Не удалось сохранить. Проверьте доступ к хранилищу или уменьшите размер изображений.', 'warn'); return false; }
+    catch { toast('Не удалось сохранить. Проверьте доступ к хранилищу или уменьшите размер изображений.', 'error'); return false; }
   };
 
   function openDialog(html) {
@@ -179,7 +179,7 @@ export function mountPages(root) {
       if (!page) return;
       const loaded = await loadPage(copy(page));
       if (token === previewRequest && !root.hidden && location.hash === '#pages') preview(loaded, 'ru');
-    } catch { toast('Не удалось загрузить страницу', 'warn'); }
+    } catch { toast('Не удалось загрузить страницу', 'error'); }
   }
 
   function changed() {
@@ -340,7 +340,7 @@ export function mountPages(root) {
       const slug = active.page[lang].slug || active.page.ru.slug;
       if (!slug) { toast('Сначала задайте адрес страницы', 'warn'); return; }
       try { await navigator.clipboard.writeText(`https://frigate-proxy.ru/${lang}/${slug}`); toast('Адрес скопирован'); }
-      catch { toast('Не удалось скопировать адрес', 'warn'); }
+      catch { toast('Не удалось скопировать адрес', 'error'); }
     }
     if (b.hasAttribute('data-locale') || b.hasAttribute('data-tab')) {
       capture();

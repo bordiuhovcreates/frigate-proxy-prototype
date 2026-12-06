@@ -3,6 +3,7 @@ import { unitPrice as commercePrice, checkCoupon as commerceCoupon, calc as comm
 import data from './data.json';
 import FAQ from './faq-data.js';
 import { bindDigitCode } from './digit-code.js';
+import { renderNotification } from './notification.js';
 import { icon, hydrateIcons, INFO_PATH } from './icons.js';
 
 /* ==========================================================================
@@ -1405,7 +1406,10 @@ function bindAuthCode(d) {
   $('#call-number b').textContent = callNumber;
   $('#call-from').textContent = accountPhone;
   $('#call-dial').href = `tel:${tel}`;
-  $('#call-number').addEventListener('click', async () => toast((await copyText(tel)) ? 'Номер скопирован' : 'Не удалось скопировать'));
+  $('#call-number').addEventListener('click', async () => {
+    const copied = await copyText(tel);
+    toast(copied ? 'Номер скопирован' : 'Не удалось скопировать', copied ? 'ok' : 'error');
+  });
   const resend = $('[data-auth-resend]', d);
   let timer;
   // Повторная отправка — не чаще раза в минуту
@@ -1746,15 +1750,12 @@ function hostFor(el) {
   return el?.closest('dialog') || openDialogEl() || document.body;
 }
 
-let toastTimer;
-function toast(msg) {
+function toast(msg, kind = 'ok') {
   const t = $('#toast');
   const host = hostFor(null);
   if (t.parentElement !== host) host.append(t);
-  t.textContent = msg;
+  renderNotification(t, msg, kind, () => t.classList.remove('is-visible'));
   t.classList.add('is-visible');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('is-visible'), 3000);
 }
 
 const srStatus = (msg) => {
@@ -1850,7 +1851,7 @@ function bindHeader() {
 
   $$('[data-lang]').forEach((b) =>
     b.addEventListener('click', () => {
-      if (b.dataset.lang === 'en') toast('Английская версия в прототипе не переведена');
+      if (b.dataset.lang === 'en') toast('Английская версия в прототипе не переведена', 'info');
     }),
   );
 }
@@ -2177,7 +2178,7 @@ function bindGlobal() {
     const stub = t.closest('[data-stub]');
     if (stub) {
       e.preventDefault();
-      toast(`«${stub.dataset.stub}» — отдельная страница, в прототипе не реализована`);
+      toast(`«${stub.dataset.stub}» — отдельная страница, в прототипе не реализована`, 'info');
       return;
     }
 
@@ -2215,7 +2216,7 @@ function bindGlobal() {
     const promoCode = t.closest('[data-copy-code]');
     if (promoCode) {
       const code = promoCode.dataset.copyCode;
-      if (!(await copyText(code))) return toast('Не удалось скопировать');
+      if (!(await copyText(code))) return toast('Не удалось скопировать', 'error');
       toast(`Купон ${code} скопирован`);
       return;
     }

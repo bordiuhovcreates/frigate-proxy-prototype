@@ -450,7 +450,7 @@ export function mountPartners(root) {
       return fit();
     }
     const cp = get('[data-copy]');
-    if (cp) return navigator.clipboard?.writeText(cp.dataset.copy).then(() => toast(`${cp.dataset.what} скопирован`), () => toast('Не удалось скопировать', 'warn'));
+    if (cp) return navigator.clipboard?.writeText(cp.dataset.copy).then(() => toast(`${cp.dataset.what} скопирован`), () => toast('Не удалось скопировать', 'error'));
     if (get('[data-pay]')) return partner.bal > 0 ? payDialog(partner) : toast('Нечего выплачивать: доступно 0 ₽', 'warn');
     if (get('[data-xls]')) return xlsDialog(partner);
     if (get('[data-all]')) { const s = $('[name="sum"]'); s.value = partner.bal; s.setCustomValidity(''); return calc(partner); }

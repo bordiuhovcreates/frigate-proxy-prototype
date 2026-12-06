@@ -168,7 +168,7 @@ export function mountServiceIp(root) {
       await navigator.clipboard.writeText(lineOf(OUTPUT[i][0]).join(','));
       toast('Строка скопирована');
     } catch {
-      toast('Не удалось скопировать: выделите строку вручную', 'warn');
+      toast('Не удалось скопировать: выделите строку вручную', 'error');
     }
   }
 

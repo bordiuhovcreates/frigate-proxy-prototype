@@ -286,7 +286,7 @@ export function mountLicenses(root) {
       await navigator.clipboard.writeText(text);
       toast('Скопировано');
     } catch {
-      toast('Не удалось скопировать: выделите текст вручную', 'warn');
+      toast('Не удалось скопировать: выделите текст вручную', 'error');
     }
   }
 

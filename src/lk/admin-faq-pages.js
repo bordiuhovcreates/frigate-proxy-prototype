@@ -12,7 +12,7 @@ export function mountFaqPages(root) {
   const $ = (s) => view.querySelector(s);
   const save = (next) => {
     try { localStorage.setItem(FAQ_PAGES_KEY, JSON.stringify(next)); groups = next; return true; }
-    catch { toast('Не удалось сохранить FAQ в браузере', 'warn'); return false; }
+    catch { toast('Не удалось сохранить FAQ в браузере', 'error'); return false; }
   };
   const title = (text) => { document.querySelector('[data-admin-title]').textContent = text; document.title = `${text} — Админка`; };
   const row = (x) => `<li class="af-row"><a class="af-question" href="#faq-pages/edit/${x.id}">${esc(x.questionRu)}</a><span class="af-langs" aria-label="Заполненные ответы"><b${hasText(x.answerRu) ? ' class="is-ready" title="Русский ответ"' : ' title="Русский ответ не заполнен"'}>RU</b><b${x.questionEn && hasText(x.answerEn) ? ' class="is-ready" title="Английский ответ"' : ' title="Английский ответ не заполнен"'}>EN</b></span><div class="af-actions"><a class="sv-act" href="#faq-pages/edit/${x.id}" aria-label="Изменить вопрос ${esc(x.questionRu)}" title="Изменить">${EDIT}<span>Изменить</span></a><button class="sv-act is-del" type="button" data-afp-delete="${x.id}" aria-label="Удалить вопрос ${esc(x.questionRu)}" title="Удалить">${icon('trash')}<span>Удалить</span></button></div></li>`;

@@ -1,6 +1,7 @@
 /* Каркас ЛК: меню, верх и нижняя панель. Одинаковый для всех страниц кабинета */
 import { icon, hydrateIcons } from '../icons.js';
 import { cartQty } from '../cart-count.js';
+import { renderNotification, disposeNotification } from '../notification.js';
 import './calendar.js';
 import './tabs.css';
 import './list-layout.css';
@@ -205,7 +206,7 @@ function mountNotices() {
       module.openCabinetCart({ email: EMAIL, toast });
     } catch {
       cartModule = null;
-      toast('Не удалось открыть корзину. Попробуйте ещё раз.', 'warn');
+      toast('Не удалось открыть корзину. Попробуйте ещё раз.', 'error');
     } finally { button.disabled = false; }
   }));
   addEventListener('storage', event => {
@@ -219,7 +220,7 @@ function mountNotices() {
   });
   document.querySelectorAll('[data-lk-lang]').forEach((button) => button.addEventListener('click', () => {
     if (button.dataset.lkLang === 'en') {
-      toast('Английская версия пока не переведена', 'warn');
+      toast('Английская версия пока не переведена', 'info');
       return;
     }
     document.querySelectorAll('[data-lk-lang]').forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.lkLang === 'ru')));
@@ -310,37 +311,25 @@ function mountNotices() {
 }
 
 /* Сообщение справа сверху (телефон — под шапкой): до трёх сразу, под курсором не исчезает.
-   kind: 'ok' — сделано, 'warn' — нужно внимание */
-const WARN = svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>');
+   kind: 'ok' — сделано, 'error' — ошибка, 'warn' — нужно действие, 'info' — информация */
 export function toast(text, kind = 'ok') {
   const box = $('[data-lk-toast]');
   // Окно лежит поверх страницы: сообщение показываем внутри него
   const host = $('dialog[open]') || document.body;
   if (box.parentElement !== host) host.append(box);
-  [...box.children].find((x) => x.dataset.text === text)?.remove();
-  while (box.children.length > 2) box.firstChild.remove();
+  const remove = element => { if (element) { disposeNotification(element); element.remove(); } };
+  remove([...box.children].find((x) => x.dataset.text === text));
+  while (box.children.length > 2) remove(box.firstChild);
   const el = document.createElement('div');
   el.className = `lk-note is-${kind}`;
   el.dataset.text = text;
-  el.innerHTML = `${kind === 'ok' ? icon('checkCircle') : WARN}<p></p><button type="button" class="icon-btn icon-btn--plain" aria-label="Скрыть сообщение">${icon('close')}</button>`;
-  $('p', el).textContent = text;
+  renderNotification(el, text, kind, () => {
+    el.classList.remove('is-on');
+    setTimeout(() => el.remove(), 250);
+  });
   box.append(el);
   el.offsetWidth; // начальное положение для выезда
   el.classList.add('is-on');
-  let t;
-  const hide = () => {
-    clearTimeout(t);
-    el.classList.remove('is-on');
-    setTimeout(() => el.remove(), 250);
-  };
-  const later = () => (clearTimeout(t), (t = setTimeout(hide, 3000)));
-  $('button', el).addEventListener('click', hide);
-  el.addEventListener('pointerenter', () => clearTimeout(t));
-  el.addEventListener('pointerleave', later);
-  let y = null;
-  el.addEventListener('touchstart', (e) => (y = e.touches[0].clientY), { passive: true });
-  el.addEventListener('touchmove', (e) => y !== null && y - e.touches[0].clientY > 24 && ((y = null), hide()), { passive: true });
-  later();
 }
 // Окно закрыли: сообщения остаются на странице
 document.addEventListener('close', (e) => $('[data-lk-toast]', e.target) && ($('dialog[open]') || document.body).append($('[data-lk-toast]')), true);

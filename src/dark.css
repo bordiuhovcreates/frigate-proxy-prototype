@@ -181,7 +181,7 @@ html[data-theme='dark'] .lk .btn.btn--primary:is([aria-disabled='true'], :disabl
 
 /* ---------- Личный кабинет: баланс и общие окна ---------- */
 html[data-theme='dark'] .lk .ba-dialog::backdrop { background: rgb(3 7 14 / 0.7); }
-html[data-theme='dark'] .lk .lk-note:not(.is-warn) { background: var(--c-primary-soft); box-shadow: 0 8px 32px rgb(0 0 0 / 0.4); }
+html[data-theme='dark'] .lk .lk-note.is-ok { background: var(--c-primary-soft); box-shadow: 0 8px 32px rgb(0 0 0 / 0.4); }
 @media (max-width: 767px) {
   html[data-theme='dark'] .lk :is(.ba-table-wrap, dialog, dialog *)::-webkit-scrollbar-thumb { background: var(--c-border); }
 }

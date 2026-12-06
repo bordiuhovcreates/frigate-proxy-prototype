@@ -198,7 +198,7 @@ export function mountServers(root) {
       render();
     }
     if (get('[data-copy]')) {
-      navigator.clipboard?.writeText(get('[data-copy]').dataset.copy).then(() => toast('IP скопирован'), () => toast('Не удалось скопировать', 'warn'));
+      navigator.clipboard?.writeText(get('[data-copy]').dataset.copy).then(() => toast('IP скопирован'), () => toast('Не удалось скопировать', 'error'));
     }
     const sw = get('[data-toggle]');
     if (sw) {

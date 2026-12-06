@@ -36,7 +36,7 @@ export function mountHeaderMenu(root, { storageKey = KEY, seed = SEED, base = '#
   const $ = (selector) => view.querySelector(selector);
   const persist = (next) => {
     try { localStorage.setItem(storageKey, JSON.stringify(next)); items = next; return true; }
-    catch { toast('Не удалось сохранить изменения в браузере', 'warn'); return false; }
+    catch { toast('Не удалось сохранить изменения в браузере', 'error'); return false; }
   };
   const drawRows = () => {
     const q = query.trim().toLocaleLowerCase('ru-RU');
