@@ -18997,7 +18997,8 @@ html[data-theme='dark'] :is(.modal--auth .auth__call, .modal--call .call__close)
 
 /* ---------- Бесплатный тест: экран «готов» ---------- */
 #test-success:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; padding-top: 4px; text-align: center; }
-#test-success .success-icon svg { width: 72px; height: 72px; }
+#test-success .success-icon { width: 40px; height: 40px; margin-bottom: 4px; }
+#test-success .success-icon svg { width: 40px; height: 40px; }
 #test-success h3 { margin: 0; text-wrap: balance; }
 .test-done { display: grid; justify-self: stretch; margin: 8px 0 0; padding: 4px 20px; border-radius: 12px; background: var(--c-bg-soft); }
 .test-done div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; }
@@ -19013,7 +19014,6 @@ html[data-theme='dark'] #test-success .btn.test-done__buy { background: #26344c;
 }
 @media (max-width: 767px) {
   #test-success:not([hidden]) { gap: 10px; padding: 0 20px calc(20px + env(safe-area-inset-bottom)); }
-  #test-success .success-icon svg { width: 56px; height: 56px; }
   #test-success h3 { font-size: 22px; }
   .test-done { margin-top: 4px; padding: 2px 14px; border-radius: 10px; }
   .test-done div { padding: 12px 0; }

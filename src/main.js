@@ -1591,6 +1591,8 @@ function bindCheckout() {
    ========================================================================== */
 /* Как покупка: сначала выбор (тип и локация), вход — в конце; доступ появляется в личном кабинете */
 const test = {};
+// Демо выдачи в текущей сессии. На сервере право на тест проверяется по аккаунту.
+const testRecipients = new Set();
 
 const testLabel = () => {
   const t = typeById[test.type];
@@ -1663,6 +1665,9 @@ function renderTestType() {
 }
 
 function openTest(initialType = state.type) {
+  if (authUser && testRecipients.has(authUser)) return showTestUsed(initialType);
+  $('#test-dialog').classList.remove('is-used');
+  $('#test-used').hidden = true;
   $('#test-fine').innerHTML = `${data.test.durationMinutes} минут, без оплаты и привязки карты${ask(data.test.question)}`;
   $('#test-note').textContent = authUser ? 'Доступ появится в личном кабинете' : 'Доступ появится в личном кабинете после входа';
   resetForm('#test-form', '#test-success');
@@ -1676,7 +1681,25 @@ function openTest(initialType = state.type) {
   $('#ttype-btn').focus();
 }
 
+function showTestUsed(initialType = state.type) {
+  closeDropdown(false);
+  test.type = typeById[initialType] ? initialType : state.type;
+  $('#test-form').hidden = true;
+  $('#test-success').hidden = true;
+  $('#test-used').hidden = false;
+  const dialog = $('#test-dialog');
+  dialog.classList.add('is-used');
+  dialog.classList.remove('is-full');
+  openDialog(dialog);
+  dialog.scrollTop = 0;
+  $('#test-used-buy').focus({ preventScroll: true });
+}
+
 function showTestReady() {
+  if (authUser && testRecipients.has(authUser)) return showTestUsed(test.type);
+  if (authUser) testRecipients.add(authUser);
+  $('#test-dialog').classList.remove('is-used');
+  $('#test-used').hidden = true;
   const place = [countryById[test.country].name, test.op?.replace('|', ', ')].filter(Boolean).join(', ');
   $('#test-done').innerHTML = [['Тип', typeById[test.type].fullName.replace('|', ' ')], ['Локация', place], ['Срок', `${data.test.durationMinutes} минут`]]
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
@@ -2834,3 +2857,6 @@ document.fonts?.ready.then(checkClamp);
 
 /* Клик мышью не оставляет фокус в подвале (иначе рамка всплывает при нажатии клавиш); клавиатура работает как была */
 document.querySelector('.footer')?.addEventListener('mousedown', (e) => e.target.closest('a, button') && e.preventDefault());
+
+// Прямая ссылка для согласования состояния; не меняет право аккаунта на тест.
+if (import.meta.env.DEV && new URLSearchParams(location.search).get('test') === 'used') showTestUsed();

@@ -786,6 +786,16 @@
           <p class="field__error" id="test-error" role="status"></p>
           <button type="submit" class="btn btn--primary btn--xl btn--block" id="test-submit" aria-describedby="test-error">Получить тестовый прокси</button>
         </form>
+        <div class="modal__body test-used" id="test-used" hidden>
+          <div class="test-used__status">
+            <span class="test-used__icon" data-icon="checkCircle" aria-hidden="true"></span>
+            <div class="test-used__copy">
+              <h3>Вы уже получили тест</h3>
+              <p>Бесплатный тест доступен один раз. Чтобы продолжить работу с прокси, выберите тариф.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn--primary btn--block" id="test-used-buy" data-close data-goto-buy>Купить прокси</button>
+        </div>
         <div class="modal__body modal__success" id="test-success" hidden>
           <span class="success-icon" data-icon="checkCircle"></span>
           <h3>Тестовый прокси готов</h3>
