@@ -1,5 +1,6 @@
 import { icon } from '../icons.js';
 import { mountShell, initTabs, toast, qr } from './shell.js';
+import { mountEmailInfo } from './profile-email-info.js';
 
 mountShell('profile');
 initTabs('personal');
@@ -39,6 +40,7 @@ const NOTES = {
   ok: 'Личность подтверждена через T‑ID.',
 };
 const verificationSuccess = (text) => `${icon('checkCircle')}<span class="pf-success-copy"><span>${text}</span><span>Тарифы доступны для покупки.</span></span>`;
+const emailInfo = mountEmailInfo($('[data-email-info]'));
 
 function render() {
   for (const key of ['email', 'phone']) {
@@ -50,15 +52,7 @@ function render() {
   $('[data-email-confirm]').hidden = state.email || emailUnavailable;
   $('[data-email-change]').hidden = !state.email;
   $('[data-email-support]').hidden = state.email || !emailUnavailable;
-  const emailNote = $('[data-email-note]');
-  emailNote.hidden = state.email;
-  emailNote.classList.toggle('is-unavailable', emailUnavailable && !state.email);
-  emailNote.textContent = state.email ? '' : emailUnavailable ? 'Подтверждение почты недоступно. ' : emailSent ? 'Письмо отправлено. Проверьте почту и «Спам».' : 'Письмо с подтверждением придёт на этот адрес.';
-  if (emailUnavailable && !state.email) {
-    const support = document.createElement('a');
-    support.href = './support.html'; support.textContent = 'Обратитесь в поддержку.';
-    emailNote.append(support);
-  }
+  emailInfo.update(state.email ? '' : emailUnavailable ? 'Подтверждение почты недоступно. Напишите в поддержку — поможем подтвердить адрес.' : emailSent ? 'Письмо отправлено. Проверьте почту и папку «Спам».' : 'Письмо с подтверждением придёт на этот адрес.', !state.email);
   if (state.email) { wait = 0; $('[data-email-confirm]').disabled = false; }
   const phoneBtn = $('[data-open="phone"]');
   phoneBtn.textContent = state.phone ? 'Изменить телефон' : 'Подтвердить телефон';
