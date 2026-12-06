@@ -1,0 +1,20 @@
+.gate .gate__header { display: none; }
+.gate__content { display: flex; flex-direction: column; width: 100%; min-width: 0; min-height: 0; }
+.gate__content > :is(.ae, .gate__card) { flex-shrink: 0; }
+.gate__menu h2 { margin: 0; font-size: 20px; line-height: 26px; }
+@media (max-width: 767px) {
+  .gate.gate { display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; padding: 0; background: var(--c-surface); }
+  .gate .gate__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(64px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 20px 0; border-bottom: 1px solid var(--c-border); background: var(--c-surface); }
+  .gate__header .logo { min-width: 0; gap: 10px; }
+  .gate__header .logo__mark { width: 32px; height: 40px; flex: none; }
+  .gate__header .logo__text { display: flex; flex-direction: column; min-width: 0; }
+  .gate__header .logo__name { font-size: 20px; line-height: 24px; }
+  .gate__header .logo__tagline { font-size: 13px; line-height: 16px; }
+  .gate__header-tools { --control-compact: var(--control-height); display: flex; align-items: center; gap: 8px; flex: none; }
+  .gate__header .gate__menu-button { display: inline-flex; flex: none; width: 48px; height: 48px; align-items: center; justify-content: center; color: var(--c-muted); }
+  .gate__header [data-theme-btn] { width: 48px; height: 48px; }
+  .gate__header [data-theme-btn] svg { width: 20px; height: 20px; }
+  .gate__content { display: block; height: 100%; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; }
+  .gate__content > .gate__card { min-height: 100%; }
+  .gate__content .gate__logo { display: none; }
+}

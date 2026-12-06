@@ -22,23 +22,23 @@ export function mountEnrollment(root, onComplete) {
   let codes = [], control, stage = 'setup';
   let method = matchMedia('(max-width: 767px)').matches ? 'manual' : 'qr';
 
-  function header(title, text) {
-    return `<header class="ae__head"><div class="ae__top">${brand()}</div><h1 id="ae-title" tabindex="-1">${title}</h1><p>${text}</p></header>`;
+  function header(title, text, mobileText = text) {
+    return `<header class="ae__head"><div class="ae__top">${brand()}</div><h1 id="ae-title" tabindex="-1">${title}</h1><p><span class="ae__desktop-copy">${text}</span><span class="ae__mobile-copy">${mobileText}</span></p></header>`;
   }
   function renderSetup() {
     root.innerHTML = `<section class="ae" aria-labelledby="ae-title">
-      ${header('Подключите аутентификатор', 'Настройте приложение один раз, чтобы подтверждать вход в админку.')}
+      ${header('Подключите аутентификатор', 'Настройте приложение один раз, чтобы подтверждать вход в админку.', 'Google Authenticator или другое приложение с TOTP.')}
       <div class="ae__setup">
         <section class="ae__guide" aria-labelledby="ae-add-title">
           <div class="ae__section-head"><span class="ae__number" aria-hidden="true">1</span><h2 id="ae-add-title">Добавьте аккаунт в приложение</h2></div>
           <div class="ae__tabs" role="tablist" aria-label="Способ добавления аккаунта">${[['qr', 'QR-код'], ['manual', 'Вручную']].map(([id, text]) => `<button class="btn ${method === id ? 'btn--primary' : 'lk-btn2'}" type="button" role="tab" id="ae-tab-${id}" aria-controls="ae-panel-${id}" aria-selected="${method === id}" tabindex="${method === id ? 0 : -1}" data-ae-method="${id}">${text}</button>`).join('')}</div>
           <div class="ae__method" id="ae-panel-qr" role="tabpanel" aria-labelledby="ae-tab-qr"${method === 'qr' ? '' : ' hidden'}>
             <div class="ae__qr">${qrSvg}</div>
-            <div class="ae__instructions"><p>Откройте Google Authenticator или другое приложение с поддержкой TOTP.</p><p>Нажмите «+» → «Сканировать QR-код» и наведите камеру на код.</p><button class="ae__text-link" type="button" data-ae-switch="manual">Ввести ключ вручную</button></div>
+            <div class="ae__instructions"><p>Откройте Google Authenticator или другое приложение с поддержкой TOTP.</p><p><span class="ae__desktop-copy">Нажмите «+» → «Сканировать QR-код» и наведите камеру на код.</span><span class="ae__mobile-copy">В приложении нажмите «+» и отсканируйте код.</span></p><button class="ae__text-link" type="button" data-ae-switch="manual">Ввести ключ вручную</button></div>
           </div>
           <div class="ae__method ae__manual" id="ae-panel-manual" role="tabpanel" aria-labelledby="ae-tab-manual"${method === 'manual' ? '' : ' hidden'}>
             <div class="ae__manual-info"><p>В приложении выберите ввод ключа вручную.</p><dl class="ae__key-facts"><div><dt>Аккаунт</dt><dd>Frigate Proxy · Admin</dd></div><div><dt>Тип ключа</dt><dd>По времени (TOTP)</dd></div></dl></div>
-            <div class="ae__key"><span>Ключ настройки</span><code tabindex="0" aria-label="Ключ для ручного добавления" data-ae-secret></code><button class="btn lk-btn2 btn--block" type="button" data-ae-copy-key>${icon('copy')}Скопировать ключ</button></div>
+            <div class="ae__key"><span>Ключ настройки</span><code tabindex="0" aria-label="Ключ для ручного добавления" data-ae-secret></code><button class="btn lk-btn2 btn--block" type="button" data-ae-copy-key aria-live="polite">${icon('copy')}Скопировать ключ</button></div>
             <p class="ae__mobile-open"><a class="lk-link" href="${uri}">Открыть в приложении на телефоне</a></p>
             <p class="ae__feedback" data-ae-feedback role="status" aria-live="polite"></p>
           </div>
@@ -46,7 +46,7 @@ export function mountEnrollment(root, onComplete) {
         <form class="ae__verify" data-ae-form novalidate>
           <div class="ae__section-head"><span class="ae__number" aria-hidden="true">2</span><h2>Введите код из приложения</h2></div>
           <p class="ae__description" id="ae-code-hint">После добавления аккаунта в приложении появится код из 6 цифр.</p>
-          <div class="ae__code-field">${digitsMarkup()}<div class="ae__code-note"><p class="ae__hint">Далее — сохранение резервных кодов и вход в админку.</p><p class="ae__error" id="ae-error" role="alert"></p></div></div>
+          <div class="ae__code-field">${digitsMarkup()}<div class="ae__code-note"><p class="ae__hint"><span class="ae__desktop-copy">Далее — сохранение резервных кодов и вход в админку.</span><span class="ae__mobile-copy">Далее — резервные коды.</span></p><p class="ae__error" id="ae-error" role="alert"></p></div></div>
           <div class="ae__actions"><a class="ae__text-link" href="./proxy.html" data-ae-cancel>Вернуться в личный кабинет</a><button class="btn btn--primary" type="submit">Подтвердить и продолжить</button></div>
         </form>
       </div>
@@ -71,13 +71,13 @@ export function mountEnrollment(root, onComplete) {
   function renderCodes() {
     stage = 'codes'; control = null; secret = ''; uri = ''; qrSvg = '';
     root.innerHTML = `<section class="ae ae--codes" aria-labelledby="ae-title">
-      ${header('Сохраните резервные коды', 'Они помогут войти, если вы потеряете доступ к приложению. Каждый код работает один раз.')}
+      ${header('Сохраните резервные коды', 'Они помогут войти, если вы потеряете доступ к приложению. Каждый код работает один раз.', 'Для входа без приложения. Каждый код — одноразовый.')}
       <form class="ae__codes-form" data-ae-codes-form novalidate>
         <ul class="ae__codes" aria-label="Десять резервных кодов">${codes.map((code) => `<li><code>${code}</code></li>`).join('')}</ul>
         <div class="ae__tools"><button class="btn lk-btn2" type="button" data-ae-copy-codes aria-label="Скопировать все резервные коды">${icon('copy')}Копировать</button><button class="btn lk-btn2" type="button" data-ae-download aria-label="Скачать резервные коды">${icon('download')}Скачать</button></div>
         <p class="ae__feedback" data-ae-feedback role="status" aria-live="polite"></p>
         <label class="ae__saved pf-consent"><input type="checkbox" data-ae-saved aria-describedby="ae-save-hint" /><span class="pf-consent__box" aria-hidden="true">${icon('check')}</span><span>Я сохранил резервные коды</span></label>
-        <p class="ae__hint" id="ae-save-hint">После перехода ко входу этот набор больше не будет показан.</p>
+        <p class="ae__hint" id="ae-save-hint"><span class="ae__desktop-copy">После перехода ко входу этот набор больше не будет показан.</span><span class="ae__mobile-copy">Сохраните коды: потом этот набор будет скрыт.</span></p>
         <p class="ae__error" id="ae-error" role="alert"></p>
         <button class="btn btn--primary btn--block" type="submit" data-ae-continue disabled>Перейти ко входу</button>
         <a class="ae__text-link ae__cancel" href="./proxy.html" data-ae-cancel>Отменить настройку</a>
@@ -95,9 +95,13 @@ export function mountEnrollment(root, onComplete) {
     const expected = stage, value = kind === 'key' ? secret : codes.join('\n');
     try {
       await navigator.clipboard.writeText(value);
-      if (stage === expected) feedback(kind === 'key' ? 'Ключ скопирован.' : 'Резервные коды скопированы.');
+      if (stage === expected && !events.signal.aborted) {
+        if (kind === 'key') root.querySelector('[data-ae-copy-key]').innerHTML = `${icon('checkCircle')}Ключ скопирован`;
+        feedback(kind === 'key' ? 'Ключ скопирован.' : 'Резервные коды скопированы.');
+      }
     } catch {
-      if (stage !== expected) return;
+      if (stage !== expected || events.signal.aborted) return;
+      if (kind === 'key') root.querySelector('[data-ae-copy-key]').innerHTML = `${icon('copy')}Скопировать ключ`;
       feedback('Не удалось скопировать. Выделите текст и скопируйте вручную.', true);
       if (kind === 'key') {
         const target = root.querySelector('[data-ae-secret]');
@@ -143,6 +147,10 @@ export function mountEnrollment(root, onComplete) {
     events.abort(); secret = ''; uri = ''; qrSvg = ''; codes = []; control = null;
     adminSecurity.cancelEnrollment(); root.replaceChildren();
   }
-  renderSetup();
+  // Прямой локальный просмотр второго шага, без открытия админской сессии.
+  if (import.meta.env.DEV && new URLSearchParams(location.search).get('setup') === 'codes') {
+    codes = adminSecurity.finishEnrollment('000000').codes;
+    renderCodes();
+  } else renderSetup();
   return cleanup;
 }

@@ -2,6 +2,7 @@
 // Прототип принимает любой правильный по виду код — настоящую проверку (TOTP, повтор кода, резервные коды, сроки) делает сервер.
 import { icon } from '../icons.js';
 import { adminSecurity } from './admin-security-model.js';
+import { mountGateFrame } from './admin-gate-frame.js';
 
 const MODES = {
   app: { name: 'Google Authenticator', label: 'Код', placeholder: '6 цифр', mode: 'numeric', auto: 'one-time-code', max: 6, hint: 'Код из приложения на телефоне' },
@@ -11,9 +12,11 @@ const alive = () => adminSecurity.alive();
 
 export function adminGate() {
   let gate = null;
+  let frame = null;
+  let content = null;
   let enrollmentCleanup = null;
   let enrollmentRender = 0;
-  let forceSetup = import.meta.env.DEV && new URLSearchParams(location.search).get('setup') === '1';
+  let forceSetup = import.meta.env.DEV && ['1', 'codes'].includes(new URLSearchParams(location.search).get('setup'));
   const rest = () => [...document.body.children].filter((el) => el !== gate && !el.matches('script'));
 
   function open() {
@@ -22,6 +25,8 @@ export function adminGate() {
     gate = document.createElement('div');
     gate.className = 'gate';
     document.body.append(gate);
+    frame = mountGateFrame(gate);
+    content = frame.content;
     rest().forEach((el) => (el.inert = true));
     document.documentElement.classList.add('is-gated');
     if (forceSetup || !adminSecurity.isConfigured()) return renderEnrollment();
@@ -33,11 +38,11 @@ export function adminGate() {
     const current = gate;
     enrollmentCleanup?.(); enrollmentCleanup = null;
     gate.className = 'gate gate--enrollment';
-    gate.innerHTML = '<section class="gate__card" aria-live="polite"><h1 class="gate__title">Настройка входа в админку</h1><p class="gate__lead">Готовим настройку аутентификатора…</p><a class="gate__back" href="./proxy.html">Вернуться в личный кабинет</a></section>';
+    content.innerHTML = '<section class="gate__card" aria-live="polite"><h1 class="gate__title">Настройка входа в админку</h1><p class="gate__lead">Готовим настройку аутентификатора…</p><a class="gate__back" href="./proxy.html">Вернуться в личный кабинет</a></section>';
     try {
       const { mountEnrollment } = await import('./admin-enrollment.js');
       if (request !== enrollmentRender || gate !== current || !current.isConnected) return;
-      enrollmentCleanup = mountEnrollment(gate, () => {
+      enrollmentCleanup = mountEnrollment(content, () => {
         enrollmentCleanup?.(); enrollmentCleanup = null;
         forceSetup = false;
         const url = new URL(location.href); url.searchParams.delete('setup');
@@ -47,7 +52,7 @@ export function adminGate() {
     } catch {
       if (request !== enrollmentRender || gate !== current || !current.isConnected) return;
       adminSecurity.cancelEnrollment();
-      gate.innerHTML = '<section class="gate__card"><h1 class="gate__title">Не удалось открыть настройку</h1><p class="gate__lead">Проверьте соединение и попробуйте ещё раз.</p><button class="btn btn--primary" type="button" data-gate-retry>Повторить</button><a class="gate__back" href="./proxy.html">Вернуться в личный кабинет</a></section>';
+      content.innerHTML = '<section class="gate__card"><h1 class="gate__title">Не удалось открыть настройку</h1><p class="gate__lead">Проверьте соединение и попробуйте ещё раз.</p><button class="btn btn--primary" type="button" data-gate-retry>Повторить</button><a class="gate__back" href="./proxy.html">Вернуться в личный кабинет</a></section>';
       // Браузер может запомнить ошибку загрузки ES-модуля до обновления страницы.
       gate.querySelector('[data-gate-retry]').addEventListener('click', () => location.reload(), { once: true });
     }
@@ -56,7 +61,7 @@ export function adminGate() {
   function renderLogin(enrolled = false) {
     enrollmentRender++;
     gate.className = 'gate';
-    gate.innerHTML = `<form class="gate__card" novalidate aria-labelledby="gate-title">
+    content.innerHTML = `<form class="gate__card" novalidate aria-labelledby="gate-title">
       <span class="gate__logo" aria-hidden="true">${icon('logo')}</span>
       <h1 class="gate__title" id="gate-title">Вход в&nbsp;административный режим</h1>
       <p class="gate__lead">${enrolled ? 'Аутентификатор подключён. Подтвердите вход кодом.' : 'Подтвердите вход кодом'}</p>
@@ -159,8 +164,10 @@ export function adminGate() {
       }
       rest().forEach((el) => (el.inert = false));
       document.documentElement.classList.remove('is-gated');
+      frame?.dispose(); frame = null;
       gate.remove();
       gate = null;
+      content = null;
       document.querySelector('#lk-main')?.focus({ preventScroll: true });
     });
     digits[0].focus({ preventScroll: true });
@@ -178,7 +185,8 @@ export function adminGate() {
   setInterval(check, 30e3);
   addEventListener('pagehide', () => {
     enrollmentRender++;
-    if (enrollmentCleanup) { enrollmentCleanup(); enrollmentCleanup = null; gate?.replaceChildren(); }
+    frame?.closeMenu();
+    if (enrollmentCleanup) { enrollmentCleanup(); enrollmentCleanup = null; content?.replaceChildren(); }
   });
   addEventListener('pageshow', (event) => {
     if (event.persisted && gate?.classList.contains('gate--enrollment')) renderEnrollment();

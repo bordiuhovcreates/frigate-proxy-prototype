@@ -1,6 +1,7 @@
 /* Первое подключение: одна компактная карточка, два последовательных раздела. */
 .ae { box-sizing: border-box; width: 100%; max-width: 640px; margin: auto; padding: 40px; border-radius: 10px; background: var(--c-surface); color: var(--c-text); text-align: center; }
 .ae [hidden] { display: none !important; }
+.ae__mobile-copy { display: none; }
 .ae__head { display: grid; gap: 24px; margin-bottom: 24px; }
 .ae__top { display: flex; align-items: center; justify-content: center; gap: 16px; }
 .ae__brand { display: inline-flex; align-items: center; gap: 10px; width: fit-content; color: var(--c-primary-ink); font-size: 16px; font-weight: 600; text-decoration: none; }
@@ -64,34 +65,52 @@
 .ae__codes-form > .ae__error:empty { display: none; }
 .ae__cancel { justify-self: center; text-align: center; }
 .ae :is(button, a, code):focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
+/* Мобильные шаги: типографика кабинета, центр под шапкой, на коротком экране — прокрутка. */
 @media (max-width: 767px) {
   .gate.gate--enrollment { padding: 0; background: var(--c-surface); }
-  .ae { max-width: none; min-height: 100%; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); border-radius: 0; }
-  .ae__head { gap: 20px; margin-bottom: 20px; }
-  .ae__brand { gap: 8px; font-size: 14px; }
-  .ae__brand svg { width: 26px; height: 28px; }
-  .ae h1 { font-size: 26px; line-height: 32px; }
-  .ae__head > p { font-size: 15px; line-height: 22px; }
-  .ae__setup { gap: 24px; }
-  .ae__section-head { gap: 10px; align-items: flex-start; }
-  .ae__guide { gap: 20px; }
-  .ae h2 { font-size: 18px; line-height: 26px; }
-  .ae__number { width: 26px; height: 26px; }
-  .ae__method { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 16px; padding: 16px; }
-  .ae__instructions { width: 100%; }
-  .ae__manual { justify-items: center; }
-  .ae__manual-info { gap: 12px; }
-  .ae__key-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-  .ae__key-facts dd { font-size: 14px; line-height: 20px; }
-  .ae__key code { font-size: 14px; line-height: 24px; }
-  .ae__mobile-open { display: block; }
-  .ae__verify { padding-top: 24px; }
-  .ae .gate__digit { height: 48px; font-size: 22px; }
-  .ae__actions { flex-direction: column-reverse; gap: 8px; margin-top: 4px; }
-  .ae__actions > .btn { width: 100%; }
-  .ae__actions > .ae__text-link { min-height: 44px; justify-content: center; text-align: center; }
-  .ae__codes code { font-size: 14px; line-height: 20px; }
+  .ae { max-width: none; border-radius: 0; display: flex; flex-direction: column; justify-content: safe center; min-height: 100%; padding: 24px 20px max(24px, env(safe-area-inset-bottom)); }
+  .ae > :is(.ae__head, .ae__setup, .ae__codes-form) { flex: none; }
+  .ae__desktop-copy { display: none; }
+  .ae__mobile-copy { display: inline; }
+  .ae__head { gap: 12px; margin-bottom: 24px; }
+  .ae__top { display: none; }
+  .ae h1 { font-size: 28px; line-height: 34px; }
+  .ae__head > p { font-size: 16px; line-height: 24px; }
+  .ae__setup { gap: 20px; }
+  .ae__guide { gap: 16px; }
+  .ae__section-head { align-items: center; gap: 8px; }
+  .ae h2 { font-size: 20px; line-height: 26px; }
+  .ae__number { width: 24px; height: 24px; font-size: 14px; }
+  .ae .btn { --button-height: 48px; font-size: 16px; }
+  .ae__method { gap: 12px; padding: 16px; }
+  .ae__qr { width: 160px; height: 160px; }
+  .ae__instructions { max-width: 28ch; gap: 0; }
+  .ae__instructions > p:first-child, .ae__instructions > .ae__text-link { display: none; }
+  .ae__instructions p { font-size: 16px; line-height: 24px; text-align: center; text-wrap: balance; }
+  .ae__manual-info { gap: 0; }
+  .ae__manual > .ae__feedback:not(.is-error) { display: none; }
+  .ae__manual-info > p, .ae__manual .ae__key > span { display: none; }
+  .ae__key-facts dt { font-size: 14px; line-height: 20px; }
+  .ae__key-facts dd { font-size: 15px; line-height: 22px; }
+  .ae__key-facts div { gap: 4px; }
+  .ae__key { gap: 8px; }
+  .ae__key code { padding: 10px 8px; font-size: 15px; line-height: 24px; }
+  .ae__mobile-open { display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 16px; line-height: 24px; }
+  .ae__verify { gap: 12px; padding-top: 20px; }
+  .ae__description { display: none; }
+  .ae .gate__digit { height: 48px; font-size: 24px; }
+  .ae__code-note { margin-top: 8px; }
+  .ae__code-note > p { font-size: 14px; line-height: 20px; }
+  .ae__actions { gap: 4px; margin-top: 0; }
+  .ae__actions > .ae__text-link { min-height: 44px; font-size: 16px; }
+  .ae__actions > [data-ae-cancel], .ae__codes-form > .ae__cancel { display: none; }
+  .ae__codes-form { gap: 12px; }
   .ae__tools { gap: 8px; }
-  .ae__tools .btn { font-size: 15px; }
-  .ae__saved { font-size: 15px; line-height: 22px; }
+  .ae__codes { gap: 6px; }
+  .ae__codes li { min-height: 44px; padding: 8px; }
+  .ae__codes code { font-size: 14px; line-height: 22px; }
+  .ae__saved { margin-top: 0; font-size: 16px; line-height: 24px; }
+  .ae__codes-form > .ae__hint, .ae__codes-form > .ae__feedback { font-size: 14px; line-height: 20px; }
+  .ae__codes-form > [data-ae-continue] { --button-height: 48px; }
+  .ae__cancel { min-height: 44px; font-size: 16px; }
 }
