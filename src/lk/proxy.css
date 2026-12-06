@@ -62,8 +62,8 @@
 .px-open:focus-visible::after { outline: 2px solid var(--c-focus); outline-offset: -2px; }
 .px-go { display: inline-grid; color: var(--c-muted); transition: transform 0.2s, color 0.15s; vertical-align: middle; }
 .px-go svg { width: 20px; height: 20px; }
-.px-check { position: relative; z-index: 1; display: inline-grid; place-items: center start; width: 44px; height: 44px; }
-.px-check input { inset: 10px auto auto 0; }
+.px-check { position: relative; z-index: 1; display: inline-grid; place-items: center start; box-sizing: border-box; width: 44px; height: 44px; padding-inline-start: 12px; }
+.px-check input { inset: 10px auto auto 12px; }
 .px input[type='checkbox']:indeterminate + .pf-consent__box { background: linear-gradient(#fff, #fff) center / 12px 2px no-repeat var(--c-primary); border-color: var(--c-primary); color: transparent; }
 .px-ic { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--c-muted); vertical-align: middle; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
 .px-ic svg { width: 20px; height: 20px; }
