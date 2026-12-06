@@ -1,0 +1,37 @@
+/* Контуры действий на мягком зелёном фоне. Меняется только цвет рамки
+   и линейных иконок: заливки, текст, размеры и семантика действий сохраняются. */
+@layer selection-outlines {
+  :root { --selection-outline: #477951; }
+  html[data-theme='dark'] { --selection-outline: #9bcba8; }
+
+  :is(.px-tbl tr.is-sel, .cp-pxt tr.is-sel, .cp-px.is-sel,
+      .cu-table tr:has([data-pick]:checked), .zb-server-row:has(input:checked),
+      .pf-id__note.is-ok, .lk-note:not(.is-warn))
+  .btn:not(.btn--primary, .sv-danger, .hm-danger, .btn--danger, .is-del, :disabled, [aria-disabled='true']) {
+    border-color: var(--selection-outline) !important;
+  }
+
+  :is(.px-tbl tr.is-sel, .cp-pxt tr.is-sel, .cp-px.is-sel,
+      .cu-table tr:has([data-pick]:checked), .zb-server-row:has(input:checked),
+      .pf-id__note.is-ok, .lk-note:not(.is-warn))
+  :is(.px-ic, .sv-act, .cp-copy, .cp-chev):not(.is-del, :disabled, [aria-disabled='true']) > svg {
+    color: var(--selection-outline) !important;
+  }
+
+  @media (hover: hover) {
+    /* Существующее наведение может заливать действие зелёным или серым.
+       Сохраняем его контрастный цвет, включая исключения и опасные действия. */
+    :is(.px-tbl tr.is-sel, .cp-pxt tr.is-sel, .cp-px.is-sel,
+        .cu-table tr:has([data-pick]:checked), .zb-server-row:has(input:checked),
+        .pf-id__note.is-ok, .lk-note:not(.is-warn))
+    :is(.px-ic, .sv-act):not(.is-del, :disabled, [aria-disabled='true']):hover > svg {
+      color: var(--action-hover-ink, #fff) !important;
+    }
+    :is(.px-tbl tr.is-sel, .cp-pxt tr.is-sel, .cp-px.is-sel,
+        .cu-table tr:has([data-pick]:checked), .zb-server-row:has(input:checked),
+        .pf-id__note.is-ok, .lk-note:not(.is-warn))
+    .btn:not(.btn--primary, .sv-danger, .hm-danger, .btn--danger, .is-del, :disabled, [aria-disabled='true']):hover {
+      border-color: var(--c-primary) !important;
+    }
+  }
+}

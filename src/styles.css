@@ -4,6 +4,7 @@
 @import './form-feedback.css';
 @import './dialog-layout.css';
 @import './icon-actions.css';
+@import './selection-outlines.css';
 @import '/src/text-balance.css';
 
 /* Inter Tight (переменный, 400–700) — свой хостинг вместо Google Fonts: быстрее и не зависит от чужого сервера */
