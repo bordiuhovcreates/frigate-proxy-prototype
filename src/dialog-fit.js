@@ -13,6 +13,8 @@ function needed(d) {
   return d.scrollHeight + extra;
 }
 function check(d) {
+  // Корзина имеет собственную область списка: количество товаров не растягивает окно.
+  if (d.hasAttribute('data-contained-scroll')) return;
   if (!d.open || !phone.matches || d.classList.contains('is-full')) return;
   // Шторка занимает до ~92% высоты экрана: не влезает в неё — открываем на весь экран
   if (needed(d) > innerHeight * 0.9) d.classList.add('is-full');

@@ -1179,6 +1179,7 @@ function totalsHtml(items, label) {
 
 function renderCart() {
   const body = $('#cart-body');
+  const scrollTop = $('.cart-list', body)?.scrollTop || 0;
   if (!cart.length) {
     body.innerHTML = `<div class="cart-empty"><span class="cart-empty__icon">${icon('cart')}</span>
       <p class="cart-empty__title">Корзина пуста</p><p>Выберите тариф, страну и срок — прокси появятся здесь.</p></div>
@@ -1186,7 +1187,7 @@ function renderCart() {
     return;
   }
   body.innerHTML = `
-    <ul class="cart-list">${cart
+    <ul class="cart-list" tabindex="0" aria-label="Товары в корзине">${cart
       .map(
         (it, i) => `<li class="cart-row">
           <div class="cart-row__info"><b>${esc(itemTitle(it))}</b>
@@ -1208,6 +1209,7 @@ function renderCart() {
       <button type="button" class="btn btn--primary btn--xl btn--block" data-cart-checkout>Перейти к оплате</button>
       <button type="button" class="cart-foot__more" data-close>Добавить ещё прокси</button>
     </div>`;
+  $('.cart-list', body).scrollTop = scrollTop;
 }
 
 let checkoutSource = null;
@@ -1305,7 +1307,7 @@ function applyCheckoutCoupon() {
 function renderPayOptions() {
   const { methods, extra } = data.payments;
   const tile = (m, checked, cls = '') => `<label class="pay-option${cls}"><input type="radio" name="pay" value="${m.id}"${checked ? ' checked' : ''}>
-        <span class="pay-option__body">${icon(m.icon)}<span>${esc(m.full ?? m.label)}</span></span></label>`;
+        <span class="pay-option__body">${icon(m.icon)}<span class="pay-option__name">${esc(m.full ?? m.label)}</span></span></label>`;
   const box = $('#pay-options');
   // на ПК первые два дополнительных видны сразу (ровные три ряда), на телефоне — только основные
   const PC_EXTRA = 2;
@@ -1615,7 +1617,8 @@ function bindCheckout() {
       cart.splice(Number(rm.dataset.cartRemove), 1);
       updateCartCount();
       renderCart();
-      ($('#cart-body button') || $('#cart-dialog [data-close]')).focus();
+      const next = $(`[data-cart-remove="${Math.min(Number(rm.dataset.cartRemove), cart.length - 1)}"]`);
+      (next || $('#cart-body button') || $('#cart-dialog [data-close]')).focus({ preventScroll: true });
     }
     const step = e.target.closest('[data-cart-step]');
     if (step) {
