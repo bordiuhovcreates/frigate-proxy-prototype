@@ -16,15 +16,15 @@
 @media (max-width: 767px) {
   .lk .lk-main colgroup[data-table-spacing] { display: none; }
 }
-.lk .lk-main .ba-pager {
+.lk .lk-main .ba-pager.ba-pager {
   flex:none; display:flex; flex-wrap:wrap; align-items:center;
   justify-content:space-between; gap:16px 24px;
-  min-height:44px; margin:20px 0 0;
+  min-height:48px; margin:20px 0 0;
   padding:0; max-width:100%;
 }
 .lk .lk-main .ba-pager__count { margin:0; color:var(--c-muted); font-size:14px; line-height:1.4; text-align:left; font-variant-numeric:tabular-nums; }
 .lk .lk-main .ba-pager__pages { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:4px; max-width:100%; }
-.lk .lk-main .ba-page { min-width:44px; height:44px; border-radius:10px; font-size:16px; background:transparent; color:var(--c-text); }
+.lk .lk-main .ba-page { min-width:48px; height:48px; border-radius:10px; font-size:16px; background:transparent; color:var(--c-text); }
 .lk .lk-main .ba-page--arrow { box-shadow:inset 0 0 0 1px var(--c-border-strong); }
 .lk .lk-main .ba-page[aria-current] { background:var(--c-primary); color:#fff; box-shadow:none; }
 .lk .lk-main .ba-page:is([aria-disabled='true'],:disabled) { color:var(--c-muted); opacity:.45; cursor:default; }
@@ -33,12 +33,12 @@
 }
 @media(min-width:768px) {
  /* Пагинация остаётся внутри рамки, а не обрезается краем области со строками. */
- .lk .lk-main .lk-card:has(> .ba-pager) { padding:24px; border-radius:10px; background:var(--c-surface); box-shadow:inset 0 0 0 1px var(--c-border); }
+ .lk .lk-main .lk-card.lk-card:has(> .ba-pager) { padding:24px; border-radius:10px; background:var(--c-surface); box-shadow:inset 0 0 0 1px var(--c-border); }
  .lk .lk-main .lk-card > .ba-pager { position:static; flex-shrink:0; background:var(--c-surface); }
  .lk .lk-main .lc-panel { padding:24px; }
 }
 @media(max-width:767px) {
- .lk .lk-main .ba-pager { flex-direction:column; align-items:stretch; gap:12px; margin-top:16px; }
+ .lk .lk-main .ba-pager.ba-pager { flex-direction:column; align-items:stretch; gap:12px; margin-top:16px; }
  .lk .lk-main .ba-pager__count { width:auto; text-align:left; font-size:14px; }
  .lk .lk-main .ba-pager__pages { justify-content:flex-start; }
  .lk .lk-main .ba-pager .ba-more-rows { width:100%; min-height:44px; }

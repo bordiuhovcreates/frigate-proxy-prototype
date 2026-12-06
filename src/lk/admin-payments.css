@@ -60,7 +60,7 @@
  .lk .ap { height:100%; display:flex; flex-direction:column; gap:20px; }
  .lk .ap > * { flex:none; }
  .lk .ap-list { flex:1; min-height:0; }
- .lk .ap.lk-card > .ap-pager { margin-top:0; }
+ .lk .lk-main .ap.lk-card > .ap-pager { margin-top:0; }
  .lk .ap-row { height:84px; min-height:84px; }
  .lk .ap-row__main { overflow:hidden; }
  .lk .ap-name, .lk .ap-en { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }

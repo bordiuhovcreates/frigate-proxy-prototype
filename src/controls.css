@@ -62,9 +62,10 @@
   }
   :is(.ar-clear, .ap-clear) { right: 4px; }
   .ba-page {
-    height: var(--control-compact) !important;
-    min-height: var(--control-compact) !important;
-    min-width: var(--control-compact) !important;
+    width: var(--control-height) !important;
+    height: var(--control-height) !important;
+    min-height: var(--control-height) !important;
+    min-width: var(--control-height) !important;
   }
   :is(.lk-tabs__tab, .ba-chip, .an-seg > a, .an-seg > button, .su-tabs button, .fq-tabs button, .bl-filter button, .up-filter button, .ap-filter) {
     box-sizing: border-box;

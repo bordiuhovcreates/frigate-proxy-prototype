@@ -50,8 +50,10 @@ const autoscale = {
       r.params = toRem(r.params);
     });
     root.append(
-      'html { font-size: 16px; }' +
-        `@media (min-width: ${MOBILE_MAX + 1}px) and (max-width: ${BASE - 0.02}px) { html { font-size: calc(100vw / ${BASE / 16}); } }`
+      `html { --frigate-scale-divisor: ${BASE / 16}; font-size: 16px; }` +
+        // var не даёт минификатору округлить 100vw/120 до .833333vw:
+        // иначе дробные размеры шрифта могут попасть на другую ступень округления.
+        `@media (min-width: ${MOBILE_MAX + 1}px) and (max-width: ${BASE - 0.02}px) { html { font-size: calc(100vw / var(--frigate-scale-divisor)); } }`
     );
   },
 };
