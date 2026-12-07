@@ -16,12 +16,6 @@
   #test-dialog.is-used .modal__head { padding: 28px 20px 24px; }
   #test-used:not([hidden]) { gap: 28px; padding: 0 20px 28px; }
 }
-/* Цена и выгода не спорят за ширину узкого поля срока. */
-.quickbuy #qb-period-popup .dd__option { gap: 8px; padding-inline: 12px; }
-.quickbuy #qb-period-popup .dd__opt-label { flex: 1 1 auto; min-width: 0; white-space: normal; overflow: visible; }
-.quickbuy #qb-period-popup .dd__meta { flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: right; line-height: 1.4; }
-.quickbuy #qb-period-popup .dd__benefit { display: block; font-size: 12px; }
-.quickbuy #qb-period-popup .dd__check { flex: none; }
 #faq .faq-tab__count { margin-left: 6px; opacity: 0.65; }
 #faq .faq-tabs { flex-wrap: wrap; }
 #faq .faq__group { grid-template-columns: minmax(0, 1fr); gap: 8px; }

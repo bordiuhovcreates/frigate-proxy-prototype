@@ -1,0 +1,128 @@
+/* A period, its benefit and its price are three separate pieces of information.
+   The check column is reserved in every row, so prices do not move on selection. */
+html body dialog.site-drawer#qb-period-popup .dd__option--price {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 16px;
+  line-height: 24px;
+}
+
+html body #qb-period-popup .dd__term {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+html body #qb-period-popup .dd__opt-label {
+  flex: 0 1 auto;
+  white-space: normal;
+}
+
+html body #qb-period-popup .dd__price {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+html body #qb-period-popup .dd__benefit {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+html body #qb-period-popup .dd__option[aria-selected='true'] .dd__benefit {
+  background: rgb(255 255 255 / .18);
+  color: inherit;
+}
+
+html body #qb-period-popup .dd__check {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  min-height: 18px;
+}
+
+.quickbuy__actions { display: contents; }
+
+/* These component rules share the important metrics layer with generic tabs. */
+@layer control-metrics {
+  #benefits .why__tab {
+    min-height: 68px !important;
+    padding: 16px !important;
+    border: 1px solid var(--c-border) !important;
+    align-items: center;
+  }
+  #benefits .why__tab[aria-selected='true'] { border-color: var(--c-primary) !important; }
+  #compare .ptab[aria-selected='true'] {
+    background: #fff !important;
+    border-color: #fff !important;
+    color: var(--c-primary-ink) !important;
+  }
+  @media (hover: hover) {
+    #benefits .why__tab:hover { border-color: transparent !important; }
+    #compare .ptab:hover {
+      background: #fff !important;
+      border-color: #fff !important;
+      color: var(--c-primary-ink) !important;
+    }
+  }
+  @media (max-width: 767px) {
+    #benefits .why__tab { min-height: 48px !important; padding: 12px 16px !important; }
+  }
+}
+
+#benefits .why__list { display: flex; flex-direction: column; gap: 8px; }
+#benefits .why__title { min-width: 0; overflow-wrap: anywhere; }
+#benefits .why__progress { inset: auto 16px 4px; border-radius: 2px; }
+#benefits .why__tab[aria-selected='true'] .why__progress span { background: rgb(255 255 255 / .7); }
+
+@media (max-width: 767px) {
+  html body dialog.site-drawer#qb-period-popup .dd__option--price { gap: 12px; }
+  #quickbuy { --qb-buy-h: var(--control-large); }
+  #quickbuy .quickbuy__actions {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) var(--qb-buy-h);
+    gap: 8px;
+    order: 6;
+    align-items: stretch;
+  }
+  #quickbuy .quickbuy__actions #qb-buy {
+    grid-column: auto;
+    order: 0;
+    width: 100%;
+    margin: 0;
+    align-self: stretch;
+    font-size: 18px;
+  }
+  #quickbuy .quickbuy__actions .qb-cart {
+    position: static;
+    box-sizing: border-box;
+    order: 0;
+    width: var(--qb-buy-h);
+    height: var(--qb-buy-h);
+    border-radius: var(--control-radius);
+  }
+  #quickbuy.is-farm .quickbuy__actions { grid-template-columns: minmax(0, 1fr); }
+  #benefits .why { gap: 16px; }
+  html body #reviews .reviews__actions { display: flex; justify-content: flex-start; }
+  html body #reviews .reviews__actions .btn {
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 16px;
+  }
+  html body #reviews .reviews__bonus { flex: none; margin-left: 0; }
+}

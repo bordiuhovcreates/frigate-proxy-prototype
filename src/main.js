@@ -472,17 +472,19 @@ function renderDropdown(field, { id, label, options, value, onChange, searchable
   const opt = (o) => {
     if (o.group) return `<li class="dd__group" role="presentation">${esc(o.group)}</li>`;
     const sel = o.value === cur.value;
+    const priced = id === 'qb-period';
     // Нет в наличии / недоступно — приглушено и с заметной меткой
     const meta = o.disabled
       ? `<span class="dd__meta dd__meta--off">${icon('ban')}${esc(o.meta)}</span>`
       : o.meta
         ? `<span class="dd__meta">${esc(o.meta)}${o.note ? `<span class="dd__benefit">${esc(o.note)}</span>` : ''}</span>`
         : '';
-    return `<li class="dd__option" role="option" id="${id}-opt-${o.value}" data-value="${o.value}" aria-selected="${sel}"${o.disabled ? ' aria-disabled="true"' : ''}>
+    return `<li class="dd__option${priced ? ' dd__option--price' : ''}" role="option" id="${id}-opt-${o.value}" data-value="${o.value}" aria-selected="${sel}"${o.disabled ? ' aria-disabled="true"' : ''}>
       ${o.flag ? `<span class="flag" style="background:${o.flag}" aria-hidden="true"></span>` : ''}
-      <span class="dd__opt-label">${esc(o.label)}</span>
-      ${meta}
-      ${sel ? `<span class="dd__check" aria-hidden="true">${icon('checkCircle')}</span>` : ''}
+      ${priced
+        ? `<span class="dd__term"><span class="dd__opt-label">${esc(o.label)}</span>${o.note ? `<span class="dd__benefit">${esc(o.note)}</span>` : ''}</span><span class="dd__price">${esc(o.meta)}</span>`
+        : `<span class="dd__opt-label">${esc(o.label)}</span>${meta}`}
+      ${sel || priced ? `<span class="dd__check" aria-hidden="true">${sel ? icon('checkCircle') : ''}</span>` : ''}
     </li>`;
   };
   field.innerHTML = `
