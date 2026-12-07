@@ -3,6 +3,7 @@ import { mountPaymentOptions } from './payment-options.js';
 import { mountCheckoutExtras, revealCheckoutFeedback } from './checkout-extras.js';
 import { unitPrice as commercePrice, checkCoupon as commerceCoupon, calc as commerceCalc } from './commerce-pricing.js';
 import data from './data.json';
+import { switchProxyType } from './config-selection.js';
 import FAQ from './faq-data.js';
 import { bindDigitCode } from './digit-code.js';
 import { renderNotification } from './notification.js';
@@ -194,10 +195,12 @@ const state = {
   coupon: '',
 };
 const cart = [];
+let configNotice = '';
 
 const bestCity = (op) => op.cities.reduce((a, b) => (b.signal > a.signal ? b : a));
 
 function selectCountry(country) {
+  configNotice = '';
   state.country = country.id;
   if (isMobileType() && country.operators?.length) {
     const op = country.operators[0];
@@ -207,15 +210,43 @@ function selectCountry(country) {
     state.operator = null;
     state.city = null;
   }
-  state.qty = clamp(state.qty, 1, Math.max(1, stockOf(country)));
+  const stock = stockOf(country);
+  if (stock > 0 && state.qty > stock) {
+    state.qty = stock;
+    configNotice = `Количество уменьшено до ${stock} шт. — это весь доступный остаток.`;
+  }
 }
 
-/* Дефолты по ТЗ: страна с наибольшим наличием, 30 дней, 1 шт. */
+/* Страна с наибольшим наличием — только при первом открытии. */
 function selectType(typeId) {
-  state.type = typeId;
-  const best = countriesFor(typeId).reduce((a, b) => (stockOf(b, typeId) > stockOf(a, typeId) ? b : a));
-  selectCountry(best);
-  if (data.prices[typeId][state.period] == null) state.period = data.defaultPeriod;
+  const { selection, notice } = switchProxyType(state, typeId, data);
+  Object.assign(state, selection);
+  configNotice = notice;
+}
+
+function locationIssue(selection) {
+  const country = countryById[selection.country];
+  if (!country) return 'Выберите страну для этого тарифа.';
+  if (country.stock[selection.type] === undefined)
+    return `Тариф «${typeById[selection.type].name}» не предусмотрен в стране «${country.name}». Выберите другую страну или тариф.`;
+  if (!stockOf(country, selection.type))
+    return `В стране «${country.name}» нет прокси этого тарифа в наличии. Выберите другую страну или тариф.`;
+  return '';
+}
+
+function countryOptions(typeId, selected, showStock = false) {
+  const list = countriesFor(typeId);
+  if (countryById[selected] && !list.some(c => c.id === selected)) list.unshift(countryById[selected]);
+  return list.map(c => {
+    const supported = c.stock[typeId] !== undefined;
+    const stock = stockOf(c, typeId);
+    return { value: c.id, label: c.name, flag: c.flag, disabled: !stock,
+      meta: !supported ? 'не предусмотрено тарифом' : !stock ? 'нет в наличии' : showStock ? `${stock} шт.` : '' };
+  });
+}
+
+function configIssue() {
+  return locationIssue(state) || (unitPrice(state.type, state.country, state.period) == null ? 'Выберите доступный срок аренды.' : '');
 }
 
 const typesLabel = (list) => {
@@ -430,7 +461,7 @@ function updateConfig() {
 }
 
 /* ==========================================================================
-   Выпадающий список: на ПК — панель под полем, на mobile — шторка снизу.
+   Выбор конфигуратора и вложенных форм — общая боковая панель.
    Паттерн listbox: стрелки, Home/End, Enter/Пробел, Esc.
    ========================================================================== */
 const dropdowns = {};
@@ -533,7 +564,7 @@ function closeDropdown(focusButton = true) {
 
 // Поле ушло под шапку или за край экрана — список не должен висеть сам по себе (на телефоне это шторка)
 window.addEventListener('scroll', () => {
-  if (!openDd || !$('#dd-backdrop').hidden && window.innerWidth < 768) return;
+  if (!openDd || !$('.dd__popup', openDd).classList.contains('selection-popup')) return;
   const box = $('.dd__button', openDd).getBoundingClientRect();
   const top = $('.header')?.getBoundingClientRect().bottom ?? 0;
   if (box.top < top - box.height / 2 || box.top > window.innerHeight) closeDropdown(false);
@@ -604,7 +635,7 @@ function bindDropdowns() {
     e.preventDefault();
     setActive(openDd, items[i]);
   });
-  mqSmall.addEventListener('change', () => { if (!openDd?.closest('dialog[open]')) closeDropdown(false); });
+  mqSmall.addEventListener('change', () => { if (openDd && $('.dd__popup', openDd).classList.contains('selection-popup')) closeDropdown(false); });
   // Dimensions are supplied by the common drawer, including after resize.
 }
 
@@ -627,6 +658,7 @@ function farmCalc() {
 
 function renderQuickbuy() {
   const farm = qbMode === FARM;
+  const issue = farm ? '' : configIssue();
   const typeOptions = [
     { group: 'Прокси' },
     ...types.map((x) => ({ value: x.id, label: x.name, meta: `от ${rub(priceFrom(x.id))}` })),
@@ -658,10 +690,7 @@ function renderQuickbuy() {
     renderDropdown(second, {
       id: 'qb-country',
       label: 'Страна',
-      options: countriesFor(state.type).map((c) => {
-        const st = stockOf(c, state.type);
-        return { value: c.id, label: c.name, flag: c.flag, meta: st === 0 ? 'нет в наличии' : `${st} шт.`, disabled: st === 0 };
-      }),
+      options: countryOptions(state.type, state.country, true),
       value: state.country,
       onChange: (v) => {
         selectCountry(countryById[v]);
@@ -673,7 +702,7 @@ function renderQuickbuy() {
   // Оператор и город — отдельное поле; у IPv4 их нет, у лицензии поле скрыто
   const opField = $('#qb-op-field');
   const opCountry = countryById[state.country];
-  if (!farm && isMobileType() && opCountry.operators) {
+  if (!farm && isMobileType() && !locationIssue(state) && opCountry?.operators?.length) {
     const opOptions = opCountry.operators.flatMap((o) => [
       { group: o.name },
       ...o.cities.map((c) => ({ value: `${o.name}|${c.name}`, label: c.name, display: `${o.name}, ${c.name}`, meta: `сигнал ${c.signal}%` })),
@@ -693,7 +722,7 @@ function renderQuickbuy() {
   } else if (!farm) {
     opField.innerHTML = `
       <span class="quickbuy__label">Оператор и город</span>
-      <span class="qb-static">Не требуется для IPv4</span>`;
+      <span class="qb-static">${isMobileType() ? 'Выберите доступную страну' : 'Не требуется для IPv4'}</span>`;
   }
 
   // Срок аренды (для лицензии — срок подписки)
@@ -751,18 +780,18 @@ function renderQuickbuy() {
   } else {
     const r = calc();
     const max = stockOf(countryById[state.country]);
-    const days = periodById[state.period].days;
+    const days = periodById[state.period]?.days ?? 0;
     // Наличие по выбранному тарифу и стране; мало — «Осталось N шт.» янтарным
     const low = max <= LOW_STOCK;
     stock.classList.toggle('is-low', low);
-    stock.innerHTML = `${low ? 'Осталось' : 'В наличии'} <b>${max} шт.</b>`;
+    stock.innerHTML = issue ? 'Нет в наличии' : `${low ? 'Осталось' : 'В наличии'} <b>${max} шт.</b>`;
     // На телефоне наличие — в углу плашки «Тариф»
     stockMob.className = stock.className;
     stockMob.classList.add('qb-stock--mob');
     stockMob.innerHTML = stock.innerHTML;
-    $('#qb-total').textContent = rub(r.total);
-    $('#qb-old').textContent = r.discount ? rub(r.subtotal) : '';
-    $('#qb-unit').innerHTML =
+    $('#qb-total').textContent = issue ? '—' : rub(r.total);
+    $('#qb-old').textContent = !issue && r.discount ? rub(r.subtotal) : '';
+    $('#qb-unit').innerHTML = issue ? '' :
       [
         state.qty > 1 ? `(${state.qty} × ${rub(r.unit)})` : '',
         days > 1 ? `<span class="qb-desk">≈ ${rub(r.unit / days)} в день</span>` : '',
@@ -775,6 +804,13 @@ function renderQuickbuy() {
       <span class="qb-desk qb-tools">${qbCouponHtml(r)}<button type="button" class="qb-link" data-qb-cart>${icon('cart')}В корзину</button></span>`;
     $('#qb-buy').textContent = 'Купить прокси';
   }
+  $('#qb-buy').disabled = !!issue;
+  $$('[data-qb-cart], #qb-extra [data-step], #qb-extra input').forEach(el => {
+    if (issue) el.disabled = true;
+    else if (el.matches('[data-qb-cart]')) el.disabled = false;
+  });
+  $('#qb-feedback').textContent = issue || (farm ? '' : configNotice);
+  $('#qb-feedback').hidden = !$('#qb-feedback').textContent;
 }
 
 /* Применённый купон (например, из «Акций») с кнопкой «Убрать». Ввод кода — при оформлении заказа */
@@ -799,7 +835,9 @@ function setStep(kind, value) {
     renderQuickbuy();
     renderFarmCalc();
   } else {
-    state.qty = clamp(value || 1, 1, stockOf(countryById[state.country]));
+    if (configIssue()) return;
+    configNotice = '';
+    state.qty = clamp(value || 1, 1, Math.max(1, stockOf(countryById[state.country])));
     updateConfig();
   }
 }
@@ -939,6 +977,7 @@ function bindQuickbuy() {
     }
     const cartBtn = e.target.closest('[data-qb-cart]');
     if (cartBtn) {
+      if (configIssue()) return;
       addToCart();
       // Отклик прямо на кнопке: «✓ Добавлено» на 2 секунды
       cartBtn.classList.add('is-done');
@@ -964,7 +1003,7 @@ function bindQuickbuy() {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (qbMode === FARM) openCheckout([farmItem()], 'farm');
-    else openCheckout([itemFromState()], 'config');
+    else if (!configIssue()) openCheckout([itemFromState()], 'config');
   });
 }
 
@@ -1031,6 +1070,7 @@ function reprice(it, code = it.coupon || '') {
 const itemStock = (it) => stockOf(countryById[it.country], it.type);
 
 function addToCart() {
+  if (configIssue()) return;
   const item = itemFromState();
   // Такой же прокси уже в корзине — увеличиваем количество, а не плодим строки
   const same = cart.find((it) => ['type', 'country', 'operator', 'city', 'period'].every((k) => it[k] === item[k]));
@@ -1614,45 +1654,40 @@ function renderTestLocation() {
     id: 'tcountry',
     label: 'Страна',
     value: test.country,
-    options: countriesFor(test.type).map((c) => {
-      const off = stockOf(c, test.type) === 0;
-      return { value: c.id, label: c.name, flag: c.flag, disabled: off, meta: off ? 'нет в наличии' : '' };
-    }),
+    options: countryOptions(test.type, test.country),
     onChange: (v) => {
       setTestCountry(v);
       renderTestLocation();
     },
   });
   $('#tcountry-btn').disabled = !countriesFor(test.type).length;
-  const ops = isMobileType(test.type) && countryById[test.country]?.operators;
+  const issue = locationIssue(test);
+  const ops = !issue && isMobileType(test.type) && countryById[test.country]?.operators;
   renderDropdown($('#test-op-field'), {
     id: 'top',
     label: 'Оператор и город',
     value: ops ? test.op : '',
     options: ops
       ? ops.flatMap((o) => [{ group: o.name }, ...o.cities.map((c) => ({ value: `${o.name}|${c.name}`, label: c.name, display: `${o.name}, ${c.name}` }))])
-      : [{ value: '', label: 'Не требуется для IPv4' }],
+      : [{ value: '', label: isMobileType(test.type) ? 'Выберите доступную страну' : 'Не требуется для IPv4' }],
     onChange: (v) => {
       test.op = v;
       renderTestLocation();
     },
   });
   $('#top-btn').disabled = !ops;
+  $('#test-submit').disabled = !!issue;
+  $('#test-error').textContent = issue;
 }
 
 function setTestType(id) {
   if (!typeById[id]) id = types[0].id;
+  const [operator, city] = test.op?.split('|') ?? [];
+  const { selection } = switchProxyType({ type: test.type, country: test.country, operator, city }, id, data);
   test.type = id;
-  const list = countriesFor(id).filter((c) => stockOf(c, id) > 0);
-  // Страна остаётся, если в ней есть этот тип, иначе — с наибольшим наличием
-  if (!list.some((c) => c.id === test.country)) test.country = list.length ? list.reduce((a, b) => (stockOf(b, id) > stockOf(a, id) ? b : a)).id : countriesFor(id)[0]?.id;
-  const ops = countryById[test.country]?.operators;
-  const keep = isMobileType(id) && ops?.some((o) => o.cities.some((c) => `${o.name}|${c.name}` === test.op));
-  if (!keep && test.country) setTestCountry(test.country);
-  if (!test.country) test.op = null;
+  test.country = selection.country;
+  test.op = selection.operator ? `${selection.operator}|${selection.city}` : null;
   renderTestLocation();
-  $('#test-submit').disabled = !list.length;
-  $('#test-error').textContent = list.length ? '' : 'Для этого тарифа пока нет доступных прокси. Выберите другой тариф.';
 }
 
 function renderTestType() {
@@ -2755,7 +2790,7 @@ if (linkTariff === 'farm') openFarmBuy();
 else if (typeById[linkTariff]) {
   selectType(linkTariff);
   const country = countryById[deepLink.get('country')];
-  if (country && stockOf(country)) selectCountry(country);
+  if (country) selectCountry(country);
   updateConfig();
 }
 if (linkTariff) history.replaceState(null, '', location.pathname);

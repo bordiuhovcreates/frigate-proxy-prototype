@@ -1,0 +1,22 @@
+.quickbuy .quickbuy__feedback {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 12px 0 0;
+  color: var(--c-hero-muted);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.quickbuy [data-qb-cart]:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  .quickbuy .quickbuy__total:has(.quickbuy__feedback:not([hidden])) {
+    padding-block: 14px;
+  }
+}

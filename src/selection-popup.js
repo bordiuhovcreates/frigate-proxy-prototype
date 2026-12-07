@@ -1,5 +1,5 @@
-// На странице короткий выбор ПК остаётся у поля. Внутри открытого окна,
-// на телефоне и для сложного выбора всегда используется общая боковая панель.
+// Короткие рабочие фильтры ПК остаются у поля. Конфигуратор покупки,
+// вложенный/сложный выбор и телефон используют общую боковую панель.
 import { icon } from './icons.js';
 const desktop = matchMedia('(min-width: 768px)');
 export function selectionAnchor(dialog, anchor, count) {
@@ -8,7 +8,7 @@ export function selectionAnchor(dialog, anchor, count) {
 }
 export function compactSelection(dialog) {
   const anchor = dialog.selectionAnchor;
-  return desktop.matches && anchor?.isConnected && dialog.selectionCompact && !anchor.closest('dialog[open]');
+  return desktop.matches && anchor?.isConnected && dialog.selectionCompact && !anchor.closest('[data-selection-panel], dialog[open]');
 }
 export function placeSelection(dialog) {
   if (!dialog.open || !dialog.classList.contains('selection-popup')) return;

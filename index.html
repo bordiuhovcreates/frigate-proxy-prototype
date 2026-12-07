@@ -99,7 +99,7 @@
             Безлимитный трафик, аренда от 4 часов, поддержка 24/7.
           </p>
 
-          <form class="quickbuy" id="quickbuy" aria-label="Быстрый заказ прокси">
+          <form class="quickbuy" id="quickbuy" data-selection-panel aria-label="Быстрый заказ прокси" aria-describedby="qb-feedback">
             <div class="quickbuy__field" id="qb-type-field"></div>
             <div class="quickbuy__field" id="qb-second-field"></div>
             <div class="quickbuy__field" id="qb-op-field"></div>
@@ -109,6 +109,7 @@
               <span class="qb-stock" id="qb-stock"></span>
               <span class="quickbuy__sum"><b id="qb-total"></b> <s id="qb-old"></s> <span class="quickbuy__unit" id="qb-unit"></span></span>
               <span class="quickbuy__extra" id="qb-extra"></span>
+              <p class="quickbuy__feedback" id="qb-feedback" role="status" hidden></p>
             </div>
             <button type="submit" class="btn btn--primary btn--xl quickbuy__buy" id="qb-buy">Купить прокси</button>
             <span class="qb-stock qb-stock--mob" id="qb-stock-mob"></span>
