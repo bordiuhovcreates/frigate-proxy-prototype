@@ -84,6 +84,9 @@ html body .site-drawer .lk-menu__in li > button span { flex: 1; min-width: 0; }
 html body .site-drawer .lk-menu__in li > button svg { flex: none; }
 html body .site-drawer.dd__popup .dd__sheet-head { position: sticky; top: 0; flex: none; display: flex !important; align-items: center; justify-content: space-between; gap: 16px; padding: 32px var(--drawer-pad) !important; background: var(--c-surface); color: var(--c-text); font-size: var(--drawer-title) !important; line-height: var(--drawer-title-line) !important; font-weight: 600; }
 html body .site-drawer.dd__popup .dd__sheet-head .icon-btn { color: var(--c-muted); background: transparent; }
+@media (max-width: 767px) {
+  html body .site-drawer.dd__popup .dd__sheet-head { padding: 24px var(--drawer-pad) 32px !important; }
+}
 html body .site-drawer.dd__popup::before { display: none; }
 html body .site-drawer.dd__popup .dd__search { flex: none; width: calc(100% - 2 * var(--drawer-pad)); margin: 0 var(--drawer-pad) 16px; }
 html body .site-drawer.dd__popup .dd__list { display: grid; align-content: start; gap: 12px; flex: 1; min-height: 0; max-height: none !important; padding: 0 var(--drawer-pad) 24px !important; overflow: auto; scrollbar-color: var(--c-border-strong) transparent; }

@@ -1,0 +1,11 @@
+/* Бесплатный тест следует общему ритму боковой формы, без старых margin
+   поверх gap обёртки. Вложенный выбор использует общую оболочку drawer. */
+html body dialog.site-drawer#test-dialog .test .drawer-scroll { gap: 20px; }
+html body dialog.site-drawer#test-dialog .test .test__field { margin: 0; }
+html body dialog.site-drawer#test-dialog .test .test__lead { margin: 0; font-size: 16px; line-height: 24px; text-align: left; }
+html body dialog.site-drawer#test-dialog .test .test__note { margin: 0; font-size: 14px; line-height: 20px; text-align: left; }
+html body dialog.site-drawer#test-dialog .test-loc { gap: 12px; margin: 0; }
+html body dialog.site-drawer#test-dialog #test-submit { font-size: 18px; line-height: 24px; }
+html body dialog.site-drawer#test-dialog .dd__popup.site-drawer .dd__list { gap: 12px; }
+html body dialog.site-drawer#test-dialog .dd__popup.site-drawer .dd__option { min-height: 56px; }
+html body dialog.site-drawer#test-dialog .dd__popup.site-drawer .dd__group { padding-inline: 16px; }

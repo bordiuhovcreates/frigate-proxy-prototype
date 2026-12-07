@@ -15,6 +15,7 @@ function layout(d) {
   if (!d.classList.contains('site-drawer')) return;
   d.classList.toggle('drawer--pinned', d.matches('#cart-dialog, #checkout-dialog'));
   ensureClose(d);
+  if (d.matches('.dd__popup')) d.querySelector('.dd__sheet-head')?.classList.add('drawer-head');
   // Information and date windows previously had no shared heading row.
   const simple = d.querySelector('.tipbox__inner, .call');
   if (simple && !simple.querySelector(':scope > header')) {

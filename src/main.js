@@ -604,7 +604,7 @@ function bindDropdowns() {
     e.preventDefault();
     setActive(openDd, items[i]);
   });
-  mqSmall.addEventListener('change', () => closeDropdown(false));
+  mqSmall.addEventListener('change', () => { if (!openDd?.closest('dialog[open]')) closeDropdown(false); });
   // Dimensions are supplied by the common drawer, including after resize.
 }
 
@@ -1715,7 +1715,6 @@ function showTestReady() {
 
 function bindTest() {
   const dialog = $('#test-dialog');
-  dialog.addEventListener('scroll', (e) => !e.target.closest?.('.dd__list') && closeDropdown(false), true);
   dialog.addEventListener('close', () => closeDropdown(false));
   $('#test-form').addEventListener('submit', (e) => {
     e.preventDefault();

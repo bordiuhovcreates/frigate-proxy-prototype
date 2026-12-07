@@ -1,4 +1,5 @@
-// Короткий выбор на ПК остаётся рядом с полем; телефон и сложный выбор — в панели.
+// На странице короткий выбор ПК остаётся у поля. Внутри открытого окна,
+// на телефоне и для сложного выбора всегда используется общая боковая панель.
 import { icon } from './icons.js';
 const desktop = matchMedia('(min-width: 768px)');
 export function selectionAnchor(dialog, anchor, count) {
@@ -6,7 +7,8 @@ export function selectionAnchor(dialog, anchor, count) {
   dialog.selectionCompact = count <= 8;
 }
 export function compactSelection(dialog) {
-  return desktop.matches && dialog.selectionAnchor?.isConnected && dialog.selectionCompact;
+  const anchor = dialog.selectionAnchor;
+  return desktop.matches && anchor?.isConnected && dialog.selectionCompact && !anchor.closest('dialog[open]');
 }
 export function placeSelection(dialog) {
   if (!dialog.open || !dialog.classList.contains('selection-popup')) return;
