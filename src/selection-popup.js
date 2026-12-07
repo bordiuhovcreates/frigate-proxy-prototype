@@ -13,7 +13,7 @@ export function placeSelection(dialog) {
   const r = dialog.selectionAnchor.getBoundingClientRect();
   const scale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
   const edge = 12, gap = 6 * scale;
-  const width = Math.min(innerWidth - edge * 2, Math.max(r.width, 260 * scale));
+  const width = Math.min(innerWidth - edge * 2, r.width);
   const below = innerHeight - r.bottom - gap - edge;
   const above = r.top - gap - edge;
   const down = below >= Math.min(360 * scale, dialog.scrollHeight) || below >= above;
