@@ -253,4 +253,39 @@
   .zb-server-name b { display: block; min-height: 0; }
   .zb-host-note { padding-top: 12px; }
 }
+/* Экран конкретного партнёра: название и ID сервера одной группой,
+   состояние рядом с ними, помощь отдельной строкой. */
+.lk .zb-edit-view .zb-servers { display: grid; align-content: start; align-self: start; gap: 24px; }
+.zb-edit-view .zb-servers > header { margin: 0; align-items: center; }
+.zb-edit-view .zb-servers h3 { margin: 0 0 8px; font-size: 18px; line-height: 24px; }
+.zb-edit-view .zb-servers header p { font-size: 14px; line-height: 20px; }
+.zb-edit-view .zb-server-table { grid-template-columns: minmax(0, 1fr) minmax(200px, .65fr); column-gap: 24px; padding-inline: 0; }
+.zb-edit-view .zb-server-columns { padding: 0 16px 12px; border-bottom: 0; font-size: 14px; line-height: 20px; }
+.zb-edit-view .zb-server-columns > span:first-child { padding-left: 32px; font-size: inherit; }
+.zb-edit-view .zb-server-rows { gap: 12px; }
+.zb-edit-view .zb-server-item { border: 0; }
+.zb-edit-view .zb-server-row { min-height: 88px; padding: 16px; border: 1px solid var(--c-border); border-radius: 10px; align-items: center; }
+.zb-edit-view .zb-server-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.zb-edit-view .zb-server-checkbox { flex: none; align-self: center; padding: 0; }
+.zb-edit-view .zb-server-name { gap: 8px; align-self: center; }
+.zb-edit-view .zb-server-name b { font-size: 16px; line-height: 22px; font-weight: 500; }
+.zb-edit-view .zb-server-name small { font-size: 14px; line-height: 20px; }
+.zb-edit-view .zb-host { font-size: 14px; line-height: 22px; text-align: left; overflow-wrap: anywhere; }
+.zb-edit-view .zb-host-note { margin: 0; padding: 16px 0 0; border-top: 1px solid var(--c-border); }
+.zb-edit-view .zb-host-note > summary { min-height: 32px; font-size: 14px; }
+.zb-edit-view .zb-host-note > div { padding-top: 12px; }
+@media (hover: hover) {
+  .zb-edit-view .zb-server-row:hover { background: var(--c-primary-soft); border-color: transparent; }
+}
+@media (max-width: 767px) {
+  .lk .zb-edit-view .zb-servers { gap: 20px; }
+  .zb-edit-view .zb-servers > header > div { display: grid; gap: 8px; }
+  .zb-edit-view .zb-servers h3 { margin: 0; }
+  .zb-edit-view .zb-server-table { display: block; }
+  .zb-edit-view .zb-server-columns { display: none; }
+  .zb-edit-view .zb-server-rows { display: grid; }
+  .zb-edit-view .zb-server-item { display: block; }
+  .zb-edit-view .zb-server-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; box-shadow: none; }
+  .zb-edit-view .zb-host { padding-left: 32px; }
+}
 @media (prefers-reduced-motion: reduce) { .zb-configure > svg, .zb-instructions > summary > svg { transition: none; } }

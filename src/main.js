@@ -1,4 +1,6 @@
+import { mountSiteFooter } from './site-footer.js';
 import { mountPaymentOptions } from './payment-options.js';
+import { mountCheckoutExtras, revealCheckoutFeedback } from './checkout-extras.js';
 import { unitPrice as commercePrice, checkCoupon as commerceCoupon, calc as commerceCalc } from './commerce-pricing.js';
 import data from './data.json';
 import FAQ from './faq-data.js';
@@ -460,12 +462,12 @@ function renderDropdown(field, { id, label, options, value, onChange, searchable
         <span class="dd__value">${esc(cur.display ?? cur.label)}</span>
         <span class="dd__chevron" aria-hidden="true">${icon('chevron')}</span>
       </button>
-      <div class="dd__popup" id="${id}-popup" hidden>
+      <dialog class="dd__popup" id="${id}-popup" aria-label="${esc(label)}">
         <div class="dd__sheet-head"><span>${esc(label)}</span>
           <button type="button" class="icon-btn icon-btn--plain dd__close" aria-label="Закрыть">${icon('close')}</button></div>
         ${searchable ? `<input class="input dd__search" type="search" placeholder="Найти тариф" aria-label="Поиск тарифа" aria-controls="${id}-list" autocomplete="off" /><p class="dd__empty" role="status" hidden>Тариф не найден. Измените запрос.</p>` : ''}
         <ul class="dd__list" role="listbox" id="${id}-list" tabindex="-1" aria-labelledby="${id}-label">${options.map(opt).join('')}</ul>
-      </div>
+      </dialog>
     </div>`;
 }
 
@@ -508,57 +510,13 @@ function openDropdown(dd) {
   const search = $('.dd__search', dd);
   if (search) { search.value = ''; filterDropdown(dd, ''); }
   popup.hidden = false;
+  popup.oncancel = (event) => { event.preventDefault(); closeDropdown(); };
+  popup.onclose = () => { if (openDd === dd) closeDropdown(false); };
   $('.dd__button', dd).setAttribute('aria-expanded', 'true');
-  if (dd.closest('dialog')) fitModalPopup(dd);
-  else if (mqSmall.matches) {
-    $('#dd-backdrop').hidden = false;
-    document.body.classList.add('dd-open');
-  }
-  else fitPopup(dd);
+  popup.showModal();
   const list = $('.dd__list', dd);
   setActive(dd, $('.dd__option[aria-selected="true"]', dd) || ddEnabled(dd)[0]);
   (search && !mqSmall.matches ? search : list).focus({ preventScroll: true });
-}
-
-/* Панель списка не выходит за границы первого экрана:
-   открывается туда, где больше места, и при нехватке прокручивается внутри */
-function fitPopup(dd) {
-  const popup = $('.dd__popup', dd);
-  const list = $('.dd__list', dd);
-  const bounds = dd.closest('.hero')?.getBoundingClientRect();
-  if (!bounds) return;
-  popup.classList.remove('dd__popup--up');
-  list.style.maxHeight = '';
-  const field = dd.closest('.quickbuy__field').getBoundingClientRect();
-  const GAP = 12;
-  const MARGIN = 16;
-  const chrome = popup.offsetHeight - list.clientHeight; // отступы и рамка панели
-  const natural = list.scrollHeight + chrome;
-  const below = bounds.bottom - field.bottom - GAP - MARGIN;
-  const above = field.top - bounds.top - GAP - MARGIN;
-  // Вниз — по умолчанию: вверх только когда снизу не помещается даже короткий список
-  const MIN_DOWN = 200;
-  const up = natural > below && below < MIN_DOWN && above > below;
-  popup.classList.toggle('dd__popup--up', up);
-  const room = up ? above : below;
-  if (natural > room) list.style.maxHeight = `${Math.max(room - chrome, 120)}px`;
-}
-
-// В окне список на ПК всегда открывается вниз (не хватает места — прокручивается), на телефоне — шторка снизу
-function fitModalPopup(dd) {
-  const popup = $('.dd__popup', dd);
-  const list = $('.dd__list', dd);
-  popup.removeAttribute('style');
-  list.style.maxHeight = '';
-  // верхний слой: окно не обрезает список и не сбивает его координаты
-  popup.popover = 'manual';
-  if (!popup.matches(':popover-open')) popup.showPopover();
-  if (mqSmall.matches) return;
-  const field = dd.parentElement.getBoundingClientRect();
-  const top = field.bottom + 8;
-  const chrome = popup.offsetHeight - list.offsetHeight;
-  list.style.maxHeight = `${Math.max(Math.min(innerHeight - top - 12 - chrome, 360), 132)}px`;
-  Object.assign(popup.style, { left: `${field.left}px`, width: `${field.width}px`, top: `${top}px` });
 }
 
 function closeDropdown(focusButton = true) {
@@ -566,8 +524,7 @@ function closeDropdown(focusButton = true) {
   const dd = openDd;
   openDd = null;
   const popup = $('.dd__popup', dd);
-  if (popup.popover && popup.matches(':popover-open')) popup.hidePopover();
-  popup.hidden = true;
+  if (popup.open) popup.close();
   $('.dd__button', dd).setAttribute('aria-expanded', 'false');
   $('#dd-backdrop').hidden = true;
   document.body.classList.remove('dd-open');
@@ -606,7 +563,7 @@ function bindDropdowns() {
     const li = e.target.closest('.dd__option');
     if (li) return chooseOption(li.closest('.dd'), li);
     // затемнение над шторкой списка в окне принадлежит самой панели
-    if (e.target.closest('.dd__close') || e.target.id === 'dd-backdrop' || e.target.matches('dialog .dd__popup')) return closeDropdown();
+    if (e.target.closest('.dd__close') || e.target.id === 'dd-backdrop' || e.target.matches('dialog.dd__popup')) return closeDropdown();
     if (openDd && !e.target.closest('.dd')) closeDropdown(false);
   });
   document.addEventListener('keydown', (e) => {
@@ -642,13 +599,13 @@ function bindDropdowns() {
       e.preventDefault();
       e.stopPropagation();
       return closeDropdown();
-    } else if (e.key === 'Tab') return closeDropdown(false);
+    }
     else return;
     e.preventDefault();
     setActive(openDd, items[i]);
   });
   mqSmall.addEventListener('change', () => closeDropdown(false));
-  window.addEventListener('resize', () => openDd && (openDd.closest('dialog') ? fitModalPopup(openDd) : !mqSmall.matches && fitPopup(openDd)));
+  // Dimensions are supplied by the common drawer, including after resize.
 }
 
 /* ==========================================================================
@@ -1077,12 +1034,14 @@ function addToCart() {
   const item = itemFromState();
   // Такой же прокси уже в корзине — увеличиваем количество, а не плодим строки
   const same = cart.find((it) => ['type', 'country', 'operator', 'city', 'period'].every((k) => it[k] === item[k]));
+  const before = same?.qty || 0;
   if (same) {
     same.qty = Math.min(same.qty + item.qty, itemStock(same));
     reprice(same, item.coupon || same.coupon || '');
   } else cart.push(item);
   updateCartCount(true);
-  toast(`Добавлено в корзину: ${typeById[state.type].name}, ${state.qty} шт.`);
+  const added = (same || item).qty - before;
+  toast(added ? `Добавлено в корзину: ${typeById[state.type].name}, ${added} шт.` : 'В корзине уже доступное количество этих прокси.');
 }
 
 // Корзина переживает перезагрузку. Храним только выбор, цены считаем заново
@@ -1165,13 +1124,15 @@ function renderCart() {
             <span>${esc([countryById[it.country].name, it.city ? `${it.operator}, ${it.city}` : null, periodById[it.period].label].filter(Boolean).join(' · '))}</span>
             ${it.coupon ? `<span class="cart-row__coupon">Купон ${esc(it.coupon)}</span>` : ''}
           </div>
-          <button type="button" class="cart-row__remove" data-cart-remove="${i}" aria-label="Удалить: ${esc(itemTitle(it))}">${icon('trash')}</button>
+          <button type="button" class="sv-act is-del cart-row__remove" data-cart-remove="${i}" aria-label="Удалить: ${esc(itemTitle(it))}">${icon('trash')}</button>
+          <div class="cart-row__bottom">
           <div class="cart-step" role="group" aria-label="Количество, шт.">
             <button type="button" data-cart-step="${i}" data-delta="-1" aria-label="Меньше"${it.qty <= 1 ? ' disabled' : ''}>−</button>
             <span aria-live="polite">${it.qty}</span>
             <button type="button" data-cart-step="${i}" data-delta="1" aria-label="Больше"${it.qty >= itemStock(it) ? ' disabled' : ''}>+</button>
           </div>
           <div class="cart-row__price">${it.discount ? `<s>${rub(it.subtotal)}</s>` : ''}<b>${rub(it.total)}</b></div>
+          </div>
         </li>`,
       )
       .join('')}</ul>
@@ -1185,17 +1146,17 @@ function renderCart() {
 
 let checkoutSource = null;
 let checkoutItems = [];
+let checkoutExtras;
 
 function renderCheckoutItems() {
   $('#checkout-items').innerHTML = checkoutItems
     .map(
       (it) => `<div class="co__item">
           <div class="co__item-info"><b>${esc(itemTitle(it))}</b><span>${esc(itemMeta({ ...it, coupon: null }))}</span></div>
-          <div class="co__item-price">${rub(it.subtotal)}</div></div>`,
+          <div class="co__item-price">${it.discount ? `<s>${rub(it.subtotal)}</s>` : ''}<b>${rub(it.total)}</b></div></div>`,
     )
     .join('');
-  $('#checkout-totals').innerHTML = `<div class="totals">${totalsHtml(checkoutItems, 'К оплате')}</div>`;
-  $('#checkout-pay').textContent = `Оплатить ${rub(checkoutItems.reduce((s, it) => s + it.total, 0))}`;
+  checkoutExtras.render();
 }
 
 // Заказ гостя ждёт входа: оплата доступна только авторизованным
@@ -1216,18 +1177,21 @@ ${itemMeta({ ...items[0], coupon: null })}`
   }
   checkoutItems = items;
   checkoutSource = source;
+  checkoutExtras.reset();
   renderCheckoutItems();
   resetForm('#checkout-form', '#checkout-success');
+  $('#checkout-consent').checked = false;
   // У лицензии ProxyFarm купонов нет
   $('#checkout-coupon-block').hidden = source === 'farm';
   $('#checkout-coupon').open = false;
   const code = source === 'config' ? state.coupon : items.find((it) => it.coupon)?.coupon || '';
   $('#checkout-coupon-input').value = code;
   showCheckoutCoupon(code);
+  if (items.some(it => it.coupon)) $('#checkout-coupon').open = true;
   openDialog($('#checkout-dialog'));
   $('#checkout-dialog').scrollTop = 0;
-  // На mobile не открываем клавиатуру сразу — сначала человек видит заказ и сумму
-  if (!mqSmall.matches) $('#pay-options input:checked')?.focus();
+  // Начинаем с верхней части заказа без прокрутки к выбранной оплате.
+  $('#checkout-dialog [data-close]')?.focus({ preventScroll: true });
 }
 
 /* Купон: применён — строка с кодом и «Убрать»; иначе поле ввода и, если нужно, причина отказа */
@@ -1235,17 +1199,27 @@ function showCheckoutCoupon(code) {
   const msg = $('#checkout-coupon-msg');
   msg.className = 'coupon__msg';
   msg.textContent = '';
+  $('#checkout-coupon-input').removeAttribute('aria-invalid');
   const applied = checkoutItems.find((it) => it.coupon)?.coupon;
-  $('#checkout-coupon').hidden = Boolean(applied);
+  $('#checkout-coupon-entry').hidden = Boolean(applied);
   $('#checkout-coupon-ok').hidden = !applied;
   if (applied) {
-    const promo = data.promos.find((p) => p.code === applied);
-    $('#checkout-coupon-code').textContent = `${applied} −${promo.discount}%`;
+    const codes = [...new Set(checkoutItems.map(it => it.coupon).filter(Boolean))];
+    $('#checkout-coupon-code').textContent = codes.map(value => {
+      const promo = data.promos.find(p => p.code === value);
+      return promo ? `${value} −${promo.discount}%` : value;
+    }).join(' · ');
+    const eligible = checkoutItems.filter(it => it.coupon).length;
+    if (eligible < checkoutItems.length) {
+      msg.classList.add('is-ok');
+      msg.textContent = `Скидка действует на ${eligible} из ${checkoutItems.length} позиций.`;
+    }
   } else if (code) {
     const check = checkCoupon(code, checkoutItems[0]);
     $('#checkout-coupon').open = true;
     msg.classList.add(`is-${check.level}`);
     msg.textContent = check.msg;
+    $('#checkout-coupon-input').setAttribute('aria-invalid', 'true');
   }
 }
 
@@ -1269,10 +1243,29 @@ function applyCheckoutCoupon() {
     const msg = $('#checkout-coupon-msg');
     msg.className = 'coupon__msg is-error';
     msg.textContent = 'Введите код купона.';
-    return $('#checkout-coupon-input').focus();
+    $('#checkout-coupon-input').setAttribute('aria-invalid', 'true');
+    $('#checkout-coupon-input').focus({ preventScroll: true });
+    return revealCheckoutFeedback(msg);
   }
+  const checks = checkoutItems.map(it => checkCoupon(code, it));
+  if (!checks.some(check => check.ok)) {
+    const check = checks[0];
+    const msg = $('#checkout-coupon-msg');
+    msg.className = `coupon__msg is-${check?.level || 'error'}`;
+    msg.textContent = check?.msg || 'Купон недоступен.';
+    $('#checkout-coupon-input').setAttribute('aria-invalid', 'true');
+    $('#checkout-coupon-input').focus({ preventScroll: true });
+    return revealCheckoutFeedback(msg);
+  }
+  const replaced = checkoutExtras.useCoupon();
   setCheckoutCoupon(code);
+  if (replaced) {
+    const msg = $('#checkout-coupon-msg');
+    msg.classList.add('is-ok');
+    msg.textContent = ['Купон применён вместо скидки за подписку.', msg.textContent].filter(Boolean).join(' ');
+  }
   if (!$('#checkout-coupon-ok').hidden) $('#checkout-coupon-clear').focus();
+  revealCheckoutFeedback($('#checkout-coupon-msg'));
 }
 
 function renderPayOptions() { mountPaymentOptions($('#pay-options')); }
@@ -1513,6 +1506,7 @@ function bindAuth() {
 function bindCheckout() {
   bindAuth();
   renderPayOptions();
+  checkoutExtras = mountCheckoutExtras($('#checkout-dialog'), { getItems: () => checkoutItems, clearCoupon: () => setCheckoutCoupon('') });
   $('#checkout-coupon-apply').addEventListener('click', applyCheckoutCoupon);
   $('#checkout-coupon-clear').addEventListener('click', () => {
     setCheckoutCoupon('');
@@ -1540,20 +1534,23 @@ function bindCheckout() {
       applyCheckoutCoupon();
     }
   });
+  $('#checkout-coupon-input').addEventListener('input', () => {
+    $('#checkout-coupon-input').removeAttribute('aria-invalid');
+    $('#checkout-coupon-msg').textContent = '';
+  });
   $('#checkout-form').addEventListener('submit', (e) => {
     e.preventDefault();
+    if (!checkoutExtras.validate()) return;
     const consent = $('#checkout-consent');
     const okConsent = validateConsent(consent, $('#checkout-consent-err'));
     if (!okConsent) return consent.focus();
 
-    const pay = $('#pay-options input:checked');
-    const payLabel = pay.closest('label').textContent.trim();
-    const qty = checkoutItems.reduce((s, it) => s + it.qty, 0);
-    const what = checkoutItems.every((it) => it.kind === FARM) ? 'Ключ лицензии ProxyFarm и инструкция появятся' : `Доступы к ${qty} прокси и инструкции появятся`;
-    $('#checkout-success-text').textContent = `${what} в личном кабинете в течение 5 минут после оплаты (${payLabel}).`;
+    const what = checkoutItems.every((it) => it.kind === FARM) ? 'Ключ лицензии ProxyFarm и инструкция появятся' : 'Доступы и инструкции появятся';
+    $('#checkout-success-text').textContent = `${what} в личном кабинете после подтверждения оплаты.`;
     $('#checkout-form').hidden = true;
     $('#checkout-success').hidden = false;
-    $('#checkout-cabinet').focus();
+    $('#checkout-success').scrollTop = 0;
+    $('#checkout-cabinet').focus({ preventScroll: true });
     if (checkoutSource === 'cart') {
       cart.length = 0;
       updateCartCount();
@@ -1576,7 +1573,8 @@ function bindCheckout() {
     const step = e.target.closest('[data-cart-step]');
     if (step) {
       const i = Number(step.dataset.cartStep);
-      cart[i].qty += Number(step.dataset.delta);
+      if (!cart[i]) return;
+      cart[i].qty = clamp(cart[i].qty + Number(step.dataset.delta), 1, itemStock(cart[i]));
       reprice(cart[i]);
       updateCartCount();
       renderCart();
@@ -2726,6 +2724,7 @@ function initHeroCanvas() {
 /* ==========================================================================
    Старт
    ========================================================================== */
+mountSiteFooter();
 hydrateIcons();
 renderStatic();
 renderTasks();
@@ -2821,43 +2820,11 @@ const bindFaq = () => {
 };
 bindFaq();
 // Футер на телефоне: колонки ссылок раскрываются по нажатию на заголовок; на ПК кнопка выключена
-const bindFooter = () => {
-  const mq = window.matchMedia('(max-width: 767px)');
-  const navs = $$('.fdesk__cols > nav');
-  navs.forEach((nav, i) => {
-    const title = $('.fdesk__title', nav);
-    const list = $('ul', nav);
-    list.id = `fdesk-list-${i}`;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'fdesk__toggle';
-    btn.setAttribute('aria-controls', list.id);
-    btn.append(...title.childNodes);
-    title.append(btn);
-    btn.addEventListener('click', () => {
-      const open = !nav.classList.contains('is-open');
-      navs.forEach((n) => {
-        n.classList.toggle('is-open', n === nav && open);
-        $('.fdesk__toggle', n).setAttribute('aria-expanded', n === nav && open);
-      });
-    });
-  });
-  const sync = () =>
-    $$('.fdesk__toggle').forEach((b) => {
-      b.disabled = !mq.matches;
-      if (mq.matches) b.setAttribute('aria-expanded', b.closest('nav').classList.contains('is-open'));
-      else b.removeAttribute('aria-expanded');
-    });
-  sync();
-  mq.addEventListener('change', sync);
-};
-bindFooter();
+
 syncHeaderCta();
 checkClamp();
 document.fonts?.ready.then(checkClamp);
 
-/* Клик мышью не оставляет фокус в подвале (иначе рамка всплывает при нажатии клавиш); клавиатура работает как была */
-document.querySelector('.footer')?.addEventListener('mousedown', (e) => e.target.closest('a, button') && e.preventDefault());
 
 // Прямая ссылка для согласования состояния; не меняет право аккаунта на тест.
 if (import.meta.env.DEV && new URLSearchParams(location.search).get('test') === 'used') showTestUsed();

@@ -24,7 +24,7 @@ const COUNTS = [
 const CHIPS = { active: 'Активные', expiring: 'Истекают', expired: 'Просрочены', draft: 'Черновики', revoked: 'Отозваны' };
 const PAGE = 15;
 
-const COPY = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
+const COPY = icon('copy');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const short = (fp) => (fp ? `${esc(fp.slice(0, 12))}…` : '—');
 const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -66,7 +66,7 @@ export function mountLicenses(root) {
   /* --- вкладки и списки --- */
   // верх как в «Серверах»: табы слева, главное действие справа
   const tabs = (on) => `<div class="sv-top"><div class="sv-kinds" role="group" aria-label="Разделы лицензий">${[['', 'Лицензии', licenses.length], ['requests', 'Покупки и демо', requests.length], ['boxes', 'Коробки', BOXES.length]]
-    .map(([k, name, n]) => chip(k === on, `data-tab="${k}"`, name, n)).join('')}</div><div class="sv-add"><a class="btn btn--primary" href="#licenses/new" data-new>+ Выпустить лицензию</a></div></div>`;
+    .map(([k, name, n]) => chip(k === on, `data-tab="${k}"`, name, n)).join('')}</div><div class="sv-add"><a class="btn btn--primary" href="#licenses/new" data-new><i class="btn-plus" aria-hidden="true"></i>Выпустить лицензию</a></div></div>`;
   const total = (group) => licenses.filter((l) => group.includes(stateOf(l))).length;
   const pick = '<button type="button" class="op-select lic-pick" data-states-pick aria-haspopup="dialog"><span></span></button>';
   // [ключ, название, число] для текущей вкладки
@@ -122,8 +122,8 @@ export function mountLicenses(root) {
   const LIST = {
     '': () => `${tabs('')}<dl class="sv-sum lic-sum" data-sum></dl>
       ${panel(`<div class="sv-chips" role="group" aria-label="Состояние" data-states></div>${pick}${search(view.lic.q, 'ID, клиент или отпечаток')}`, ['ID', 'Клиент', 'Отпечаток', 'Seats', 'Функции', 'Истекает', 'Статус'], '', 'licenses')}`,
-    requests: () => `${tabs('requests')}${panel(`<div class="sv-chips" role="group" aria-label="Статус заявки" data-states></div>${pick}<div class="lic-find">${select('mode', MODES[view.req.mode] || 'Все режимы')}${search(view.req.q, 'Заявка, заказ или клиент')}</div>`, ['Заявка', 'Клиент', 'Режим', 'Модемы / дни', 'Статус', 'Ключ'], '<div class="lic-more ba-pager" data-more></div>')}`,
-    boxes: () => `${tabs('boxes')}${panel(`<h2 class="lic-h">Регистрации коробок</h2>${search(view.box.q, 'Отпечаток, hostname, клиент или IP')}`, ['Отпечаток', 'Hostname', 'Клиент', 'Версия', 'LAN IP', 'Устройства', 'Лицензия', 'Последний контакт', ''])}`,
+    requests: () => `${tabs('requests')}${panel(`<div class="sv-chips" role="group" aria-label="Статус заявки" data-states></div>${pick}<div class="lic-find">${select('mode', MODES[view.req.mode] || 'Все режимы')}${search(view.req.q, 'Заявка, заказ или клиент')}</div>`, ['Заявка', 'Клиент', 'Режим', 'Модемы / дни', 'Статус', 'Ключ'], '<div class="lic-more ba-pager" data-more></div>', 'requests')}`,
+    boxes: () => `${tabs('boxes')}${panel(`<h2 class="lic-h">Регистрации коробок</h2>${search(view.box.q, 'Отпечаток, hostname, клиент или IP')}`, ['Отпечаток', 'Hostname', 'Клиент', 'Версия', 'LAN IP', 'Устройства', 'Лицензия', 'Последний контакт', ''], '', 'boxes')}`,
   };
   const FILL = { '': licList, requests: reqList, boxes: boxList };
 
@@ -158,7 +158,7 @@ export function mountLicenses(root) {
   }
 
   /* --- карточки --- */
-  const LONG = ['Клиент', 'Имя в лицензии', 'Отпечаток', 'LAN IP', 'Последний контакт', 'Коробка'];
+  const LONG = ['Клиент', 'Имя в лицензии', 'Отпечаток', 'LAN IP', 'Последний контакт'];
   const fact = (label, value, cls = '') => `<div class="lic-fact${cls}${LONG.includes(label) ? ' is-long' : ''}"><dt>${label}</dt><dd>${value}</dd></div>`;
   const copyBtn = (text, label) => `<button type="button" class="sv-act" data-copy="${esc(text)}" title="${label}" aria-label="${label}">${COPY}</button>`;
   const params = (l) => [['Клиент', l.name], ['Отпечаток', l.fp || 'без привязки'], ['Seats', l.seats], ['Срок, дней', l.days], ['Функции', funcs(l)]];
@@ -170,7 +170,7 @@ export function mountLicenses(root) {
       <dl class="lic-facts">
         ${fact('Клиент', mail(l.email))}
         ${l.name !== l.email ? fact('Имя в лицензии', esc(l.name)) : ''}
-        ${fact('Отпечаток', l.fp ? `<code>${short(l.fp)}</code>${copyBtn(l.fp, 'Скопировать отпечаток')}` : 'Без привязки к железу')}
+        ${fact('Отпечаток', l.fp ? `<code>${esc(l.fp)}</code>${copyBtn(l.fp, 'Скопировать отпечаток')}` : 'Без привязки к железу')}
         ${fact('Seats', l.seats || 'Безлимит')}
         ${fact('Функции', funcs(l))}
         ${fact('Действует до', s === 'draft' ? `${l.days ? `${l.days} дн после подписи` : 'бессрочно'}` : ruDate(l.until))}
@@ -193,7 +193,7 @@ export function mountLicenses(root) {
       <div class="lic-title"><h2 class="lk-card__title">Коробка</h2>${b.off ? '<span class="lic-st is-draft">Не следим</span>' : ''}</div>
       <dl class="lic-facts">
         ${fact('Клиент', mail(b.email) || '—')}
-        ${fact('Отпечаток', `<code>${short(b.fp)}</code>${copyBtn(b.fp, 'Скопировать отпечаток')}`)}
+        ${fact('Отпечаток', `<code>${esc(b.fp)}</code>${copyBtn(b.fp, 'Скопировать отпечаток')}`)}
         ${fact('LAN IP', `${b.lan}${copyBtn(b.lan, 'Скопировать LAN IP')}`)}
         ${fact('Версия', b.version)}
         ${fact('Устройства', `${b.devices}${b.p ? ` <small>p: ${b.p}</small>` : ''}`)}

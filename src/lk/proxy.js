@@ -4,6 +4,10 @@ import { icon, hydrateIcons } from '../icons.js';
 import { mountShell, toast, lkIcon, openMenu, qr as drawQr, BALANCE } from './shell.js';
 import { rentalRemaining } from './rental-remaining.js';
 import { needsRenewal } from './proxy-renewal.js';
+import { buildDemoProxies, DEMO_PROXY_TIME } from './proxy-demo-data.js';
+import { normalizeProxyQuery, proxySearchText } from './proxy-search.js';
+import './proxy-access.css';
+import './proxy-inline.css';
 
 mountShell('proxy');
 
@@ -13,46 +17,16 @@ const rub = (n) => `${new Intl.NumberFormat('ru-RU').format(n)} ₽`;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 // Этих иконок в общем наборе нет
-const COPY = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5"/>');
+const COPY = icon('copy');
 const DOWNLOAD = lkIcon('download');
 const LOCK = lkIcon('lock');
 
 /* ---------- Вымышленные прокси. ?state=empty — пусто, ?state=few — три штуки ---------- */
-const NOW = new Date('2026-12-03T21:00');
+const NOW = DEMO_PROXY_TIME;
 const DAY = 864e5;
 const TYPES = Object.fromEntries(data.types.map((t) => [t.id, t]));
-const CITIES = [['Москва', 'Билайн'], ['Санкт-Петербург', 'МТС'], ['Казань', 'МегаФон'], ['Екатеринбург', 'Tele2']];
-const COMMENTS = ['Авито, основной', '', '', 'Парсинг цен', '', 'Аккаунт 12'];
-const ORDER_TYPES = ['private', 'ipv4', 'elite', 'ipv4', 'shared'];
-const ORDER_DAYS = [1, 3, 6, 12, 19, 26];
-function build() {
-  const list = [];
-  for (let o = 0; o < 12; o += 1) {
-    const type = ORDER_TYPES[o % 5];
-    const count = [1, 1, 3, 10, 5, 2][o % 6];
-    for (let k = 0; k < count; k += 1) {
-      const i = list.length;
-      const id = 1400127 - i;
-      const mobile = TYPES[type].kind === 'mobile';
-      const until = new Date(+NOW + (ORDER_DAYS[o % 6] + Math.floor(o / 6)) * DAY + (o * 37 + 51) * 6e4);
-      list.push({
-        id, type, mobile,
-        order: 500707 - o,
-        geo: mobile ? CITIES[o % 4].join(', ') : 'Россия',
-        host: mobile ? `proxy-${id}.example.com` : `192.0.2.${10 + i}`,
-        ip: mobile ? `203.0.113.${10 + i}` : `192.0.2.${10 + i}`,
-        port: 30065 + i,
-        login: `user${id % 10000}`, pass: `demo${id % 9973}`,
-        until, rentalDays: ORDER_DAYS[o % 6] + Math.floor(o / 6), auto: o % 3 === 2 ? 30 : 0,
-        interval: 0, print: 'Android', allow: [], comment: COMMENTS[i % 6],
-        status: '', bytes: Array.from({ length: 30 }, (_, d) => Math.round(((d * 53 + i * 31) % 97) * (d % 7 > 4 ? 2 : 5))),
-      });
-    }
-  }
-  return list.sort((a, b) => a.until - b.until || b.id - a.id);
-}
 const state = new URLSearchParams(location.search).get('state');
-const ALL = build();
+const ALL = buildDemoProxies();
 const items = (state === 'empty' ? [] : state === 'few' ? [0, 1, 4].map((i) => ALL[i]) : ALL).filter((p) => p && +p.until > Date.now());
 const byId = (id) => items.find((p) => p.id === Number(id));
 const selected = new Set();
@@ -87,6 +61,7 @@ function save(name, text) {
 /* ---------- Список ---------- */
 const phone = matchMedia('(max-width: 767px)');
 const wrap = $('.px-wrap');
+const detail = $('[data-detail]');
 const pager = $('[data-pager]');
 let page = 1;
 let size = 25;
@@ -111,16 +86,16 @@ $('[data-tiles]').innerHTML = [['all', 'Активные', 'proxy'], ['soon', '�
   .join('');
 
 function found() {
-  const q = query.trim().toLowerCase();
+  const q = normalizeProxyQuery(query);
   return items.filter(
     (p) =>
       inQuick[quick](p) &&
       (type === 'all' || (type === 'mobile') === p.mobile) &&
-      (!q || [p.id, p.order, p.comment, p.geo, p.host, TYPES[p.type].name].join(' ').toLowerCase().includes(q))
+      (!q || proxySearchText(p, TYPES[p.type].name).includes(q))
   );
 }
 function fit() {
-  wrap.style.setProperty('--row', '4rem');
+  wrap.style.setProperty('--row', '6rem');
   return pageSize.value;
 }
 function slots(cur, all) {
@@ -130,20 +105,18 @@ function slots(cur, all) {
   return [1, 0, cur - 1, cur, cur + 1, 0, all];
 }
 const check = (p) =>
-  `<label class="px-check pf-consent"><input type="checkbox" data-sel="${p.id}" aria-label="Выбрать прокси ${p.id}"${selected.has(p.id) ? ' checked' : ''} /><span class="pf-consent__box">${icon('check')}</span></label>`;
-const FLAG = data.countries[0].flag; // все прокси в макете из России
-const days = (n) => `${n} ${n === 1 ? 'день' : 'дней'}`;
+  `<label class="px-check pf-consent"><input type="checkbox" data-sel="${p.id}" aria-label="Выбрать ${p.host}:${p.port}, заказ ${p.order}"${selected.has(p.id) ? ' checked' : ''} /><span class="pf-consent__box">${icon('check')}</span></label>`;
 function row(p) {
   const remaining = rentalRemaining(p.until);
   const deadline = remaining.days <= 1 ? 'urgent' : remaining.days <= 3 ? 'near' : 'safe';
-  return `<tr class="${selected.has(p.id) ? 'is-sel' : ''}"><td class="c-check">${check(p)}</td>
-    <td class="c-addr"><div><span class="flag" style="background:${FLAG}" aria-hidden="true"></span><a class="px-open" href="#${p.id}" aria-label="Открыть прокси ${p.id}">${p.id}</a><button type="button" class="px-ic" data-copy-row="${p.id}" aria-label="Скопировать прокси ${p.id} с логином и паролем" title="Скопировать с логином и паролем">${COPY}</button></div></td>
-    <td class="c-type">${TYPES[p.type].name}</td>
-    <td class="c-geo">${p.geo}</td>
-    <td class="c-date is-${deadline}" title="Действует до ${date(p.until)}, ${time(p.until)}">${remaining.text}</td>
-    <td class="c-auto${p.auto ? '' : ' px-off'}">${p.auto ? `На ${days(p.auto)}` : 'Выключено'}</td>
+  const expanded = current?.id === p.id;
+  return `<tr data-proxy-row="${p.id}" class="${selected.has(p.id) ? 'is-sel' : ''}${expanded ? ' is-expanded' : ''}"><td class="c-check">${check(p)}</td>
+    <td class="c-addr"><a class="px-open" href="#${p.id}" aria-label="Настроить ${esc(p.host)}:${p.port} из заказа ${p.order}"><span class="px-order-prefix">Заказ </span>№${p.order}</a></td>
+    <td class="c-proxy" title="${esc(TYPES[p.type].name)}"><div class="px-proxy-type">${esc(TYPES[p.type].name)}</div></td>
+    <td class="c-connection"><div class="px-connection-main"><div class="px-endpoint-address" title="${esc(p.host)}:${p.port}"><span class="px-endpoint-host">${esc(p.host)}</span><span class="px-endpoint-port">:${p.port}</span></div><button type="button" class="px-copy-access" data-copy-row="${p.id}" aria-label="Скопировать доступы для ${esc(p.host)}:${p.port}" title="Скопировать доступы — адрес:порт:логин:пароль">${COPY}<span>Скопировать доступы</span></button></div></td>
+    <td class="c-term"><div class="c-date is-${deadline}" title="Действует до ${date(p.until)}, ${time(p.until)}">${remaining.text}</div></td>
     <td class="c-note"><button type="button" class="px-memo${p.comment ? '' : ' is-empty'}" data-row-comment="${p.id}" aria-label="${p.comment ? 'Изменить комментарий' : 'Добавить комментарий'} к прокси ${p.id}" title="${p.comment ? esc(p.comment) : 'Добавить комментарий'}">${p.comment ? esc(p.comment) : phone.matches ? 'Добавить комментарий' : 'Добавить'}</button></td>
-    <td class="c-more"><a class="btn btn--sm lk-btn2 px-settings" href="#${p.id}" aria-label="Настроить прокси ${p.id}">Настроить</a></td></tr>`;
+    <td class="c-more"><button type="button" class="px-ic px-expand" id="px-expand-${p.id}" data-expand-row="${p.id}" aria-expanded="${expanded}"${expanded ? ` aria-controls="px-settings-${p.id}"` : ''} aria-label="${expanded ? 'Свернуть' : 'Развернуть'} настройки заказа ${p.order}, порт ${p.port}" title="${expanded ? 'Свернуть' : 'Развернуть'} настройки">${icon('chevron')}</button></td></tr>`;
 }
 function renderSel() {
   // Выбранное не теряется при смене страницы; недоступное фильтру тоже остаётся выбранным
@@ -191,7 +164,11 @@ function renderList() {
   // Телефон: «Показать ещё» дописывает строки снизу, уже показанные остаются
   const from = phone.matches ? 0 : (page - 1) * size;
   const rows = list.slice(from, page * size);
+  const listScroll = wrap.scrollTop;
+  detail.remove();
   $('[data-rows]').innerHTML = rows.map(row).join('');
+  attachDetail(rows);
+  wrap.scrollTop = listScroll;
   pager.classList.toggle('is-off', all === 1);
   pager.hidden = !list.length;
   $('[data-count]').textContent = list.length ? phone.matches ? `Показано ${rows.length} из ${list.length}` : `Прокси ${from + 1}–${from + rows.length} из ${list.length}` : '';
@@ -235,9 +212,9 @@ let shown = false;
 const PRINTS = ['Android', 'iOS', 'macOS', 'Windows 10', 'Windows 11'];
 const pfRow = (label, value, act) =>
   `<div class="pf-row"><p class="pf-row__label">${label}</p><p class="pf-row__value">${value}</p>${act || ''}</div>`;
-const act = (id, label) => `<button type="button" class="pf-act" data-one="${id}">${label}</button>`;
+const act = (id, label) => `<button type="button" class="pf-act btn lk-btn2" data-one="${id}">${label}</button>`;
 const ic = (id, label, i) => `<button type="button" class="px-ic" data-one="${id}" aria-label="${label}" title="${label}">${i}</button>`;
-const btn = (id, label) => `<button type="button" class="btn lk-btn2" data-one="${id}">${label}</button>`;
+const btn = (id, label) => `<button type="button" class="btn lk-btn2" data-one="${id}">${id.startsWith('copy-') ? `${icon('copy')}<span>${label}</span>` : label}</button>`;
 
 function activity(p) {
   const max = Math.max(...p.bytes, 1);
@@ -249,19 +226,20 @@ function activity(p) {
 }
 function renderDetail() {
   const p = current;
+  if (!p) return;
   const focus = document.activeElement?.dataset?.one;
   const m = p.mobile;
   const typed = $('#px-int')?.dataset.id === String(p.id) ? $('#px-int').value : p.interval; // набранное не теряем при обновлении
-  $('[data-detail]').innerHTML = `
-    <div class="px-head">
-      <a class="px-back" href="#" aria-label="Назад к списку">${icon('arrowLeft')}</a>
-      <div><h1 class="lk-title">ID прокси ${p.id}</h1><p>${TYPES[p.type].name} · ${p.geo} · Заказ ${p.order}</p></div>
-      <button type="button" class="btn btn--primary" data-one="renew">Продлить</button>
+  detail.dataset.proxy = String(p.id);
+  detail.innerHTML = `
+    <div class="px-inline-head">
+      <p>ID прокси ${p.id} · ${esc(p.geo)}</p>
     </div>
     <div class="px-grid">
       <section class="lk-card px-conn"><h2 class="lk-card__title">Подключение</h2>
         <div class="pf-rows">
           ${pfRow('Адрес и порт', `<span>${p.host}:${p.port}</span>`, ic('copy-addr', 'Скопировать адрес и порт', COPY))}
+          ${p.host !== p.ip ? pfRow('Текущий IP', esc(p.ip), ic('copy-ip', 'Скопировать текущий IP', COPY)) : ''}
           ${pfRow('Логин', p.login, ic('copy-login', 'Скопировать логин', COPY))}
           ${pfRow('Пароль', shown ? p.pass : '••••••••', `<span class="px-ics">${ic('eye', shown ? 'Скрыть пароль' : 'Показать пароль', icon(shown ? 'eyeOff' : 'eye'))}${ic('copy-pass', 'Скопировать пароль', COPY)}</span>`)}
           ${pfRow('Проверка', p.status === 'wait' ? 'Проверяем…' : p.status ? `<span class="px-ok">Работает, IP ${p.ip}</span>` : 'Не проверяли', act('check', 'Проверить'))}
@@ -272,7 +250,7 @@ function renderDetail() {
         <div class="pf-rows">
           ${pfRow('Действует до', `<span class="${soon(p) ? 'is-soon' : ''}">${date(p.until)}, ${time(p.until)}</span>`, act('renew-row', 'Продлить'))}
           ${pfRow('Автопродление', autoText(p.auto), act('auto', p.auto ? 'Изменить' : 'Включить'))}
-          ${m ? `${pfRow('Отпечаток', p.print, `<button type="button" class="pf-act" data-one="print" aria-haspopup="dialog" aria-label="Изменить отпечаток устройства">Изменить</button>`)}` : ''}
+          ${m ? `${pfRow('Отпечаток', p.print, `<button type="button" class="pf-act btn lk-btn2" data-one="print" aria-haspopup="dialog" aria-label="Изменить отпечаток устройства">Изменить</button>`)}` : ''}
           ${pfRow('Авторизация по&nbsp;IP', p.allow.length ? (p.allow.length === 1 ? p.allow[0] : `${p.allow.length} ${p.allow.length < 5 ? 'адреса' : 'адресов'}`) : 'Не настроена', act('allow', p.allow.length ? 'Изменить' : 'Настроить'))}
           ${pfRow('Комментарий', p.comment ? `<span class="px-comment">${esc(p.comment)}</span>` : 'Нет', act('comment', p.comment ? 'Изменить' : 'Добавить'))}
         </div>
@@ -286,32 +264,66 @@ function renderDetail() {
         <div class="px-btns">${btn('qr', 'Показать QR-код')}${btn('copy-vpn', 'Ссылка VPN')}${btn('vpn', 'Скачать конфиг')}</div></section>` : ''}
       ${activity(p)}
     </div>`;
+  detail.querySelectorAll('.lk-card__title').forEach(title => {
+    const heading = document.createElement('h3');
+    heading.className = title.className; heading.textContent = title.textContent; title.replaceWith(heading);
+  });
   $('.px-grid').classList.toggle('is-server', !m);
   if (focus) $(`[data-one="${focus}"]`)?.focus({ preventScroll: true });
 }
-let listY = 0;
-function route() {
+function attachDetail(rows) {
+  if (!current || !rows.some(p => p.id === current.id)) {
+    if (current) {
+      current = null; shown = false;
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    detail.hidden = true; detail.replaceChildren(); delete detail.dataset.proxy;
+    $('#lk-main').append(detail);
+    document.title = 'Мои прокси — Frigate Proxy';
+    return;
+  }
+  const tr = document.createElement('tr'); tr.className = 'px-expansion';
+  const cell = document.createElement('td'); cell.colSpan = 7;
+  tr.append(cell); cell.append(detail);
+  $(`[data-proxy-row="${current.id}"]`).after(tr);
+  detail.hidden = false;
+  detail.classList.add('px-inline-detail'); detail.id = `px-settings-${current.id}`;
+  detail.setAttribute('role', 'region'); detail.setAttribute('aria-labelledby', `px-expand-${current.id}`);
+  if (detail.dataset.proxy !== String(current.id)) renderDetail();
+}
+function route(options = {}) {
   const p = byId(location.hash.slice(1));
-  const wasList = !$('[data-list]').hidden;
-  if (p && wasList) listY = scrollY;
+  if (p !== current) shown = false;
   current = p || null;
-  shown = false;
-  $('[data-list]').hidden = !!p;
-  $('[data-detail]').hidden = !p;
-  document.title = `${p ? `ID прокси ${p.id}` : 'Мои прокси'} — Frigate Proxy`;
   if (dialog.open) dialog.close();
   if (p) {
-    renderDetail();
-    scrollTo({ top: 0, behavior: 'instant' });
-  } else {
-    renderList();
-    if (!wasList) scrollTo({ top: listY, behavior: 'instant' });
+    if (!found().some(item => item.id === p.id)) {
+      type = quick = 'all'; query = $('[data-search]').value = '';
+    }
+    const index = found().findIndex(item => item.id === p.id);
+    if (!phone.matches || index >= page * size) page = Math.floor(index / size) + 1;
   }
-  renderSel();
+  renderList();
+  if (p && options.scroll !== false) $(`[data-proxy-row="${p.id}"]`)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+function toggleDetail(id) {
+  const close = current?.id === Number(id);
+  const before = $(`[data-proxy-row="${id}"]`)?.getBoundingClientRect().top;
+  history.pushState(null, '', location.pathname + location.search + (close ? '' : `#${id}`));
+  route({ scroll: false });
+  const row = $(`[data-proxy-row="${id}"]`);
+  if (row && before !== undefined) {
+    const shift = row.getBoundingClientRect().top - before;
+    if (phone.matches) scrollBy({ top: shift, behavior: 'instant' });
+    else wrap.scrollTop += shift;
+  }
+  if (close) row?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  if (close) $(`#px-expand-${id}`)?.focus({ preventScroll: true });
 }
 const vless = (p) => `vless://demo-${p.id}@${p.host}:443?type=tcp&security=reality#Frigate-${p.id}`;
 const ONE = {
   'copy-addr': (p) => copy(`${p.host}:${p.port}`),
+  'copy-ip': (p) => copy(p.ip),
   'copy-login': (p) => copy(p.login),
   'copy-pass': (p) => copy(p.pass),
   'copy-http': (p) => copy(line(p, 'http'), 'Прокси HTTP(S) скопирован'),
@@ -450,7 +462,7 @@ const DLG = {
   },
   comment: {
     title: 'Комментарий', ok: 'Сохранить',
-    body: () => field('px-com', 'Видите только вы', `<input class="input" id="px-com" maxlength="60" autocomplete="off" value="${esc(one().comment)}" />`),
+    body: () => field('px-com', 'Видите только вы', `<textarea class="input px-area px-comment-area" id="px-com" rows="5" maxlength="60" autocomplete="off">${esc(one().comment)}</textarea>`),
     done: () => {
       one().comment = $('#px-com').value.trim();
       return 'Комментарий сохранён';
@@ -510,11 +522,9 @@ dialog.addEventListener('submit', (e) => {
   const text = DLG[kind].done();
   if (!text) return;
   dialog.close();
+  if (bulk) selected.clear();
+  renderList();
   if (current) renderDetail();
-  else {
-    if (bulk) selected.clear();
-    renderList();
-  }
   toast(text);
 });
 // Закрытое окно не должно оставить сообщение внутри себя
@@ -536,6 +546,13 @@ document.addEventListener('change', (e) => {
 document.addEventListener('click', (e) => {
   const t = e.target;
   const get = (a) => t.closest(`[data-${a}]`);
+  const orderLink = t.closest('.px-open');
+  if (get('expand-row') || (orderLink && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey)) {
+    e.preventDefault();
+    const id = get('expand-row')?.dataset.expandRow || orderLink.hash.slice(1);
+    if (id) toggleDetail(id);
+    return;
+  }
   if (get('type')) {
     type = get('type').dataset.type;
     page = 1;
@@ -570,10 +587,6 @@ document.addEventListener('click', (e) => {
   if (get('one')) ONE[get('one').dataset.one](current);
   if (t === dialog || (t.closest('.px-dialog') && get('close'))) dialog.close();
   if (get('extra')) copy(exported(), 'Список скопирован');
-  if (t.closest('.px-back')) {
-    e.preventDefault();
-    location.hash = '';
-  }
 });
 document.addEventListener('submit', (e) => {
   if (!e.target.matches('[data-int]')) return;
@@ -584,4 +597,4 @@ addEventListener('hashchange', route);
 hydrateIcons();
 route();
 new ResizeObserver(() => !$('[data-list]').hidden && found().length && fit() !== size && renderList()).observe(wrap);
-phone.addEventListener('change', renderList);
+phone.addEventListener('change', () => current ? route({ scroll: false }) : renderList());

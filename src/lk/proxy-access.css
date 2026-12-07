@@ -1,0 +1,60 @@
+/* Номер заказа — клиентский ориентир; ID прокси остаётся в подробностях. */
+.lk .px-tbl .px-order-prefix { display: none; }
+.lk .px-tbl .px-proxy-type { line-height: 22px; }
+.lk .px-tbl .px-proxy-geo { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.lk .px-tbl .px-proxy-geo .flag { width: 20px; height: 14px; }
+.lk .px-tbl .px-connection-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lk .px-tbl .px-endpoint-address { min-width: 0; font-size: 16px; line-height: 24px; }
+.lk .px-tbl .px-endpoint-port { flex: none; font-weight: inherit; white-space: nowrap; }
+.lk .px-tbl .px-endpoint-ip { color: var(--c-muted); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.lk .px-tbl .px-copy-access { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 100%; padding: 4px 0; border: 0; border-radius: 4px; background: none; color: var(--c-muted); font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; }
+.lk .px-tbl .px-copy-access svg { flex: none; width: 18px; height: 18px; }
+.lk .px-tbl .px-term-auto { display: grid; gap: 2px; margin-top: 6px; color: var(--c-muted); font-size: 14px; line-height: 18px; }
+.lk .px-tbl .px-auto-status.is-on { color: var(--c-primary-ink); }
+.lk .px-tbl .px-copy-access:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .lk .px-tbl .px-copy-access:hover { color: var(--c-primary-ink); text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (min-width: 768px) {
+  .lk .px-list .px-tbl { grid-template-columns: 44px repeat(6, minmax(0, max-content)); column-gap: 20px; }
+  /* Основное значение каждой колонки в одной зоне 40 px. Вторичные
+     сведения занимают общий нижний ряд 24 px, без третьего этажа. */
+  .lk .px-list .px-tbl tbody tr { align-items: center; min-height: 64px; padding-block: 12px; }
+  .lk .px-list .px-tbl tbody :is(.c-addr, .c-note, .c-more, .px-proxy-type, .px-connection-main, .c-date) { display: flex; align-items: center; min-height: 40px; }
+  .lk .px-list .px-tbl tbody .px-check { height: 40px; }
+  .lk .px-list .px-tbl .c-connection { max-width: 360px; }
+  .lk .px-list .px-tbl .c-proxy { max-width: 240px; }
+  .lk .px-list .px-tbl .c-note { max-width: 128px; }
+  .lk .px-list .px-tbl .c-addr .px-open { font-size: 17px; }
+  .lk .px-tbl .px-proxy-type { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 24px; }
+  .lk .px-tbl .px-connection-main { justify-content: space-between; }
+  .lk .px-tbl :is(.px-proxy-geo, .px-endpoint-ip, .px-term-auto) { display: flex; align-items: center; gap: 4px; min-height: 24px; margin: 0; line-height: 20px; }
+  .lk .px-tbl .px-proxy-geo { gap: 8px; }
+  .lk .px-tbl .px-term-auto { white-space: nowrap; }
+  .lk .px-tbl .px-endpoint-address { display: flex; align-items: baseline; }
+  .lk .px-tbl .px-endpoint-host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lk .px-tbl .px-copy-access { flex: none; justify-content: center; width: 40px; padding: 0; border-radius: 10px; }
+  .lk .px-tbl .px-copy-access span { display: none; }
+  .lk .px-tbl .px-copy-access:hover { background: var(--c-primary-soft); text-decoration: none; }
+  .lk .px-list .px-tbl .px-memo { min-height: 40px; }
+}
+@media (max-width: 767px) {
+  .lk .px-list .px-tbl tr { grid-template-columns: 44px minmax(0, 1fr); gap: 12px 0; padding: 20px 0; font-size: 16px; }
+  .lk .px-list .px-tbl .c-check { grid-area: 1 / 1; }
+  .lk .px-list .px-tbl .c-addr { grid-area: 1 / 2; }
+  .lk .px-tbl .px-order-prefix { display: inline; }
+  .lk .px-list .px-tbl .c-proxy { grid-area: 2 / 1 / 3 / -1; }
+  .lk .px-list .px-tbl .c-connection { grid-area: 3 / 1 / 4 / -1; padding-top: 4px; }
+  .lk .px-list .px-tbl .c-term { grid-area: 4 / 1 / 5 / -1; }
+  .lk .px-list .px-tbl .c-note { grid-area: 5 / 1 / 6 / -1; }
+  .lk .px-list .px-tbl .c-more { grid-area: 6 / 1 / 7 / -1; padding-top: 0; }
+  .lk .px-tbl .px-proxy-type { font-size: 16px; line-height: 24px; }
+  .lk .px-tbl .c-connection { display: flex; flex-direction: column; align-items: stretch; }
+  .lk .px-tbl .px-connection-main { display: contents; }
+  .lk .px-tbl .px-endpoint-address { order: 0; overflow-wrap: anywhere; word-break: break-all; }
+  .lk .px-tbl .px-endpoint-ip { order: 1; }
+  .lk .px-tbl .px-copy-access { min-height: 44px; font-size: 16px; line-height: 24px; }
+  .lk .px-tbl .px-copy-access { order: 2; align-self: flex-start; }
+  .lk .px-tbl .px-term-auto { display: flex; flex-wrap: wrap; gap: 4px; line-height: 20px; }
+  .lk .px-tbl .px-proxy-geo { margin-top: 4px; }
+}

@@ -1,5 +1,6 @@
 /* Блог: список (темы, поиск, «Показать ещё») и статья (оглавление, прогресс, копирование кода) */
 import './page.js';
+import { icon } from './icons.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -67,18 +68,18 @@ if (content) {
     box.className = 'bl-code';
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = 'Копировать';
+    b.innerHTML = `${icon('copy')}<span>Копировать</span>`;
     pre.replaceWith(box);
     box.append(b, pre);
     pre.tabIndex = 0;
     b.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(pre.textContent);
-        b.textContent = 'Скопировано';
+        b.innerHTML = `${icon('checkCircle')}<span>Скопировано</span>`;
       } catch {
-        b.textContent = 'Не вышло';
+        b.innerHTML = `${icon('exclamation')}<span>Не вышло</span>`;
       }
-      setTimeout(() => (b.textContent = 'Копировать'), 2000);
+      setTimeout(() => (b.innerHTML = `${icon('copy')}<span>Копировать</span>`), 2000);
     });
   });
 }

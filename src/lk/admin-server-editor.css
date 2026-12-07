@@ -1,0 +1,42 @@
+/* Редактор сервера. Город задаётся существующему списку IP оператора. */
+.lk .sf--server { gap: 24px; }
+.lk .sf--server .sf-card { padding: 32px; scroll-margin-top: calc(var(--lk-bar, 80px) + 24px); }
+.lk .sf--server .sf-grid { align-items: start; gap: 24px; }
+.lk .sf--server .sf-ports { align-self: end; }
+.lk .sf--server .sv-field { min-width: 0; }
+.lk .sf--server .sv-field > span { min-height: 20px; line-height: 20px; }
+.lk .sf--server .input { box-sizing: border-box; max-width: 100%; }
+.lk .sf--server .sf-list textarea { min-height: 200px; }
+.lk .sf-operator-tools { display: flex; align-items: center; gap: 20px; }
+.lk .sf--server .sf-operator-search { width: 100%; max-width: 480px; }
+.lk .sf--server .sf-operator-search input.input { padding-left: 46px; padding-right: 16px; }
+.lk .sf--server .sf-chosen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.lk .sf--server .sf-row { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 16px; min-width: 0; min-height: 80px; padding: 16px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); box-shadow: none; }
+.lk .sf--server .sf-row[hidden] { display: none; }
+.lk .sf-operator-name { min-width: 0; font-size: 16px; font-weight: 400; line-height: 24px; overflow-wrap: anywhere; }
+.lk .sf-city-field { display: block; min-width: 0; }
+.lk .sf-city-control { position: relative; display: block; min-width: 0; }
+.lk .sf-city-control > svg { position: absolute; top: calc(50% - 10px); right: 16px; width: 20px; height: 20px; color: var(--c-muted); pointer-events: none; }
+.lk .sf-city-field select { width: 100%; min-width: 0; height: 48px; margin: 0; padding: 0 48px 0 16px; border-radius: 10px; appearance: none; font: inherit; font-size: 16px; line-height: 24px; color: var(--c-text); background-color: var(--c-surface); cursor: pointer; }
+.lk .sf-city-field select:has(option[value='']:checked) { color: var(--c-muted); }
+.lk .sf--server .sf-row { align-self: start; }
+.lk .sf--server .sf-row.has-city { grid-column: auto; }
+.lk .sf--server .sf-ip-editor { display: grid; grid-column: 1 / -1; min-width: 0; gap: 12px; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.lk .sf--server .sf-ip-editor[hidden] { display: none; }
+.lk .sf--server textarea.sf-ip-input { display: block; width: 100%; min-height: 160px; margin: 0; padding: 12px 16px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 16px; line-height: 24px; resize: vertical; }
+.lk .sf--server .sf-operator-empty { margin: 24px 0 0; color: var(--c-muted); font-size: 16px; line-height: 24px; }
+/* Действия целиком помещаются в последней колонке и не обрезают hover. */
+.lk .sv-table td.sv-acts { overflow: visible; }
+.lk .sv-table .sv-acts > div { display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-width: max-content; }
+.lk .sv-table .sv-acts .sv-act { flex: none; margin: 0; }
+@media (max-width: 767px) {
+  .lk .sf--server { gap: 16px; }
+  .lk .sf--server .sf-card { padding: 20px; }
+  .lk .sf--server .sf-grid { gap: 20px; }
+  .lk .sf--server .sf-grid > :empty { display: none; }
+  .lk .sf--server .sf-operator-search { max-width: none; }
+  .lk .sf--server .sf-chosen { grid-template-columns: minmax(0, 1fr); }
+  .lk .sf--server .sf-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .lk .sv-table .sv-acts { flex-basis: 100%; margin-left: 0; }
+  .lk .sv-table .sv-acts > div { gap: 12px; }
+}

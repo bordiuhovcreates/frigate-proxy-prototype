@@ -5,7 +5,7 @@ import { rentalRemaining } from './rental-remaining.js';
 
 /* ---------- Карточка клиента в админке: #clients/ID/вкладка ----------
    Все данные вымышленные: адреса из учебных диапазонов, логины и пароли случайные */
-const TABS = [['wallet', 'Кошелёк'], ['orders', 'Заказы'], ['proxy', 'Прокси'], ['partner', 'Партнёрка'], ['profile', 'Профиль'], ['logs', 'Логи'], ['other', 'Прочее']];
+const TABS = [['wallet', 'Кошелёк'], ['orders', 'Заказы'], ['proxy', 'Прокси'], ['partner', 'Партнёрка'], ['profile', 'Профиль'], ['logs', 'Логи'], ['other', 'Настройки прокси']];
 // Старые адреса вкладок ведут в новые разделы
 const ALIAS = { overview: 'wallet', money: 'wallet', settings: 'profile' };
 const RATE = 83.08; // ₽ за 1 USDT
@@ -25,7 +25,7 @@ const UA_WIN = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KH
 const UA_AND = 'Mozilla/5.0 (Linux; Android 16; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.8037.47 Mobile Safari/537.36';
 
 const svg = (d, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const COPY = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V4H4v11h5"/>', 16);
+const COPY = icon('copy');
 const CHEV = svg('<path d="m6 9 6 6 6-6"/>', 20);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const rub = (n) => `${n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₽`;
@@ -321,7 +321,7 @@ export function clientPage(root, c, tab, back) {
           <td>${esc(geo[0])}${geo.length > 1 ? ` <span class="cp-muted">+${geo.length - 1}</span>` : ''}</td>
           <td class="cp-date${remaining.soon ? ' is-soon' : ''}" title="Ближайшее окончание аренды: ${fmt(first.end)}">${remaining.text}</td>
           <td class="cp-muted">${autos === 0 ? 'Выключено' : autos === g.length ? 'Включено' : `Включено у ${autos}`}</td>
-          <td class="cp-end"><button type="button" class="icon-btn icon-btn--plain cp-chev cp-grp__go" aria-label="Открыть заказ ${group}">${CHEV}</button></td>
+          <td class="cp-end"><button type="button" class="icon-btn icon-btn--plain cp-chev lk-disclosure cp-grp__go" aria-label="Открыть заказ ${group}">${CHEV}</button></td>
         </tr>`;
     };
     // Поиск по номеру заказа — шапка заказа: что куплено, сколько штук, выбрать весь заказ
@@ -369,7 +369,7 @@ export function clientPage(root, c, tab, back) {
           <td>${p.mobile ? `${esc(p.city)}, ${esc(p.op)}` : 'Россия'}</td>
           <td class="cp-date${remaining.soon ? ' is-soon' : ''}" title="Действует до ${fmt(p.end)}">${remaining.text}</td>
           <td class="cp-muted">${p.auto ? 'Включено' : 'Выключено'}</td>
-          <td class="cp-end"><button type="button" class="icon-btn icon-btn--plain cp-chev" aria-expanded="${open}" aria-label="${open ? 'Скрыть' : 'Показать'} прокси ${p.id}">${CHEV}</button></td>
+          <td class="cp-end"><button type="button" class="icon-btn icon-btn--plain cp-chev lk-disclosure" aria-expanded="${open}" aria-label="${open ? 'Скрыть' : 'Показать'} прокси ${p.id}">${CHEV}</button></td>
         </tr>${open ? `<tr class="cp-pxdet"><td colspan="8">${proxyCard(p)}</td></tr>` : ''}`;
       }).join('')}</tbody></table></div>${foot}` : empty('Ничего не нашлось')}
     </section>
@@ -402,8 +402,8 @@ export function clientPage(root, c, tab, back) {
       <td class="cp-muted">${l.id}</td><td class="cp-strong">${esc(l.action)}</td><td class="cp-mono">${l.ip}</td><td class="cp-ua" title="${esc(l.ua)}">${esc(l.ua)}</td><td class="cp-date">${fmt(l.date)}</td></tr>`).join('')}</tbody></table>${pager}</section>`;
   }
 
-  /* ---------- Прочее ---------- */
-  const other = () => `<section class="lk-card cp-card cp-form"><label class="cp-auto cp-other"><span>Одинаковые логины / пароли<small>Все прокси клиента получают один логин и пароль</small></span><button type="button" class="sv-sw" role="switch" aria-checked="${s.same}" data-same aria-label="Одинаковые логины и пароли"></button></label></section>`;
+  /* ---------- Настройки прокси ---------- */
+  const other = () => `<section class="lk-card cp-card cp-form cp-settings"><label class="cp-auto cp-other"><span>Единый логин и пароль<small>Для всех прокси этого клиента</small></span><button type="button" class="sv-sw" role="switch" aria-checked="${s.same}" data-same aria-label="Единый логин и пароль для всех прокси"></button></label></section>`;
 
   const VIEWS = { wallet, orders, proxy, partner, profile, logs, other };
   function show(next, keepPage) {

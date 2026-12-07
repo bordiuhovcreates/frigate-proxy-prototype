@@ -27,6 +27,8 @@
     padding-inline: var(--button-padding) !important;
     line-height: 1.2 !important;
   }
+  .btn:has(> .btn-plus) { align-items: center !important; justify-content: center !important; gap: 8px !important; }
+  .btn > .btn-plus { display: block; flex: 0 0 16px; width: 16px !important; height: 16px !important; margin: 0 !important; background: linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat; }
   .btn:is(.btn--lg, .btn--xl) {
     --button-height: var(--control-large);
     --button-padding: var(--control-padding-large);
@@ -40,6 +42,8 @@
     --button-height: var(--control-compact);
     --button-padding: var(--control-padding-compact);
   }
+  /* В строке текстовые действия и соседние иконки одной высоты. */
+  .lk .lk-main :is(.lk-row-card, .lk-row-table tbody > tr, .lk-row-grid tbody > tr) .btn { --button-height: var(--control-compact) !important; }
   /* В панелях управления кнопки совпадают по высоте с соседними полями. */
   .lk :is(.sv-top, .op-bar, .ar-tools, .ap-tools, .cl-search, .cp-find, .or-tools, .mo-tools, .wd-tools, .dp-bar, .pf-form__actions, .px-form__foot, .ml-nav) .btn {
     --button-height: var(--control-height);
@@ -50,8 +54,7 @@
   /* Одинаковые области нажатия у иконок, действий в таблицах и пагинации. */
   /* Шапки на всех страницах: язык, тема, корзина и уведомления одной высоты. */
   :is(.lk-tools, .lk-tools-m, .header__actions, .header .lang) { --control-compact: var(--control-height); }
-  :is(.lk-tools, .lk-tools-m, .header__actions) :is(.lk-tool, .theme-btn, .cart-btn) svg { width: 22px !important; height: 22px !important; }
-  :is(.lk-tools, .lk-tools-m) .lk-tool:is([data-theme-btn], [data-bell]) svg { width: 20px !important; height: 20px !important; }
+  :is(.lk-tools, .lk-tools-m, .header__actions) :is(.lk-tool, .theme-btn, .cart-btn) svg { width: 20px !important; height: 20px !important; }
   :is(.icon-btn, .sv-act, .px-ic, .theme-btn, .ar-clear, .ap-clear, .wd-copy, .tf-tool, .pt-cal__nav, .lk-cal__nav, .lk-tool, .px-back, .cart-btn, .burger, .fdesk__social-btn, .fa-zoom__close, .v3__ctrl button) {
     box-sizing: border-box;
     width: var(--control-compact) !important;
@@ -74,6 +77,13 @@
     padding-block: 8px !important;
     line-height: 1.2 !important;
   }
+  /* Вкладка одинаково отвечает на наведение и остаётся зелёной после выбора. */
+  :is([role='tab'], .ba-chip, .an-seg > a, .an-seg > button, .su-tabs button, .fq-tabs button, .bl-filter button, .up-filter button, .ap-filter):is([aria-selected='true'], [aria-pressed='true'], [aria-current='page']) { background: var(--c-primary) !important; border-color: var(--c-primary) !important; color: #fff !important; box-shadow: none !important; }
+  :is([role='tab'], .ba-chip, .an-seg > a, .an-seg > button, .su-tabs button, .fq-tabs button, .bl-filter button, .up-filter button, .ap-filter):is([aria-selected='true'], [aria-pressed='true'], [aria-current='page']) :is(b, i, small, svg, span) { color: inherit !important; }
+  @media (hover: hover) {
+    :is([role='tab'], .ba-chip, .an-seg > a, .an-seg > button, .su-tabs button, .fq-tabs button, .bl-filter button, .up-filter button, .ap-filter):not(:disabled):not([aria-disabled='true']):hover { background: var(--c-primary) !important; border-color: var(--c-primary) !important; color: #fff !important; box-shadow: none !important; }
+    :is([role='tab'], .ba-chip, .an-seg > a, .an-seg > button, .su-tabs button, .fq-tabs button, .bl-filter button, .up-filter button, .ap-filter):not(:disabled):not([aria-disabled='true']):hover :is(b, i, small, svg, span) { color: inherit !important; }
+  }
   :is(.op-select, .cp-dd__btn, .ps-dd, .tp-select, .v3-pick__btn) {
     height: auto !important;
     min-height: var(--control-height) !important;
@@ -90,6 +100,7 @@
     padding-block: 0 !important;
     border-radius: var(--control-radius) !important;
   }
+  .pf-act:not(.btn) { border-radius: 0 !important; }
   :is(.cp-dd__opt, .lk-menu button, .dd__option, .tf-lang button) {
     height: auto !important;
     min-height: var(--control-compact) !important;
@@ -100,7 +111,7 @@
   /* Круглые маркеры и переключатели сохраняют свою функциональную форму. */
   :is(button.tip, button.ask, .v3-spot) { border-radius: 50% !important; }
   :is(.sv-sw, .nt-switch, button[role='switch']) { border-radius: 999px !important; }
-  .lk-cal__days .is-in { border-radius: 0 !important; }
+  .lk-cal__days .is-in { border-radius: var(--control-radius) !important; }
 
   /* Переключатель языка: общий контур повторяет радиус внутреннего сегмента
      с учётом рамки и отступа, активная кнопка не касается края. */
@@ -128,7 +139,7 @@
   @media (max-width: 767px) {
     /* Вкладки профиля: общий размер кнопок, симметричный воздух вокруг текста. */
     .lk-profile .lk-tabs__tab { padding-block: 12px !important; }
-    :is(.pg-row-actions, .hm-actions, .af-actions) .sv-act { width: 100% !important; min-width: 0 !important; height: var(--control-height) !important; min-height: var(--control-height) !important; }
+    :is(.pg-row-actions, .hm-actions, .af-actions) .sv-act { width: 100% !important; min-width: 0 !important; height: var(--control-compact) !important; min-height: var(--control-compact) !important; }
     :root {
       --control-compact: 44px;
       --control-large: 48px;

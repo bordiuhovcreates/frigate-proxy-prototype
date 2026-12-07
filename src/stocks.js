@@ -1,5 +1,8 @@
 /* Страница «Акции»: копирование купонов; шапка, подвал и чат — page.js */
 import './page.js';
+import { icon } from './icons.js';
+const copyLabel = () => `${icon('copy')}<span>Скопировать</span>`;
+document.querySelectorAll('button[data-copy]').forEach(button => { button.innerHTML = copyLabel(); });
 
 async function copyText(text) {
   try {
@@ -18,8 +21,8 @@ async function copyText(text) {
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-copy]');
   if (!b || !(await copyText(b.dataset.copy))) return;
-  b.textContent = 'Скопировано ✓';
+  b.innerHTML = `${icon('checkCircle')}<span>Скопировано</span>`;
   b.focus({ preventScroll: true });
   clearTimeout(b.timer);
-  b.timer = setTimeout(() => (b.textContent = 'Скопировать'), 2000);
+  b.timer = setTimeout(() => (b.innerHTML = copyLabel()), 2000);
 });

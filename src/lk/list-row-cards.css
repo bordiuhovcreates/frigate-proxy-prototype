@@ -1,0 +1,68 @@
+/* White row cards: same outline, breathing room and restrained hover.
+   Native tables draw the outline on cells; grid rows use their own box. */
+.lk .lk-main { --list-row-gap: 12px; --list-row-radius: 10px; --list-row-min-height: 64px; }
+.lk .lk-main table.lk-row-table { border-collapse: separate !important; border-spacing: 0 var(--list-row-gap) !important; }
+.lk .lk-main .lk-row-table thead :is(tr, th) { border-bottom: 0 !important; }
+.lk .lk-main .lk-row-table thead th:first-child { padding-left: 16px !important; }
+.lk .lk-main .lk-row-table thead th:last-child { padding-right: 16px !important; }
+.lk .lk-main .lk-row-table tbody > tr > :is(th, td) {
+  height: var(--list-row-min-height);
+  border-top: 1px solid var(--c-border) !important; border-bottom: 1px solid var(--c-border) !important;
+  background: var(--list-row-background, var(--c-surface)); transition: background-color .18s ease;
+}
+.lk .lk-main .lk-row-table tbody > tr > :is(th, td):first-child { border-left: 1px solid var(--c-border) !important; border-radius: var(--list-row-radius) 0 0 var(--list-row-radius); padding-left: 16px !important; }
+.lk .lk-main .lk-row-table tbody > tr > :is(th, td):last-child { border-right: 1px solid var(--c-border) !important; border-radius: 0 var(--list-row-radius) var(--list-row-radius) 0; padding-right: 16px !important; }
+.lk .lk-main .lk-row-table tbody > tr.is-sel > :is(th, td),
+.lk .lk-main .lk-row-table tbody > tr:has(input[type='checkbox']:checked) > :is(th, td) { background: var(--c-primary-soft); border-color: transparent !important; }
+.lk .lk-main .lk-row-grid tbody { display: grid; row-gap: var(--list-row-gap); padding-top: 12px; }
+.lk .lk-main .lk-row-grid thead tr { padding-inline: 16px; border-bottom: 0; }
+.lk .lk-main .lk-row-grid tbody > tr {
+  min-height: var(--list-row-min-height);
+  margin: 0; padding-inline: 16px; border: 1px solid var(--c-border) !important;
+  border-radius: var(--list-row-radius); background: var(--list-row-background, var(--c-surface)); box-shadow: none !important; transition: background-color .18s ease;
+}
+.lk .lk-main .lk-row-grid tbody > tr > :is(th, td) { border: 0 !important; background: transparent; }
+.lk .lk-main .lk-row-grid tbody > tr.is-sel,
+.lk .lk-main .lk-row-grid tbody > tr:has(input[type='checkbox']:checked) { background: var(--c-primary-soft); border-color: transparent !important; }
+.lk .lk-main .lk-row-card {
+  min-height: var(--list-row-min-height);
+  margin-block: 0 var(--list-row-gap); padding: 16px;
+  border: 1px solid var(--c-border); border-radius: var(--list-row-radius);
+  background: var(--c-surface); box-shadow: none; transition: background-color .18s ease;
+}
+/* У списков с li-обёрткой рамка принадлежит карточке, а не обёртке. */
+.lk .lk-main .lic-list:has(> li > .lk-row-card) { row-gap: var(--list-row-gap); margin-top: 12px; }
+.lk .lk-main .lic-list > li:has(> .lk-row-card) { border: 0; }
+.lk .lk-main .lic-list > li > .lk-row-card { margin-block: 0; }
+.lk .lk-main .lic-tbl:has(> .lic-list > li > .lk-row-card) > .lic-cols { border-bottom: 0; }
+.lk .lk-main :is(.ct-head, .hm-columns, .pg-cols, .af-cols, .afp-columns, .ar-columns, .l3-columns, .lic-cols, .ip-columns, .ap-columns) { padding-inline: 16px; border-bottom: 0; }
+/* Списки уже имеют рамки строк: внешняя линия и второй отступ таблицы
+   смещали карточки относительно заголовков. У subgrid одинаковые края. */
+.lk .lk-main :is(.pg-table, .hm-table, .ct-table, .af-table) { border-top: 0; padding-inline: 0; }
+@media (min-width: 768px) {
+  .lk .lk-main :is(.pg-cols, .hm-columns, .ct-head, .af-columns) { padding-inline: 16px; border: 1px solid transparent; }
+  .lk .lk-main :is(.pg-row, .hm-row, .ct-row, .af-row) { padding-inline: 16px; }
+  .lk .lk-main .pg-cols > :last-child { padding-left: 0; }
+}
+.lk .lk-main :is(.ct-value, .ct-file) { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
+.lk .lk-main .pg-page-link small { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
+/* Стрелка раскрытия остаётся простым значком с полной областью нажатия. */
+.lk .lk-main button.lk-disclosure { --action-hover-ink: var(--c-primary-ink); border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--c-muted); transition: color .18s ease; }
+.lk .lk-main button.lk-disclosure svg { color: inherit !important; }
+.lk .lk-main button.lk-disclosure[aria-expanded='true'] { color: var(--c-primary-ink); }
+@media (hover: hover) {
+  .lk .lk-main button.lk-disclosure:hover,
+  .lk .lk-main :is(.lk-row-card, tr[data-proxy-row], .cp-pxrow):hover button.lk-disclosure { color: var(--c-primary-ink); }
+}
+@media (hover: hover) {
+  .lk .lk-main .lk-row-table tbody > tr:hover > :is(th, td),
+  .lk .lk-main .lk-row-grid tbody > tr:hover,
+  .lk .lk-main .lk-row-card:hover { background: var(--c-primary-soft); border-color: transparent !important; }
+  html body.lk .lk-main :is(.lk-row-card, .lk-row-table tbody > tr, .lk-row-grid tbody > tr):hover :is(.sv-act, .px-ic, .ty-price, .lk-btn2, .btn--outline):not(:hover):not(:disabled):not([aria-disabled='true']):not(.lk-disclosure, .btn--primary, .sv-danger) { background: transparent !important; color: var(--row-action-ink, var(--c-primary-ink)) !important; border-color: transparent !important; box-shadow: none !important; }
+  html body.lk .lk-main :is(.lk-row-card, .lk-row-table tbody > tr, .lk-row-grid tbody > tr):hover :is(.sv-act, .px-ic):not(:hover) :is(svg, svg *) { color: inherit !important; }
+  html body.lk .lk-main :is(.lk-row-card, .lk-row-table tbody > tr, .lk-row-grid tbody > tr):hover .sv-act.is-del:not(:hover) { --row-action-ink: #e5343d; }
+}
+@media (max-width: 767px) {
+  .lk .lk-main .lk-row-grid tbody { padding-top: 0; }
+  .lk .lk-main .lk-row-grid tbody > tr { padding: 16px; }
+}

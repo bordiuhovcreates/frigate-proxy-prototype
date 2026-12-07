@@ -1,0 +1,62 @@
+/* Одна рамка вокруг вопроса и ответа. Не затрагивает details навигации,
+   инструкции администратора, купоны и редакторы FAQ. */
+@layer faq-panels {
+  :is(.faq__item, .fq-list details, .su-list details, .mp-faq details, details[name='pf-faq'], details[name='fa-faq']) {
+    border: 1px solid var(--c-border-strong) !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: clip;
+    transition: border-color .2s ease;
+  }
+  :is(.faq__item, .fq-list details, .su-list details, .mp-faq details, details[name='pf-faq'], details[name='fa-faq']) > summary {
+    min-height: 72px !important;
+    margin: 4px !important;
+    padding: 20px !important;
+    gap: 16px !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    color: var(--c-text) !important;
+    transition: background-color .2s ease, color .2s ease !important;
+  }
+  :is(.faq__item, .fq-list details, .su-list details, .mp-faq details, details[name='pf-faq'], details[name='fa-faq']) > :not(summary) {
+    padding: 20px 24px 24px !important;
+    background: transparent !important;
+    color: var(--c-muted) !important;
+  }
+  .faq__item > summary::before { min-width: 24px !important; }
+  .faq__item > summary::after {
+    background:
+      linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 14px no-repeat,
+      transparent !important;
+    color: var(--c-primary-ink) !important;
+    transform: none !important;
+    transition: color .2s ease, background-color .2s ease !important;
+  }
+  .faq__item[open] > summary::after { background-image: linear-gradient(currentColor, currentColor) !important; background-size: 14px 2px !important; }
+  .faq__item > .faq__body { padding-left: 64px !important; }
+  :is(.fq-list, .su-list, .mp-faq, .pf-faq, .faq__group) { gap: 12px !important; }
+  #faq .section__head { margin-bottom: 32px !important; }
+  #faq .faq-tabs { display: flex !important; flex-wrap: wrap; gap: 12px !important; margin: 0 0 24px !important; padding: 0; }
+  #faq .faq-tab { flex: 1 1 auto; min-width: 0; min-height: 52px; padding: 12px 20px; line-height: 20px; }
+  @media (hover: hover) {
+    :is(.faq__item, .fq-list details, .su-list details, .mp-faq details, details[name='pf-faq'], details[name='fa-faq']) > summary:hover { background: var(--c-primary) !important; color: #fff !important; }
+    .faq__item > summary:hover::before, .faq__item > summary:hover::after { color: inherit !important; }
+    .faq__item > summary:hover::after { background-color: rgb(255 255 255 / .16) !important; }
+    :is(.fq-list details, .su-list details, .mp-faq details, details[name='pf-faq'], details[name='fa-faq']) > summary:hover > svg { color: #fff !important; }
+  }
+  @media (max-width: 767px) {
+    :is(.faq__item, .fq-list details, .su-list details, .mp-faq details, details[name='pf-faq'], details[name='fa-faq']) > summary { min-height: 56px !important; padding: 12px !important; gap: 12px !important; }
+    :is(.faq__item, .fq-list details, .su-list details, .mp-faq details, details[name='pf-faq'], details[name='fa-faq']) > :not(summary) { padding: 16px 16px 20px !important; }
+    #faq .section__head { margin-bottom: 24px !important; }
+    #faq .faq-tabs { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; margin-bottom: 20px !important; }
+    #faq .faq-tab { min-height: 48px; padding: 8px 12px; font-size: 14px; }
+    #faq .faq-tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.faq__item, .fq-list details, .su-list details, .mp-faq details, details[name='pf-faq'], details[name='fa-faq']),
+    :is(.faq__item, .fq-list details, .su-list details, .mp-faq details, details[name='pf-faq'], details[name='fa-faq']) > summary { transition: none !important; }
+  }
+}

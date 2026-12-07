@@ -1,6 +1,7 @@
 import { icon } from '../icons.js';
 import { mountShell, initTabs, toast, qr } from './shell.js';
 import { mountEmailInfo } from './profile-email-info.js';
+import { DEMO_CHANNEL_CODE } from '../demo-account.js';
 
 mountShell('profile');
 initTabs('personal');
@@ -344,8 +345,10 @@ $('[data-group]').addEventListener('click', (e) => {
   hasCommand = true;
   $('[data-group-note]').hidden = false;
   $('[data-group-note]').innerHTML = `<span>Команда</span><b>${COMMAND}</b>`;
-  e.currentTarget.textContent = 'Скопировать команду';
+  e.currentTarget.innerHTML = `${icon('copy')}<span>Скопировать команду</span>`;
 });
+$('[data-promo]').textContent = DEMO_CHANNEL_CODE;
+$('[data-copy-promo]').innerHTML = `${icon('copy')}<span>Скопировать промокод</span>`;
 $('[data-copy-promo]').addEventListener('click', () => copy($('[data-promo]').textContent));
 
 /* ---------- Реквизиты и счёт ---------- */

@@ -3,9 +3,17 @@
 @import './panel-layout.css';
 @import './form-feedback.css';
 @import './dialog-layout.css';
+@import '/src/drawers.css';
 @import './icon-actions.css';
+@import '/src/copy-controls.css';
 @import './selection-outlines.css';
 @import './notification-feedback.css';
+@import './faq-layout.css';
+@import './site-footer.css';
+@import './selection-popup.css';
+@import './checkout-layout.css';
+@import './cart-layout.css';
+@import './hover-feedback.css';
 @import '/src/text-balance.css';
 
 /* Inter Tight (переменный, 400–700) — свой хостинг вместо Google Fonts: быстрее и не зависит от чужого сервера */
@@ -49,6 +57,7 @@
   /* Серый — нейтральный, без голубизны. Плитки и кнопки на белом — мягкие, но не белые (#f8f9fa, решение владельца 2026-12-04);
      фон серых секций — едва темнее белого, как у Proxy-Seller (#fcfcfc / #f5f6f7) */
   --c-bg-soft: #f8f9fa;
+  --c-code-bg: #eef0f2;
   --c-section-soft: #fafafa;
   --c-surface: #ffffff;
   --c-text: #0e1726;
@@ -18857,7 +18866,7 @@ html body .check input[type='checkbox']:focus-visible { outline: 2px solid var(-
 
 /* Акции: плашка кода копирует по нажатию, под ней — кнопка на страницу акции */
 .st-card[id] { scroll-margin-top: 110px; }
-#promo .promo .promo__code { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 0 44px; border: 0; font: inherit; color: inherit; position: relative; }
+#promo .promo .promo__code { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 0 44px; border: 0; background: var(--c-code-bg); font: inherit; color: inherit; position: relative; }
 #promo .promo button.promo__code { cursor: pointer; user-select: none; }
 #promo .promo .promo__code code { flex: none; padding: 0; }
 #promo .promo .promo__code--personal { cursor: default; user-select: none; }

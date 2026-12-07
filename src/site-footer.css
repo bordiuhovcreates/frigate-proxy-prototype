@@ -1,0 +1,5 @@
+/* В кабинете футера нет: последний элемент остаётся доступным с воздухом снизу. */
+html body.lk .lk-main { padding-bottom: 40px; }
+@media (max-width: 767px) {
+  html body.lk .lk-main { padding-bottom: 32px; }
+}

@@ -3,7 +3,7 @@
 .ap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .ap-grid > * { display: flex; flex-direction: column; }
 .ap-grid .lk-text { margin-top: 12px; }
-.ap-key { display: flex; align-items: center; min-height: 52px; margin: 24px 0 32px; padding: 0 4px 0 20px; border-radius: 10px; background: var(--c-bg-soft); font-size: 16px; line-height: 1.2; }
+.ap-key { display: flex; align-items: center; min-height: 52px; margin: 24px 0 32px; padding: 0 4px 0 20px; border-radius: 10px; background: var(--c-code-bg); font-size: 16px; line-height: 1.2; }
 .ap-key b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ap-key b.is-empty { color: var(--c-muted); font-weight: 400; }
 .ap-key .px-ic.is-off { visibility: hidden; }
@@ -59,7 +59,7 @@
 .ap-rows dt code { font-weight: 600; }
 .ap-rows dd { margin: 0; color: var(--c-muted); text-wrap: pretty; }
 .ap-note { margin: 0; color: var(--c-muted); font-size: 16px; line-height: 1.4; text-wrap: pretty; }
-.ap-code { position: relative; border-radius: 10px; background: var(--c-bg-soft); }
+.ap-code { position: relative; border-radius: 10px; background: var(--c-code-bg); }
 .ap-code + .ap-code { margin-top: 8px; }
 .ap-code .px-ic { position: absolute; top: 4px; right: 4px; }
 .ap-code pre { margin: 0; padding: 16px 56px 16px 20px; font: inherit; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 10px; }

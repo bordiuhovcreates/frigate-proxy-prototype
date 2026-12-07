@@ -1,10 +1,14 @@
 /* Каркас ЛК: меню, верх и нижняя панель. Одинаковый для всех страниц кабинета */
 import { icon, hydrateIcons } from '../icons.js';
 import { cartQty } from '../cart-count.js';
+import { DEMO_BALANCE } from '../demo-account.js';
 import { renderNotification, disposeNotification } from '../notification.js';
 import './calendar.js';
+import { selectionAnchor } from '../selection-popup.js';
 import './tabs.css';
 import './list-layout.css';
+import './list-row-cards.css';
+import { initListRowCards } from './list-row-cards.js';
 import './proxy-selection.css';
 import { initTableSpacing } from './table-spacing.js';
 
@@ -58,7 +62,7 @@ export const isAdmin = () => {
     return true;
   }
 };
-export const BALANCE = 1250;
+export const BALANCE = DEMO_BALANCE;
 const BUY = '../#quickbuy';
 const EMAIL = 'user@example.com';
 const LOGO = `<a class="logo" href="../" aria-label="Frigate Proxy — на главную"><span class="logo__mark" data-icon="logo"></span><span class="logo__text"><span class="logo__name">Frigate Proxy</span><span class="logo__tagline">Анонимные прокси</span></span></a>`;
@@ -335,6 +339,7 @@ export function toast(text, kind = 'ok') {
 document.addEventListener('close', (e) => $('[data-lk-toast]', e.target) && ($('dialog[open]') || document.body).append($('[data-lk-toast]')), true);
 
 export function mountShell(page) {
+  initListRowCards(document.querySelector('.lk-main'));
   const admin = ADMIN_ITEMS.some((i) => i.id === page);
   const items = admin ? [...ADMIN_GROUPS, ...ADMIN_FOOT] : ITEMS;
   document.body.classList.toggle('lk--admin', admin);
@@ -434,10 +439,10 @@ export function qr(id, label) {
   return `<svg class="px-qr" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="${label}"><path d="${d}" fill="currentColor"/></svg>`;
 }
 
-/* Выпадающий список у кнопки: на ПК под ней (нет места — над ней), на телефоне шторка */
+/* Выбор значения в общей боковой панели; клавиатура и возврат фокуса общие. */
 let menu;
-// fit — список по ширине кнопки и не выше 400 px, дальше прокрутка
-export function openMenu(btn, title, options, value, done, { fit = true, compact = false } = {}) {
+// На ПК короткий список рядом с полем; длинный список и телефон — в панели.
+export function openMenu(btn, title, options, value, done) {
   if (!menu) {
     menu = document.createElement('dialog');
     menu.className = 'lk-menu';
@@ -458,53 +463,14 @@ export function openMenu(btn, title, options, value, done, { fit = true, compact
     menu.addEventListener('close', () => {
       menu.btn?.removeAttribute('aria-expanded');
     });
-    addEventListener('resize', () => menu.open && menu.close());
   }
   menu.btn = btn;
   menu.done = done;
   menu.setAttribute('aria-label', title);
   menu.innerHTML = `<div class="lk-menu__in"><header><p>${title}</p><button type="button" class="lk-menu__x" data-x aria-label="Закрыть">${icon('close')}</button></header><ul>${options.map((o) => `<li><button type="button" data-opt="${o}"${o === value ? ' aria-current="true" autofocus' : ''}><span>${o}</span>${o === value ? icon('checkCircle') : ''}</button></li>`).join('')}</ul></div>`;
   btn.setAttribute('aria-expanded', 'true');
-  let r = btn.getBoundingClientRect();
-  menu.classList.toggle('is-fit', fit);
-  menu.classList.toggle('is-compact', compact);
-  menu.style.setProperty('--w', `${r.width}px`);
-  menu.style.setProperty('--left', `${r.left}px`);
-  menu.style.setProperty('--top', `${r.bottom + 4}px`);
-  menu.style.removeProperty('--menu-list-max-height');
-  // A modal dialog may lock the document scrollbar and shift centered layouts.
-  // Keep the current scroll position and reserve scrollbar space for the duration.
-  const scrollY = window.scrollY;
   if (menu.open) menu.close();
-  const previousGutter = document.documentElement.style.scrollbarGutter;
-  // Внутри уже открытого окна ширина страницы зафиксирована этим окном.
-  // Добавление нового gutter здесь сдвигало и родительскую форму, и список.
-  if (!document.querySelector('dialog[open]')) document.documentElement.style.scrollbarGutter = 'stable';
-  menu.addEventListener('close', () => {
-    document.documentElement.style.scrollbarGutter = previousGutter;
-    window.scrollTo({ top: scrollY, behavior: 'instant' });
-    // Restore focus without scrolling: native dialog focus restoration can move the page.
-    btn.focus({ preventScroll: true });
-  }, { once: true });
+  menu.addEventListener('close', () => { if (btn.isConnected) btn.focus({ preventScroll: true }); }, { once: true });
+  selectionAnchor(menu, btn, options.length);
   menu.showModal();
-  if (window.scrollY !== scrollY) window.scrollTo({ top: scrollY, behavior: 'instant' });
-  // открытое окно может убрать полосу прокрутки и сдвинуть страницу — кнопку меряем заново
-  r = btn.getBoundingClientRect();
-  const edge = 12;
-  const gap = 4;
-  const viewport = document.documentElement.clientWidth;
-  menu.style.setProperty('--w', `${Math.min(r.width, viewport - edge * 2)}px`);
-  const width = menu.getBoundingClientRect().width;
-  menu.style.setProperty('--left', `${Math.max(edge, Math.min(r.left, viewport - edge - width))}px`);
-  const floating = !matchMedia('(max-width: 767px)').matches || (compact && !menu.classList.contains('is-full'));
-  if (floating) {
-    const scale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
-    const belowSpace = Math.max(0, innerHeight - r.bottom - gap - edge);
-    const aboveSpace = Math.max(0, r.top - gap - edge);
-    const below = menu.offsetHeight <= belowSpace || belowSpace >= aboveSpace;
-    const space = below ? belowSpace : aboveSpace;
-    menu.style.setProperty('--menu-list-max-height', `${Math.max(0, Math.min(366 * scale, space - 16 * scale))}px`);
-    const h = menu.offsetHeight;
-    menu.style.setProperty('--top', `${below ? r.bottom + gap : Math.max(edge, r.top - gap - h)}px`);
-  }
 }

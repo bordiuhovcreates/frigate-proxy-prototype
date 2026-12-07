@@ -1,0 +1,6 @@
+/* На интерактивных плашках цвет показывает наведение без выезжающей линии. */
+@media (hover: hover) {
+  html body :is(a, button):hover, html body :is(a, button):hover :is(span, b, small) { text-decoration-line: none !important; }
+  html body :is(.fdesk__link, .bl-content a, .gate__back, .nt-link, .px-open, .px-select, .pa-url):hover,
+  html body :is(.nt-link, .px-open, .px-select, .pa-url):hover span { background-size: 0 1px !important; }
+}

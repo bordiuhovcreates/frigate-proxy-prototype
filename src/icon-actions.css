@@ -1,9 +1,22 @@
 /* На сплошной цветной подложке действия иконка и подпись всегда контрастные.
    Правило относится к действиям таблиц/прокси, а не к серым кнопкам закрытия. */
-html body :is(.sv-act, .px-ic) { transition-property: background-color, border-color, box-shadow, transform; }
+/* Заливка и белый значок переключаются одновременно: при плавном фоне
+   мгновенно белевший SVG на первом кадре терялся на светлой строке. */
+html body :is(.sv-act, .px-ic):not(.lk-disclosure) { transition-property: box-shadow, transform !important; }
+html body .sv-act.is-del { --row-action-ink: #e5343d; --action-hover-bg: #e5343d; }
+/* Отдельная рамка вокруг действий не дублирует рамку строки.
+   Область нажатия, клавиатурный фокус и цвет при наведении сохраняются. */
+html body :is(.sv-act, .px-ic, .ar-edit, .ap-edit, .ty-price):not(:hover):not(:disabled):not([aria-disabled='true']):not([aria-pressed='true']):not(.lk-disclosure) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+@media (hover: none) {
+  html body :is(.sv-act, .px-ic, .ar-edit, .ap-edit, .ty-price):not(:disabled):not([aria-disabled='true']):not([aria-pressed='true']):not(.lk-disclosure) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+}
 @media (hover: hover) {
-  html body :is(.sv-act, .px-ic):not(:disabled):not([aria-disabled='true']):hover,
-  html body :is(.sv-act, .px-ic):not(:disabled):not([aria-disabled='true']):hover :is(svg, svg *) {
+  html body :is(.sv-act, .px-ic):not(:disabled):not([aria-disabled='true']):not(.lk-disclosure):hover {
+    background: var(--action-hover-bg, var(--c-primary)) !important;
+    border-color: var(--action-hover-bg, var(--c-primary)) !important;
+    color: var(--action-hover-ink, #fff) !important;
+  }
+  html body :is(.sv-act, .px-ic):not(:disabled):not([aria-disabled='true']):not(.lk-disclosure):hover :is(svg, svg *) {
     color: var(--action-hover-ink, #fff) !important;
   }
 }

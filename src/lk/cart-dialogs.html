@@ -27,6 +27,7 @@
             <fieldset class="co__field">
               <legend class="co__label">Способ оплаты</legend>
               <div class="pay-options co__pay" id="pay-options"></div>
+              <div class="co__payment-error" id="checkout-payment-error" role="alert" hidden><p></p><a class="link" href="./balance.html" target="_blank" rel="noopener" hidden>Пополнить кошелёк</a></div>
             </fieldset>
           </div>
 
@@ -41,18 +42,32 @@
 
             <div class="co__coupon" id="checkout-coupon-block">
               <details class="co__details" id="checkout-coupon">
-                <summary><span data-icon="tag"></span>Есть купон?<span class="co__chev" data-icon="chevron"></span></summary>
-                <div class="co__coupon-row">
-                  <label class="sr-only" for="checkout-coupon-input">Код купона</label>
-                  <input class="input" id="checkout-coupon-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Код купона" />
-                  <button type="button" class="co__apply" id="checkout-coupon-apply">Применить</button>
+                <summary><span data-icon="tag"></span><span id="checkout-discount-title">Есть купон?</span><span class="co__chev" data-icon="chevron"></span></summary>
+                <div class="co__discounts">
+                <section class="co__discount" aria-labelledby="checkout-coupon-label">
+                <label class="co__discount-label" id="checkout-coupon-label" for="checkout-coupon-input">Купон на скидку</label>
+                <div class="co__coupon-row" id="checkout-coupon-entry">
+                  <input class="input" id="checkout-coupon-input" aria-describedby="checkout-coupon-msg" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Введите купон" />
+                  <button type="button" class="btn lk-btn2 co__apply" id="checkout-coupon-apply">Применить</button>
                 </div>
-              </details>
               <div class="co__coupon-ok" id="checkout-coupon-ok" hidden>
                 <span data-icon="checkCircle"></span><b id="checkout-coupon-code"></b>
                 <button type="button" class="co__edit" id="checkout-coupon-clear">Убрать</button>
               </div>
               <p class="coupon__msg" id="checkout-coupon-msg" aria-live="polite"></p>
+                </section>
+                <section class="co__discount" aria-labelledby="checkout-channel-label">
+                  <label class="co__discount-label" id="checkout-channel-label" for="checkout-channel-input">Промокод за подписку на канал</label>
+                  <a class="link co__discount-help" href="./profile.html#notify" target="_blank" rel="noopener">Как получить скидку?</a>
+                  <div class="co__coupon-row" id="checkout-channel-entry">
+                    <input class="input" id="checkout-channel-input" aria-describedby="checkout-channel-msg" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Введите промокод" />
+                    <button type="button" class="btn lk-btn2 co__apply" id="checkout-channel-apply">Применить</button>
+                  </div>
+                  <div class="co__coupon-ok" id="checkout-channel-ok" hidden><span data-icon="checkCircle"></span><b id="checkout-channel-code"></b><button type="button" class="co__edit" id="checkout-channel-clear">Убрать</button></div>
+                  <p class="coupon__msg" id="checkout-channel-msg" aria-live="polite"></p>
+                </section>
+                </div>
+              </details>
             </div>
 
             <div class="co__totals" id="checkout-totals"></div>
@@ -67,16 +82,20 @@
 
             <div class="co__footer">
               <button type="submit" class="btn btn--primary btn--xl btn--block" id="checkout-pay">Оплатить</button>
-              <p class="co__fine">Выдача за 5 минут после оплаты</p>
+              <p class="co__fine">Выдача после подтверждения оплаты</p>
             </div>
           </aside>
         </form>
         <div class="modal__body modal__success" id="checkout-success" hidden>
+          <div class="co-result__content">
+          <div class="co-result__status">
           <span class="success-icon" data-icon="checkCircle"></span>
           <h3>Заказ оформлен</h3>
+          </div>
           <p id="checkout-success-text"></p>
-          <p class="muted">Это прототип: оплата не проводится. В рабочей версии здесь откроется страница платёжной системы.</p>
+          <p class="co-result__note">Демонстрационный заказ. Оплата не проводилась.</p>
           <a class="btn btn--primary btn--block" href="./orders.html">Мои заказы</a>
+          </div>
         </div>
       </div>
     </dialog>

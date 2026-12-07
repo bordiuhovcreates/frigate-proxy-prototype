@@ -36,7 +36,12 @@
       { "id": "fk-usd", "full": "FK Wallet USD", "icon": "fkwallet" },
       { "id": "volet", "full": "Volet", "icon": "volet" }
     ],
-    "more": 8
+    "more": 8,
+    "checkoutExtra": [
+      { "id": "wallet", "full": "Личный кошелёк", "icon": "wallet" },
+      { "id": "bank-transfer", "full": "Безналичный расчёт", "icon": "card" }
+    ],
+    "fees": { "sbp": 5, "wallet": 0 }
   },
   "terms": {
     "rotation": "Ротация — автоматическая смена IP-адреса. Можно поставить таймер (от 1 минуты) или менять IP вручную по ссылке.",
@@ -772,6 +777,7 @@
   "promos": [
     {
       "id": "telegram",
+      "discount": 5,
       "title": "−5% за подключение Telegram",
       "condition": "Персональный код в личном кабинете",
       "codeLabel": "Персональный",

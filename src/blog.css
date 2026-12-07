@@ -77,8 +77,8 @@
 .bl-content iframe { width: 100%; aspect-ratio: 16 / 9; }
 .bl-content figure { margin-inline: 0; }
 .bl-content figcaption { margin-top: 8px; color: var(--c-muted); font-size: 14px; line-height: 1.5; text-align: center; }
-.bl-content code, .bl-content kbd { padding: 2px 6px; border-radius: 6px; background: var(--c-bg-soft); font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; }
-.bl-code { overflow: hidden; border-radius: 10px; background: var(--c-bg-soft); }
+.bl-content code, .bl-content kbd { padding: 2px 6px; border-radius: 6px; background: var(--c-code-bg); font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; }
+.bl-code { overflow: hidden; border-radius: 10px; background: var(--c-code-bg); }
 .bl-code button { display: block; min-width: 140px; min-height: 44px; margin: 8px 8px 0 auto; border: 0; border-radius: 10px; background: var(--c-primary-soft); color: var(--c-primary-ink); font: inherit; font-size: 14px; cursor: pointer; }
 .bl-content pre { margin: 0; overflow-x: auto; padding: 12px 20px 20px; line-height: 1.6; }
 .bl-content pre code { padding: 0; background: none; font-size: 14px; }

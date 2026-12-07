@@ -30,7 +30,7 @@ const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" 
 const EDIT = svg('<path d="M4 20h4L19 9l-4-4L4 16ZM13.5 6.5l4 4"/>');
 const CRON = svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>');
 const DEL = svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>');
-const COPY = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V4H4v11h5"/>');
+const COPY = icon('copy');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const num = (n) => new Intl.NumberFormat('ru-RU').format(n);
 const online = (s) => !s.errors;
@@ -58,7 +58,7 @@ export function mountServers(root) {
   root.innerHTML = `<div data-list>
     <div class="sv-top">
       <div class="sv-kinds" role="group" aria-label="Тип серверов" data-kinds></div>
-      <div class="sv-add"><button type="button" class="btn btn--primary" data-add><i class="btn-plus" aria-hidden="true"></i><span class="sv-xs">Добавить </span>сервер</button><button type="button" class="btn lk-btn2" data-add="mobile"><i class="btn-plus" aria-hidden="true"></i>Мобильный<span class="sv-xs"> сервер</span></button></div>
+      <div class="sv-add"><button type="button" class="btn btn--primary" data-add><i class="btn-plus" aria-hidden="true"></i><span><span class="sv-xs">Добавить </span>сервер</span></button><button type="button" class="btn lk-btn2" data-add="mobile"><i class="btn-plus" aria-hidden="true"></i><span>Мобильный<span class="sv-xs"> сервер</span></span></button></div>
     </div>
     <dl class="sv-sum" data-sum></dl>
     <section class="lk-card sv-card" aria-label="Список серверов">

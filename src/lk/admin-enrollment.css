@@ -54,7 +54,7 @@
 .ae--codes { max-width: 640px; }
 .ae__codes-form { display: grid; gap: 16px; margin: 0; }
 .ae__codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.ae__codes li { display: grid; place-items: center; min-width: 0; min-height: 48px; padding: 8px; border-radius: 10px; background: var(--c-bg-soft); }
+.ae__codes li { display: grid; place-items: center; min-width: 0; min-height: 48px; padding: 8px; border-radius: 10px; background: var(--c-code-bg); }
 .ae__codes code { color: var(--c-text); font-family: ui-monospace, Consolas, monospace; font-size: 16px; line-height: 24px; user-select: all; }
 .ae__tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .ae__tools .btn { --button-padding: 12px; }

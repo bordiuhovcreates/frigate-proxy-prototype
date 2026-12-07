@@ -85,7 +85,7 @@ export function mountCoupons(root) {
     <td class="cu-flag" data-label="Новая покупка">${yes(c.buy)}</td>
     <td class="cu-flag" data-label="Продление">${yes(c.renew)}</td>
     <td class="cu-until" data-label="До">${c.until ? date(c.until) : NONE}</td>
-    <td class="cu-code"><button type="button" data-copy="${esc(c.code)}" title="Скопировать код">${esc(c.code)}</button></td>
+    <td class="cu-code"><button type="button" data-copy="${esc(c.code)}" title="Скопировать код">${icon('copy')}<span>${esc(c.code)}</span></button></td>
     <td class="cu-flag" data-label="Города">${c.cities ? esc(c.cities) : NONE}</td>
     <td class="cu-flag" data-label="Огр. юзер">${c.limit ? '<span class="cu-yes">Да</span>' : NONE}</td>
     <td class="cu-acts"><div>${act('edit', EDIT, 'Редактировать', c)}${act('del', DEL, 'Удалить', c)}</div></td>

@@ -1,7 +1,6 @@
 /* Страница сервера: создание и правка. Поля те же, что в старой админке, собраны в блоки */
-const OPERATORS = ['Мегафон', 'Билайн', 'Vodafone', 'МТС', 'Yota', 'Lifecell', 'Теле2', 'Ростелеком', 'Moldtelecom', 'Теле2 Эстония', 'Wifire', 'Киевстар', 'Bharti Airtel', 'Jio', 'Таттелеком', 'A1', 'Кселл', 'Verizon', 'Билайн Казахстан', 'IDC', 'ATT', 'Play', 'Теле2 / Altel', 'НУР Телеком', 'Megacom', 'T-Mobile Польша', 'Vodafone Испания', 'Orange Молдова', 'Wind Tre', 'Moldcell', 'Yoigo', 'Life', 'МТС_BY', 'Orange Espagne', 'Vodafone Италия', 'Plus', 'MSTN CJSC (статический ip)', 'Three_Ireland', 'Билайн Резидентский', 'Тинькофф', 'A1 Словения', 'Теле2 Латвия', 'O!', 'o2', 'Vodafone Netherlands', 'Magticom', 'Tele2 Eesti AS', 'Elisa Eesti AS', 'Orange S.A.', 'Telia Finland Oyj', 'Wind TRE S.p.A.', 'Tele2 Sverige AB', 'Hutchison 3G Ltd', 'T-Mobile USA', 'Silknet'];
-// Города — как в старой админке, у всех операторов одинаковые
-const CITIES = ['Таллин', 'Мадрид', 'Хельсинки', 'Милан', 'Рига', 'Лондон', 'Лос-Анджелес'];
+import { mountServerOperators } from './admin-server-operators.js';
+import './admin-server-editor.css';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const IP = 'inputmode="decimal" pattern="(\\d{1,3}\\.){3}\\d{1,3}" placeholder="192.0.2.10"';
@@ -30,7 +29,7 @@ export function serverForm(root, { server, mobile, focus, onSave }) {
     `<label class="sv-field sf-list"><span>${label}</span><textarea class="input" name="${name}" rows="8" spellcheck="false" placeholder="192.0.2.10&#10;192.0.2.11">${esc(v[name])}</textarea><small data-count="${name}"></small></label>`;
   const block = (title, body) => `<section class="lk-card sf-card"><h2 class="lk-card__title">${title}</h2>${body}</section>`;
 
-  root.innerHTML = `<form class="sf" novalidate>
+  root.innerHTML = `<form class="sf sf--server" novalidate>
     <a class="sf-back" href="#servers"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Назад к серверам</a>
     ${isMobile ? block('Основное', `<div class="sf-grid">
       ${input('name', 'Название', 'required')}${input('partner', 'Партнёр: ID, имя или почта (пусто — свой сервер)')}
@@ -48,93 +47,14 @@ export function serverForm(root, { server, mobile, focus, onSave }) {
       ${input('sshPass', server ? 'Пароль (оставьте пустым, если не меняете)' : 'Пароль', `type="password" autocomplete="new-password"${server ? ' placeholder="Новый пароль"' : ''}`)}${input('keyPass', 'Пароль ключа', 'type="password" autocomplete="new-password"')}
       ${file('pubKey', 'Публичный ключ (.txt)')}${file('privKey', 'Приватный ключ (.txt)')}</div>`)}
     ${isMobile ? '' : block('Списки IP', `<p class="sf-hint">По одному IP в строке. Можно вставить список целиком.</p><div class="sf-grid sf-lists">${list('ipList', 'Список IP')}${list('eliteList', 'Список элитных IP')}</div>`)}
-    ${isMobile ? block('Мобильные IP', `<p class="sf-hint">Добавьте нужных операторов и выберите каждому город.</p>
-      <div class="sf-pick"><input class="input" type="search" placeholder="Найти и добавить оператора" aria-label="Найти и добавить оператора" autocomplete="off" role="combobox" aria-controls="sf-op-list" aria-expanded="false" data-op-search /><ul class="sf-pick__list" id="sf-op-list" role="listbox" hidden></ul></div>
-      <ul class="sf-chosen" data-chosen></ul><p class="sf-none" data-none>Операторы пока не добавлены</p>`) : ''}
+    ${block('Мобильные IP', '<div data-server-operators></div>')}
     ${block('Свойства', `<div class="sf-props">${check('hidden', 'Скрытый сервер')}${check('adminOnly', 'Прокси для админов')}</div>`)}
     <footer class="sf-foot"><a class="btn lk-btn2" href="#servers">Отмена</a><button type="submit" class="btn btn--primary">${server ? 'Сохранить' : 'Добавить сервер'}</button></footer>
   </form>`;
   const form = root.querySelector('form');
   const $$ = (s) => [...form.querySelectorAll(s)];
 
-  // Операторы: выбранные — строками с городами-кнопками, остальные добавляются через поиск
-  const chosen = { ...cities };
-  if (isMobile) {
-    const search = form.querySelector('[data-op-search]');
-    const pick = form.querySelector('.sf-pick__list');
-    const box = form.querySelector('[data-chosen]');
-    const X = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    const drawChosen = () => {
-      const names = Object.keys(chosen);
-      box.innerHTML = names.map((o) => `<li class="sf-row${chosen[o] ? '' : ' is-empty'}" data-row="${esc(o)}"><b>${esc(o)}</b><div class="sf-cities" role="radiogroup" aria-label="Город для ${esc(o)}">${CITIES.map((c) => `<button type="button" class="sf-city" role="radio" aria-checked="${chosen[o] === c}" data-city="${c}">${c}</button>`).join('')}</div>${chosen[o] ? '' : '<small>Укажите город</small>'}<button type="button" class="sv-act is-del" data-remove aria-label="Убрать оператора ${esc(o)}" title="Убрать">${X}</button></li>`).join('');
-      form.querySelector('[data-none]').hidden = !!names.length;
-    };
-    const drawPick = () => {
-      const q = search.value.trim().toLowerCase();
-      const list = OPERATORS.filter((o) => !(o in chosen) && o.toLowerCase().includes(q));
-      pick.innerHTML = list.length ? list.map((o) => `<li role="option" tabindex="-1" data-add-op="${esc(o)}">${esc(o)}</li>`).join('') : '<li class="is-none">Ничего не нашлось</li>';
-      pick.hidden = false;
-      search.setAttribute('aria-expanded', 'true');
-    };
-    const closePick = () => {
-      pick.hidden = true;
-      search.setAttribute('aria-expanded', 'false');
-    };
-    const add = (o) => {
-      chosen[o] = '';
-      search.value = '';
-      closePick();
-      drawChosen();
-      box.querySelector(`[data-row="${CSS.escape(o)}"] .sf-city`)?.focus();
-    };
-    search.addEventListener('focus', drawPick);
-    search.addEventListener('input', drawPick);
-    search.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        const first = pick.querySelector('[data-add-op]');
-        if (first) add(first.dataset.addOp);
-      }
-      if (e.key === 'Escape') closePick();
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        pick.querySelector('[data-add-op]')?.focus();
-      }
-    });
-    pick.addEventListener('keydown', (e) => {
-      const li = e.target.closest('[data-add-op]');
-      if (!li) return;
-      if (e.key === 'Enter') (e.preventDefault(), add(li.dataset.addOp));
-      if (e.key === 'ArrowDown') (e.preventDefault(), li.nextElementSibling?.focus());
-      if (e.key === 'ArrowUp') (e.preventDefault(), (li.previousElementSibling || search).focus());
-      if (e.key === 'Escape') (closePick(), search.focus());
-    });
-    pick.addEventListener('mousedown', (e) => e.preventDefault()); // клик по пункту не уводит фокус из поиска
-    pick.addEventListener('click', (e) => {
-      const li = e.target.closest('[data-add-op]');
-      if (li) add(li.dataset.addOp);
-    });
-    form.querySelector('.sf-pick').addEventListener('focusout', (e) => {
-      if (!e.currentTarget.contains(e.relatedTarget)) closePick();
-    });
-    box.addEventListener('click', (e) => {
-      const row = e.target.closest('[data-row]');
-      if (!row) return;
-      const o = row.dataset.row;
-      const city = e.target.closest('[data-city]');
-      if (city) {
-        chosen[o] = city.dataset.city;
-        drawChosen();
-        box.querySelector(`[data-row="${CSS.escape(o)}"] [data-city="${city.dataset.city}"]`).focus();
-      }
-      if (e.target.closest('[data-remove]')) {
-        delete chosen[o];
-        drawChosen();
-        search.focus();
-      }
-    });
-    drawChosen();
-  }
+  const operators = mountServerOperators(form.querySelector('[data-server-operators]'), cities, server?.cfg?.mobileIpLists);
 
   const IP_RE = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
   const countIps = (t) => {
@@ -163,11 +83,8 @@ export function serverForm(root, { server, mobile, focus, onSave }) {
       const [a, b] = [el[`${id}From`], el[`${id}To`]];
       b.setCustomValidity(a.value && b.value && +b.value < +a.value ? 'Конец диапазона меньше начала' : '');
     });
-    const noCity = Object.keys(chosen).filter((o) => !chosen[o]);
-    const opSearch = form.querySelector('[data-op-search]');
-    opSearch?.setCustomValidity(noCity.length ? `Укажите город: ${noCity.join(', ')}` : '');
     if (!form.checkValidity()) {
-      $$(':is(input, textarea):invalid').forEach((x) => x.setAttribute('aria-invalid', 'true'));
+      $$(':is(input, textarea, select):invalid').forEach((x) => x.setAttribute('aria-invalid', 'true'));
       form.reportValidity();
       return;
     }
@@ -177,8 +94,13 @@ export function serverForm(root, { server, mobile, focus, onSave }) {
     ['pubKey', 'privKey'].forEach((k) => (cfg[k] = el[k].files[0]?.name || (el[`${k}Del`]?.checked ? '' : v[k] || '')));
     cfg.newParent = !!el.newParent?.checked;
     cfg.adminOnly = el.adminOnly.checked;
-    cfg.cities = Object.fromEntries(Object.entries(chosen).filter(([, c]) => c));
+    cfg.cities = operators.value();
+    cfg.mobileIpLists = operators.ipLists();
     onSave({ name: el.name.value.trim(), addr: el.addr.value.trim(), partner: el.partner.value.trim() || 0, hidden: el.hidden.checked, mobile: isMobile, cfg });
   });
-  if (focus) form.elements[focus]?.focus();
+  if (focus === 'mobile-ips') {
+    requestAnimationFrame(() => {
+      form.querySelector('[data-server-operators]').closest('section').scrollIntoView({block:'start',behavior:'instant'});
+    });
+  } else if (focus) form.elements[focus]?.focus();
 }

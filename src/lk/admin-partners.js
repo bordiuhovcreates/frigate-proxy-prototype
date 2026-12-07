@@ -14,7 +14,7 @@ const time = (t) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(
 const svg = (d, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const CHEV = svg('<path d="m6 9 6 6 6-6"/>');
 const BACK = svg('<path d="M15 6l-6 6 6 6"/>');
-const COPY = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V4H4v11h5"/>', 16);
+const COPY = icon('copy');
 const SORT = svg('<path d="m7 10 5-5 5 5M7 14l5 5 5-5"/>', 14);
 const INFO = svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 16);
 const XLS = svg('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>');
@@ -270,45 +270,20 @@ export function mountPartners(root) {
     const get = m[3] ? `≈ ${Math.max(0, sum / USDT - m[3]).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} USDT` : kop(sum - fee);
     $('[data-calc]').innerHTML = sum > p.bal ? `<span class="is-bad">Больше доступного: максимум ${kop(p.bal)}</span>` : `Комиссия ${m[3] ? `${m[3]} USDT` : kop(fee)} · партнёр получит <b>${get}</b> · останется ${kop(Math.max(0, p.bal - sum))}`;
   }
-  /* Свой календарь вместо системного: месяц, стрелки, «Сегодня» и «Очистить», выбранный период подсвечен */
-  const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-  const CAL = svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>');
+  /* Выгрузка использует общий календарь кабинета и его боковую панель. */
   const dates = { from: null, to: null };
-  const view = { from: null, to: null };
   let server = 'all';
-  const midnight = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
-  const dateField = (name, label) => `<div class="pf-field cp-field pt-date"><span>${label}</span><button type="button" class="cp-dd__btn" aria-haspopup="dialog" aria-expanded="false" data-cal="${name}"><span data-cal-text="${name}">Не выбрана</span><span class="cp-dd__chev" aria-hidden="true">${CAL}</span></button><div class="pt-cal" data-cal-pop="${name}" hidden></div></div>`;
-  function drawCal(name) {
-    const m = new Date(view[name]);
-    const first = new Date(m.getFullYear(), m.getMonth(), 1);
-    const start = first.getTime() - ((first.getDay() + 6) % 7) * 86400000;
-    const today = midnight(Date.now());
-    const [a, b] = [dates.from, dates.to];
-    const days = Array.from({ length: 42 }, (_, i) => {
-      const t = midnight(start + i * 86400000 + 3600000);
-      const d = new Date(t);
-      const cls = [d.getMonth() !== m.getMonth() && 'is-out', t === today && 'is-today', (t === a || t === b) && 'is-on', a && b && t > a && t < b && 'is-in'].filter(Boolean).join(' ');
-      return `<button type="button" class="${cls}" data-day="${t}" aria-label="${day(t)}"${t === dates[name] ? ' aria-pressed="true"' : ''}>${d.getDate()}</button>`;
-    }).join('');
-    $(`[data-cal-pop="${name}"]`).innerHTML = `<div class="pt-cal__head"><button type="button" class="pt-cal__nav" data-cal-nav="-1" aria-label="Предыдущий месяц">${BACK}</button><b>${MONTHS[m.getMonth()]} ${m.getFullYear()}</b><button type="button" class="pt-cal__nav" data-cal-nav="1" aria-label="Следующий месяц">${svg('<path d="M9 6l6 6-6 6"/>')}</button></div>
-      <div class="pt-cal__week" aria-hidden="true">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((w) => `<span>${w}</span>`).join('')}</div>
-      <div class="pt-cal__days">${days}</div>
-      <div class="pt-cal__foot"><button type="button" data-cal-clear>Очистить</button><button type="button" data-cal-today>Сегодня</button></div>`;
-  }
+  const dateValue = (t) => {
+    if (t == null) return '';
+    const d = new Date(t);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const dateField = (name, label) => `<label class="pf-field cp-field pt-date"><span>${label}</span><input class="input" type="date" data-export-date="${name}" aria-label="${label}" /></label>`;
   function setDate(name, t) {
     dates[name] = t;
-    if (dates.from && dates.to && dates.from > dates.to) dates[name === 'from' ? 'to' : 'from'] = t; // период не может идти назад
-    ['from', 'to'].forEach((n) => {
-      const el = $(`[data-cal-text="${n}"]`);
-      el.textContent = dates[n] ? day(dates[n]) : 'Не выбрана';
-      el.classList.toggle('is-empty', !dates[n]);
-    });
-    closeCals();
+    if (dates.from && dates.to && dates.from > dates.to) dates[name === 'from' ? 'to' : 'from'] = t;
+    ['from', 'to'].forEach(n => { $(`[data-export-date="${n}"]`).value = dateValue(dates[n]); });
   }
-  const closeCals = () => root.querySelectorAll('[data-cal-pop]').forEach((pop) => {
-    pop.hidden = true;
-    root.querySelector(`[data-cal="${pop.dataset.calPop}"]`).setAttribute('aria-expanded', 'false');
-  });
   function xlsDialog(p) {
     const d = $('[data-dialog]');
     dates.from = dates.to = null;
@@ -364,35 +339,10 @@ export function mountPartners(root) {
   });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.pt .cp-dd')) closeAll();
-    if (!e.target.closest('.pt .pt-date')) closeCals();
   });
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
   root.addEventListener('click', (e) => {
     const get = (q) => e.target.closest(q);
-    const calBtn = get('[data-cal]');
-    if (calBtn) {
-      const name = calBtn.dataset.cal;
-      const pop = $(`[data-cal-pop="${name}"]`);
-      const open = pop.hidden;
-      closeCals();
-      closeAll();
-      if (!open) return;
-      view[name] = dates[name] || dates.from || Date.now();
-      drawCal(name);
-      pop.hidden = false;
-      return calBtn.setAttribute('aria-expanded', 'true');
-    }
-    const pop = get('[data-cal-pop]');
-    if (pop) {
-      const name = pop.dataset.calPop;
-      const nav = get('[data-cal-nav]');
-      if (nav) { const m = new Date(view[name]); view[name] = new Date(m.getFullYear(), m.getMonth() + +nav.dataset.calNav, 1).getTime(); return drawCal(name); }
-      const d = get('[data-day]');
-      if (d) return setDate(name, +d.dataset.day);
-      if (get('[data-cal-today]')) return setDate(name, midnight(Date.now()));
-      if (get('[data-cal-clear]')) return setDate(name, null);
-      return;
-    }
     const btn = get('[data-dd]');
     if (btn) {
       const box = btn.closest('.cp-dd');
@@ -456,6 +406,10 @@ export function mountPartners(root) {
     if (get('[data-all]')) { const s = $('[name="sum"]'); s.value = partner.bal; s.setCustomValidity(''); return calc(partner); }
     if (get('[data-close]')) return $('[data-dialog]').close();
     if (e.target.matches('[data-dialog]')) return e.target.close(); // клик по затемнению
+  });
+  root.addEventListener('change', e => {
+    const el = e.target;
+    if (el.matches('[data-export-date]')) setDate(el.dataset.exportDate, el.value ? new Date(`${el.value}T00:00:00`).getTime() : null);
   });
   root.addEventListener('input', (e) => {
     e.target.setCustomValidity?.('');

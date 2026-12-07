@@ -100,7 +100,7 @@ export function mountOperators(root) {
     $('[data-country-text]').textContent = country;
     $('[data-count]').textContent = rows.length;
     const grid = $('[data-rows]');
-    grid.style.setProperty('--rows', Math.max(1, Math.ceil(rows.length / 5))); // алфавит идёт сверху вниз по пяти колонкам
+    grid.style.setProperty('--rows', Math.max(1, Math.ceil(rows.length / 4))); // алфавит идёт сверху вниз по четырём колонкам
     grid.innerHTML = rows.map(item).join('');
     grid.hidden = !rows.length;
     $('[data-empty]').hidden = !!rows.length;

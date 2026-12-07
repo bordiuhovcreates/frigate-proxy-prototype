@@ -1,0 +1,17 @@
+/* Одна иконка копирования во всех разделах. Размер — как у действий таблиц,
+   область нажатия остаётся общей (40 px ПК / 44 px телефон). */
+@layer control-metrics {
+  svg[data-copy-icon] { width: 16px !important; height: 16px !important; }
+}
+html body svg[data-copy-icon] { flex-shrink: 0; vertical-align: middle; }
+html body :is(button, a):not(.btn--primary):not(:hover) svg[data-copy-icon] { color: var(--c-muted); }
+html body :is(.btn, .pf-act, .cp-copy, .sv-copy, .promo__code, .px-copy-access, [data-group]):has(> svg[data-copy-icon]) { align-items: center; column-gap: 6px; }
+html body :is(.st-copy, .bl-code > button, .cu-code > button):has(> svg[data-copy-icon]) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+html body .wd-copy:has(> svg[data-copy-icon]) { margin-inline-start: 6px; }
+html body .ap-key:has(svg[data-copy-icon]) { gap: 6px; }
+html body .px-ics:has(svg[data-copy-icon]) { gap: 12px; }
+html body .ap-key [data-eye] + [data-key-copy] { margin-inline-start: 6px; }
+@media (max-width: 767px) {
+  html body :is(button, a):has(> svg[data-copy-icon]) { column-gap: 10px; }
+  html body .btn:has(> svg[data-copy-icon]) { --button-padding: 12px; }
+}

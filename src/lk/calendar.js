@@ -80,7 +80,6 @@ function create() {
     month = parse(`${to.slice(0, 7)}-01`);
     draw(to);
   });
-  addEventListener('resize', () => box.open && box.close());
 }
 
 function open(el) {
@@ -91,15 +90,8 @@ function open(el) {
   const base = el.value || (el.max && el.max < now ? el.max : now);
   month = parse(`${base.slice(0, 7)}-01`);
   draw();
-  // Окно той же ширины, что и поле
-  box.style.setProperty('--width', `${el.getBoundingClientRect().width}px`);
   box.showModal();
-  // ПК: под полем, нет места — над ним; на телефоне это шторка снизу
-  const r = el.getBoundingClientRect();
-  const h = box.offsetHeight;
-  const below = r.bottom + 6 + h <= innerHeight - 12;
-  box.style.setProperty('--top', `${below ? r.bottom + 6 : Math.max(12, r.top - h - 6)}px`);
-  box.style.setProperty('--left', `${Math.max(12, Math.min(r.left, document.documentElement.clientWidth - box.offsetWidth - 12))}px`);
+  // Общая боковая панель задаёт размер и положение календаря.
   (box.querySelector('[data-c-day][tabindex="0"]:not(:disabled)') || box.querySelector('button')).focus();
 }
 

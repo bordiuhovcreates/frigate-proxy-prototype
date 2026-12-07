@@ -3,7 +3,9 @@
 .lc-grid .op-item { height: 60px; }
 .lk .op-item .lc-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lc-text { display: grid; gap: 3px; min-width: 0; }
-.lc-text :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-text :is(b, small) { min-width: 0; overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+.lk .lk-main .lc-item .lc-main { display: grid; justify-content: normal; justify-items: start; }
+.lc-text { gap: 8px; }
 .lc-text small { font-variant-numeric: tabular-nums; }
 .lc-pager { margin-top: 20px; }
 @media (min-width: 768px) and (max-width: 1279px) {

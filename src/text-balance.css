@@ -5,7 +5,7 @@
     background: transparent !important;
     color: var(--c-text) !important;
   }
-  :is(h1, h2, h3, h4, h5, h6, p, li, dd, summary, .su-answer, .tooltip) {
+  :is(h1, h2, h3, h4, h5, h6, p, li, dd, summary, label, legend, .su-answer, .tooltip, .co__item-info > span, .co__account-name, .pay-option__name, .check > span) {
     text-wrap: balance !important;
   }
   /* Код, адреса и табличные значения сохраняют собственный способ переноса. */

@@ -7,7 +7,7 @@
 .cn-grip { display: grid; flex: none; place-items: center; width: 44px; height: 100%; padding: 0; border: 0; border-radius: inherit; background: none; color: var(--c-muted); cursor: grab; touch-action: none; }
 .cn-grip svg { width: 18px; height: 18px; }
 .lk .op-item .cn-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 4px; }
-.cn-tags { display: flex; flex: none; gap: 4px; }
+.cn-tags { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .cn-tags i { padding: 4px 8px; border-radius: 99px; background: var(--c-bg-soft); color: var(--c-muted); font-size: 12px; font-style: normal; font-weight: 600; line-height: 1.2; }
 .cn-grid.is-sorting, .cn-grid.is-sorting * { cursor: grabbing; user-select: none; }
 .cn-item.is-drag { outline: 2px dashed var(--c-primary); outline-offset: 2px; }
@@ -20,9 +20,10 @@
 
 @media (min-width: 768px) and (hover: hover) {
   .cn-grip:hover { color: var(--c-ink-text, var(--c-ink)); }
-  .cn-item:is(:hover, :focus-within) .cn-grip { color: #fff; }
-  .cn-item:is(:hover, :focus-within) .cn-tags i { background: rgb(255 255 255 / 0.16); color: #fff; }
+  .cn-item:is(:hover, :focus-within) .cn-grip { color: var(--c-muted); }
 }
+.lk .lk-main .cn-item .cn-main { display: grid; justify-content: normal; justify-items: start; }
+.lk .lk-main .cn-item .cn-grip { width: var(--control-compact); height: auto; min-height: 48px; align-self: stretch; color: var(--c-muted); }
 @media (min-width: 768px) and (max-width: 1279px) { .cn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows2), auto); grid-auto-flow: column; } }
 @media (max-width: 767px) {
   .cn-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: 16px; }

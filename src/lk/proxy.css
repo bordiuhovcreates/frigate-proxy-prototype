@@ -128,6 +128,7 @@
 .px-form .ba-form__head { align-items: flex-start; }
 .px-form__sub { margin: 4px 0 0; color: var(--c-muted); font-size: 16px; line-height: 1.2; }
 .px-form__body { display: grid; gap: 16px; }
+.px-dialog .px-comment-area { min-height: 160px; line-height: 1.5; resize: vertical; }
 .px-form__foot { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 24px; }
 .px-form__foot .btn { min-height: 52px; padding: 0 12px; }
 .px-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

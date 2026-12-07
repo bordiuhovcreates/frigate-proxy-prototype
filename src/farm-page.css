@@ -191,7 +191,7 @@
 .pf-main .pf-toc ol { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; }
 .pf-text { max-width: 960px; margin: 32px auto 0; text-align: center; }
 .pf-text p { margin: 16px 0 0; line-height: 1.5; text-wrap: pretty; }
-.pf-text code { display: block; margin-top: 12px; padding: 16px 20px; border-radius: 10px; background: var(--c-bg-soft); font-size: 15px; overflow-wrap: anywhere; }
+.pf-text code { display: block; margin-top: 12px; padding: 16px 20px; border-radius: 10px; background: var(--c-code-bg); font-size: 15px; overflow-wrap: anywhere; }
 .pf-cards--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .pf-main .pf-num { list-style: none; counter-reset: pf; }
 .pf-num li { counter-increment: pf; }

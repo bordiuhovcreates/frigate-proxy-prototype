@@ -20,6 +20,8 @@ export function mountAccess(root) {
   const changes = () => accessChanges(saved, draft);
   const moduleChanged = (m) => phone.matches ? saved[m.id][role] !== draft[m.id][role] : ACCESS_ROLES.some((r) => saved[m.id][r.id] !== draft[m.id][r.id]);
   function filterRows() {
+    // Раздел создаётся заранее, а строки — только при первом открытии.
+    if (!$('[data-ac-module]')) return;
     const q = query.trim().toLocaleLowerCase('ru-RU');
     let visible = 0;
     for (const m of ACCESS_MODULES) {

@@ -7,9 +7,9 @@
 .lic small { color: var(--c-muted); font-size: 13px; }
 .lic-muted { color: var(--c-muted); }
 .lk .lic a { text-decoration: none; }
-/* ссылка-действие: подчёркивание выезжает слева и уезжает вправо */
-.lk .lic-link { justify-self: start; padding-block: 2px; background: linear-gradient(currentColor, currentColor) right bottom / 0 1px no-repeat; color: var(--c-link, var(--c-primary)); font-weight: 600; transition: background-size 0.25s; }
-@media (hover: hover) { .lk .lic-link:hover { background-position: left bottom; background-size: 100% 1px; } }
+/* Ссылка на связанную коробку — обычное значение с цветным наведением. */
+.lk .lic-link { justify-self: start; padding-block: 2px; color: var(--c-link, var(--c-primary)); font-weight: 400; transition: color .2s; }
+@media (hover: hover) { .lk .lic-link:hover { color: var(--c-primary-hover); } }
 @media (prefers-reduced-motion: reduce) { .lk .lic-link { transition: none; } }
 
 /* Верх, сводка и панель фильтров — классы «Серверов» (admin.css) */
@@ -27,7 +27,7 @@
 .lic-st:is(.is-expiring, .is-pay)::before { background: var(--c-warn); }
 .lic-st:is(.is-expired, .is-revoked)::before { background: #e5343d; }
 
-/* Списки: строки с разделителями, как таблица серверов */
+/* Списки: общие карточки строк и единые колонки. */
 .lk .lk-card.lic-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 24px; }
 .lic-card .sv-bar { margin-bottom: 12px; } /* воздух между фильтрами и таблицей */
 .lic-list { display: grid; }
@@ -60,6 +60,8 @@
 /* Форма выпуска и карточки: как страница сервера — всё по левой линии заголовка и на ту же ширину, что списки */
 .lic .sf-back { justify-self: start; }
 .lic-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.lk .lic .lk-card.lic-form { gap: 24px; padding: 32px; }
+.lk .lic .lic-form > .lk-card__title, .lk .lic .lic-title .lk-card__title { margin: 0; }
 .lic-form > .lk-card__title { margin: 0; }
 .lic-from { margin: -12px 0 0; color: var(--c-muted); }
 .lic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
@@ -86,22 +88,32 @@
 .lk .btn.lic-danger { color: #e5343d; }
 .lic-note { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 1.6; text-wrap: pretty; }
 
-.lic-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.lic-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
 .lic-title .lk-card__title { margin: 0; }
-.lic-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
-.lic-fact { display: grid; flex: 1 1 30%; align-content: center; gap: 4px; min-width: 0; min-height: 80px; padding: 16px 20px; border-radius: 10px; background: var(--c-bg-soft); }
-.lic-fact.is-wide { flex-basis: 100%; }
-.lic-fact dt { color: var(--c-muted); font-size: 13px; line-height: 1.2; }
-.lic-fact dd { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; line-height: 24px; overflow-wrap: anywhere; }
-.lic-fact dd .sv-act { margin: -6px 0 -6px auto; flex: none; }
+.lic-title .lic-st { min-width: 0; font-size: 14px; line-height: 20px; }
+.lic-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.lic-fact { position: relative; display: grid; align-content: center; gap: 8px; min-width: 0; min-height: 104px; padding: 20px; border: 1px solid var(--c-border); border-radius: 10px; background: transparent; }
+.lic-fact.is-wide { grid-column: 1 / -1; }
+.lic-fact:has([data-copy]) { padding-right: 76px; }
+.lic-fact dt { color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.lic-fact dd { min-width: 0; margin: 0; font-size: 16px; font-weight: 400; line-height: 24px; overflow-wrap: anywhere; }
+.lic-fact dd > :not(button) { min-width: 0; }
+.lk .lic .lic-fact dd .sv-act { position: absolute; top: 50%; right: 20px; margin: 0; translate: 0 -50%; border: 1px solid var(--c-border-strong); }
 .lic-sign, .lic-own { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .lic-form h3 { margin: 8px 0 0; font-size: 18px; line-height: 1.2; }
 .lic-sign p:not(.op-error) { margin: 0; line-height: 1.5; text-wrap: pretty; }
-.lic-params { display: flex; align-items: flex-start; gap: 12px; padding: 16px 12px 16px 20px; border-radius: 10px; background: var(--c-bg-soft); }
+.lic-params { display: flex; align-items: flex-start; gap: 16px; padding: 20px; border: 1px solid var(--c-border); border-radius: 10px; background: transparent; }
 .lic-params code { flex: 1; min-width: 0; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lic .lic-sign textarea.input { width: 100%; min-height: 96px; padding-block: 12px; resize: vertical; font-family: ui-monospace, Consolas, monospace; }
-.lic-own .lic-list, .lic-own ul { display: grid; gap: 8px; }
-.lk .lic-own a { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 16px; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px 8px 20px; border-radius: 10px; background: var(--c-bg-soft); color: inherit; }
+.lic-own .lic-list, .lic-own ul { display: grid; gap: 12px; }
+.lk .lic-own a { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 16px; align-items: center; gap: 12px; min-height: 64px; padding: 16px; border: 1px solid var(--c-border); border-radius: 10px; background: transparent; color: inherit; }
+.lic-own a > * { min-width: 0; overflow-wrap: anywhere; }
+@media (hover: hover) {
+  .lk .lic .lic-own a:hover { background: var(--c-primary-soft); color: var(--c-text); }
+  .lk .lic .lic-own a:hover > span:not(.lic-st) { color: inherit; }
+  .lk .lic .lic-own a:hover .lic-go { color: var(--c-primary); }
+  .lk .lic .lic-own a:hover .lic-st::before { box-shadow: none; }
+}
 .lic-own p { margin: 0; }
 
 /* Колонки и статусы — как в таблице «Серверов»: ID приглушён, главное поле жирнее, статус цветом */
@@ -128,28 +140,31 @@
 }
 @media (max-width: 359px) { .lic-row .lic-cell .lic-st { gap: 6px; font-size: 12.5px; } }
 
-/* Вкладка «Лицензии»: единые колонки для шапки и всех строк.
+/* Все вкладки: единые колонки для шапки и строк.
    Размеры следуют содержимому, свободное место делится между шестью зазорами.
    Стрелка принадлежит последней колонке, а не создаёт ещё один широкий зазор. */
 @media (min-width: 768px) {
-  .lic .lic-tbl--licenses {
+  .lic .lic-tbl {
     display: grid;
-    grid-template-columns: max-content minmax(0, max-content) max-content max-content minmax(0, max-content) max-content max-content;
+    grid-template-columns: var(--lic-tracks);
     justify-content: space-between;
     column-gap: 32px;
     min-width: 0;
-    padding-inline: 12px;
+    padding-inline: 0;
   }
-  .lk .lk-main .lic .lic-tbl--licenses :is(.lic-cols, .lic-list, .lic-list > li, .lic-row--lic) {
+  .lic-tbl--licenses { --lic-tracks: max-content minmax(0, max-content) max-content max-content minmax(0, max-content) max-content max-content; }
+  .lic-tbl--requests { --lic-tracks: max-content minmax(0, max-content) max-content max-content max-content max-content; }
+  .lic-tbl--boxes { --lic-tracks: repeat(8, minmax(0, max-content)) max-content; }
+  .lk .lk-main .lic .lic-tbl :is(.lic-cols, .lic-list, .lic-list > li, .lic-row) {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid !important;
     justify-content: normal !important;
     column-gap: normal !important;
     min-width: 0;
-    padding-inline: 0;
   }
-  .lk .lk-main .lic .lic-tbl--licenses :is(.lic-cols, .lic-row--lic) > * {
+  .lk .lk-main .lic .lic-tbl :is(.lic-cols, .lic-row) { padding-inline: 16px; }
+  .lk .lk-main .lic .lic-tbl :is(.lic-cols, .lic-row) > * {
     min-width: 0;
     padding-inline: 0;
     justify-self: stretch;
@@ -162,11 +177,12 @@
     gap: 24px;
   }
   .lic-tbl--licenses .lic-go { flex: none; }
-  .lk .lk-main .lic .lic-tbl--licenses .lic-empty { display: block; grid-column: 1 / -1; }
+  .lk .lk-main .lic .lic-tbl .lic-empty { display: block; grid-column: 1 / -1; }
 }
 
 @media (max-width: 767px) {
   .lic { gap: 12px; }
+  .lk .lic .lk-card.lic-form { gap: 24px; padding: 20px; }
   .lk .lic .lic-sum { display: none; } /* те же числа уже стоят в фильтрах */
   .lic .sv-top { grid-template-columns: minmax(0, 1fr); }
   .lic .sv-add { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
@@ -180,6 +196,8 @@
   .lic-list { gap: 8px; }
   .lic-list li + li { border: 0; }
   .lic-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; padding: 16px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+  .lic .lic-row .lic-st { max-width: 100%; white-space: normal; text-wrap: balance; }
+  .lic .lic-row .lic-cell .lic-st { width: 100%; min-width: 0; justify-content: flex-end; gap: 8px; font-size: 14px; }
   .lic-cell { align-content: start; }
   .lic-cell::before { content: attr(data-l); color: var(--c-muted); font-size: 12px; line-height: 1.2; }
   .lic-cell.is-wide { grid-column: 1 / -1; }
@@ -200,12 +218,11 @@
   .lic-own a .lic-st { grid-column: 1 / 3; }
   .lic-own a .lic-go { grid-area: 1 / 3 / 3 / 4; }
 
-  /* три уровня выглядят по-разному: вкладки — строка с линией, действие — зелёная кнопка, фильтр и поиск — поля */
+  /* Вкладки одной высоты с переносом длинного названия, действие и фильтр ниже. */
   .lic .sv-top { gap: 12px; }
   .lic .sv-add { order: 1; }
-  .lic .sv-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; box-shadow: inset 0 -1px 0 var(--c-border); }
-  .lk .lic .sv-top .sv-kinds .ba-chip.ba-chip { flex-direction: column; justify-content: center; gap: 2px; height: auto; min-height: 56px; padding: 6px 2px 10px; border-radius: 0; background: transparent; box-shadow: none; color: var(--c-muted); font-size: 14px; font-weight: 600; line-height: 1.2; }
-  .lk .lic .sv-top .sv-kinds .ba-chip.ba-chip[aria-pressed='true'] { box-shadow: inset 0 -3px 0 var(--c-primary); color: var(--c-link, var(--c-primary)); }
+  .lic .sv-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 8px; box-shadow: none; }
+  .lk .lic .sv-top .sv-kinds .ba-chip.ba-chip { --control-height: 56px; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; height: auto; padding-inline: 8px; white-space: normal; text-wrap: balance; font-size: 14px; line-height: 1.2; }
   .lic .sv-kinds .ba-chip b { margin: 0; font-size: 12px; opacity: 0.8; }
   .lic .sv-chips { display: none; }
   .lic .sv-bar { gap: 8px; }
@@ -215,6 +232,10 @@
 
   /* карточка лицензии и коробки: заголовок и состояние в одну строку, короткие значения парами */
   .lic-title { justify-content: space-between; }
-  .lic-fact { flex: 1 1 calc(50% - 4px); min-height: 64px; padding: 12px 16px; }
-  .lic-fact.is-long { flex-basis: 100%; }
+  .lic-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lic-fact { min-height: 96px; padding: 16px; }
+  .lic-fact:has([data-copy]) { padding-right: 80px; }
+  .lic-fact.is-long { grid-column: 1 / -1; }
+  .lk .lic .lic-fact dd .sv-act { right: 16px; }
+  .lic-own .lic-st { max-width: 100%; white-space: normal; }
 }

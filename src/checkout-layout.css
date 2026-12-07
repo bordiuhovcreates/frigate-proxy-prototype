@@ -1,0 +1,87 @@
+/* Одна колонка внутри общей панели. Сбрасываем старую сетку checkout,
+   а не переносим её фиксированные размеры в узкое окно. */
+html body dialog.site-drawer.modal--checkout .co > .drawer-scroll { display: flex !important; flex-direction: column; align-items: stretch; gap: 24px; padding-bottom: 24px !important; }
+html body dialog.site-drawer.modal--checkout :is(.co__main, .co__side) { display: flex; flex: none; flex-direction: column; align-items: stretch; align-self: stretch; width: 100%; min-height: auto; max-height: none; gap: 24px; margin: 0; padding: 0; grid-area: auto; grid-template: none; }
+html body dialog.site-drawer.modal--checkout .co__main { order: 2; }
+html body dialog.site-drawer.modal--checkout .co__side { order: 1; }
+html body dialog.site-drawer.modal--checkout .co__field { display: block; flex: none; }
+html body dialog.site-drawer.modal--checkout .co__label { font-size: 16px; line-height: 24px; }
+html body dialog.site-drawer.modal--checkout .co__account { min-height: 56px; margin-top: 12px; padding: 12px 16px; border: 1px solid var(--c-border); border-radius: 10px; background: transparent; }
+html body dialog.site-drawer.modal--checkout .co__account-name { min-width: 0; font-size: 16px; line-height: 24px; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+html body dialog.site-drawer.modal--checkout .co__hint { margin: 8px 0 0; font-size: 14px; line-height: 20px; }
+html body dialog.site-drawer.modal--checkout .co__pay { flex: none; width: 100%; margin-top: 12px; gap: 12px; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+html body dialog.site-drawer.modal--checkout .co__pay .pay-option__body { box-sizing: border-box; min-height: 56px; padding: 12px 16px; gap: 12px; border: 1px solid var(--c-border); border-radius: 10px; font-size: 16px; line-height: 24px; }
+html body dialog.site-drawer.modal--checkout .co__pay .pay-option__body svg { width: 20px; height: 20px; color: var(--c-muted); }
+html body dialog.site-drawer.modal--checkout .co__pay input:checked + .pay-option__body { border-color: var(--c-primary); background: var(--c-primary); color: #fff; box-shadow: none; }
+html body dialog.site-drawer.modal--checkout .co__pay input:checked + .pay-option__body svg { color: inherit; }
+html body dialog.site-drawer.modal--checkout .co__pay input:focus-visible + .pay-option__body { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+html body dialog.site-drawer.modal--checkout .co__summary { padding: 20px; border: 1px solid var(--c-border); border-radius: 10px; background: transparent; }
+html body dialog.site-drawer.modal--checkout .co__label-row { align-items: center; gap: 12px; }
+html body dialog.site-drawer.modal--checkout .co__items { margin-top: 16px; gap: 16px; }
+html body dialog.site-drawer.modal--checkout .co__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 16px; }
+html body dialog.site-drawer.modal--checkout .co__item-info { display: contents; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
+html body dialog.site-drawer.modal--checkout .co__item-info b { grid-column: 1; grid-row: 1; }
+html body dialog.site-drawer.modal--checkout .co__item-info span { grid-column: 1 / -1; grid-row: 2; font-size: 14px; line-height: 20px; }
+html body dialog.site-drawer.modal--checkout .co__item-price { display: grid; grid-column: 2; grid-row: 1; justify-items: end; gap: 4px; font-size: 16px; line-height: 24px; white-space: nowrap; font-weight: 500; }
+html body dialog.site-drawer.modal--checkout .co__item-price s { font-size: 14px; color: var(--c-muted); font-weight: 400; }
+html body dialog.site-drawer.modal--checkout .co__item-price b { font-weight: 500; }
+html body dialog.site-drawer.modal--checkout .co__details > summary { min-height: 56px; padding: 12px 16px; border-style: solid; border-radius: 10px; background: transparent; font-size: 16px; line-height: 24px; }
+html body dialog.site-drawer.modal--checkout .co__coupon-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 12px; margin-top: 12px; }
+html body dialog.site-drawer.modal--checkout .co__coupon-row .input { width: 100%; min-height: 48px; height: 48px; padding-inline: 16px; font-size: 16px; }
+html body dialog.site-drawer.modal--checkout .co__coupon-row .input[aria-invalid='true'] { border-color: var(--c-danger) !important; }
+html body dialog.site-drawer.modal--checkout .co__coupon-row .input[aria-invalid='true']:focus-visible { box-shadow: 0 0 0 1px var(--c-danger) !important; }
+html body dialog.site-drawer.modal--checkout .co__apply { height: 48px; min-height: 48px; padding-inline: 16px; font-size: 14px; }
+html body dialog.site-drawer.modal--checkout .co__coupon-ok { min-height: 56px; gap: 12px; padding: 12px 16px; border: 1px solid var(--c-primary); border-radius: 10px; font-size: 16px; line-height: 24px; }
+html body dialog.site-drawer.modal--checkout .co__coupon-ok [data-icon] { flex: none; }
+html body dialog.site-drawer.modal--checkout .co__coupon-ok b { min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+html body dialog.site-drawer.modal--checkout .co__discounts { display: grid; gap: 24px; margin-top: 20px; }
+html body dialog.site-drawer.modal--checkout .co__discount { min-width: 0; }
+html body dialog.site-drawer.modal--checkout .co__discount-label { display: block; margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; }
+html body dialog.site-drawer.modal--checkout .co__discount-help { display: inline-block; margin-top: 8px; font-size: 14px; line-height: 20px; }
+html body dialog.site-drawer.modal--checkout .co__discount .co__coupon-ok { margin-top: 12px; }
+html body dialog.site-drawer.modal--checkout .coupon__msg:not(:empty) { margin: 12px 0 0; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+html body dialog.site-drawer.modal--checkout :is(.coupon__msg, .co__payment-error) { scroll-margin-block: 12px; }
+html body dialog.site-drawer.modal--checkout .co__payment-error { display: grid; gap: 8px; margin-top: 12px; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+html body dialog.site-drawer.modal--checkout .co__payment-error p { margin: 0; color: var(--c-danger); }
+html body dialog.site-drawer.modal--checkout .co__payment-error a { justify-self: start; }
+html body dialog.site-drawer.modal--checkout .co__consent .field__error:not(:empty) { margin: 12px 0 0; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+html body dialog.site-drawer.modal--checkout .co__fee-note { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+html body dialog.site-drawer.modal--checkout .pay-option__name small { display: block; margin-top: 4px; color: inherit; font-size: 14px; line-height: 20px; font-weight: 400; }
+html body dialog.site-drawer.modal--checkout .co-drawer-foot { gap: 16px; padding-top: 20px !important; padding-bottom: max(24px, env(safe-area-inset-bottom)) !important; }
+html body dialog.site-drawer.modal--checkout .co-drawer-foot :is(.co__totals, .co__consent, .co__footer) { width: 100%; align-self: stretch; min-width: 0; margin: 0; border: 0; padding: 0; }
+html body dialog.site-drawer.modal--checkout .co__totals { align-self: stretch; border: 0 !important; }
+html body dialog.site-drawer.modal--checkout .totals { width: 100%; gap: 8px; }
+html body dialog.site-drawer.modal--checkout .totals__row { width: 100%; font-size: 14px; line-height: 20px; }
+html body dialog.site-drawer.modal--checkout .totals__row--main { font-size: 16px; line-height: 32px; }
+html body dialog.site-drawer.modal--checkout .totals__row--main span:last-child { font-size: 24px; line-height: 32px; }
+html body dialog.site-drawer.modal--checkout .co__consent .check { align-items: flex-start; gap: 12px; font-size: 14px; line-height: 20px; }
+html body dialog.site-drawer.modal--checkout .co__consent input { flex: none; margin-top: 1px; }
+html body dialog.site-drawer.modal--checkout .co__footer { display: grid; gap: 12px; position: static; }
+html body dialog.site-drawer.modal--checkout #checkout-pay { font-size: 18px; line-height: 24px; }
+html body dialog.site-drawer.modal--checkout .co__fine { margin: 0; font-size: 14px; line-height: 20px; }
+/* Результат идёт сверху вниз, как содержимое остальных боковых панелей. */
+html body dialog.site-drawer.modal--checkout:has(#checkout-success:not([hidden])) > .drawer-frame { flex: 1 1 auto; height: 100% !important; overflow: hidden !important; }
+html body dialog.site-drawer.modal--checkout #checkout-success:not([hidden]) { display: flex; flex: 1 1 0; flex-direction: column; align-items: stretch; min-height: 0; gap: 0; padding: 0 var(--drawer-pad) max(32px, env(safe-area-inset-bottom)) !important; overflow: auto; font-size: 16px; line-height: 24px; text-align: left; }
+html body dialog.site-drawer.modal--checkout .co-result__content { display: flex; flex: none; flex-direction: column; align-items: stretch; width: 100%; min-width: 0; margin: 0; }
+html body dialog.site-drawer.modal--checkout .co-result__status { display: flex; align-items: center; gap: 12px; }
+html body dialog.site-drawer.modal--checkout #checkout-success .success-icon { flex: none; width: 24px; height: 24px; margin: 0; background: transparent; color: var(--c-primary); }
+html body dialog.site-drawer.modal--checkout #checkout-success .success-icon svg { width: 24px; height: 24px; }
+html body dialog.site-drawer.modal--checkout #checkout-success h3 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+html body dialog.site-drawer.modal--checkout #checkout-success-text { margin: 12px 0 0; color: var(--c-text); font-size: 16px; line-height: 24px; }
+html body dialog.site-drawer.modal--checkout #checkout-success .co-result__note { margin: 12px 0 0; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+html body dialog.site-drawer.modal--checkout #checkout-success .btn { width: 100%; margin: 24px 0 0; font-size: 16px; font-weight: 600; }
+@media (hover: hover) {
+  html body dialog.site-drawer.modal--checkout .co__pay .pay-option:hover .pay-option__body,
+  html body dialog.site-drawer.modal--checkout .co__pay .pay-more:hover { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+  html body dialog.site-drawer.modal--checkout .co__pay :is(.pay-option, .pay-more):hover svg { color: inherit; }
+  html body dialog.site-drawer.modal--checkout .co__details > summary:hover { background: var(--c-primary-soft); border-color: var(--c-primary); }
+}
+/* На коротком экране форма прокручивается целиком, чтобы закреплённая
+   оплата не оставляла для купона узкую полоску. */
+@media (max-height: 600px) {
+  html body dialog.site-drawer.modal--checkout { overflow: auto !important; }
+  html body dialog.site-drawer.modal--checkout > .drawer-frame { height: auto !important; flex: none; overflow: visible !important; }
+  html body dialog.site-drawer.modal--checkout .co { flex: none !important; overflow: visible; }
+  html body dialog.site-drawer.modal--checkout .co > .drawer-scroll { flex: none; overflow: visible !important; }
+  html body dialog.site-drawer.modal--checkout .co-drawer-foot { position: static; }
+}

@@ -4,7 +4,7 @@
 
 .ip-info { display: grid; gap: 12px; line-height: 1.5; }
 .ip-info p { margin: 0; text-wrap: pretty; }
-.ip-info code { padding: 2px 6px; border-radius: 6px; background: var(--c-bg-soft); font-size: 0.9em; }
+.ip-info code { padding: 2px 6px; border-radius: 6px; background: var(--c-code-bg); font-size: 0.9em; }
 .ip-info .ip-alert { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 16px 20px; border-radius: 10px; background: rgb(229 52 61 / 0.1); font-weight: 500; line-height: 1.4; }
 .ip-alert svg { flex: none; width: 24px; height: 24px; color: #e5343d; }
 

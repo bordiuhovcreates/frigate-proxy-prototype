@@ -32,3 +32,17 @@
     outline: none !important;
   }
 }
+
+/* Нативная очистка поиска в Chromium была синей. Сохраняем её действие,
+   используем общий серый крестик; поля с отдельной кнопкой не дублируем. */
+html body input[type='search']:not(.ar-search input, .ap-search input, .ac-search input, .l3-form input, .l3-picker input)::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  background: var(--c-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+  transform: none;
+}

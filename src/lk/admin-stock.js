@@ -21,7 +21,7 @@ const LEAVES = GROUPS.flatMap((g) => (g.n ? [g] : g.kids));
 let filter = 'all';
 
 export function mountStock(root) {
-  root.innerHTML = `<div class="st-bar"><div class="st-chips" role="group" aria-label="Фильтр наличия" data-filters></div><a class="btn btn--primary st-add" href="#types/new">+ Добавить тип</a></div>
+  root.innerHTML = `<div class="st-bar"><div class="st-chips" role="group" aria-label="Фильтр наличия" data-filters></div><a class="btn btn--primary st-add" href="#types/new"><i class="btn-plus" aria-hidden="true"></i>Добавить тип</a></div>
     <section class="lk-card st-card" aria-label="Наличие прокси">
       <table class="st-table"><thead><tr><th scope="col">Тип прокси</th><th scope="col">Доступно IP</th><th scope="col">В продаже</th><th scope="col">Всего IP</th><th scope="col">Статус</th></tr></thead><tbody data-rows></tbody></table>
       <div class="ba-empty" data-empty hidden><p>Таких типов нет</p></div>

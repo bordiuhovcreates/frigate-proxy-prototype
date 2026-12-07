@@ -1,6 +1,7 @@
-/* Общий вид сообщений: цвет состояния, иконка, текст, закрытие и небольшая тень. */
+/* Общий вид сообщений: без тени; движение как у уведомлений ProxySeller. */
 :root { --notification-shadow: 0 2px 8px rgb(14 23 38 / .05), 0 1px 2px rgb(14 23 38 / .03); --notice-ok-bg: #e2f1dc; --notice-ok-ink: #267b33; --notice-ok-icon: #329d41; --notice-ok-close: #5c7c60; --notice-error-close: #a66a65; --notice-warn-close: #8d7444; --notice-close: #4f5a6b; --notice-error-bg: #fdeceb; --notice-error-ink: #b42318; }
 html[data-theme='dark'] { --notification-shadow: 0 2px 10px rgb(0 0 0 / .16); --notice-ok-bg: #163426; --notice-ok-ink: #96dfa4; --notice-ok-icon: #6ee08a; --notice-ok-close: #8aaf95; --notice-error-close: #c48f8b; --notice-warn-close: #c6aa78; --notice-close: #aab5c6; --notice-error-bg: #3d2327; --notice-error-ink: #ffb7b0; }
+:root, html[data-theme='dark'] { --notification-shadow: none; }
 @layer notification-feedback {
   :is(.toast, .lk-note, .lk-push, .lk-notices) { box-shadow: var(--notification-shadow) !important; }
   .site-notice { --notice-bg: var(--c-bg-soft); --notice-ink: var(--c-text); --notice-icon: var(--notice-ink); background: var(--notice-bg) !important; color: var(--notice-ink) !important; }
@@ -19,11 +20,24 @@ html body .site-notice p > span { min-width: 0; white-space: pre-line; }
 html body .site-notice .notification-close { align-self: center; }
 html body .toast { width: 440px; max-width: calc(100vw - 40px); line-height: 1.5; overflow-wrap: anywhere; }
 html body .lk-push span { min-width: 0; overflow-wrap: anywhere; }
+html body :is(.toast, .lk-note).site-notice {
+  opacity: 1; visibility: hidden; transform: translateX(calc(100% + 40px));
+  transition: transform 195ms cubic-bezier(.4, 0, .6, 1), visibility 0s linear 195ms;
+}
+html body .toast.site-notice { left: auto; right: 40px; }
+html body :is(.toast.is-visible, .lk-note.is-on).site-notice {
+  opacity: 1; visibility: visible; transform: none;
+  transition: transform 225ms cubic-bezier(0, 0, .2, 1), visibility 0s;
+}
 @media (max-width: 767px) {
+  html body .toast.site-notice { left: 20px; right: 20px; width: auto; max-width: none; }
   html body .lk-toast { width: auto; max-width: none; }
   html body :is(.toast.site-notice, .lk-note) { grid-template-columns: 20px minmax(0, 1fr) 44px; gap: 16px; padding: 12px; }
   html body .site-notice > svg { width: 20px; height: 20px; }
   html body .site-notice p { min-height: 44px; font-size: 15px; line-height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(.toast, .lk-note).site-notice { transition: none; }
 }
 @media (max-width: 360px) {
   html body .site-notice p { font-size: 14px; }

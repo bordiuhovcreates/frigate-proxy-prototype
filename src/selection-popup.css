@@ -1,0 +1,33 @@
+html body dialog.selection-popup {
+  position: fixed !important; inset: auto !important; left: var(--selection-left) !important; top: var(--selection-top) !important;
+  width: var(--selection-width) !important; max-width: calc(100vw - 24px) !important; min-width: 0 !important;
+  height: auto !important; min-height: 0 !important; max-height: var(--selection-max-height) !important;
+  margin: 0 !important; padding: 8px !important; box-sizing: border-box;
+  border: 1px solid var(--c-border) !important; border-radius: 10px !important;
+  background: var(--c-surface) !important; color: var(--c-text); box-shadow: 0 8px 24px rgb(14 23 38 / .12) !important;
+  translate: none !important; transform: none !important; animation: none !important; transition: none !important;
+  overflow: auto !important; scrollbar-width: thin;
+}
+html body dialog.selection-popup[open] { display: block !important; }
+html body dialog.selection-popup::backdrop { background: transparent !important; backdrop-filter: none !important; }
+html body .selection-popup :is(header, .dd__sheet-head), html body .selection-popup > .drawer-close { display: none !important; }
+html body .selection-popup .lk-menu__in { padding: 0; }
+html body .selection-popup :is(.dd__list, .cp-dd__list) { position: static !important; width: 100% !important; max-height: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; overflow: visible; }
+html body .selection-popup :is(.lk-menu__in li > button, .cp-dd__opt, .dd__option) { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--c-text); line-height: 1.4; white-space: normal; overflow-wrap: anywhere; text-wrap: pretty; }
+html body :is(.selection-popup, .selection-list.site-drawer) :is([aria-pressed='true'], [aria-selected='true'], [aria-current='true']):not(:disabled) { background: var(--c-primary); color: #fff; }
+html body :is(.selection-popup, .selection-list.site-drawer) :is([aria-pressed='true'], [aria-selected='true'], [aria-current='true']) :is(i,svg) { color: inherit; }
+@media (hover: hover) {
+  html body :is(.selection-popup, .selection-list.site-drawer) :is(.cp-dd__opt, .dd__option, .lk-menu__in li > button):not(:disabled):hover { background: var(--c-primary); color: #fff; }
+  html body :is(.selection-popup, .selection-list.site-drawer) :is(.cp-dd__opt, .dd__option, .lk-menu__in li > button):hover :is(i,svg) { color: inherit; }
+}
+html body .selection-list.site-drawer > .cp-dd__list { position: static !important; inset: auto !important; flex: none; width: 100% !important; min-width: 0 !important; max-height: none !important; margin: 0 !important; padding: 0 var(--drawer-pad) 24px !important; border: 0 !important; border-radius: 0; box-shadow: none !important; overflow: visible; gap: 6px; }
+html body .selection-list.site-drawer .cp-dd__opt { width: 100% !important; min-height: 48px !important; height: auto; padding: 12px 16px !important; line-height: 1.5; white-space: normal !important; text-wrap: pretty; overflow-wrap: anywhere; }
+html body :is(.selection-list, .selection-popup) .mo-list__find { top: 0; margin: 0 0 8px; padding: 0; }
+html body :is(.selection-list, .selection-popup) .mo-list__find input { width: 100%; min-height: 48px; }
+html body .selection-list.site-drawer .mo-list__find { top: 100px; }
+@media (max-width: 767px) {
+  html body .selection-list.site-drawer .mo-list__find { top: 92px; }
+}
+html body :is(.selection-list, .selection-popup) .mo-list__group { padding: 16px 16px 8px; }
+html body :is(.selection-list, .selection-popup) .mo-opt--mod { padding-left: 32px !important; }
+html body :is(.selection-list, .selection-popup) .cp-dd__opt i { flex: none; margin-left: 12px; }

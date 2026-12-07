@@ -1,5 +1,8 @@
 // Светлая / тёмная тема: выбор хранится в localStorage и общий для всех страниц
-import './dialog-fit.js';
+import './drawers.js';
+import { mountSiteFooter } from './site-footer.js';
+
+mountSiteFooter();
 
 const KEY = 'frigate-theme';
 const root = document.documentElement;

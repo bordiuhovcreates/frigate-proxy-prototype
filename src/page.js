@@ -1,3 +1,4 @@
+import { mountSiteFooter } from './site-footer.js';
 import { icon, hydrateIcons } from './icons.js';
 import data from './data.json';
 import { cartQty } from './cart-count.js';
@@ -5,6 +6,7 @@ import { renderNotification } from './notification.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+mountSiteFooter();
 hydrateIcons();
 $$('[data-support-minutes]').forEach((el) => (el.textContent = data.support.responseMinutes));
 
@@ -113,39 +115,3 @@ if ($('[data-form]')) {
   });
   $('[data-form]').addEventListener('input', (e) => e.target.getAttribute('aria-invalid') === 'true' && check(e.target.id));
 }
-
-/* ---------- Футер: как на главной ---------- */
-const bindFooter = () => {
-  const mq = window.matchMedia('(max-width: 767px)');
-  const navs = $$('.fdesk__cols > nav');
-  navs.forEach((nav, i) => {
-    const title = $('.fdesk__title', nav);
-    const list = $('ul', nav);
-    list.id = `fdesk-list-${i}`;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'fdesk__toggle';
-    btn.setAttribute('aria-controls', list.id);
-    btn.append(...title.childNodes);
-    title.append(btn);
-    btn.addEventListener('click', () => {
-      const open = !nav.classList.contains('is-open');
-      navs.forEach((n) => {
-        n.classList.toggle('is-open', n === nav && open);
-        $('.fdesk__toggle', n).setAttribute('aria-expanded', n === nav && open);
-      });
-    });
-  });
-  const sync = () =>
-    $$('.fdesk__toggle').forEach((b) => {
-      b.disabled = !mq.matches;
-      if (mq.matches) b.setAttribute('aria-expanded', b.closest('nav').classList.contains('is-open'));
-      else b.removeAttribute('aria-expanded');
-    });
-  sync();
-  mq.addEventListener('change', sync);
-};
-bindFooter();
-
-/* Клик мышью не оставляет фокус в подвале (иначе рамка всплывает при нажатии клавиш); клавиатура работает как была */
-$('.footer')?.addEventListener('mousedown', (e) => e.target.closest('a, button') && e.preventDefault());

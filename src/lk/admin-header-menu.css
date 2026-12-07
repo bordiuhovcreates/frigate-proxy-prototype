@@ -37,7 +37,9 @@
 .hm-field .input { width: 100%; min-width: 0; min-height: 48px; color: var(--c-text); }
 .hm-field [aria-invalid='true'] { border-color: var(--c-danger); }
 .hm-hint { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 1.5; }
-.hm-form-actions { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); justify-self: end; gap: 12px; padding-top: 24px; border-top: 1px solid var(--c-border); }
+.hm-form-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; }
+.hm-form-actions { display: grid; grid-template-columns: repeat(2, minmax(160px, 1fr)); justify-self: end; gap: 12px; }
+.hm-panel [data-hm-error]:empty { display: none; }
 .lk .hm-dialog { width: 520px; }
 .hm-confirm { display: grid; gap: 24px; padding: 28px; }
 .hm-confirm header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -46,6 +48,7 @@
 .hm-confirm footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .hm-danger { background: var(--c-danger, #e5343d); color: #fff; }
 @media (hover: hover) {
+  .lk .hm-catalog-link:hover { background: var(--c-primary-soft); border-color: transparent; box-shadow: none; }
   .hm-name a:hover { color: var(--c-primary-ink); }
   .hm .hm-actions .sv-act:hover { color: #fff; }
   .hm-danger:hover { background: color-mix(in srgb, var(--c-danger, #e5343d) 85%, #000); }
@@ -76,6 +79,7 @@
   .hm-fields { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .hm-field .input { font-size: 16px; }
   .hm-form-actions { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-form-footer { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .hm-confirm { padding: 20px; }
   .lk .hm-dialog[open] { width: 100%; }
 }

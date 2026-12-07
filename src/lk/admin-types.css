@@ -22,7 +22,7 @@
 .ty-name a:hover { color: var(--c-primary-ink); }
 .ty-kind { display: block; margin-top: 4px; color: var(--c-muted); font-size: 13px; }
 .ty-kind.is-lic { color: var(--c-primary-ink); }
-.ty-txt code { display: inline-block; max-width: 100%; overflow: hidden; padding: 4px 8px; border-radius: 6px; background: var(--c-bg-soft); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.ty-txt code { display: inline-block; max-width: 100%; overflow: hidden; padding: 4px 8px; border-radius: 6px; background: var(--c-code-bg); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
 .ty-acts div { display: flex; align-items: center; justify-content: flex-start; gap: 2px; }
 .ty-price { display: inline-flex; align-items: center; min-height: 36px; margin-right: 6px; padding: 0 14px; border-radius: 8px; background: var(--c-primary-soft); color: var(--c-primary-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
 .ty-price:hover { background: var(--c-primary); color: #fff; }

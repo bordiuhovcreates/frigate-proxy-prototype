@@ -42,10 +42,10 @@
 .as-steps { display: grid; gap: 12px; margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
 .as-key { display: grid; gap: 12px; min-width: 0; }
 .as-key > span { font-size: 14px; color: var(--c-muted); }
-.as-key code { display: block; padding: 16px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-bg-soft); color: var(--c-text); font-size: 17px; line-height: 1.7; overflow-wrap: anywhere; user-select: all; }
+.as-key code { display: block; padding: 16px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-code-bg); color: var(--c-text); font-size: 17px; line-height: 1.7; overflow-wrap: anywhere; user-select: all; }
 .as-key .btn { justify-self: start; }
 .as-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
-.as-codes li { min-width: 0; padding: 12px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-bg-soft); }
+.as-codes li { min-width: 0; padding: 12px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-code-bg); }
 .as-codes code { color: var(--c-text); font-size: 15px; line-height: 1.4; user-select: all; overflow-wrap: anywhere; }
 .as-code-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .as-dialog footer > .btn:only-child { width: 100%; }

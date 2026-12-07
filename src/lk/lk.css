@@ -2,7 +2,7 @@
    Личный кабинет. Токены, шрифт, кнопки и поля — из src/styles.css.
    Пишем в обычных px: автоскейл ПК делает vite.config.js
    ========================================================================== */
-.lk { --lk-side: 420px; min-height: 100svh; background: var(--c-section-soft); }
+.lk { --lk-side: 420px; display: flex; flex-direction: column; min-height: 100svh; background: var(--c-section-soft); }
 .lk [hidden] { display: none !important; }
 .lk :is(a, button):focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .lk-main:focus { outline: none; }
@@ -64,7 +64,7 @@
 .lk-side .lk-side__mail { padding: 0; }
 
 /* ---------- Содержимое ---------- */
-.lk-main { display: block; margin-left: var(--lk-side); padding: 40px; }
+.lk-main { display: block; flex: 1 0 auto; margin-left: var(--lk-side); padding: 40px; }
 .lk-title { margin-bottom: 32px; margin-top: 0; font-size: 40px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; text-align: left; }
 .lk-title,
 .lk-grid { max-width: 1520px; }
@@ -134,10 +134,13 @@
 .pf-mark.is-ok { color: var(--c-primary); }
 .pf-mark svg { width: 18px; height: 18px; }
 .pf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.pf-act { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 4px; background: transparent linear-gradient(currentColor, currentColor) no-repeat right calc(50% + 11px) / 0 1px; color: var(--c-primary-ink); font: inherit; font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-size 0.3s; }
+.pf-act { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--c-primary-ink); font: inherit; font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; transition: color 0.18s ease; }
 .pf-act[aria-disabled='true'] { color: var(--c-muted); font-weight: 500; cursor: default; }
+.lk .pf-act { border: 0; box-shadow: none; }
+.lk .pf-act:focus { outline: none; }
+.lk .pf-act:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 @media (hover: hover) {
-  .pf-act:not([aria-disabled='true']):hover { background-position: left calc(50% + 11px); background-size: 100% 1px; }
+  .pf-act:not([aria-disabled='true'], :disabled):hover { color: color-mix(in srgb, var(--c-primary-ink) 85%, #000); }
 }
 
 /* ---------- Профиль: формы ---------- */
@@ -375,11 +378,12 @@ a.lk-tool { text-decoration: none; } .lk-bar a.lk-tool { margin-left: auto; marg
 @media (max-width: 767px) {
   .lk :is(.pg-row-actions, .hm-actions) .sv-act > span { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
 }
-.lk :is(.lk-tools, .lk-tools-m) .lk-tool:is([data-theme-btn], [data-bell]):not(:hover):not(:focus-visible) { color: var(--c-muted); }
+html body.lk :is(.lk-tools, .lk-tools-m) button.lk-tool { color: var(--c-muted); }
 .lk-tool b { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #e5343d; color: #fff; font-size: 13px; font-weight: 600; line-height: 22px; text-align: center; font-variant-numeric: tabular-nums; }
 .lk-tool b:empty { display: none; }
 @media (hover: hover) {
   .lk-tool:hover { background: var(--c-primary); color: #fff; }
+  html body.lk :is(.lk-tools, .lk-tools-m) button.lk-tool:hover { color: #fff; }
 }
 .lk-notices { width: 440px; max-width: none; max-height: calc(100vh - var(--top) - 20px); margin: 0; inset: var(--top) var(--right) auto auto; padding: 0; border: 0; border-radius: 10px; background: var(--c-surface); color: var(--c-text); box-shadow: 0 12px 48px rgb(14 23 38 / 0.16); overflow-y: auto; }
 .lk-notices::backdrop { background: transparent; }
@@ -656,7 +660,3 @@ html body .pf-consent input:checked + .pf-consent__box { color: #fff; }
 .lk .lk-sheet .lk-nav .lk-nav__item { gap: 12px; padding-inline: 8px 16px; }
 .lk .lk-sheet .lk-nav .lk-nav__item > svg { box-sizing: content-box; flex: none; width: 20px; height: 20px; padding-inline: 10px; }
 .lk .lk-sheet .lk-nav .lk-nav__group { padding-left: 8px; }
-
-/* Плюс на кнопках «Добавить» — нарисованный, с воздухом, а не прижатый знак в тексте */
-.lk .btn > .btn-plus { flex: none; width: 12px; height: 12px; margin-right: 4px; background: linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat; }
-.lk .btn:has(> .btn-plus) { gap: 6px; padding-inline: 28px 32px; }

@@ -13,7 +13,7 @@
 .cu-every { color: var(--c-muted); }
 .cu-off b { font-weight: 600; }
 .cu-yes { color: var(--c-primary-ink); font-weight: 600; }
-.cu-code button { padding: 6px 10px; border: 0; border-radius: 7px; background: var(--c-bg-soft); color: var(--c-ink-text, var(--c-ink)); font-family: ui-monospace, Consolas, monospace; font-size: 14px; cursor: pointer; }
+.cu-code button { padding: 6px 10px; border: 0; border-radius: 7px; background: var(--c-code-bg); color: var(--c-ink-text, var(--c-ink)); font-family: ui-monospace, Consolas, monospace; font-size: 14px; cursor: pointer; }
 .cu-acts div { display: inline-flex; gap: 4px; }
 @media (hover: hover) {
   .cu-code button:hover { background: var(--c-primary); color: #fff; }
@@ -167,7 +167,6 @@
 .cu [data-all]:indeterminate::before { height: 2px; clip-path: none; scale: 1; }
 .cu :is([data-pick], [data-all]):focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .cu-table tbody tr:has([data-pick]:checked) td { background: var(--c-primary-soft); }
-.cu-table tbody tr:has([data-pick]:checked) .cu-code button { background: var(--c-surface); }
 @media (min-width: 768px) {
   /* Прозрачная рамка сохраняет высоту строк. Убираем также общую границу
      с предыдущей строкой, иначе border-collapse оставляет серую полоску. */

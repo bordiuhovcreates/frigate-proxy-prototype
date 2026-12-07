@@ -2,6 +2,8 @@ import { createPageSize } from './list-page-size.js';
 import data from '../data.json';
 import { icon } from '../icons.js';
 import { mountShell, toast, BALANCE } from './shell.js';
+import { buildDemoProxies } from './proxy-demo-data.js';
+import { normalizeProxyQuery, proxyAccessSearchText } from './proxy-search.js';
 
 mountShell('orders');
 
@@ -50,6 +52,12 @@ function build() {
 const state = new URLSearchParams(location.search).get('state');
 const ALL = build();
 const items = state === 'empty' ? [] : state === 'few' ? ALL.slice(1, 5) : ALL;
+const issuedProxies = buildDemoProxies();
+const orderAccess = new Map(ALL.map(o => {
+  const proxyId = o.link.includes('#') ? Number(o.link.split('#')[1]) : null;
+  const proxies = issuedProxies.filter(p => proxyId !== null ? p.id === proxyId : p.order === o.n);
+  return [o.n, proxies.map(p => proxyAccessSearchText(p)).join(' ')];
+}));
 let balance = BALANCE;
 let filter = 'all';
 let query = '';
@@ -70,8 +78,8 @@ const pageSize = createPageSize(document.querySelector('#lk-main'), 'orders', ()
 size = pageSize.value;
 
 function found() {
-  const q = query.trim().toLowerCase();
-  return items.filter((o) => inFilter[filter](o) && (!q || `${o.n} ${o.name} ${o.geo}`.toLowerCase().includes(q)));
+  const q = normalizeProxyQuery(query);
+  return items.filter((o) => inFilter[filter](o) && (!q || `${o.n} ${o.name} ${o.geo} ${orderAccess.get(o.n) || ''}`.toLowerCase().includes(q)));
 }
 function fit() {
   wrap.style.setProperty('--row', '4.5rem');

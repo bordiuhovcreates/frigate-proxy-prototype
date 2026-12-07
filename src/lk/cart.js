@@ -1,8 +1,9 @@
 import data from '../data.json';
-import { icon } from '../icons.js';
+import { icon, hydrateIcons } from '../icons.js';
 import { checkCoupon } from '../commerce-pricing.js';
 import { CART_KEY, readCart, saveCart, cartStock, repriceCartItem } from '../cart-model.js';
 import { mountPaymentOptions } from '../payment-options.js';
+import { mountCheckoutExtras, revealCheckoutFeedback } from '../checkout-extras.js';
 import markup from './cart-dialogs.html?raw';
 
 let instance;
@@ -13,6 +14,8 @@ export function openCabinetCart({ email, toast }) {
   document.body.insertAdjacentHTML('beforeend', markup);
   const cartDialog = document.querySelector('#cart-dialog');
   const checkout = document.querySelector('#checkout-dialog');
+  hydrateIcons(cartDialog);
+  hydrateIcons(checkout);
   const get = (selector, root = document) => root.querySelector(selector);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rub = n => `${new Intl.NumberFormat('ru-RU').format(Math.round(n))} ₽`;
@@ -20,6 +23,7 @@ export function openCabinetCart({ email, toast }) {
   const countries = Object.fromEntries(data.countries.map(c => [c.id, c]));
   const periods = Object.fromEntries(data.periods.map(p => [p.id, p]));
   let items = readCart(storage);
+  let checkoutExtras;
   const total = key => items.reduce((sum, it) => sum + it[key], 0);
   const meta = it => [countries[it.country].name, it.city ? `${it.operator}, ${it.city}` : '', periods[it.period].label].filter(Boolean).join(' · ');
   const persist = () => {
@@ -39,20 +43,29 @@ export function openCabinetCart({ email, toast }) {
       body.innerHTML = `<div class="cart-empty"><span class="cart-empty__icon">${icon('cart')}</span><p class="cart-empty__title">Корзина пуста</p><p>Добавьте прокси в корзину на странице покупки.</p></div><a class="btn btn--primary btn--block" href="../#quickbuy">Выбрать прокси</a>`;
       return;
     }
-    body.innerHTML = `<ul class="cart-list" tabindex="0" aria-label="Товары в корзине">${items.map((it, i) => `<li class="cart-row"><div class="cart-row__info"><b>${esc(types[it.type].name)}</b><span>${esc(meta(it))}</span>${it.coupon ? `<span class="cart-row__coupon">Купон ${esc(it.coupon)}</span>` : ''}</div><button class="cart-row__remove" type="button" data-remove="${i}" aria-label="Удалить: ${esc(types[it.type].name)}">${icon('trash')}</button><div class="cart-step" role="group" aria-label="Количество, шт."><button type="button" data-step="${i}" data-delta="-1" aria-label="Меньше"${it.qty <= 1 ? ' disabled' : ''}>−</button><span aria-live="polite">${it.qty}</span><button type="button" data-step="${i}" data-delta="1" aria-label="Больше"${it.qty >= cartStock(it) ? ' disabled' : ''}>+</button></div><div class="cart-row__price">${it.discount ? `<s>${rub(it.subtotal)}</s>` : ''}<b>${rub(it.total)}</b></div></li>`).join('')}</ul><div class="cart-foot"><div class="totals">${totals('Итого')}</div><button type="button" class="btn btn--primary btn--xl btn--block" data-checkout>Перейти к оплате</button><a class="cart-foot__more btn" href="../#quickbuy">Добавить ещё прокси</a></div>`;
+    body.innerHTML = `<ul class="cart-list" tabindex="0" aria-label="Товары в корзине">${items.map((it, i) => `<li class="cart-row"><div class="cart-row__info"><b>${esc(types[it.type].name)}</b><span>${esc(meta(it))}</span>${it.coupon ? `<span class="cart-row__coupon">Купон ${esc(it.coupon)}</span>` : ''}</div><button class="sv-act is-del cart-row__remove" type="button" data-remove="${i}" aria-label="Удалить: ${esc(types[it.type].name)}">${icon('trash')}</button><div class="cart-row__bottom"><div class="cart-step" role="group" aria-label="Количество, шт."><button type="button" data-step="${i}" data-delta="-1" aria-label="Меньше"${it.qty <= 1 ? ' disabled' : ''}>−</button><span aria-live="polite">${it.qty}</span><button type="button" data-step="${i}" data-delta="1" aria-label="Больше"${it.qty >= cartStock(it) ? ' disabled' : ''}>+</button></div><div class="cart-row__price">${it.discount ? `<s>${rub(it.subtotal)}</s>` : ''}<b>${rub(it.total)}</b></div></div></li>`).join('')}</ul><div class="cart-foot"><div class="totals">${totals('Итого')}</div><button type="button" class="btn btn--primary btn--xl btn--block" data-checkout>Перейти к оплате</button><a class="cart-foot__more btn" href="../#quickbuy">Добавить ещё прокси</a></div>`;
     get('.cart-list', body).scrollTop = scroll;
   }
   function renderCheckout() {
     get('#checkout-account').textContent = email;
-    get('#checkout-items').innerHTML = items.map(it => `<div class="co__item"><div class="co__item-info"><b>${esc(types[it.type].name)}</b><span>${esc(meta(it))} · ${it.qty} шт.</span></div><b class="co__item-price">${rub(it.total)}</b></div>`).join('');
-    get('#checkout-totals').innerHTML = totals('К оплате');
-    get('#checkout-pay').textContent = `Оплатить ${rub(total('total'))}`;
+    get('#checkout-items').innerHTML = items.map(it => `<div class="co__item"><div class="co__item-info"><b>${esc(types[it.type].name)}</b><span>${esc(meta(it))} · ${it.qty} шт.</span></div><div class="co__item-price">${it.discount ? `<s>${rub(it.subtotal)}</s>` : ''}<b>${rub(it.total)}</b></div></div>`).join('');
+    checkoutExtras.render();
     const code = items.find(it => it.coupon)?.coupon;
-    get('#checkout-coupon').hidden = !!code;
+    get('#checkout-coupon-entry').hidden = !!code;
     get('#checkout-coupon-ok').hidden = !code;
-    get('#checkout-coupon-code').textContent = code || '';
+    const codes = [...new Set(items.map(it => it.coupon).filter(Boolean))];
+    get('#checkout-coupon-code').textContent = codes.map(value => {
+      const promo = data.promos.find(p => p.code === value);
+      return promo ? `${value} −${promo.discount}%` : value;
+    }).join(' · ');
+    get('#checkout-coupon-input').removeAttribute('aria-invalid');
+    const message = get('#checkout-coupon-msg');
+    message.className = 'coupon__msg'; message.textContent = '';
+    const eligible = items.filter(it => it.coupon).length;
+    if (eligible && eligible < items.length) { message.classList.add('is-ok'); message.textContent = `Скидка действует на ${eligible} из ${items.length} позиций.`; }
   }
   mountPaymentOptions(get('#pay-options'));
+  checkoutExtras = mountCheckoutExtras(checkout, { getItems: () => items, clearCoupon() { items.forEach(it => repriceCartItem(it, '')); persist(); renderCheckout(); } });
   cartDialog.addEventListener('click', event => {
     const remove = event.target.closest('[data-remove]');
     const step = event.target.closest('[data-step]');
@@ -73,7 +86,11 @@ export function openCabinetCart({ email, toast }) {
       get('#checkout-consent').removeAttribute('aria-invalid');
       get('#checkout-consent-err').textContent = '';
       get('#checkout-coupon-msg').textContent = '';
+      get('#checkout-coupon').open = false;
+      get('#checkout-coupon-input').value = items.find(it => it.coupon)?.coupon || '';
+      checkoutExtras.reset();
       renderCheckout(); checkout.showModal();
+      if (items.some(it => it.coupon)) get('#checkout-coupon').open = true;
     }
   });
   const applyCoupon = () => {
@@ -84,11 +101,17 @@ export function openCabinetCart({ email, toast }) {
     if (!ok) {
       message.className = 'coupon__msg is-error';
       message.textContent = !code ? 'Введите код купона.' : checks[0]?.msg || 'Купон недоступен.';
+      get('#checkout-coupon-input').setAttribute('aria-invalid', 'true');
+      get('#checkout-coupon-input').focus({ preventScroll: true });
+      revealCheckoutFeedback(message);
       return;
     }
+    const replaced = checkoutExtras.useCoupon();
     items.forEach(it => repriceCartItem(it, code));
-    persist(); renderCheckout(); message.textContent = '';
+    persist(); renderCheckout();
+    if (replaced) { message.classList.add('is-ok'); message.textContent = ['Купон применён вместо скидки за подписку.', message.textContent].filter(Boolean).join(' '); }
     get('#checkout-coupon-clear').focus({ preventScroll: true });
+    revealCheckoutFeedback(message);
   };
   checkout.addEventListener('click', event => {
     if (event.target.closest('[data-close]')) checkout.close();
@@ -101,10 +124,12 @@ export function openCabinetCart({ email, toast }) {
     }
   });
   get('#checkout-coupon-input').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); applyCoupon(); } });
+  get('#checkout-coupon-input').addEventListener('input', () => { get('#checkout-coupon-input').removeAttribute('aria-invalid'); get('#checkout-coupon-msg').textContent = ''; });
   get('#checkout-consent').addEventListener('change', () => { get('#checkout-consent').removeAttribute('aria-invalid'); get('#checkout-consent-err').textContent = ''; });
   get('#checkout-form').addEventListener('submit', event => {
     event.preventDefault();
     if (!items.length) { checkout.close(); renderCart(); return cartDialog.showModal(); }
+    if (!checkoutExtras.validate()) return;
     if (!get('#checkout-consent').checked) {
       get('#checkout-consent').setAttribute('aria-invalid', 'true');
       get('#checkout-consent-err').textContent = 'Нужно согласие на обработку данных.';
@@ -112,7 +137,8 @@ export function openCabinetCart({ email, toast }) {
     }
     // Демонстрационный сценарий, как на главной. В production здесь серверное создание заказа/платежа.
     get('#checkout-form').hidden = true; get('#checkout-success').hidden = false;
-    get('#checkout-success-text').textContent = 'В рабочей версии здесь откроется платёжная система. Доступы появятся в личном кабинете после подтверждения оплаты.';
+    get('#checkout-success').scrollTop = 0;
+    get('#checkout-success-text').textContent = 'Доступы и инструкции появятся в личном кабинете после подтверждения оплаты.';
     items = []; persist();
     get('#checkout-success a').focus({ preventScroll: true });
   });
