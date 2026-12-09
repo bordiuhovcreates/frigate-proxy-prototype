@@ -338,6 +338,34 @@ export function toast(text, kind = 'ok') {
 // Окно закрыли: сообщения остаются на странице
 document.addEventListener('close', (e) => $('[data-lk-toast]', e.target) && ($('dialog[open]') || document.body).append($('[data-lk-toast]')), true);
 
+/* Боковое меню ПК сворачивается до полосы иконок; выбор запоминается для ЛК и админки. */
+const SIDE_KEY = 'frigate-lk-side';
+function mountSideToggle() {
+  const side = $('[data-lk-side]');
+  const btn = $('[data-side-toggle]', side);
+  side.id = 'lk-side-panel';
+  const set = (min, save) => {
+    document.body.classList.toggle('is-side-min', min);
+    btn.setAttribute('aria-expanded', String(!min));
+    btn.setAttribute('aria-label', min ? 'Развернуть меню' : 'Свернуть меню');
+    btn.querySelector('span').textContent = min ? 'Развернуть меню' : 'Свернуть меню';
+    // В свёрнутом виде название пункта показывает подсказка
+    side.querySelectorAll('.lk-nav__item, .lk-side__buy').forEach((el) => {
+      if (min) el.title = el.querySelector(':scope > span')?.textContent.trim() || '';
+      else el.removeAttribute('title');
+    });
+    if (save) try { localStorage.setItem(SIDE_KEY, min ? 'min' : 'full'); } catch {}
+  };
+  let saved = null;
+  try { saved = localStorage.getItem(SIDE_KEY); } catch {}
+  set(saved === 'min', false);
+  btn.addEventListener('click', () => set(!document.body.classList.contains('is-side-min'), true));
+  // Категорию админки в свёрнутом меню открываем вместе с меню
+  side.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cat]') && document.body.classList.contains('is-side-min')) set(false, true);
+  }, true);
+}
+
 export function mountShell(page) {
   initListRowCards(document.querySelector('.lk-main'));
   const admin = ADMIN_ITEMS.some((i) => i.id === page);
@@ -345,8 +373,10 @@ export function mountShell(page) {
   document.body.classList.toggle('lk--admin', admin);
   $('[data-lk-top]').innerHTML = LOGO;
   $('[data-lk-side]').innerHTML =
-    `${LOGO}${admin ? '' : `<a class="btn btn--primary lk-side__buy" href="${BUY}">Купить прокси</a>`}` +
-    `<nav aria-label="${admin ? 'Меню администратора' : 'Основное меню'}">${list(items, page, 'side')}</nav>`;
+    `${LOGO}${admin ? '' : `<a class="btn btn--primary lk-side__buy" href="${BUY}">${lkIcon('cart')}<span>Купить прокси</span></a>`}` +
+    `<nav aria-label="${admin ? 'Меню администратора' : 'Основное меню'}">${list(items, page, 'side')}</nav>` +
+    `<button type="button" class="lk-nav__item lk-side__toggle" data-side-toggle aria-controls="lk-side-panel">${icon('chevron')}<span>Свернуть меню</span></button>`;
+  mountSideToggle();
 
   mountNotices();
   const main = (admin ? ['a-servers', 'a-clients', 'a-orders'] : ['proxy', 'buy', 'balance']).includes(page) ? page : 'more';

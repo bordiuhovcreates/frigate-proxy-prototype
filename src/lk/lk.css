@@ -660,3 +660,28 @@ html body .pf-consent input:checked + .pf-consent__box { color: #fff; }
 .lk .lk-sheet .lk-nav .lk-nav__item { gap: 12px; padding-inline: 8px 16px; }
 .lk .lk-sheet .lk-nav .lk-nav__item > svg { box-sizing: content-box; flex: none; width: 20px; height: 20px; padding-inline: 10px; }
 .lk .lk-sheet .lk-nav .lk-nav__group { padding-left: 8px; }
+
+/* ---------- Сворачиваемое меню ПК ---------- */
+.lk-side__toggle { flex: none; margin-top: auto; color: var(--c-muted); }
+.lk-side > nav { flex: none; }
+.lk-side__toggle svg { rotate: 90deg; transition: rotate .2s, color .15s; }
+.lk-side__buy svg { display: none; }
+@media (min-width: 768px) {
+  .lk-side > nav { margin-bottom: 24px; }
+  .lk-side, .lk-main, .lk-bar { transition: width .2s ease, margin-left .2s ease, left .2s ease, padding .2s ease; }
+  .lk.is-side-min { --lk-side: 104px; }
+  .lk.is-side-min .lk-side { padding-inline: 20px; overflow-x: hidden; }
+  .lk.is-side-min .lk-side > .logo { justify-content: center; margin-left: 0; }
+  .lk.is-side-min .lk-side .logo__text { display: none; }
+  .lk.is-side-min .lk-side__buy { width: 64px; padding: 0; justify-content: center; }
+  .lk.is-side-min .lk-side__buy svg { display: block; flex: none; width: 20px; height: 20px; }
+  .lk.is-side-min .lk-side :is(.lk-nav__item, .lk-side__buy) > :is(span, b) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lk.is-side-min .lk-side .lk-nav__item { justify-content: center; padding-inline: 0; }
+  .lk.is-side-min .lk-side .lk-nav__item > svg:not(:first-child) { display: none; }
+  .lk.is-side-min .lk-side .lk-nav__group { height: 1px; margin: 12px 0; padding: 0; overflow: hidden; color: transparent; font-size: 0; }
+  .lk.is-side-min .lk-side .lk-cat__body { display: none; }
+  .lk.is-side-min .lk-side__toggle svg { rotate: -90deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lk-side, .lk-main, .lk-bar, .lk-side__toggle svg { transition: none !important; }
+}
