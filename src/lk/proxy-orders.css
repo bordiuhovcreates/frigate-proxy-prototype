@@ -1,0 +1,8 @@
+/* Заказ с несколькими прокси: одна полоса, внутри все его прокси */
+.lk .lk-main .px-list .px-tbl tbody tr.is-child:not(.is-sel)::before { background: var(--c-bg-soft); }
+.lk .px-list .px-tbl tbody tr.is-order .px-endpoint-host { color: var(--c-muted); }
+.lk .px-list .px-tbl tbody tr.is-child .px-proxy-type { color: var(--c-muted); }
+.lk .px-list .px-tbl tbody tr.is-child .px-open { font-weight: 400; }
+@media (max-width: 767px) {
+  .lk .px-list .px-tbl tbody td.c-note:empty { display: none; }
+}
