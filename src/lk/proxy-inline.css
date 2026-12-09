@@ -83,7 +83,8 @@
 @media (min-width: 768px) {
   /* Открытый прокси: список растёт по содержимому вместо внутренней прокрутки, страница поднимает строку к верху. */
   .lk .px-list:has(.px-expansion) { height: auto; }
-  .lk .px-list:has(.px-expansion) .px-wrap { flex: none; overflow: visible; }
+  .lk .px-list:has(.px-expansion) :is(.px-card, .px-wrap) { flex: none; }
+  .lk .px-list:has(.px-expansion) .px-wrap { overflow: visible; }
   .lk .px-list .px-tbl tbody tr.px-expansion { padding: 12px 0 16px; }
   .lk .px-inline-head { margin-bottom: 12px; }
   .lk .px-list .px-inline-detail .px-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
