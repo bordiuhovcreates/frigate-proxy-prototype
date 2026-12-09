@@ -138,7 +138,7 @@ function orderRow(g) {
   return `<tr data-proxy-row="o${g.order}" data-order-row="${g.order}" class="is-order${open ? ' is-expanded' : ''}"><td class="c-check"><label class="px-check pf-consent"><input type="checkbox" data-sel-order="${g.order}" aria-label="Выбрать все прокси: ${name}" /><span class="pf-consent__box">${icon('check')}</span></label></td>
     <td class="c-addr"><a class="px-open" href="#" data-expand-order="${g.order}" aria-label="${open ? 'Свернуть' : 'Развернуть'} ${name}"><span class="px-order-prefix">Заказ </span>№${g.order}</a></td>
     <td class="c-proxy" title="${esc(TYPES[first.type].name)}"><div class="px-proxy-type">${esc(TYPES[first.type].name)}</div></td>
-    <td class="c-connection"><div class="px-connection-main"><div class="px-endpoint-address"><span class="px-endpoint-host">${label}</span></div><button type="button" class="px-copy-access" data-copy-order="${g.order}" aria-label="Скопировать доступы всех прокси: ${name}" title="Скопировать доступы всех прокси заказа — по строке на прокси">${COPY}<span>Скопировать доступы</span></button></div></td>
+    <td class="c-connection"><div class="px-connection-main"><div class="px-endpoint-address">${label}</div></div></td>
     <td class="c-term"><div class="c-date is-${deadline}" title="Действует до ${date(first.until)}, ${time(first.until)}">${remaining.text}</div></td>
     <td class="c-note"></td>
     <td class="c-more"><button type="button" class="px-ic px-expand" id="px-expand-o${g.order}" data-expand-order="${g.order}" aria-expanded="${open}" aria-label="${open ? 'Свернуть' : 'Развернуть'} ${name}" title="${open ? 'Свернуть' : 'Показать все прокси заказа'}">${icon('chevron')}</button></td></tr>`;

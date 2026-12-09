@@ -14,7 +14,7 @@ export function buildDemoProxies() {
   const list = [];
   for (let o = 0; o < 12; o += 1) {
     const type = ORDER_TYPES[o % 5];
-    const count = [4, 6, 3, 10, 5, 2][o % 6];
+    const count = [4, 6, 3, 10, 5, 1][o % 6];
     for (let k = 0; k < count; k += 1) {
       const i = list.length;
       const id = 1400127 - i;
