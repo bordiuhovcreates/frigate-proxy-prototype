@@ -670,6 +670,12 @@ html body .pf-consent input:checked + .pf-consent__box { color: #fff; }
   .lk-side > nav { margin-bottom: 24px; }
   .lk-side, .lk-main, .lk-bar { transition: width .2s ease, margin-left .2s ease, left .2s ease, padding .2s ease; }
   /* Свёрнуто: те же поля 40 px и отступы пунктов, исчезает только текст — иконки остаются на своих местах. */
+  /* Пока меню меняет ширину, текст не переносится и не меняет высоту строк: пункты стоят на месте. */
+  .lk-side { overflow-x: hidden; }
+  .lk-side :is(.lk-nav__item, .lk-side__buy, .lk-nav__group, .logo__text, .logo__name, .logo__tagline) { white-space: nowrap; }
+  .lk-side :is(.lk-nav__item, .lk-side__buy) { overflow: hidden; }
+  .lk .lk-side :is(.lk-nav__item, .lk-side__buy) > :is(span, b) { white-space: nowrap; text-wrap: nowrap; }
+  .lk.is-side-moving:not(.is-side-min) .lk-side :is(:is(.lk-nav__item, .lk-side__buy) > :is(span, b), .logo__text, .lk-nav__group) { animation: lk-side-text .25s ease; }
   .lk.is-side-min { --lk-side: 140px; }
   .lk.is-side-min .lk-side { overflow-x: hidden; }
   .lk.is-side-min .lk-side .logo__text { display: none; }
@@ -681,6 +687,8 @@ html body .pf-consent input:checked + .pf-consent__box { color: #fff; }
   .lk.is-side-min .lk-side .lk-cat__body { display: none; }
   .lk.is-side-min .lk-side__toggle svg { rotate: -90deg; }
 }
+@keyframes lk-side-text { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .lk-side, .lk-main, .lk-bar, .lk-side__toggle svg { transition: none !important; }
+  .lk-side * { animation: none !important; }
 }

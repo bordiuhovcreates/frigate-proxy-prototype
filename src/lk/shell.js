@@ -354,7 +354,12 @@ function mountSideToggle() {
       if (min) el.title = el.querySelector(':scope > span')?.textContent.trim() || '';
       else el.removeAttribute('title');
     });
-    if (save) try { localStorage.setItem(SIDE_KEY, min ? 'min' : 'full'); } catch {}
+    if (save) {
+      // Текст появляется плавно только при нажатии, не при загрузке страницы
+      document.body.classList.add('is-side-moving');
+      clearTimeout(set.t); set.t = setTimeout(() => document.body.classList.remove('is-side-moving'), 300);
+      try { localStorage.setItem(SIDE_KEY, min ? 'min' : 'full'); } catch {}
+    }
   };
   let saved = null;
   try { saved = localStorage.getItem(SIDE_KEY); } catch {}
