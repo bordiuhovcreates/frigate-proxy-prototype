@@ -170,3 +170,9 @@ html body .site-drawer :is(button[aria-label^='Закрыть'], .dd__close, [da
 @media (prefers-reduced-motion: reduce) {
   html body dialog.site-drawer, html body dialog.site-drawer::backdrop { transition: none !important; }
 }
+
+/* Базовый пункт общего списка выбора: публичные страницы не загружают lk.css, без этого галочка уходила под текст */
+.drawer-select ul { margin: 0; padding: 0; list-style: none; }
+.drawer-select li > button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; font: inherit; font-size: 16px; font-weight: 500; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
+.drawer-select li > button span { flex: 1; min-width: 0; }
+.drawer-select li > button svg { flex: none; width: 20px; height: 20px; }

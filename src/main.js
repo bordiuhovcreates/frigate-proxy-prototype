@@ -2792,8 +2792,20 @@ if (linkTariff === 'farm') openFarmBuy();
 else if (typeById[linkTariff]) {
   selectType(linkTariff);
   const country = countryById[deepLink.get('country')];
-  if (country) selectCountry(country);
+  if (country) {
+    selectCountry(country);
+    // Каталог передаёт полный выбор: оператор и город, срок, количество
+    const op = deepLink.get('op');
+    const city = deepLink.get('city');
+    if (op && city && country.operators?.some((o) => o.name === op && o.cities.some((c) => c.name === city))) Object.assign(state, { operator: op, city });
+    const period = deepLink.get('period');
+    if (periodById[period] && unitPrice(linkTariff, country.id, period) != null) state.period = period;
+    const qty = Math.floor(Number(deepLink.get('qty')));
+    if (qty > 0) state.qty = clamp(qty, 1, Math.max(1, stockOf(country)));
+  }
   updateConfig();
+  // «Купить» в каталоге: сразу оформление (гостю — вход с сохранённым заказом)
+  if (deepLink.get('buy') === '1' && !configIssue()) requestAnimationFrame(() => $('#qb-buy')?.click());
 }
 if (linkTariff) history.replaceState(null, '', location.pathname);
 bindFarmCalc();

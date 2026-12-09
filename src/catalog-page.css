@@ -1,0 +1,95 @@
+/* Каталог прокси: форма покупки на каждый тариф. Шапка и ширина — contacts.css, нижние блоки — about.css */
+.cg-list { display: grid; gap: 24px; margin-top: 64px; text-align: left; }
+.cg-item { display: grid; gap: 32px; min-width: 0; padding: 40px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); scroll-margin-top: calc(var(--header-h, 80px) + 24px); }
+
+/* Шапка: название, наличие, ссылка на страницу тарифа */
+.cg-item__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; }
+.cg-item__title { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.cg-item__stock, .cg-item__sub { margin: 0; color: var(--c-muted); font-size: 16px; line-height: 1.3; }
+.cg-item__stock b { color: var(--c-link, var(--c-primary)); font-weight: 600; }
+.cg-item__more { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--c-link, var(--c-primary)); font-size: 16px; font-weight: 500; line-height: 1.3; text-decoration: none; }
+.cg-item__more svg { width: 14px; height: 14px; rotate: -90deg; transition: translate .18s ease; }
+@media (hover: hover) { .cg-item__more:hover svg { translate: 3px 0; } }
+
+/* Поля: одна строка на ПК, подписи над полями */
+.cg-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 16px; }
+.cg-fields.is-server { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cg-fields--farm { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 2fr); }
+.cg-field { display: grid; align-content: end; gap: 12px; min-width: 0; }
+.cg-field__label { color: var(--c-muted); font-size: 14px; line-height: 1.3; text-wrap: balance; }
+.cg-select { width: 100%; height: 48px; min-height: 48px; margin: 0; padding: 0 44px 0 16px; border: 1px solid var(--c-border-strong); border-radius: 10px; background-color: var(--c-surface); background-image: none; color: var(--c-text); font: inherit; font-size: 16px; text-overflow: ellipsis; appearance: none; -webkit-appearance: none; cursor: pointer; transition: border-color .18s ease; }
+.cg-select-wrap { position: relative; display: block; min-width: 0; }
+.cg-select-wrap::after { content: ''; position: absolute; top: 50%; right: 16px; width: 16px; height: 16px; margin-top: -8px; background: var(--c-muted); -webkit-mask: var(--arrow-mask) center / contain no-repeat; mask: var(--arrow-mask) center / contain no-repeat; rotate: 90deg; pointer-events: none; transition: background-color .18s ease; }
+@media (hover: hover) { .cg-select:hover { border-color: var(--c-primary); } .cg-select-wrap:hover::after { background: var(--c-primary); } }
+.cg-select:focus-visible { border-color: var(--c-primary); outline: none; box-shadow: 0 0 0 3px var(--c-primary-soft); }
+.cg-qty { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 12px; }
+.cg-qty__btn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--c-border-strong); border-radius: 10px; background: var(--c-surface); color: var(--c-text); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
+.cg-qty__btn:disabled { color: var(--c-muted); cursor: default; }
+.cg-qty__input { box-sizing: border-box; border: 1px solid var(--c-border-strong); border-radius: 10px; background: var(--c-surface); color: var(--c-text); font: inherit; font-size: 16px; width: 100%; height: 48px; min-height: 48px; margin: 0; padding: 0 8px; text-align: center; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .cg-qty__btn:not(:disabled):hover { border-color: var(--c-primary); background: var(--c-primary); color: #fff; } }
+
+/* Бесплатное демо ProxyFarm — вторичный блок рядом с полями */
+.cg-demo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 24px; padding: 16px 20px; border-radius: 10px; background: var(--c-bg-soft); }
+.cg-demo__title { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.cg-demo__text { grid-column: 1; margin: 0; color: var(--c-muted); font-size: 14px; line-height: 1.4; text-wrap: balance; }
+.cg-demo .btn { grid-area: 1 / 2 / 3 / 3; }
+
+/* Итог и действия */
+.cg-item__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-top: 32px; border-top: 1px solid var(--c-border); }
+.cg-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0; line-height: 1.2; }
+.cg-total span { color: var(--c-muted); font-size: 16px; }
+.cg-total b { font-size: 32px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cg-total small { color: var(--c-muted); font-size: 14px; }
+.cg-actions { display: flex; gap: 12px; }
+.cg-actions .btn { min-width: 200px; }
+.cg-cart { gap: 8px; border: 0; background: var(--c-primary-soft); color: var(--c-primary-ink); }
+.cg-cart svg { width: 20px; height: 20px; }
+@media (hover: hover) { .cg-cart:hover { background: var(--c-primary); color: #fff; } }
+
+/* Как выбрать тип: задача → тариф, вся строка — ссылка к форме */
+.cg-choose { display: grid; gap: 12px; max-width: 1120px; margin: 48px auto 0; padding: 0; list-style: none; text-align: left; }
+.cg-choose a { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 260px); align-items: center; gap: 24px; min-height: 72px; padding: 16px 32px; border-radius: 10px; background: var(--c-bg-soft); color: var(--c-text); text-decoration: none; transition: background-color .18s ease, color .18s ease; }
+.cg-choose__task { font-size: 18px; line-height: 1.35; text-wrap: balance; }
+.cg-choose svg { width: 20px; height: 20px; color: var(--c-muted); transition: color .18s ease, translate .18s ease; }
+.cg-choose b { color: var(--c-primary-ink); font-size: 18px; font-weight: 600; line-height: 1.35; }
+@media (hover: hover) {
+  .cg-choose a:hover { background: var(--c-primary); color: #fff; }
+  .cg-choose a:hover :is(b, svg) { color: #fff; }
+  .cg-choose a:hover svg { translate: 3px 0; }
+}
+.cg-note { max-width: 960px; margin: 32px auto 0; color: var(--c-muted); font-size: 16px; line-height: 1.5; text-wrap: balance; }
+
+/* Описание каталога: мобильные и серверные — две колонки */
+.cg-about { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 48px; text-align: left; }
+.cg-about__col { padding: 40px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+.cg-about h3 { margin: 0 0 20px; font-size: 24px; font-weight: 600; line-height: 1.2; }
+.cg-about p { margin: 0; font-size: 16px; line-height: 1.6; text-wrap: pretty; }
+.cg-about p + p { margin-top: 16px; }
+
+@media (max-width: 767px) {
+  .cg-list { gap: 12px; margin-top: 32px; }
+  .cg-item { gap: 20px; padding: 20px; }
+  .cg-item__head { display: grid; gap: 6px; }
+  .cg-item__title { font-size: 22px; }
+  .cg-item__stock, .cg-item__sub, .cg-item__more { font-size: 14px; }
+  .cg-item__more { margin-left: 0; }
+  .cg-fields, .cg-fields.is-server, .cg-fields--farm { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cg-field { gap: 8px; }
+  .cg-qty { grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 12px; }
+  .cg-demo { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .cg-demo .btn { grid-area: auto; margin-top: 8px; }
+  .cg-item__foot { display: grid; gap: 16px; padding-top: 20px; }
+  .cg-total b { font-size: 26px; }
+  .cg-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  .cg-actions .btn { min-width: 0; padding-inline: 12px; }
+  .cg-choose { gap: 8px; margin-top: 24px; }
+  .cg-choose a { grid-template-columns: minmax(0, 1fr) 20px; gap: 6px 12px; min-height: 0; padding: 16px 20px; }
+  .cg-choose__task { grid-column: 1; font-size: 15px; }
+  .cg-choose svg { grid-area: 1 / 2 / 3 / 3; }
+  .cg-choose b { grid-column: 1; font-size: 15px; }
+  .cg-note { margin-top: 20px; font-size: 14px; }
+  .cg-about { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 24px; }
+  .cg-about__col { padding: 20px; }
+  .cg-about h3 { margin-bottom: 12px; font-size: 20px; }
+  .cg-about p { font-size: 15px; }
+}
