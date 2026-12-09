@@ -92,7 +92,12 @@
   .lk .px-list .px-inline-detail .px-grid > .px-act { grid-column: 1 / -1; }
   .lk .px-list .px-inline-detail .px-grid.is-server > .px-act { grid-column: auto; }
   .lk .px-list .px-inline-detail .lk-card { padding: 24px; }
-  .lk .px-list .px-inline-detail .lk-card__title { font-size: 20px; line-height: 26px; }
+  .lk .px-list .px-inline-detail .lk-card__title { display: flex; align-items: center; min-height: 40px; margin: 0; font-size: 20px; line-height: 26px; }
+  .lk .px-list .px-inline-detail .px-card-head { flex-wrap: nowrap; min-height: 40px; }
+  .lk .px-list .px-inline-detail .px-head-btns { gap: 6px; }
+  .lk .px-list .px-inline-detail .px-head-btns .btn { --button-padding: 12px; padding: 0 12px; }
+  .lk .px-list .px-inline-detail .px-side > .lk-card:last-child { flex: 1; }
+  .lk .px-list .px-inline-detail .px-act__head { align-items: center; }
   .lk .px-list .px-inline-detail .pf-rows { grid-auto-rows: minmax(56px, auto); margin: 12px 0 0; }
   .lk .px-list .px-inline-detail .px-grid .pf-row { --control-compact: 40px; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; min-height: 56px; }
   .lk .px-list .px-inline-detail .pf-row__label { font-size: 13px; line-height: 18px; }
