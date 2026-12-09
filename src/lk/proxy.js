@@ -236,7 +236,8 @@ function renderDetail() {
       <p>ID прокси ${p.id} · ${esc(p.geo)}</p>
     </div>
     <div class="px-grid">
-      <section class="lk-card px-conn"><h2 class="lk-card__title">Подключение</h2>
+      <section class="lk-card px-conn"><div class="px-card-head"><h2 class="lk-card__title">Подключение</h2>
+        <div class="px-head-btns"><button type="button" class="btn lk-btn2" data-one="copy-http" aria-label="Копировать HTTP(S)">${icon('copy')}<span>HTTP(S)</span></button><button type="button" class="btn lk-btn2" data-one="copy-socks" aria-label="Копировать SOCKS5">${icon('copy')}<span>SOCKS5</span></button></div></div>
         <div class="pf-rows">
           ${pfRow('Адрес и порт', `<span>${p.host}:${p.port}</span>`, ic('copy-addr', 'Скопировать адрес и порт', COPY))}
           ${p.host !== p.ip ? pfRow('Текущий IP', esc(p.ip), ic('copy-ip', 'Скопировать текущий IP', COPY)) : ''}
@@ -244,7 +245,6 @@ function renderDetail() {
           ${pfRow('Пароль', shown ? p.pass : '••••••••', `<span class="px-ics">${ic('eye', shown ? 'Скрыть пароль' : 'Показать пароль', icon(shown ? 'eyeOff' : 'eye'))}${ic('copy-pass', 'Скопировать пароль', COPY)}</span>`)}
           ${pfRow('Проверка', p.status === 'wait' ? 'Проверяем…' : p.status ? `<span class="px-ok">Работает, IP ${p.ip}</span>` : 'Не проверяли', act('check', 'Проверить'))}
         </div>
-        <div class="px-btns">${btn('copy-http', 'Копировать HTTP(S)')}${btn('copy-socks', 'Копировать SOCKS5')}</div>
       </section>
       <section class="lk-card px-set"><h2 class="lk-card__title">Настройки</h2>
         <div class="pf-rows">
@@ -255,13 +255,13 @@ function renderDetail() {
           ${pfRow('Комментарий', p.comment ? `<span class="px-comment">${esc(p.comment)}</span>` : 'Нет', act('comment', p.comment ? 'Изменить' : 'Добавить'))}
         </div>
       </section>
-      ${m ? `<section class="lk-card px-rot"><h2 class="lk-card__title">Смена IP</h2>
+      ${m ? `<div class="px-side"><section class="lk-card px-rot"><h2 class="lk-card__title">Смена IP</h2>
         <p class="lk-text" id="px-int-hint">По&nbsp;таймеру от&nbsp;1 до&nbsp;59&nbsp;минут, 0&nbsp;— выключено</p>
         <form class="px-int" data-int novalidate><label><span class="pf-sr">Интервал смены IP в минутах</span><input class="input" id="px-int" data-id="${p.id}" inputmode="numeric" maxlength="2" autocomplete="off" value="${typed}" aria-describedby="px-int-hint" /><i aria-hidden="true">мин</i></label>${btn('interval', 'Сохранить')}</form>
         <div class="px-btns">${btn('rotate', 'Сменить сейчас')}${btn('copy-rotate', 'Ссылка смены IP')}</div></section>
       <section class="lk-card px-vpn"><div class="px-act__head"><h2 class="lk-card__title">VPN (VLESS)</h2><p class="px-ok">Готов</p></div>
         <p class="lk-text">Этот прокси как&nbsp;VPN для&nbsp;телефона и&nbsp;компьютера</p>
-        <div class="px-btns">${btn('qr', 'Показать QR-код')}${btn('copy-vpn', 'Ссылка VPN')}${btn('vpn', 'Скачать конфиг')}</div></section>` : ''}
+        <div class="px-btns"><button type="button" class="btn lk-btn2" data-one="qr" aria-label="Показать QR-код">QR-код</button><button type="button" class="btn lk-btn2" data-one="copy-vpn" aria-label="Копировать ссылку VPN">${icon('copy')}<span>Ссылка</span></button><button type="button" class="btn lk-btn2" data-one="vpn" aria-label="Скачать конфиг VPN">Конфиг</button></div></section></div>` : ''}
       ${activity(p)}
     </div>`;
   detail.querySelectorAll('.lk-card__title').forEach(title => {
@@ -316,6 +316,10 @@ function toggleDetail(id) {
     const shift = row.getBoundingClientRect().top - before;
     if (phone.matches) scrollBy({ top: shift, behavior: 'instant' });
     else wrap.scrollTop += shift;
+  }
+  if (!close && row && !phone.matches) { // раскрытая строка поднимается к верху экрана: настройки видны целиком
+    const head = wrap.querySelector('thead')?.offsetHeight || 0;
+    scrollBy({ top: row.getBoundingClientRect().top - head - 16, behavior: 'instant' });
   }
   if (close) row?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   if (close) $(`#px-expand-${id}`)?.focus({ preventScroll: true });
