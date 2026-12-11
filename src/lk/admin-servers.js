@@ -2,6 +2,7 @@ import { icon } from '../icons.js';
 import { toast } from './shell.js';
 import { serverForm } from './admin-server-form.js';
 import { serverCron } from './admin-server-cron.js';
+import { serverView, serverModems, serverActive, serverManage, serverUptime } from './admin-server-view.js';
 
 /* ---------- Вымышленные серверы. Адреса — из учебных диапазонов, настоящие в репозиторий не кладём ----------
    [ID, имя, партнёр (0 — свой), IP, прокси, ошибки, скрыт, IP исключён] */
@@ -91,7 +92,7 @@ export function mountServers(root) {
     const type = s.mobile ? 'мобильный' : 'серверный';
     return `<tr data-id="${s.id}"${on ? '' : ' class="is-off"'}>
       <td class="sv-id" data-label="ID">${s.id}</td>
-      <td class="sv-name"><a href="#servers/edit/${s.id}" title="${esc(s.name)}, ${type}"><span>${esc(s.name)}</span></a><small class="sv-type">${type}</small></td>
+      <td class="sv-name"><a href="#servers/view/${s.id}" title="Открыть сервер ${esc(s.name)}, ${type}"><span>${esc(s.name)}</span></a><small class="sv-type">${type}</small></td>
       <td class="sv-addr" data-id="ID ${s.id}"><button type="button" class="sv-copy" data-copy="${esc(s.addr)}" title="Скопировать IP" aria-label="Скопировать IP ${esc(s.addr)}">${esc(s.addr)}${COPY}</button></td>
       <td class="sv-partner" data-label="Партнёр">${s.partner ? `<a class="sv-link" href="#clients" title="${esc(s.partner)}">${esc(s.partner)}</a>` : '<span class="sv-none" title="Свой сервер, без партнёра">—</span>'}</td>
       <td class="sv-ips" data-label="IP">${num(s.ips)}</td>
@@ -143,13 +144,44 @@ export function mountServers(root) {
   // #servers — список, #servers/new, #servers/new-mobile и #servers/edit/ID[/partner] — страница сервера
   function route() {
     const [, mode, id, focus] = location.hash.split('/');
-    const server = mode === 'edit' || mode === 'cron' ? list.find((s) => s.id === Number(id)) : null;
+    $('[data-page]')._srvView = null; // разделы сервера перестают перерисовываться после ухода
+    const server = mode === 'edit' || mode === 'cron' || mode === 'view' || mode === 'modems' || mode === 'active' || mode === 'manage' || mode === 'uptime' ? list.find((s) => s.id === Number(id)) : null;
     const open = !!server || mode === 'new' || mode === 'new-mobile';
     $('[data-list]').hidden = open;
     $('[data-page]').hidden = !open;
     if (!open) {
       $('[data-page]').innerHTML = '';
       render();
+      return;
+    }
+    if (mode === 'view') {
+      serverView($('[data-page]'), { server });
+      document.querySelector('[data-admin-title]').textContent = `Сервер ${server.name}`;
+      scrollTo(0, 0);
+      return;
+    }
+    if (mode === 'uptime') {
+      serverUptime($('[data-page]'), { server });
+      document.querySelector('[data-admin-title]').textContent = `Uptime — ${server.name}`;
+      scrollTo(0, 0);
+      return;
+    }
+    if (mode === 'manage') {
+      serverManage($('[data-page]'), { server });
+      document.querySelector('[data-admin-title]').textContent = `Управление модемами — ${server.name}`;
+      scrollTo(0, 0);
+      return;
+    }
+    if (mode === 'active') {
+      serverActive($('[data-page]'), { server });
+      document.querySelector('[data-admin-title]').textContent = `Активные прокси — ${server.name}`;
+      scrollTo(0, 0);
+      return;
+    }
+    if (mode === 'modems') {
+      serverModems($('[data-page]'), { server });
+      document.querySelector('[data-admin-title]').textContent = `Модемы — ${server.name}`;
+      scrollTo(0, 0);
       return;
     }
     if (mode === 'cron') {

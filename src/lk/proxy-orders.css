@@ -2,6 +2,15 @@
 .lk .lk-main .px-list .px-tbl tbody tr.is-child:not(.is-sel)::before { background: var(--c-bg-soft); }
 .lk .px-list .px-tbl tbody tr.is-child .px-proxy-type { color: var(--c-muted); }
 .lk .px-list .px-tbl tbody tr.is-child .px-open { font-weight: 400; }
+/* ПК: полоса заказа и его прокси — одна общая рамка, строки компактнее, без промежутков */
+@media (min-width: 768px) {
+  .lk .lk-main .px-list .px-tbl tbody tr.is-order.is-expanded::before { border-bottom-width: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .lk .px-list .px-tbl tbody tr.is-child { margin-top: -12px; min-height: 52px; padding-block: 6px; }
+  .lk .lk-main .px-list .px-tbl tbody tr[data-proxy-row].is-child::before { border-width: 1px 1px 0; border-radius: 0; }
+  .lk .lk-main .px-list .px-tbl tbody tr.is-child:not(:has(+ tr.is-child, + tr.px-expansion))::before { border-bottom-width: 1px; border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; }
+  .lk .px-list .px-tbl tbody tr.is-child + tr.px-expansion { margin-top: -12px; padding-inline: 12px; border: 1px solid var(--c-border); border-width: 0 1px; background: var(--c-bg-soft); }
+  .lk .px-list .px-tbl tbody tr.is-child + tr.px-expansion:not(:has(+ tr.is-child)) { border-bottom-width: 1px; border-radius: 0 0 10px 10px; }
+}
 @media (max-width: 767px) {
   .lk .px-list .px-tbl tbody td.c-note:empty { display: none; }
 }
