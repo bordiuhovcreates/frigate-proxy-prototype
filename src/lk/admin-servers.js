@@ -3,6 +3,7 @@ import { toast } from './shell.js';
 import { serverForm } from './admin-server-form.js';
 import { serverCron } from './admin-server-cron.js';
 import { serverView, serverModems, serverActive, serverManage, serverUptime } from './admin-server-view.js';
+import { serverSales } from './admin-server-sales.js';
 
 /* ---------- Вымышленные серверы. Адреса — из учебных диапазонов, настоящие в репозиторий не кладём ----------
    [ID, имя, партнёр (0 — свой), IP, прокси, ошибки, скрыт, IP исключён] */
@@ -145,7 +146,7 @@ export function mountServers(root) {
   function route() {
     const [, mode, id, focus] = location.hash.split('/');
     $('[data-page]')._srvView = null; // разделы сервера перестают перерисовываться после ухода
-    const server = mode === 'edit' || mode === 'cron' || mode === 'view' || mode === 'modems' || mode === 'active' || mode === 'manage' || mode === 'uptime' ? list.find((s) => s.id === Number(id)) : null;
+    const server = mode === 'edit' || mode === 'cron' || mode === 'view' || mode === 'modems' || mode === 'active' || mode === 'manage' || mode === 'uptime' || mode === 'sales' ? list.find((s) => s.id === Number(id)) : null;
     const open = !!server || mode === 'new' || mode === 'new-mobile';
     $('[data-list]').hidden = open;
     $('[data-page]').hidden = !open;
@@ -157,6 +158,12 @@ export function mountServers(root) {
     if (mode === 'view') {
       serverView($('[data-page]'), { server });
       document.querySelector('[data-admin-title]').textContent = `Сервер ${server.name}`;
+      scrollTo(0, 0);
+      return;
+    }
+    if (mode === 'sales') {
+      serverSales($('[data-page]'), { server });
+      document.querySelector('[data-admin-title]').textContent = `Партнёрские продажи — ${server.name}`;
       scrollTo(0, 0);
       return;
     }

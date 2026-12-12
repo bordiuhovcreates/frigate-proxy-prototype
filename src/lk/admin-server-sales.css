@@ -1,0 +1,61 @@
+/* Партнёрские продажи сервера */
+.srv-sales__sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.srv-sales__stat { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 20px; }
+.srv-sales__stat dt { color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.srv-sales__stat dd { margin: 0; font-size: 24px; font-weight: 600; line-height: 30px; font-variant-numeric: tabular-nums; }
+.srv-sales__stat.is-main dd { color: var(--c-primary-ink); }
+.srv-sales__stat dd.srv-sales__note { color: var(--c-muted); font-size: 13px; font-weight: 400; line-height: 18px; text-wrap: balance; }
+.srv-sales__pay { display: grid; gap: 16px; padding: 24px; }
+.srv-sales__pay h2 { margin: 0; font-size: 20px; line-height: 26px; }
+.srv-sales__form { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 320px) max-content; align-items: end; justify-content: start; gap: 12px; }
+.srv-sales__form label { display: grid; gap: 6px; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.srv-sales__form .input { width: 100%; height: var(--control-height, 48px); color: var(--c-text); font-size: 16px; }
+.srv-sales__form .input[aria-invalid="true"] { border-color: var(--c-danger); }
+.srv-sales__method { position: relative; }
+.srv-sales__method svg { position: absolute; right: 16px; bottom: calc(var(--control-height, 48px) / 2 - 8px); width: 16px; height: 16px; color: var(--c-text); pointer-events: none; }
+.srv-sales__method select.input { appearance: none; padding-right: 44px; cursor: pointer; }
+.srv-sales__error { grid-column: 1 / -1; margin: 0; color: var(--c-danger); font-size: 14px; line-height: 20px; }
+.srv-sales__search { display: flex; flex: 0 1 480px; gap: 8px; }
+.srv-sales__search .px-search { flex: 1; min-width: 0; }
+.srv-sales__table { display: grid; grid-template-columns: repeat(7, max-content); justify-content: space-between; column-gap: 24px; }
+.srv-sales__head, .srv-sales__body, .srv-sales__row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.srv-sales__head { padding: 0 20px 12px; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.srv-sales__body { row-gap: 8px; }
+.srv-sales__row { align-items: start; padding: 14px 20px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); line-height: 22px; font-variant-numeric: tabular-nums; }
+.srv-sales__row > span { display: grid; justify-items: start; }
+.srv-sales__row small { color: var(--c-muted); font-size: 13px; line-height: 18px; }
+.srv-sales__row b { font-weight: 500; }
+.srv-sales__op i { color: var(--c-muted); font-size: 13px; font-style: normal; font-weight: 400; }
+.srv-sales__id { color: var(--c-muted); }
+.srv-sales__reward b, .srv-sales__balance b { color: var(--c-primary-ink); }
+
+@media (max-width: 1279px) and (min-width: 768px) {
+  .srv-sales__sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .srv-sales__table { column-gap: 12px; font-size: 14px; }
+  .srv-sales__head, .srv-sales__row { padding-inline: 12px; }
+}
+@media (max-width: 767px) {
+  .srv-sales__sum { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .srv-sales__stat { gap: 4px; padding: 14px 16px; }
+  .srv-sales__stat dd { font-size: 20px; line-height: 26px; }
+  .srv-sales__stat:is(:first-child, :nth-child(3)) { grid-column: 1 / -1; }
+  .srv-sales__stat:nth-child(3) { order: 1; }
+  .srv-sales__pay { padding: 20px; }
+  .srv-sales__form { grid-template-columns: minmax(0, 1fr); }
+  .srv-sales__search { flex: 1 1 100%; }
+  .srv-sales .srv-modems__bar > .btn { width: 100%; }
+  .srv-sales__table { display: block; }
+  .srv-sales__head { display: none; }
+  .srv-sales__body { display: grid; }
+  .srv-sales__row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; padding: 14px 16px; }
+  .srv-sales__op { grid-area: 1 / 1 / 2 / 3; }
+  .srv-sales__price { grid-area: 1 / 3; justify-self: end; justify-items: end !important; font-weight: 600; }
+  .srv-sales__op small { overflow-wrap: anywhere; }
+  .srv-sales__id { grid-area: 2 / 1; font-size: 14px; }
+  .srv-sales__date { grid-area: 2 / 2 / 3 / 4; justify-self: end; grid-auto-flow: column; align-items: baseline; gap: 6px; font-size: 14px; }
+  .srv-sales__reward { grid-area: 3 / 1; }
+  .srv-sales__reserve { grid-area: 3 / 2; }
+  .srv-sales__balance { grid-area: 3 / 3; }
+  .srv-sales__row :is(.srv-sales__reward, .srv-sales__reserve, .srv-sales__balance) { align-content: start; font-size: 14px; }
+  .srv-sales__row .srv-view__xs { display: block; color: var(--c-muted); font-size: 12px; line-height: 16px; }
+}

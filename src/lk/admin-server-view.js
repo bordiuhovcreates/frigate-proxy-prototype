@@ -10,7 +10,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const num = (n) => new Intl.NumberFormat('ru-RU').format(n);
 const TYPES = [['private', 'Приватные', 0.6], ['elite', 'Элитные', 0.2], ['shared', 'Шаред', 0.15], ['avito', 'Авито', 0.05]];
 const LOCS = [['Tele2 Eesti AS', 'Таллин'], ['Orange S.A.', 'Мадрид'], ['Elisa Oyj', 'Хельсинки'], ['TIM', 'Милан'], ['Tele2 Sverige AB', 'Рига'], ['Hutchison 3G Ltd', 'Лондон'], ['T-Mobile US', 'Лос-Анджелес'], ['Elisa Eesti AS', 'Таллин']];
-const SECTION_ROUTES = { 'Активные прокси': 'active', 'Управление модемами': 'manage', Uptime: 'uptime' };
+const SECTION_ROUTES = { 'Партнёрские продажи': 'sales', 'Активные прокси': 'active', 'Управление модемами': 'manage', Uptime: 'uptime' };
 const SECTIONS = ['Партнёрские продажи', 'Активные прокси', 'Управление модемами', 'Uptime'];
 
 // Делит total на части по весам, сумма частей ровно total
