@@ -42,6 +42,7 @@ const FILTERS = [
   ['online', 'Online', online],
   ['offline', 'Offline', (s) => !online(s)],
   ['hidden', 'Скрытые', (s) => s.hidden],
+  ['errors', 'С ошибками', (s) => s.errors > 0],
 ];
 // Тип сервера: серый буллет — серверный, синий — мобильный
 const KINDS = [

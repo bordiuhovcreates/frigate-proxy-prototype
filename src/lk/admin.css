@@ -1129,3 +1129,8 @@
 .lk .btn.sv-danger:active { background: #9a1a21; border-color: #9a1a21; box-shadow: none; scale: 0.98; }
 .lk .btn.sv-danger:focus-visible { outline: 2px solid #d92d35; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .lk .btn.sv-danger { transition: none; } .lk .btn.sv-danger:active { scale: 1; } }
+
+/* Серверы на телефоне: пятый фильтр «С ошибками» занимает свою строку целиком */
+@media (max-width: 767px) {
+  .sv-chips .ba-chip[data-filter-id='errors'] { grid-column: 1 / -1; }
+}
