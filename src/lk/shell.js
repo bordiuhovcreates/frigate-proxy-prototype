@@ -141,7 +141,7 @@ const ADMIN_GROUPS = [
     adm('orders-mob', 'Заказы (мобильные)', '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/>', 'Заказы (мобильные)'),
     adm('periods', 'Периоды аренды', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
     adm('coupons', 'Купоны', '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4ZM14 7v10"/>'),
-    adm('mailing', 'Telegram-рассылки', '<path d="M21 3L3 10.5l6.5 3L12.5 20ZM9.5 13.5L21 3"/>', 'Telegram-рассылки'),
+    adm('mailing', 'Telegram-рассылки', icon('telegram'), 'Telegram-рассылки'),
   ] },
   { cat: 'money', icon: 'balance', title: 'Финансы', items: [
     adm('deposits', 'Депозиты', '<path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 19h16"/>'),
