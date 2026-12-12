@@ -137,7 +137,7 @@ const ADMIN_GROUPS = [
   ] },
   { cat: 'sales', icon: 'partner', title: 'Клиенты и продажи', items: [
     adm('clients', 'Клиенты', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4a6.5 6.5 0 0 1 3.5 5.6"/>'),
-    adm('orders', 'Заказы', '<path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6M9 12h6"/>'),
+    adm('orders', 'Заказы', lkIcon('orders')),
     adm('orders-mob', 'Заказы (мобильные)', '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/>', 'Заказы (мобильные)'),
     adm('periods', 'Периоды аренды', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
     adm('coupons', 'Купоны', '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4ZM14 7v10"/>'),
