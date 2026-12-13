@@ -205,12 +205,18 @@ export const ADMIN_ITEMS = [...ADMIN_GROUPS.flatMap((g) => g.items), ...ADMIN_FO
 const BELL = lkIcon('bell');
 const MOON = '<svg class="theme-btn__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15,24a12.021,12.021,0,0,1-8.914-3.966,11.9,11.9,0,0,1-3.02-9.309A12.122,12.122,0,0,1,13.085.152a13.061,13.061,0,0,1,5.031.205,2.5,2.5,0,0,1,1.108,4.226c-4.56,4.166-4.164,10.644.807,14.41a2.5,2.5,0,0,1-.7,4.32A13.894,13.894,0,0,1,15,24Z"/></svg>';
 const SUN = '<svg class="theme-btn__sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,17c-2.76,0-5-2.24-5-5s2.24-5,5-5,5,2.24,5,5-2.24,5-5,5Zm1-13V1c0-.55-.45-1-1-1s-1,.45-1,1v3c0,.55,.45,1,1,1s1-.45,1-1Zm0,19v-3c0-.55-.45-1-1-1s-1,.45-1,1v3c0,.55,.45,1,1,1s1-.45,1-1ZM5,12c0-.55-.45-1-1-1H1c-.55,0-1,.45-1,1s.45,1,1,1h3c.55,0,1-.45,1-1Zm19,0c0-.55-.45-1-1-1h-3c-.55,0-1,.45-1,1s.45,1,1,1h3c.55,0,1-.45,1-1ZM6.71,6.71c.39-.39,.39-1.02,0-1.41l-2-2c-.39-.39-1.02-.39-1.41,0s-.39,1.02,0,1.41l2,2c.2,.2,.45,.29,.71,.29s.51-.1,.71-.29Zm14,14c.39-.39,.39-1.02,0-1.41l-2-2c-.39-.39-1.02-.39-1.41,0s-.39,1.02,0,1.41l2,2c.2,.2,.45,.29,.71,.29s.51-.1,.71-.29Zm-16,0l2-2c.39-.39,.39-1.02,0-1.41s-1.02-.39-1.41,0l-2,2c-.39,.39-.39,1.02,0,1.41,.2,.2,.45,.29,.71,.29s.51-.1,.71-.29ZM18.71,6.71l2-2c.39-.39,.39-1.02,0-1.41s-1.02-.39-1.41,0l-2,2c-.39,.39-.39,1.02,0,1.41,.2,.2,.45,.29,.71,.29s.51-.1,.71-.29Z"/></svg>';
+// t — что случилось, d — с чем именно; day — группа по дням; act — нужно действие клиента, строка уходит в «Требует внимания»
 const NOTICES = [
-  { id: 5, ic: 'clock', t: 'Прокси 1400127 закончится завтра', at: 'Сегодня, 09:00', href: './proxy.html#1400127' },
-  { id: 4, ic: 'farm', t: 'Демо ProxyFarm ждёт активации', at: 'Сегодня, 00:10', href: './farm.html#30' },
-  { id: 3, ic: 'balance', t: 'Заказ 500711 ждёт оплаты', at: 'Вчера, 19:54', href: './orders.html' },
-  { id: 2, ic: 'checkCircle', t: 'Прокси по заказу 500707 выданы', at: '02.12.2026, 18:20', href: './proxy.html?order=500707', old: true },
-  { id: 1, ic: 'checkCircle', t: 'Баланс пополнен на 1 000 ₽', at: '01.12.2026, 12:05', href: './balance.html', old: true },
+  { id: 5, ic: 'clock', t: 'Прокси закончится завтра', d: 'Прокси 1400127', day: 'Сегодня', at: '09:00', href: './proxy.html#1400127', act: 'Продлить' },
+  { id: 4, ic: 'farm', t: 'Демо ProxyFarm ждёт активации', d: 'Лицензия 30', day: 'Сегодня', at: '00:10', href: './farm.html#30', act: 'Активировать' },
+  { id: 3, ic: 'balance', t: 'Заказ ждёт оплаты', d: 'Заказ 500711', day: 'Вчера', at: '19:54', href: './orders.html', act: 'Оплатить' },
+  { id: 2, ic: 'checkCircle', t: 'Прокси выданы', d: 'Заказ 500707', day: 'Ранее', at: '02.12.2026, 18:20', href: './proxy.html?order=500707', old: true },
+  { id: 1, ic: 'checkCircle', t: 'Баланс пополнен', d: '+1 000 ₽', day: 'Ранее', at: '01.12.2026, 12:05', href: './balance.html', old: true },
+];
+// Новости и акции не входят в число на колокольчике. Тексты — из «Обновлений» и «Акций» сайта
+const NEWS = [
+  { t: '−15% на прокси Грузия', d: 'Купон Georgia_15, аренда на 30 дней', href: '../stocks.html#georgia' },
+  { t: 'VPN-подключение в личном кабинете', d: 'Обновление от 27 ноября 2026', href: '../updates.html' },
 ];
 // В макете прочитанное помнит только эта вкладка, на сайте — сервер
 const KEY = 'frigate-lk-read-s';
@@ -268,29 +274,61 @@ function mountNotices() {
     }
     document.querySelectorAll('[data-lk-lang]').forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.lkLang === 'ru')));
   }));
+  // Карточка встаёт под верхней полосой, а не поверх её линии
+  const underBar = (r) => Math.max(r.bottom, $('.lk-bar').getBoundingClientRect().bottom) + 8;
   const box = document.createElement('dialog');
-  box.className = 'lk-notices';
-  box.setAttribute('aria-labelledby', 'lk-notices-t');
+  box.className = 'lk-inbox';
+  box.setAttribute('aria-labelledby', 'lk-inbox-t');
   document.body.append(box);
+  let tab = 'todo';
   const draw = () => {
     const n = NOTICES.filter(isNew).length;
     document.querySelectorAll('[data-bell]').forEach((b) => {
       b.setAttribute('aria-label', n ? `Уведомления, новых: ${n}` : 'Уведомления');
       $('b', b).textContent = n || '';
     });
-    box.innerHTML = `<div class="lk-notices__in"><header><h2 id="lk-notices-t" tabindex="-1" autofocus>Уведомления</h2><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></header>
-      <ul>${NOTICES.map((x) => `<li><a class="${isNew(x) ? 'is-new' : ''}" href="${x.href}" data-notice="${x.id}"><i>${lkIcon(x.ic)}</i><span>${x.t}<small>${x.at}</small></span>${isNew(x) ? '<span class="sr-only">Новое</span>' : ''}</a></li>`).join('')}</ul>
-      <footer><a class="pf-act" href="./profile.html#notify">Настроить</a><button type="button" class="pf-act" data-read${n ? '' : ' aria-disabled="true"'}>Прочитать все</button></footer></div>`;
+    const todo = NOTICES.filter((x) => x.act);
+    const events = NOTICES.filter((x) => !x.act);
+    const name = (x) => `<b>${x.t}${isNew(x) ? '<span class="sr-only">, новое</span>' : ''}</b>`;
+    const when = (x) => (x.day === 'Ранее' || !/\d/.test(x.at) ? x.at : `${x.day}, ${x.at}`);
+    // Вся строка — одна ссылка, «кнопка» внутри неё только подпись действия. Новое — жирный заголовок
+    const notice = (x, side) => `<li><a${isNew(x) ? ' class="is-new"' : ''} href="${x.href}" data-notice="${x.id}"><span>${name(x)}<small>${x.d} · ${when(x)}</small></span>${side}</a></li>`;
+    const tabs = [
+      ['todo', 'Важное', todo.map((x) => notice(x, `<em>${x.act}</em>`)), 'Важных дел нет', todo.filter(isNew).length],
+      ['events', 'События', events.map((x) => notice(x, icon('arrowRight'))), 'Событий пока нет', events.filter(isNew).length],
+      ['news', 'Новости', NEWS.map((x) => `<li><a data-news href="${x.href}"><span><b>${x.t}</b><small>${x.d}</small></span>${icon('arrowRight')}</a></li>`), 'Новостей пока нет', 0],
+    ];
+    const [, , rows, empty] = tabs.find(([id]) => id === tab);
+    box.innerHTML = `<div class="px-form"><header><h2 id="lk-inbox-t" tabindex="-1" autofocus>Уведомления</h2><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></header>
+      <div class="px-form__body">
+        <div class="lk-inbox__tabs" role="tablist" aria-label="Разделы уведомлений">${tabs.map(([id, label, , , fresh]) => `<button type="button" role="tab" class="lk-tabs__tab" id="lk-inbox-${id}" data-inbox="${id}" aria-controls="lk-inbox-list" aria-selected="${id === tab}"${id === tab ? '' : ' tabindex="-1"'}>${label}${fresh ? `<span>${fresh}<span class="sr-only"> новых</span></span>` : ''}</button>`).join('')}</div>
+        <div id="lk-inbox-list" role="tabpanel" aria-labelledby="lk-inbox-${tab}">${rows.length ? `<ul>${rows.join('')}</ul>` : `<p class="lk-inbox__empty">${empty}</p>`}</div>
+      </div>
+      <footer><a class="btn lk-btn2" href="./profile.html#notify">Настроить</a><button type="button" class="btn lk-btn2" data-read${n ? '' : ' aria-disabled="true"'}>Прочитать все</button></footer></div>`;
   };
   draw();
+  const openTab = (id) => {
+    tab = id;
+    draw();
+    $(`[data-inbox="${id}"]`, box).focus({ preventScroll: true });
+    box.scrollTop = 0;
+  };
+  box.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step || !e.target.matches('[data-inbox]')) return;
+    e.preventDefault();
+    const ids = ['todo', 'events', 'news'];
+    openTab(ids[(ids.indexOf(tab) + step + 3) % 3]);
+  });
   document.addEventListener('click', (e) => {
     const bell = e.target.closest('[data-bell]');
     if (bell) {
-      const r = bell.getBoundingClientRect();
-      box.style.setProperty('--top', `${r.bottom + 8}px`);
-      box.style.setProperty('--right', `${document.documentElement.clientWidth - r.right}px`);
+      tab = NOTICES.some((x) => x.act) ? 'todo' : 'events';
+      draw();
       box.showModal();
     }
+    const section = e.target.closest('[data-inbox]');
+    if (section) openTab(section.dataset.inbox);
     const one = e.target.closest('[data-notice]');
     if (one) {
       markRead([Number(one.dataset.notice)]);
@@ -302,12 +340,9 @@ function mountNotices() {
       draw();
       $('[data-read]', box).focus();
     }
-    if (e.target === box || e.target.closest('.lk-notices :is([data-close], footer a)')) box.close();
+    if (e.target === box || e.target.closest('.lk-inbox :is([data-close], footer a, [data-news])')) box.close();
   });
-  matchMedia('(min-width: 768px)').addEventListener('change', () => {
-    box.close();
-    hide();
-  });
+  matchMedia('(min-width: 768px)').addEventListener('change', () => hide());
 
   /* Пришло новое: цифра на колокольчике, он качнётся, под ним на 7 секунд карточка.
      В макете показываем по адресу с ?notice, на сайте вызовет сервер */
@@ -333,9 +368,9 @@ function mountNotices() {
     // Открыто окно: не мешаем, хватит цифры
     if ($('dialog[open]')) return;
     const r = bell.getBoundingClientRect();
-    push.style.setProperty('--top', `${r.bottom + 8}px`);
+    push.style.setProperty('--top', `${underBar(r)}px`);
     push.style.setProperty('--right', `${document.documentElement.clientWidth - r.right}px`);
-    push.innerHTML = `<a href="${x.href}" data-notice="${x.id}"><i>${lkIcon(x.ic)}</i><span>${x.t}<small>${x.at}</small></span></a><button type="button" class="icon-btn icon-btn--plain" data-push-close aria-label="Скрыть уведомление">${icon('close')}</button>`;
+    push.innerHTML = `<a href="${x.href}" data-notice="${x.id}"><i>${lkIcon(x.ic)}</i><span>${x.t}<small>${x.d} · ${x.at.toLowerCase()}</small></span></a><button type="button" class="icon-btn icon-btn--plain" data-push-close aria-label="Скрыть уведомление">${icon('close')}</button>`;
     push.classList.add('is-on');
     hideLater();
   };
@@ -350,7 +385,7 @@ function mountNotices() {
     if (e.key === 'Escape') hide();
   });
   if (new URLSearchParams(location.search).has('notice'))
-    setTimeout(() => arrive({ id: Date.now(), ic: 'clock', t: 'Прокси 1400105 закончится через 2 дня', at: 'Только что', href: './proxy.html#1400105' }), 2000);
+    setTimeout(() => arrive({ id: Date.now(), ic: 'clock', t: 'Прокси закончится через 2 дня', d: 'Прокси 1400105', day: 'Сегодня', at: 'Только что', href: './proxy.html#1400105', act: 'Продлить' }), 2000);
 }
 
 /* Сообщение справа сверху (телефон — под шапкой): до трёх сразу, под курсором не исчезает.

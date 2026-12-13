@@ -3,7 +3,7 @@
 html[data-theme='dark'] { --notification-shadow: 0 2px 10px rgb(0 0 0 / .16); --notice-ok-bg: #163426; --notice-ok-ink: #96dfa4; --notice-ok-icon: #6ee08a; --notice-ok-close: #8aaf95; --notice-error-close: #c48f8b; --notice-warn-close: #c6aa78; --notice-close: #aab5c6; --notice-error-bg: #3d2327; --notice-error-ink: #ffb7b0; }
 :root, html[data-theme='dark'] { --notification-shadow: none; }
 @layer notification-feedback {
-  :is(.toast, .lk-note, .lk-push, .lk-notices) { box-shadow: var(--notification-shadow) !important; }
+  :is(.toast, .lk-note, .lk-push) { box-shadow: var(--notification-shadow) !important; }
   .site-notice { --notice-bg: var(--c-bg-soft); --notice-ink: var(--c-text); --notice-icon: var(--notice-ink); background: var(--notice-bg) !important; color: var(--notice-ink) !important; }
   .site-notice.is-ok { --notice-bg: var(--notice-ok-bg); --notice-ink: var(--notice-ok-ink); --notice-icon: var(--notice-ok-icon); --notice-close: var(--notice-ok-close); }
   .site-notice.is-error { --notice-bg: var(--notice-error-bg); --notice-ink: var(--notice-error-ink); --notice-close: var(--notice-error-close); }

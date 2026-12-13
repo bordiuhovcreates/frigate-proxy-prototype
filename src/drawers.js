@@ -90,7 +90,7 @@ const observer = new MutationObserver(records => {
   dialogs.forEach(d => { if (d.open) layout(d); });
 });
 HTMLDialogElement.prototype.showModal = function showModal() {
-  if (this.matches('.lk-notices, [data-notification-dialog]')) return nativeOpen.call(this);
+  if (this.matches('[data-notification-dialog]')) return nativeOpen.call(this);
   if (this.matches('.dd__popup')) selectionAnchor(this, this.closest('.dd')?.querySelector('.dd__button'), this.querySelectorAll('.dd__option').length);
   if (compactSelection(this)) {
     this.classList.remove('site-drawer'); this.classList.add('selection-popup');
