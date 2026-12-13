@@ -131,11 +131,15 @@ export function mountCoupons(root) {
   const check = (name, text, on) => `<label class="ba-method"><input type="checkbox" name="${name}"${on ? ' checked' : ''} /><span>${text}${icon('checkCircle')}</span></label>`;
   const set = (title, items) => `<fieldset class="ba-set cn-props cu-set"><legend>${title}</legend><div class="px-opts">${items}</div></fieldset>`;
 
-  const pickedText = (n) => (n ? `Выбрано: ${n} из ${PRODUCTS.length}` : `Все товары: ${PRODUCTS.length}`);
-  function countPicked() {
-    const n = dialog.querySelectorAll('[name="product"]:checked').length;
-    dialog.querySelector('[data-picked]').textContent = pickedText(n);
-    dialog.querySelector('[data-unpick]').hidden = !n;
+  // Пустой выбор — купон действует на все товары
+  const ALL = 'Все товары';
+  const pickedText = (ids) => (!ids.length ? ALL : ids.length < 4 ? ids.map((i) => PRODUCTS[i]).join(', ') : `Выбрано: ${ids.length} из ${PRODUCTS.length}`);
+  const pickedIds = () => [...dialog.querySelectorAll('[name="product"]:checked')].map((i) => +i.value);
+  const item = (attrs, ic, name) => `<label class="cu-item"><input type="checkbox" ${attrs} /><span><i aria-hidden="true">${ic}</i><b>${esc(name)}</b><em aria-hidden="true">${icon('checkCircle')}</em></span></label>`;
+  function showPicked() {
+    const ids = pickedIds();
+    dialog.querySelector('[data-goods] span').textContent = pickedText(ids);
+    dialog.querySelector('[data-every]').checked = !ids.length;
   }
   function openForm(c) {
     const v = c || { ...BASE, off: '', multi: false, buy: false, renew: false };
@@ -143,7 +147,7 @@ export function mountCoupons(root) {
       <div class="px-form__body">
         ${c ? field('code', 'Код купона', c.code, ' maxlength="40"')
     : `<div class="cu-two cu-source">${field('count', 'Сгенерировать N купонов', '', ' inputmode="numeric" maxlength="4" placeholder="Количество шт."')}
-        <label class="op-field"><span>Или укажите коды вручную (по одному на строку)</span><textarea class="input cu-codes" name="codes" rows="2" spellcheck="false"></textarea></label></div>`}
+        <label class="op-field"><span>Или укажите коды вручную</span><textarea class="input cu-codes" name="codes" rows="2" placeholder="По одному на строку" spellcheck="false"></textarea></label></div>`}
         <div class="cu-three">
           ${field('off', 'Скидка, %', v.off, ' inputmode="numeric" maxlength="3" placeholder="Например: 20"')}
           <label class="op-field"><span>Действует до</span><input class="input" type="date" name="until" value="${v.until}" /></label>
@@ -153,15 +157,18 @@ export function mountCoupons(root) {
           ${field('qty', 'Количество прокси', v.qty, ' inputmode="numeric" maxlength="5" placeholder="Оставьте пустым для любого"')}
           ${field('cities', 'Id городов (через запятую)', v.cities, ' placeholder="Например: 1,2,3"')}
         </div>
-        <fieldset class="ba-set cn-props cu-goods"><legend class="sr-only">Товары (по умолчанию — все)</legend>
-          <div class="cu-goods__head"><span aria-hidden="true">Товары (по умолчанию — все)</span><p class="cu-picked"><span aria-live="polite" data-picked>${pickedText(v.products.length)}</span><button type="button" data-unpick${v.products.length ? '' : ' hidden'}>Сбросить</button></p></div>
-          <div class="cu-products">${PRODUCTS.map((name, i) => `<label class="cu-item"><input type="checkbox" name="product" value="${i}"${v.products.includes(i) ? ' checked' : ''} /><span><i aria-hidden="true">${productIcon(name)}</i><b>${esc(name)}</b><em aria-hidden="true">${icon('checkCircle')}</em></span></label>`).join('')}</div></fieldset>
+        <div class="op-field"><span>Товары</span><button type="button" class="op-select cu-goods" data-goods aria-haspopup="dialog"><span>${esc(pickedText(v.products))}</span>${CHEV}</button></div>
         <div class="cu-two cu-options">
           ${set('Где можно использовать', check('buy', 'Новая покупка', v.buy) + check('renew', 'Продление', v.renew))}
           ${set('Опции', check('multi', 'Купон многоразовый', v.multi) + check('limit', 'Ограничить по пользователю', v.limit))}
         </div>
         <p class="op-error" role="alert" data-error></p>
-      </div>${foot(c ? 'Сохранить' : 'Создать купоны')}</form>`;
+      </div>${foot(c ? 'Сохранить' : 'Создать купоны')}
+      <dialog class="cu-goods-dialog" data-goods-dialog aria-labelledby="cu-g-title"><section class="px-form">
+        <header class="ba-form__head"><h2 class="lk-card__title" id="cu-g-title">Товары</h2><button type="button" class="icon-btn icon-btn--plain" data-goods-close aria-label="Закрыть">${icon('close')}</button></header>
+        <div class="px-form__body"><div class="cu-products" role="group" aria-labelledby="cu-g-title">${item(`data-every${v.products.length ? '' : ' checked'}`, lkIcon('proxy'), ALL)}${PRODUCTS.map((name, i) => item(`name="product" value="${i}"${v.products.includes(i) ? ' checked' : ''}`, productIcon(name), name)).join('')}</div></div>
+        <footer class="px-form__foot"><button type="button" class="btn btn--primary" data-goods-close>Готово</button></footer>
+      </section></dialog></form>`;
     dialog.showModal();
     dialog.querySelector('input').focus();
     dialog.querySelector('.px-form__body').scrollTop = 0;
@@ -211,7 +218,7 @@ export function mountCoupons(root) {
     const data = {
       off: +off, qty, cities, until: f.until.value, period: form.querySelector('[data-period]').dataset.v,
       multi: f.multi.checked, buy: f.buy.checked, renew: f.renew.checked, limit: f.limit.checked,
-      products: [...form.querySelectorAll('[name="product"]:checked')].map((i) => +i.value),
+      products: pickedIds(),
     };
     if (old) Object.assign(old, data, { code: codes[0] });
     else {
@@ -236,6 +243,10 @@ export function mountCoupons(root) {
     draw();
     toast(ids.size === 1 ? 'Купон удалён' : `Удалено купонов: ${ids.size}`);
   });
+  // Enter в списке товаров не должен отправлять форму купона
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('.cu-item input')) { e.preventDefault(); e.target.click(); }
+  });
   dialog.addEventListener('input', (e) => {
     e.target.removeAttribute('aria-invalid');
     const error = dialog.querySelector('[data-error]');
@@ -243,7 +254,11 @@ export function mountCoupons(root) {
   });
 
   root.addEventListener('change', (e) => {
-    if (e.target.name === 'product') return countPicked();
+    if (e.target.name === 'product') return showPicked();
+    if (e.target.matches('[data-every]')) {
+      dialog.querySelectorAll('[name="product"]').forEach((i) => { i.checked = false; });
+      return showPicked();
+    }
     if (e.target.matches('[data-pick]')) {
       const id = Number(e.target.closest('[data-id]').dataset.id);
       picked[e.target.checked ? 'add' : 'delete'](id);
@@ -257,10 +272,8 @@ export function mountCoupons(root) {
     const get = (s) => e.target.closest(s);
     if (e.target === dialog || get('[data-close]')) return dialog.close();
     if (get('[data-add]')) return openForm();
-    if (get('[data-unpick]')) {
-      dialog.querySelectorAll('[name="product"]').forEach((i) => { i.checked = false; });
-      return countPicked();
-    }
+    if (get('[data-goods]')) return dialog.querySelector('[data-goods-dialog]').showModal();
+    if (e.target.matches('[data-goods-dialog]') || get('[data-goods-close]')) return dialog.querySelector('[data-goods-dialog]').close();
     const period = get('[data-period]');
     if (period) return openMenu(period, 'Период', [ANY, ...periodNames()], period.dataset.v || ANY, (v) => {
       period.dataset.v = v === ANY ? '' : v;
