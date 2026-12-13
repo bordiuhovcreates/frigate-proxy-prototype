@@ -21,9 +21,7 @@ p.ml-note { margin: 0; }
 .ml-found .lic-h { font-size: 24px; line-height: 1.3; }
 .ml-found small { color: var(--c-muted); font-size: 14px; }
 .ml-list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.ml .ml-reset { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.ml .ml-reset[hidden] { display: block; visibility: hidden; pointer-events: none; }
-.ml .ml-reset:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 4px; }
+.ml .ml-reset[hidden] { display: inline-flex; visibility: hidden; pointer-events: none; }
 .ml-card .lic-find .op-select { width: 260px; }
 .ml-card .px-search { width: 260px; }
 .lk .lk-card.ml-card { --lic-count: 5; }
@@ -225,8 +223,10 @@ p.ml-note { margin: 0; }
   .ml > .sv-top { gap: 16px; }
   .ml-found { min-height: 0; }
   .ml-card .ba-chip, .ml-card .op-select, .ml-card .px-search .input { font-size: 14px; }
-  .ml-list-actions { flex-direction: column-reverse; align-items: stretch; width: 100%; }
-  .ml .ml-reset { align-self: flex-start; }
+  /* Сброс встаёт в один ряд с «Новой кампанией», чтобы фильтры под ним не сдвигались */
+  .ml-list-actions { flex-flow: row-reverse nowrap; gap: 8px; width: 100%; }
+  .ml .ml-list-actions > .btn { flex: 1 1 0; width: auto; min-width: 0; --button-padding: 8px; font-size: 14px; white-space: nowrap; }
+  .ml .ml-reset[hidden] { display: none; }
   .ml-card .op-select, .ml-card .px-search .input { min-height: 44px; }
   .ml-card .lic-list { display: grid; gap: 12px; }
   .ml-card .lic-row.ml-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; padding: 20px; }
@@ -252,3 +252,7 @@ p.ml-note { margin: 0; }
 .ml-add { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding-inline: 32px; }
 .ml-add svg { flex: none; }
 .ml-card [data-state-pick] strong { font-weight: 500; }
+@media (max-width: 359px) {
+  .ml .ml-list-actions > .btn { --button-padding: 4px; }
+  .ml .ml-list-actions:has(.ml-reset:not([hidden])) .ml-add svg { display: none; }
+}

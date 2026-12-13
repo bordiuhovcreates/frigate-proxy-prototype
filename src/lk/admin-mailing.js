@@ -66,7 +66,7 @@ export function mountMailing(root) {
   const title = (t) => (document.querySelector('[data-admin-title]').textContent = t);
 
   /* --- список кампаний --- */
-  const listView = () => `<div class="sv-top"><div class="ml-list-heading"><div class="ml-found"><h2 class="lic-h">Кампании</h2><small data-found></small></div><p class="ml-lead">Сообщения пользователям бота и клиентам сайта</p></div><div class="sv-add ml-list-actions"><button type="button" class="ml-reset lic-link" data-reset hidden>Сбросить фильтры</button><a class="btn btn--primary ml-add" href="#mailing/new" data-new><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Новая кампания</a></div></div>
+  const listView = () => `<div class="sv-top"><div class="ml-list-heading"><div class="ml-found"><h2 class="lic-h">Кампании</h2><small data-found></small></div><p class="ml-lead">Сообщения пользователям бота и клиентам сайта</p></div><div class="sv-add ml-list-actions"><button type="button" class="btn lk-btn2 ml-reset" data-reset hidden>Сбросить фильтры</button><a class="btn btn--primary ml-add" href="#mailing/new" data-new><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Новая кампания</a></div></div>
     <section class="lk-card sv-card lic-card ml-card">
       <div class="sv-bar"><div class="sv-chips" role="group" aria-label="Режим кампании" data-modes></div>
         <div class="lic-find"><button type="button" class="op-select" data-state-pick aria-haspopup="dialog"><span></span>${icon('chevron')}</button>
