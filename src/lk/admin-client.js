@@ -111,7 +111,7 @@ function build(c) {
     [1206023, 'Сформирован заказ #586609', '198.51.100.25', UA_WIN, '2026-12-01T11:47'],
   ].map(([id, action, ip, ua, date]) => ({ id, action, ip, ua, date: at(date) }));
   return {
-    ...c, bal, wallet, orders, proxies, logs, open: new Set(), sel: new Set(), checks: {},
+    ...c, bal, wallet, orders, proxies, logs, open: new Set(), openOrders: new Set(), shutOrders: new Set(), sel: new Set(), checks: {},
     partner: { paid: 0, due: 0, orders: 0 },
     profile: { tg: c.telegram ? c.telegram.replace('@', '') : '', kyc: 0, org: '', inn: '', kpp: '', phone: '' },
     same: false,
@@ -223,7 +223,28 @@ export function clientPage(root, c, tab, back) {
 
   /* ---------- Прокси ---------- */
   const ofOrder = (no) => s.proxies.filter((p) => p.order === no);
-  const orderList = () => [...new Set(s.proxies.map((p) => p.order))].map((no) => ({ ...s.orders.find((o) => o.no === no), list: ofOrder(no) }));
+  // Поиск и фильтр списка прокси: один источник для строк, выбора и «Развернуть все»
+  const query = () => (s.q || '').trim().toLowerCase();
+  const addrOf = (p) => `${p.mobile ? p.host : p.addr}:${p.port}`;
+  const found = () => {
+    const kind = s.kind || 'all';
+    const q = query();
+    return s.proxies.filter((p) => (kind === 'all' || (kind === 'mob') === p.mobile)
+      && (!q || [p.id, p.order, p.op, p.city, `${p.city || ''}, ${p.op || ''}`, addrOf(p), p.modem, p.auth, p.login].some((v) => String(v || '').toLowerCase().includes(q))));
+  };
+  const isGroup = (no) => ofOrder(no).length > 1;
+  const groupsOf = (list) => [...new Set(list.map((p) => p.order))].filter(isGroup);
+  // При поиске найденные заказы раскрыты сразу; свёрнутые вручную помним до смены запроса
+  const orderOpen = (no) => (query() ? !s.shutOrders.has(no) : s.openOrders.has(no));
+  const setOrder = (no, open) => (query() ? s.shutOrders[open ? 'delete' : 'add'](no) : s.openOrders[open ? 'add' : 'delete'](no));
+  // «Развернуть все» — целиком: и заказы, и карточки каждого прокси
+  const allOpened = (list) => list.length > 0 && groupsOf(list).every(orderOpen) && list.every((p) => s.open.has(p.id));
+  const mark = (value) => {
+    const text = String(value ?? '');
+    const q = query();
+    const i = q ? text.toLowerCase().indexOf(q) : -1;
+    return i < 0 ? esc(text) : `${esc(text.slice(0, i))}<mark class="cp-hit">${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`;
+  };
   const chart = (p) => {
     const max = Math.max(1, ...p.act);
     const days = p.act.map((_, i) => new Date(Date.now() - (13 - i) * DAY));
@@ -293,40 +314,63 @@ export function clientPage(root, c, tab, back) {
     const mob = all.filter((p) => p.mobile);
     const srv = all.filter((p) => !p.mobile);
     const kind = s.kind || 'all';
-    const q = (s.q || '').trim().toLowerCase();
-    const list = all.filter((p) => (kind === 'all' || (kind === 'mob') === p.mobile) && (!q || `${p.id} ${p.order} ${p.op || ''} ${p.city || ''} ${p.addr || p.host}`.toLowerCase().includes(q)));
+    const q = query();
+    const list = found();
     const on = list.length && list.every((p) => s.sel.has(p.id));
     if (!all.length) return sum([['Всего', 0], ['Серверные', 0], ['Мобильные', 0]]) + empty('У клиента нет активных прокси');
     const n = s.sel.size;
-    // Заказ с несколькими прокси — одна строка списка, клик открывает все его прокси
-    const units = [];
-    const seen = new Set();
-    list.forEach((p) => {
-      const group = q ? [p] : list.filter((x) => x.order === p.order);
-      if (group.length < 2) return units.push(p);
-      if (!seen.has(p.order)) { seen.add(p.order); units.push({ group: p.order, list: group }); }
+    // Поиск по номеру заказа — шапка заказа и полные карточки
+    const ord = q && s.orders.find((o) => String(o.no) === q);
+    const inOrd = ord ? ofOrder(ord.no) : [];
+    const canExpand = !inOrd.length && list.length > 0;
+    const allOpen = canExpand && allOpened(list);
+    // Строка списка — заказ; несколько прокси раскрываются под ней
+    const units = inOrd.length ? inOrd : [...new Set(list.map((p) => p.order))].map((no) => {
+      const g = list.filter((p) => p.order === no);
+      return isGroup(no) ? { group: no, list: g } : g[0];
     });
-    const pg = paged(units, q ? 'Прокси' : 'Строки');
+    const pg = paged(units, inOrd.length ? 'Прокси' : 'Заказы');
+    // IP виден без раскрытия карточки: у мобильных — модема, у серверных — самого прокси.
+    // Адрес, Auth IP и логин показываем, только если нашлось по ним
+    const ipLine = (p) => {
+      const [ip, what] = p.mobile ? [p.modem, 'IP модема'] : [addrOf(p), 'Адрес'];
+      return `<button type="button" class="cp-copy cp-addrcopy" data-copy="${esc(ip)}" data-what="${what}" title="Скопировать: ${what}"><span>${p.mobile ? 'Модем ' : ''}${mark(ip)}</span>${COPY}</button>`;
+    };
+    const hits = (p) => (q ? [['', p.mobile && addrOf(p)], ['Auth IP ', p.auth], ['Логин ', p.login]] : [])
+      .filter(([, v]) => v && v.toLowerCase().includes(q)).map(([l, v]) => `<small class="cp-sub__note">${l}${mark(v)}</small>`).join('');
+    const proxyRow = (p, pos = null) => {
+      const open = s.open.has(p.id);
+      const remaining = rentalRemaining(p.end);
+      return `<tr class="cp-pxrow${pos ? ` cp-sub${pos.last ? ' is-last' : ''}` : ''}${open ? ' is-open' : ''}${s.sel.has(p.id) ? ' is-sel' : ''}" data-toggle-px="${p.id}">
+          <td><input type="checkbox" class="cp-cb" data-sel="${p.id}"${s.sel.has(p.id) ? ' checked' : ''} aria-label="Выбрать прокси ${p.id}" /></td>
+          <td class="cp-strong"><button type="button" class="cp-copy cp-idcopy" data-copy="${p.id}" data-what="ID" title="Скопировать ID"><span>${mark(p.id)}</span>${COPY}</button></td>
+          <td>${pos ? '' : `<span class="cp-pxtype">${p.mobile ? 'Мобильный приватный' : 'Серверный IPv4'}</span>`}${ipLine(p)}${hits(p)}</td>
+          <td class="cp-muted">${pos ? `${pos.n} из ${pos.of}` : `<button type="button" class="cp-orderlink" data-q-order="${p.order}" title="Показать все прокси заказа ${p.order}"><span class="cp-xs">Заказ </span>${mark(p.order)}</button> <span class="cp-grp__n is-one">1 шт.</span>`}</td>
+          <td>${p.mobile ? `${mark(p.city)}, ${mark(p.op)}` : 'Россия'}</td>
+          <td class="cp-date${remaining.soon ? ' is-soon' : ''}" title="Действует до ${fmt(p.end)}">${remaining.text}</td>
+          <td class="cp-muted">${p.auto ? 'Включено' : 'Выключено'}</td>
+          <td class="cp-end"><button type="button" class="icon-btn icon-btn--plain cp-chev lk-disclosure" aria-expanded="${open}" aria-label="${open ? 'Скрыть' : 'Показать'} прокси ${p.id}">${CHEV}</button></td>
+        </tr>${open ? `<tr class="cp-pxdet"><td colspan="8">${proxyCard(p)}</td></tr>` : ''}`;
+    };
     const groupRow = ({ group, list: g }) => {
+      const whole = ofOrder(group);
+      const open = orderOpen(group);
       const first = g.reduce((a, b) => (b.end < a.end ? b : a));
       const remaining = rentalRemaining(first.end);
       const geo = [...new Set(g.map((x) => (x.mobile ? `${x.city}, ${x.op}` : 'Россия')))];
       const autos = g.filter((x) => x.auto).length;
       const ids = g.map((x) => x.id).sort((a, b) => a - b);
-      return `<tr class="cp-pxrow cp-grp${g.every((x) => s.sel.has(x.id)) ? ' is-sel' : ''}" data-open-order="${group}">
-          <td><input type="checkbox" class="cp-cb" data-sel-order="${group}"${g.every((x) => s.sel.has(x.id)) ? ' checked' : ''} aria-label="Выбрать весь заказ ${group}" /></td>
-          <td class="cp-strong cp-ids">${ids[0]}<small>${ids.at(-1) - ids[0] === g.length - 1 ? `по ${ids.at(-1)}` : `и ещё ${g.length - 1}`}</small></td>
+      return `<tr class="cp-pxrow cp-grp${g.every((x) => s.sel.has(x.id)) ? ' is-sel' : ''}${open ? ' is-open' : ''}" data-toggle-order="${group}">
+          <td><input type="checkbox" class="cp-cb" data-sel-order="${group}"${g.every((x) => s.sel.has(x.id)) ? ' checked' : ''} aria-label="${g.length < whole.length ? 'Выбрать найденные прокси заказа' : 'Выбрать весь заказ'} ${group}" /></td>
+          <td class="cp-strong cp-ids">${ids[0]}<small>${ids.length < 2 ? '' : ids.at(-1) - ids[0] === g.length - 1 ? `по ${ids.at(-1)}` : `и ещё ${g.length - 1}`}</small></td>
           <td>${first.mobile ? 'Мобильные приватные' : 'Серверные IPv4'}</td>
-          <td class="cp-muted cp-ordcell"><span class="cp-xs">Заказ </span>${group} <span class="cp-grp__n">${g.length} шт.</span></td>
+          <td class="cp-muted cp-ordcell"><button type="button" class="cp-orderlink" data-q-order="${group}" title="Открыть заказ ${group} отдельно"><span class="cp-xs">Заказ </span>${mark(group)}</button> <span class="cp-grp__n">${g.length < whole.length ? `${g.length} из ${whole.length}` : `${g.length} шт.`}</span></td>
           <td>${esc(geo[0])}${geo.length > 1 ? ` <span class="cp-muted">+${geo.length - 1}</span>` : ''}</td>
           <td class="cp-date${remaining.soon ? ' is-soon' : ''}" title="Ближайшее окончание аренды: ${fmt(first.end)}">${remaining.text}</td>
           <td class="cp-muted">${autos === 0 ? 'Выключено' : autos === g.length ? 'Включено' : `Включено у ${autos}`}</td>
-          <td class="cp-end"><button type="button" class="icon-btn icon-btn--plain cp-chev lk-disclosure cp-grp__go" aria-label="Открыть заказ ${group}">${CHEV}</button></td>
-        </tr>`;
+          <td class="cp-end"><button type="button" class="icon-btn icon-btn--plain cp-chev lk-disclosure cp-grp__go" aria-expanded="${open}" aria-label="${open ? 'Свернуть' : 'Развернуть'} заказ ${group}">${CHEV}</button></td>
+        </tr>${open ? g.map((p, i) => proxyRow(p, { n: whole.indexOf(p) + 1, of: whole.length, last: i === g.length - 1 })).join('') : ''}`;
     };
-    // Поиск по номеру заказа — шапка заказа: что куплено, сколько штук, выбрать весь заказ
-    const ord = q && s.orders.find((o) => String(o.no) === q);
-    const inOrd = ord ? ofOrder(ord.no) : [];
     let ordHead = '';
     if (inOrd.length) {
       const days = Math.min(...inOrd.map((p) => left(p.end)));
@@ -349,29 +393,18 @@ export function clientPage(root, c, tab, back) {
         </div>
         ${pg.pages}
       </div>`;
+    // Есть раскрытое — список растёт по содержимому, листается вся страница
+    const long = canExpand && pg.rows.some((u) => (u.group ? orderOpen(u.group) : s.open.has(u.id)));
     return `
-    <section class="lk-card cp-card cp-pxlist">
+    <section class="lk-card cp-card cp-pxlist${long ? ' is-long' : ''}">
       <div class="cp-tools">
         <div class="sv-chips" role="group" aria-label="Тип прокси">${[['all', 'Все', all.length], ['mob', 'Мобильные', mob.length], ['srv', 'Серверные', srv.length]].map(([id, t, c]) => `<button type="button" class="ba-chip" data-kind="${id}" aria-pressed="${kind === id}">${t}<b>${c}</b></button>`).join('')}</div>
-        <label class="px-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="ID, заказ, город, IP" aria-label="Поиск прокси" value="${esc(s.q || '')}" data-pxq /></label>
+        <label class="px-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="IP, ID, заказ, город, логин" aria-label="Поиск прокси" value="${esc(s.q || '')}" data-pxq /></label>
+        <button type="button" class="btn lk-btn2 cp-expand" data-expand-all aria-expanded="${allOpen}"${canExpand ? '' : ' disabled'}><span${allOpen ? ' class="is-off" aria-hidden="true"' : ''}>Развернуть все</span><span${allOpen ? '' : ' class="is-off" aria-hidden="true"'}>Свернуть все</span></button>
       </div>
       ${ordHead}
       ${inOrd.length ? `<div class="cp-scroll"><div class="cp-ordlist">${pg.rows.map((p) => proxyCard(p)).join('')}</div></div>${foot}` : list.length ? `<div class="cp-scroll"><table class="cp-table cp-pxt"><thead><tr><th scope="col"><input type="checkbox" class="cp-cb" data-sel-all${on ? ' checked' : ''} aria-label="Выбрать все в списке" /></th><th scope="col">ID</th><th scope="col">Тип</th><th scope="col">Заказ</th><th scope="col">Локация</th><th scope="col">Осталось</th><th scope="col">Автопродление</th><th scope="col"><span class="sr-only">Подробнее</span></th></tr></thead>
-      <tbody>${pg.rows.map((p) => {
-        if (p.group) return groupRow(p);
-        const open = s.open.has(p.id);
-        const remaining = rentalRemaining(p.end);
-        return `<tr class="cp-pxrow${open ? ' is-open' : ''}${s.sel.has(p.id) ? ' is-sel' : ''}" data-toggle-px="${p.id}">
-          <td><input type="checkbox" class="cp-cb" data-sel="${p.id}"${s.sel.has(p.id) ? ' checked' : ''} aria-label="Выбрать прокси ${p.id}" /></td>
-          <td class="cp-strong"><button type="button" class="cp-copy cp-idcopy" data-copy="${p.id}" data-what="ID" title="Скопировать ID"><span>${p.id}</span>${COPY}</button></td>
-          <td>${p.mobile ? 'Мобильный приватный' : 'Серверный IPv4'}</td>
-          <td class="cp-muted"><button type="button" class="cp-orderlink" data-q-order="${p.order}" title="Показать все прокси заказа ${p.order}"><span class="cp-xs">Заказ </span>${p.order}</button> <span class="cp-grp__n is-one">${ofOrder(p.order).length} шт.</span></td>
-          <td>${p.mobile ? `${esc(p.city)}, ${esc(p.op)}` : 'Россия'}</td>
-          <td class="cp-date${remaining.soon ? ' is-soon' : ''}" title="Действует до ${fmt(p.end)}">${remaining.text}</td>
-          <td class="cp-muted">${p.auto ? 'Включено' : 'Выключено'}</td>
-          <td class="cp-end"><button type="button" class="icon-btn icon-btn--plain cp-chev lk-disclosure" aria-expanded="${open}" aria-label="${open ? 'Скрыть' : 'Показать'} прокси ${p.id}">${CHEV}</button></td>
-        </tr>${open ? `<tr class="cp-pxdet"><td colspan="8">${proxyCard(p)}</td></tr>` : ''}`;
-      }).join('')}</tbody></table></div>${foot}` : empty('Ничего не нашлось')}
+      <tbody>${pg.rows.map((p) => (p.group ? groupRow(p) : proxyRow(p))).join('')}</tbody></table></div>${foot}` : empty('Ничего не нашлось')}
     </section>
 `;
   }
@@ -447,10 +480,25 @@ export function clientPage(root, c, tab, back) {
   addEventListener('resize', onResize);
 
   // Перерисовка вкладки «Прокси» без прыжка страницы
-  const redraw = () => {
+  // Раскрытие и выбор не сбрасывают прокрутку; новый запрос, фильтр или страница — список с начала
+  const listKey = () => [tab, page, s.kind, s.q].join('|');
+  let drawn = '';
+  const redraw = (keep) => {
     const y = scrollY;
+    const at = keep && panel.querySelector(keep)?.getBoundingClientRect().top;
+    const top = drawn === listKey() || !drawn ? panel.querySelector('.cp-scroll')?.scrollTop : 0;
     show(tab, true);
-    scrollTo(0, y);
+    drawn = listKey();
+    const box = panel.querySelector('.cp-scroll');
+    if (box && top) box.scrollTop = top;
+    scrollTo({ top: y, behavior: 'instant' });
+    // Нажатая строка остаётся под курсором, даже если прокрутка перешла от списка к странице
+    const row = keep && panel.querySelector(keep);
+    if (row && at !== undefined) {
+      const shift = () => row.getBoundingClientRect().top - at;
+      if (box) box.scrollTop += shift();
+      scrollBy({ top: shift(), behavior: 'instant' });
+    }
   };
   const px = (id) => s.proxies.find((p) => p.id === +id);
   const selected = () => s.proxies.filter((p) => s.sel.has(p.id));
@@ -527,7 +575,7 @@ export function clientPage(root, c, tab, back) {
     if (get('[data-close]')) return dialog.close();
 
     const pg = get('[data-page]');
-    if (pg) { if (pg.getAttribute('aria-disabled') !== 'true') { page = +pg.dataset.page; show(tab, true); } return; }
+    if (pg) { if (pg.getAttribute('aria-disabled') !== 'true') { page = +pg.dataset.page; show(tab, true); drawn = listKey(); } return; }
     const cp = get('[data-copy]');
     if (cp) return copy(cp.dataset.copy, cp.dataset.what);
 
@@ -560,22 +608,26 @@ export function clientPage(root, c, tab, back) {
     if (tp && !get('input, select, a, .cp-pxdet') && (!get('button') || get('.cp-chev'))) {
       const id = +tp.dataset.togglePx;
       s.open.has(id) ? s.open.delete(id) : s.open.add(id);
-      return redraw();
-    }
-    const ex = get('[data-expand]');
-    if (ex) {
-      const ords = orderList();
-      if (ex.dataset.expand === 'all') {
-        const close = ords.every((o) => s.open.has(o.no));
-        ords.forEach((o) => (close ? s.open.delete(o.no) : s.open.add(o.no)));
-      } else ords.filter((o) => o.list.some((p) => p.mobile)).forEach((o) => s.open.add(o.no));
-      return redraw();
+      return redraw(`[data-toggle-px="${id}"]`);
     }
     const tog = get('[data-toggle-order]');
-    if (tog) {
+    if (tog && !get('input, select, a') && (!get('button') || get('.cp-chev'))) {
       const no = +tog.dataset.toggleOrder;
-      s.open.has(no) ? s.open.delete(no) : s.open.add(no);
-      return redraw();
+      setOrder(no, !orderOpen(no));
+      return redraw(`[data-toggle-order="${no}"]`);
+    }
+    if (get('[data-expand-all]')) {
+      // Часть раскрыта вручную — раскрываем остальные; сворачиваем, только когда открыты все
+      const list = found();
+      const open = !allOpened(list);
+      groupsOf(list).forEach((no) => setOrder(no, open));
+      list.forEach((p) => s.open[open ? 'add' : 'delete'](p.id));
+      redraw();
+      // Свернули из середины длинного списка — показываем его начало
+      const card = panel.querySelector('.cp-pxlist');
+      if (!open && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start', behavior: 'instant' });
+      root.querySelector('[data-expand-all]')?.focus({ preventScroll: true });
+      return;
     }
     const pa = get('[data-pick-all]');
     if (pa) {
@@ -629,10 +681,8 @@ export function clientPage(root, c, tab, back) {
       const p = px(si.dataset.srvip);
       return ask({ title: 'Заменить IP?', sub: `Прокси ${p.id}, сейчас ${p.addr}:${p.port}`, body: '<p class="cp-note">Прокси получит новый IP на том же сервере. Логин и пароль не изменятся.</p>', ok: 'Заменить', danger: true, submit() { p.addr = `198.51.100.${(p.id + Date.now()) % 200 + 20}`; redraw(); toast('IP заменён'); } });
     }
-    const go = get('[data-open-order]');
-    if (go && !t.closest('input')) { s.q = go.dataset.openOrder; s.kind = 'all'; page = 1; return redraw(); }
     const oq = get('[data-q-order]');
-    if (oq) { s.q = oq.dataset.qOrder; s.kind = 'all'; page = 1; return tab === 'proxy' ? redraw() : show('proxy'); }
+    if (oq) { s.q = oq.dataset.qOrder; s.shutOrders.clear(); s.kind = 'all'; page = 1; return tab === 'proxy' ? redraw() : show('proxy'); }
     const md = get('[data-modem]');
     if (md) {
       const p = px(md.dataset.modem);
@@ -714,13 +764,11 @@ export function clientPage(root, c, tab, back) {
       return redraw();
     }
     if (t.dataset.selAll !== undefined) {
-      const k = s.kind || 'all';
-      const q = (s.q || '').trim().toLowerCase();
-      s.proxies.filter((p) => (k === 'all' || (k === 'mob') === p.mobile) && (!q || `${p.id} ${p.order} ${p.op || ''} ${p.city || ''} ${p.addr || p.host}`.toLowerCase().includes(q))).forEach((p) => (t.checked ? s.sel.add(p.id) : s.sel.delete(p.id)));
+      found().forEach((p) => (t.checked ? s.sel.add(p.id) : s.sel.delete(p.id)));
       return redraw();
     }
     if (t.dataset.selOrder) {
-      ofOrder(+t.dataset.selOrder).forEach((p) => (t.checked ? s.sel.add(p.id) : s.sel.delete(p.id)));
+      found().filter((p) => p.order === +t.dataset.selOrder).forEach((p) => (t.checked ? s.sel.add(p.id) : s.sel.delete(p.id)));
       return redraw();
     }
     if (t.dataset.print) {
@@ -732,6 +780,7 @@ export function clientPage(root, c, tab, back) {
     e.target.setCustomValidity?.('');
     if (e.target.dataset.pxq !== undefined) {
       s.q = e.target.value;
+      s.shutOrders.clear();
       page = 1;
       const pos = e.target.selectionStart;
       redraw();

@@ -1134,3 +1134,37 @@
 @media (max-width: 767px) {
   .sv-chips .ba-chip[data-filter-id='errors'] { grid-column: 1 / -1; }
 }
+
+/* Прокси клиента: заказ раскрывается в списке, прокси заказа стоят под ним */
+.cp-expand { display: inline-grid; flex: none; }
+.cp-expand > span { grid-area: 1 / 1; }
+.cp-expand > .is-off { visibility: hidden; }
+.cp-hit { padding: 1px 0; border-radius: 3px; background: #ffe58a; color: #1d2a22; }
+.cp-pxtype { display: block; }
+.cp-addrcopy { min-height: 0; font-size: 14px; }
+.cp-pxtype + .cp-addrcopy { margin-top: 4px; color: var(--c-muted); }
+.cp-sub { --list-row-background: var(--c-bg-soft); }
+.cp-addrcopy span { overflow-wrap: anywhere; text-align: left; }
+.cp-sub__note { display: block; margin-top: 4px; color: var(--c-muted); font-size: 13px; }
+@media (min-width: 768px) {
+  .cp-pxlist .cp-tools .px-search { margin-left: auto; }
+  .lk .lk-main .cp-pxt .cp-addrcopy span { white-space: nowrap; overflow-wrap: normal; }
+}
+/* Пояснение «нашлось по адресу» переносится и не растягивает колонку */
+.lk-table-measure .cp-sub__note { display: none; }
+/* Раскрытые заказы и прокси видны целиком: листается страница, а поиск и кнопка остаются сверху */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .lk .lk-main:has(.cp-pxlist.is-long) { height: auto; }
+  .lk .lk-main:has(.cp-pxlist.is-long) > [data-clients]:not([hidden]), .lk .lk-main [data-clients]:not([hidden]) :has(> .cp3 .cp-pxlist.is-long) { flex: none; }
+  .cp.cp3:has(.cp-pxlist.is-long) { flex: none; }
+  .cp3 .cp3-grid:has(.cp-pxlist.is-long) { grid-template-rows: auto; }
+  .lk .cp3 .cp3-grid:has(.cp-pxlist.is-long) > .lk-card.cp4 { align-self: start; }
+  .cp3 .cp-panel:has(> .cp-pxlist.is-long) { overflow: visible; }
+  .cp3 .cp-panel > .cp-pxlist.is-long.cp-card:last-child { flex: none; }
+  .cp3 .cp-pxlist.is-long > .cp-scroll { flex: none; overflow: visible; }
+  .cp3 .cp-pxlist.is-long .cp-scroll thead th { position: static; }
+}
+@media (min-width: 768px) {
+  .cp-pxlist { scroll-margin-top: calc(var(--lk-bar) + 16px); }
+  .cp-pxlist.is-long .cp-tools { position: sticky; top: var(--lk-bar); z-index: 4; margin-block: -12px -4px; padding-block: 12px; background: var(--c-surface); }
+}
