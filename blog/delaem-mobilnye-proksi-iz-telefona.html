@@ -438,23 +438,6 @@ iptables -A INPUT -p tcp --dport 8080 -j DROP</code></pre>
         </div>
       </div>
     </footer>
-    <section class="chat-panel" id="chat-panel" aria-label="Онлайн-чат" hidden>
-      <header class="chat-panel__head">
-        <div>
-          <p class="chat-panel__title">Поддержка Frigate Proxy</p>
-          <p class="chat-panel__status"><span class="dot" aria-hidden="true"></span> Онлайн, отвечаем в течение <span data-support-minutes></span> мин</p>
-        </div>
-        <button type="button" class="icon-btn icon-btn--plain" id="chat-close" aria-label="Закрыть чат"><span data-icon="close"></span></button>
-      </header>
-      <div class="chat-panel__body" id="chat-log" aria-live="polite">
-        <p class="chat-msg">Здравствуйте! Подскажем с выбором прокси или поможем с подключением. Что у вас за задача?</p>
-      </div>
-      <form class="chat-panel__form" id="chat-form">
-        <label class="sr-only" for="chat-input">Сообщение</label>
-        <input class="input" id="chat-input" placeholder="Напишите вопрос…" autocomplete="off" />
-        <button type="submit" class="icon-btn" aria-label="Отправить"><span data-icon="send"></span></button>
-      </form>
-    </section>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script type="module" src="/src/blog.js"></script>
   </body>

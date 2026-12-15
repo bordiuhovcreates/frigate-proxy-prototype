@@ -125,9 +125,10 @@ const IPS = [
     .map(([op, up, sp], i) => ['other', 'partner_18_srv12', 255, `192.168.${[29, 13, 19, 20, 22, 16, 44, 47, 49, 34, 36, 50, 35, 24, 27][i]}.100`, `${op}-Москва`, up, sp]),
 ];
 
+export const clientData = (c) => cache.get(c.id) || cache.set(c.id, build(c)).get(c.id);
 export function clientPage(root, c, tab, back) {
   const pageSize = createPageSize(root, 'admin-client', () => { page = 1; size = pageSize.value; panel.innerHTML = VIEWS[tab](); });
-  const s = cache.get(c.id) || cache.set(c.id, build(c)).get(c.id);
+  const s = clientData(c);
   tab = ALIAS[tab] || tab;
   if (!TABS.some(([id]) => id === tab)) tab = 'wallet';
 
@@ -143,7 +144,7 @@ export function clientPage(root, c, tab, back) {
             <p class="cp4-meta"><button type="button" class="cp-copy" data-copy="${s.id}" data-what="ID" title="Скопировать ID"><span>ID ${s.id}</span>${COPY}</button><span>Клиент с ${esc(s.date.slice(0, 10).split('-').reverse().join('.'))}</span></p>
           </div>
           <div class="cp3-bal"><span>Баланс</span><b data-bal></b><small data-usdt></small></div>
-          <div class="cp4-btns"><button type="button" class="btn btn--primary" data-topup><i class="btn-plus" aria-hidden="true"></i>Пополнить баланс</button><button type="button" class="btn lk-btn2" data-tg-write>Написать в Telegram</button></div>
+          <div class="cp4-btns"><button type="button" class="btn btn--primary" data-topup><i class="btn-plus" aria-hidden="true"></i>Пополнить баланс</button><a class="btn lk-btn2" href="#chat/to/${s.id}">Написать в чат</a><button type="button" class="btn lk-btn2" data-tg-write>Написать в Telegram</button></div>
         </div>
         <dl class="cp4-facts">
           <div><dt>Телефон</dt><dd>${s.phone ? `<button type="button" class="cp-copy" data-copy="${esc(s.phone)}" data-what="Телефон" title="Скопировать"><span>${esc(s.phone)}</span>${COPY}</button>` : '<span class="cp-muted">не указан</span>'}</dd></div>

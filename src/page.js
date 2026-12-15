@@ -50,33 +50,9 @@ addEventListener('pageshow', syncCart);
 addEventListener('storage', syncCart);
 cartBtn?.addEventListener('click', () => location.assign(location.pathname.includes('/blog/') ? '../?cart=1' : './?cart=1'));
 
-/* ---------- Чат (в прототипе не подключён) ---------- */
-const chat = $('#chat-panel');
-function setChat(open) {
-  chat.hidden = !open;
-  $(open ? '#chat-input' : '[data-chat-open]').focus();
-}
-$('#chat-close').addEventListener('click', () => setChat(false));
-$('#chat-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const text = $('#chat-input').value.trim();
-  if (!text) return;
-  $('#chat-input').value = '';
-  const say = (t, cls) => {
-    const p = document.createElement('p');
-    p.className = `chat-msg ${cls}`;
-    p.textContent = t;
-    $('#chat-log').append(p);
-    p.scrollIntoView({ block: 'nearest' });
-  };
-  say(text, 'chat-msg--me');
-  setTimeout(() => say(`Спасибо! Оператор ответит здесь в течение ${data.support.responseMinutes} минут. (В прототипе чат не подключён.)`, ''), 700);
-});
-
 document.addEventListener('click', (e) => {
   const drop = e.target.closest('.nav__more-btn');
   setMore(drop && drop.nextElementSibling.hidden ? drop : null);
-  if (e.target.closest('[data-chat-open]')) setChat(true);
   const stub = e.target.closest('[data-stub]');
   if (stub) {
     e.preventDefault();
@@ -86,7 +62,6 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!chat.hidden) setChat(false);
   setMore(null);
   setMenu(false);
 });

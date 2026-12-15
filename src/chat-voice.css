@@ -1,0 +1,16 @@
+/* Голосовые сообщения чата */
+.sc-row[hidden] { display: none !important; }
+.cv-mic,
+.is-voice > .sc-send:not(.cv-mic) { display: none; }
+.is-voice > .cv-mic { display: inline-grid; }
+.cv-bar { align-items: center; }
+.cv-bar p { flex: 1; display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; line-height: 22px; font-variant-numeric: tabular-nums; }
+.cv-bar i { width: 10px; height: 10px; border-radius: 50%; background: #d92d35; animation: cv-blink 1.2s infinite; }
+.cv-bar.is-ended i { display: none; }
+@keyframes cv-blink { 50% { opacity: 0.25; } }
+.cv-play { display: flex; align-items: center; gap: 12px; width: 220px; max-width: 100%; white-space: normal; }
+.cv-play button { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: var(--c-primary); color: #fff; cursor: pointer; }
+.cv-play i { flex: 1; height: 4px; border-radius: 2px; background: linear-gradient(var(--c-primary) 0 0) 0 / var(--played, 0%) 100% no-repeat var(--c-border-strong); }
+.cv-play span { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .cv-play button:hover { background: var(--c-primary-hover); } }
+@media (prefers-reduced-motion: reduce) { .cv-bar i { animation: none; } }

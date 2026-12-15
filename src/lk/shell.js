@@ -159,6 +159,7 @@ const ADMIN_GROUPS = [
     adm('licenses', 'Лицензии', admIcon('licenses')),
   ] },
   { cat: 'sales', icon: 'partner', title: 'Клиенты и продажи', items: [
+    adm('chat', 'Чат', icon('chat'), 'Чат с клиентами'),
     adm('clients', 'Клиенты', admIcon('clients')),
     adm('orders', 'Заказы', lkIcon('orders')),
     adm('orders-mob', 'Заказы (мобильные)', admIcon('orders-mob'), 'Заказы (мобильные)'),

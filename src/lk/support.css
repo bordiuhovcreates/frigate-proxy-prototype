@@ -25,17 +25,6 @@
 .su-list summary:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 
 /* ---------- Чат ---------- */
-.su-chat[open] { display: flex; flex-direction: column; height: min(680px, calc(100vh - 48px)); overflow: hidden; }
-.su-chat header { display: flex; justify-content: space-between; gap: 16px; padding: 40px 40px 24px; }
-.su-chat header .lk-text { margin-top: 8px; }
-.su-chat header .px-ic { flex: none; margin: -10px -12px 0 0; }
-.su-log { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; padding: 0 40px; overflow: hidden auto; scrollbar-width: thin; }
-.su-log p { align-self: flex-start; max-width: 85%; margin: 0; padding: 14px 20px; border-radius: 10px; background: var(--c-bg-soft); font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; text-wrap: pretty; }
-.su-log p.is-me { align-self: flex-end; background: var(--c-primary-soft); color: var(--c-primary-ink); }
-.su-chat form { display: flex; gap: 8px; padding: 24px 40px 40px; }
-.su-chat form .input { flex: 1; min-width: 0; min-height: 52px; }
-.su-chat form .btn { flex: none; width: 52px; min-height: 52px; padding: 0; }
-.su-chat form svg { width: 20px; height: 20px; }
 
 @media (min-width: 768px) and (max-height: 990px) {
   .su-faq { margin-top: 24px; }
@@ -50,11 +39,4 @@
   .su-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
   .su-tabs button { min-width: 0; padding: 0 8px; font-size: 14px; overflow-wrap: anywhere; }
   .su-tabs button:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .su-chat[open] { height: min(560px, calc(100svh - 12px)); }
-  .su-chat header { padding: 24px 20px 16px; }
-  .su-chat header .px-ic { margin: -10px -12px 0 0; }
-  .su-log { padding: 0 20px; }
-  .su-log p { padding: 12px 16px; font-size: 15px; }
-  .su-chat form { padding: 16px 20px max(20px, env(safe-area-inset-bottom)); }
-  .su-chat form .input { font-size: 16px; }
 }

@@ -1,8 +1,10 @@
 // Светлая / тёмная тема: выбор хранится в localStorage и общий для всех страниц
 import './drawers.js';
+import { mountSupportChat } from './support-chat.js';
 import { mountSiteFooter } from './site-footer.js';
 
 mountSiteFooter();
+mountSupportChat();
 
 const KEY = 'frigate-theme';
 const root = document.documentElement;

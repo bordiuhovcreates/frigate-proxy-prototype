@@ -1,0 +1,5 @@
+.ce-pop { position: fixed; inset: auto; grid-template-columns: repeat(8, 36px); gap: 2px; margin: 0; padding: 8px; border: 1px solid var(--c-border-strong); border-radius: 12px; background: var(--c-surface); }
+.ce-pop:popover-open { display: grid; }
+.ce-pop button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: transparent; font-size: 20px; line-height: 1; cursor: pointer; }
+@media (hover: hover) { .ce-pop button:hover { background: var(--c-primary-soft); } }
+@media (max-width: 767px) { .sc-row .ce-btn { display: none; } }

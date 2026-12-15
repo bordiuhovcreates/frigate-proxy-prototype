@@ -60,29 +60,4 @@ $$('[data-minutes]').forEach((el) => (el.textContent = responseMinutes));
 $('[data-email]').href = `mailto:${email}`;
 $('[data-email-text]').textContent = email;
 
-/* ---------- Чат (в макете не подключён). support.html#chat открывает его сразу ---------- */
-const chat = $('[data-chat]');
-const log = $('[data-log]');
-const input = $('[data-input]');
-function say(text, cls = '') {
-  const p = document.createElement('p');
-  p.className = cls;
-  p.textContent = text;
-  log.append(p);
-  log.scrollTop = log.scrollHeight;
-}
-const openChat = () => chat.open || chat.showModal();
-$('[data-chat-open]').addEventListener('click', openChat);
-chat.addEventListener('click', (e) => (e.target === chat || e.target.closest('[data-chat-close]')) && chat.close());
-$('[data-form]').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const text = input.value.trim();
-  input.focus();
-  if (!text) return;
-  input.value = '';
-  say(text, 'is-me');
-  setTimeout(() => say(`Спасибо! Оператор ответит здесь в течение ${responseMinutes} минут. (В макете чат не подключён.)`), 700);
-});
-if (location.hash === '#chat') openChat();
-
 hydrateIcons();

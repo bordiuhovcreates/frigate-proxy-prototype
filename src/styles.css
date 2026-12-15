@@ -2964,95 +2964,6 @@ legend {
 }
 
 /* ---------- Чат ---------- */
-.chat-fab {
-  position: fixed;
-  right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  z-index: 95;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 56px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--c-dark);
-  color: #fff;
-  font-weight: 600;
-  box-shadow: var(--shadow-lg);
-  transition: bottom 0.2s ease;
-}
-
-.chat-fab [data-icon] svg {
-  width: 24px;
-  height: 24px;
-}
-
-.chat-fab:hover {
-  background: #1d2a40;
-}
-
-.has-sticky-bar .chat-fab {
-  bottom: calc(84px + env(safe-area-inset-bottom));
-}
-
-@media (max-width: 639px) {
-  .chat-fab {
-    width: 56px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .chat-fab__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
-}
-
-.chat-panel {
-  position: fixed;
-  right: 16px;
-  bottom: calc(84px + env(safe-area-inset-bottom));
-  z-index: 96;
-  display: flex;
-  flex-direction: column;
-  width: min(360px, calc(100vw - 32px));
-  max-height: min(480px, calc(100dvh - 120px));
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-lg);
-  background: var(--c-surface);
-  box-shadow: var(--shadow-lg);
-  overflow: hidden;
-}
-
-.chat-panel[hidden] {
-  display: none;
-}
-
-.has-sticky-bar .chat-panel {
-  bottom: calc(152px + env(safe-area-inset-bottom));
-}
-
-.chat-panel__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 14px 12px 14px 16px;
-  border-bottom: 1px solid var(--c-border);
-}
-
-.chat-panel__title {
-  font-weight: 700;
-}
-
-.chat-panel__status {
-  color: var(--c-muted);
-  font-size: var(--fs-xs);
-}
 
 .dot {
   display: inline-block;
@@ -3060,37 +2971,6 @@ legend {
   height: 8px;
   border-radius: 999px;
   background: var(--c-good);
-}
-
-.chat-panel__body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-  padding: 16px;
-  overflow-y: auto;
-}
-
-.chat-msg {
-  max-width: 85%;
-  padding: 10px 12px;
-  border-radius: 12px 12px 12px 4px;
-  background: var(--c-bg-soft);
-  font-size: 15px;
-}
-
-.chat-msg--me {
-  align-self: flex-end;
-  border-radius: 12px 12px 4px 12px;
-  background: var(--c-primary-soft);
-  color: var(--c-primary-ink);
-}
-
-.chat-panel__form {
-  display: flex;
-  gap: 8px;
-  padding: 12px;
-  border-top: 1px solid var(--c-border);
 }
 
 /* ---------- Модальные окна ---------- */
@@ -3669,61 +3549,7 @@ body.menu-open {
   outline-color: #fff;
 }
 
-.has-sticky-bar .chat-fab {
-  bottom: calc(96px + env(safe-area-inset-bottom));
-}
-
 /* ---------- Чат на mobile — полноэкранный ---------- */
-@media (max-width: 767px) {
-  .chat-panel {
-    top: 0;
-    right: 0;
-    bottom: auto;
-    left: 0;
-    z-index: 120;
-    width: 100%;
-    height: 100dvh;
-    max-height: none;
-    border: 0;
-    border-radius: 0;
-  }
-
-  .has-sticky-bar .chat-panel {
-    bottom: auto;
-  }
-
-  .chat-panel__head {
-    align-items: center;
-    padding: 12px 8px 12px var(--gutter);
-  }
-
-  .chat-panel__head .icon-btn {
-    width: var(--touch);
-    height: var(--touch);
-  }
-
-  .chat-panel__head .icon-btn svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  .chat-panel__form {
-    padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
-  }
-
-  .chat-panel__form .icon-btn {
-    flex: none;
-  }
-
-  body.chat-open {
-    overflow: hidden;
-  }
-
-  body.chat-open .chat-fab,
-  body.chat-open .sticky-bar {
-    display: none;
-  }
-}
 
 .promo .badge {
   align-self: flex-start;
@@ -5967,18 +5793,6 @@ body.dd-open {
 }
 
 /* На телефоне кнопка чата не закрывает нижнюю полосу первого экрана */
-@media (max-width: 767px) {
-  body.hero-in-view .chat-fab {
-    transform: translateY(160%);
-    pointer-events: none;
-  }
-}
-
-.chat-fab {
-  transition:
-    bottom 0.2s ease,
-    transform 0.25s ease;
-}
 
 /* ---------- Ссылки посередине между формой и низом первого экрана ---------- */
 /* Верхняя и нижняя зоны делят свободное место поровну: форма по центру,
@@ -11183,9 +10997,6 @@ dd {
 
 /* Плавающая кнопка «Чат» пока не нужна (решение владельца). Сам чат открывается
    из «Техподдержки» в футере и «Онлайн-чата» в блоке поддержки */
-.chat-fab {
-  display: none;
-}
 
 /* ==========================================================================
    Стрелки, нарисованные в CSS, — иконка владельца «Стрелочка» (маска, цвет — от текста).
@@ -11918,10 +11729,6 @@ dd {
   .header .nav.is-open .lang__btn[aria-pressed='true'] {
     background: var(--c-primary);
     color: #fff;
-  }
-
-  body.menu-open .chat-fab {
-    visibility: hidden;
   }
 }
 

@@ -258,7 +258,6 @@ html[data-theme='dark'][data-dim] .lk .su-card:not(:hover) { background: #121822
 html[data-theme='dark'] .lk .su-list p { color: var(--c-muted); }
 html[data-theme='dark'] .lk .ap-start li:not(:last-child)::before { background: rgb(98 204 128 / 0.3); }
 html[data-theme='dark'] .lk .ap-start li:not(.is-done) i { background: var(--c-primary-soft); }
-html[data-theme='dark'] .lk :is(.ap-nav, .ap-doc, .su-log, .px-wrap, .fm-scroll)::-webkit-scrollbar-thumb { background: var(--c-border-strong); }
 
 
 /* ---------- Страница «ПО фермы» ---------- */

@@ -1,0 +1,206 @@
+/* «Чат» в админке: список диалогов слева, переписка справа; на телефоне по очереди */
+.ach {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: calc(100dvh - 240px);
+  min-height: 440px;
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+}
+.ach[hidden],
+.ach [hidden] { display: none; }
+.ach p,
+.ach h2 { margin: 0; }
+.ach-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--c-border); }
+.ach-tools { display: grid; gap: 12px; padding: 20px; border-bottom: 1px solid var(--c-border); }
+.ach-tools .input { width: 100%; }
+.ach-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.ach-filters button {
+  flex: 1 1 auto;
+  text-align: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--c-text);
+  font: 400 14px/20px var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+.ach-filters button[aria-pressed='true'] { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
+
+.ach-find { display: flex; gap: 8px; }
+.ach-find .input { flex: 1; min-width: 0; }
+.ach .ach-find .ach-sound { width: 48px; height: 48px; }
+
+.ach-list { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 12px; overflow-y: auto; scrollbar-width: thin; }
+.ach-row {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  color: var(--c-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+.ach-row__top { display: flex; justify-content: space-between; gap: 12px; }
+.ach-row__top b { min-width: 0; font-size: 16px; font-weight: 400; overflow-wrap: anywhere; }
+.ach-row.is-wait .ach-row__top b { font-weight: 600; }
+.ach-row time { flex: none; }
+.ach-row time,
+.ach-row__about { color: var(--c-muted); }
+.ach-row__text { display: -webkit-box; margin-top: 8px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.ach-row__status { justify-self: start; margin-top: 12px; padding: 4px 10px; border-radius: 8px; background: var(--c-code-bg); color: var(--c-muted); }
+.ach-row__status.is-wait { background: #fde8e7; color: #b42318; font-weight: 600; }
+.ach-row__status.is-done { background: var(--c-good-soft); color: #1f7a2e; }
+html[data-theme='dark'] .ach-row__status.is-wait { background: #3d1d20; color: #ff9d94; }
+html[data-theme='dark'] .ach-row__status.is-done { color: var(--c-good); }
+.ach-past { padding: 20px 24px; border-top: 1px solid var(--c-border); color: var(--c-muted); }
+.ach-past a { color: var(--c-link, var(--c-primary)); }
+.ach-row[aria-current] { border-color: var(--c-primary); background: var(--c-primary-soft); }
+
+.ach-talk { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ach-head { display: flex; align-items: center; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--c-border); }
+.ach-head > div { flex: 1; min-width: 0; }
+.ach-head h2 { font-size: 18px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
+.ach-head p { color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.ach .ach-back { display: none; }
+.ach-log { padding: 24px; font-size: 16px; line-height: 22px; }
+.ach-log .sc-msg { max-width: min(560px, 84%); }
+.ach-form { display: grid; gap: 12px; padding: 16px 24px 20px; border-top: 1px solid var(--c-border); }
+.ach-form textarea { max-height: 160px; }
+.ach-empty { margin: auto !important; padding: 24px; color: var(--c-muted); text-align: center; text-wrap: balance; }
+
+.ach-count {
+  flex: none;
+  min-width: 22px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--c-danger);
+  color: #fff;
+  font: 600 12px/22px var(--font);
+  text-align: center;
+}
+.ach-count[hidden],
+body.is-side-min .ach-count { display: none; }
+
+.ach.is-open { grid-template-columns: 400px minmax(0, 1fr) 300px; }
+.ach-busy { color: #9a6700; font-size: 14px; line-height: 20px; }
+html[data-theme='dark'] .ach-busy { color: #f0c36a; }
+.ach-about,
+.ach-info__back { display: none; }
+.ach-info { min-width: 0; min-height: 0; padding: 20px; overflow-y: auto; border-left: 1px solid var(--c-border); font-size: 14px; line-height: 20px; scrollbar-width: thin; }
+.ach-info section { padding-bottom: 20px; }
+.ach-info section + section,
+.ach-facts + section { padding-top: 20px; border-top: 1px solid var(--c-border); }
+.ach-info h3 { margin: 0 0 12px; font-size: 16px; line-height: 22px; font-weight: 600; }
+.ach-info dl { display: grid; gap: 8px; margin: 0; }
+.ach-info dl > div { display: flex; justify-content: space-between; gap: 12px; }
+.ach-info dt,
+.ach-hint,
+.ach-orders span,
+.ach-orders p,
+.ach-notes span { color: var(--c-muted); }
+.ach-info dd { margin: 0; text-align: right; }
+.ach-info .btn { width: 100%; margin-top: 12px; }
+.ach-info ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ach-orders li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; }
+.ach-orders b { font-weight: 600; }
+.ach-orders p { grid-column: 1 / -1; }
+.ach-others a { color: var(--c-link, var(--c-primary)); }
+.ach-info .ach-notes:not(:empty) { margin-top: 12px; }
+.ach-notes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 12px; border: 1px solid var(--c-border); border-radius: 10px; }
+.ach-notes p { overflow-wrap: anywhere; white-space: pre-wrap; }
+.ach-notes span { grid-row: 2; }
+.ach-notes .sc-ic { grid-area: 1 / 2 / span 2; align-self: center; }
+.ach-info textarea { width: 100%; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--c-border-strong); border-radius: 10px; background: var(--c-surface); color: var(--c-text); font: inherit; resize: none; field-sizing: content; max-height: 160px; }
+
+@media (hover: hover) {
+  .ach-row:not([aria-current]):hover,
+  .ach-filters button[aria-pressed='false']:hover { background: var(--c-primary-soft); }
+}
+
+@media (max-width: 767px) {
+  .ach { display: block; height: auto; min-height: 0; }
+  .ach-side { border-right: 0; }
+  .ach-tools { padding: 16px; }
+  .ach-filters { flex-wrap: nowrap; gap: 6px; }
+  .ach-filters button { padding-inline: 4px; white-space: nowrap; }
+  .ach-talk { display: none; }
+  .ach.is-open .ach-side { display: none; }
+  .ach.is-open .ach-talk { display: flex; height: calc(100dvh - 232px - env(safe-area-inset-bottom)); min-height: 360px; }
+  .ach .ach-back { display: inline-grid; }
+  .ach-head { flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
+  .ach-head > div { flex: 1 1 calc(100% - 56px); }
+  .ach-head .btn { flex: 1 1 auto; padding-inline: 8px; white-space: nowrap; }
+  .ach .ach-about { display: inline-flex; }
+  .ach-info { display: none; border-left: 0; padding: 16px; }
+  .ach .ach-info__back { display: inline-flex; margin: 0 0 20px; }
+  .ach.is-open.is-info .ach-talk { display: none; }
+  .ach.is-info .ach-info:not([hidden]) { display: block; }
+
+  .ach-log { min-height: 0; padding: 16px; }
+  .ach-form { padding: 12px 16px; }
+}
+
+/* Быстрые ответы */
+/* Отступ сверху: шапка панели закреплена и срезала рамку поля в фокусе */
+.acr-tools { display: flex; gap: 12px; padding-top: 4px; }
+.acr .acr-groups { display: grid; gap: 24px; }
+.acr .acr-groups h3 { margin: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 600; }
+.acr .acr-hint { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.acr-tools .input { flex: 1; min-width: 0; }
+.acr-tools .btn { flex: none; }
+.acr-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.acr-list li { display: flex; align-items: center; gap: 8px; padding-right: 12px; border: 1px solid var(--c-border); border-radius: 10px; }
+.acr-pick { flex: 1; min-width: 0; display: grid; gap: 4px; padding: 14px 0 14px 16px; border: 0; background: transparent; color: var(--c-text); font: 400 14px/20px var(--font); text-align: left; cursor: pointer; }
+.acr-pick b { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.acr-pick span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--c-muted); }
+.acr-field { display: grid; gap: 8px; }
+.acr-field > span,
+.acr-field > label { font-size: 14px; line-height: 20px; color: var(--c-muted); }
+.acr-field textarea { min-height: 180px; padding: 14px 16px; resize: vertical; }
+.acr .sc-error[hidden] { display: none; }
+.acr .acr-del { margin-right: auto; color: var(--c-danger); }
+@media (hover: hover) { .acr-list li:hover { background: var(--c-primary-soft); } }
+
+/* Категории на всю ширину панели */
+.acr-cats button { flex: 1 1 auto; justify-content: center; text-align: center; }
+
+.ach-info [hidden] { display: none !important; }
+.ach-info h3[hidden] + ul:empty + .btn { margin-top: 0; }
+.ach-info form .ach-hint { margin-top: 12px; }
+.ach-info h3[hidden] ~ form .ach-hint { margin-top: 0; }
+
+.ach-info .ach-contacts dl > div { align-items: center; flex-wrap: wrap; min-height: 28px; row-gap: 2px; }
+.ach-contacts dd { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 12px; min-width: 0; margin-left: auto; }
+.ach-copy,
+.ach-link { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0; border: 0; background: none; color: var(--c-text); font: inherit; overflow-wrap: anywhere; text-align: right; cursor: pointer; }
+.ach-copy svg { flex: none; width: 14px; height: 14px; color: var(--c-muted); }
+.ach-copy.is-done,
+.ach-copy.is-done svg,
+.ach-link { color: var(--c-link, var(--c-primary)); }
+.ach-info input { width: 100%; height: 44px; margin-top: 12px; padding: 0 12px; border: 1px solid var(--c-border-strong); border-radius: 10px; background: var(--c-surface); color: var(--c-text); font: inherit; }
+.ach-info input:focus { outline: 0; border-color: var(--c-primary); }
+.ach-info [data-contact] .ach-hint { margin-top: 8px; color: var(--c-danger); }
+
+/* Копирование: значок в своей маленькой кнопке, не прижат к тексту */
+.ach-info .ach-contacts dl { gap: 12px; }
+.ach .ach-copy { gap: 10px; min-height: 32px; }
+.ach .ach-copy svg { box-sizing: content-box; padding: 7px; border: 1px solid var(--c-border); border-radius: 8px; }
+@media (hover: hover) { .ach .ach-copy:hover svg[data-copy-icon] { border-color: var(--c-primary); background: var(--c-primary); color: #fff; } }
+.ach .ach-copy.is-done svg[data-copy-icon] { border-color: var(--c-primary); color: var(--c-link, var(--c-primary)); }
+
+.ach-mail { overflow-wrap: anywhere; }
+
+.ach-warn { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fff4d6; color: #6b4a00; }
+.ach-warn b { display: block; font-weight: 600; }
+:root[data-theme="dark"] .ach-warn { background: #3a3018; color: #f6dd9c; }

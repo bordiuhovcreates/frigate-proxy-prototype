@@ -2102,59 +2102,6 @@ async function copyText(text) {
 }
 
 /* ==========================================================================
-   Чат
-   ========================================================================== */
-function setChat(open) {
-  const panel = $('#chat-panel');
-  panel.hidden = !open;
-  $('#chat-fab').setAttribute('aria-expanded', String(open));
-  document.body.classList.toggle('chat-open', open);
-  if (open) {
-    fitChatToViewport();
-    $('#chat-input').focus();
-  } else {
-    $('#chat-fab').focus();
-  }
-}
-
-/* На mobile чат на весь экран; поле ввода держим над виртуальной клавиатурой */
-function fitChatToViewport() {
-  const panel = $('#chat-panel');
-  const vv = window.visualViewport;
-  if (mqSmall.matches && vv) {
-    panel.style.height = `${vv.height}px`;
-    panel.style.top = `${vv.offsetTop}px`;
-  } else {
-    panel.style.height = '';
-    panel.style.top = '';
-  }
-}
-
-function bindChat() {
-  $('#chat-close').addEventListener('click', () => setChat(false));
-  $('#chat-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = $('#chat-input');
-    const text = input.value.trim();
-    if (!text) return;
-    const log = $('#chat-log');
-    log.insertAdjacentHTML('beforeend', `<p class="chat-msg chat-msg--me">${esc(text)}</p>`);
-    input.value = '';
-    log.scrollTop = log.scrollHeight;
-    setTimeout(() => {
-      log.insertAdjacentHTML(
-        'beforeend',
-        `<p class="chat-msg">Спасибо! Оператор ответит здесь в течение ${data.support.responseMinutes} минут. (В прототипе чат не подключён.)</p>`,
-      );
-      log.scrollTop = log.scrollHeight;
-    }, 700);
-  });
-  window.visualViewport?.addEventListener('resize', () => !$('#chat-panel').hidden && fitChatToViewport());
-  window.visualViewport?.addEventListener('scroll', () => !$('#chat-panel').hidden && fitChatToViewport());
-  mqSmall.addEventListener('change', fitChatToViewport);
-}
-
-/* ==========================================================================
    Глобальные обработчики
    ========================================================================== */
 function bindGlobal() {
@@ -2195,12 +2142,6 @@ function bindGlobal() {
     // «Корзина» в футере — то же, что кнопка корзины в шапке
     if (t.closest('[data-open-cart]')) {
       $('#cart-btn').click();
-      return;
-    }
-
-    const chatBtn = t.closest('[data-open-chat]');
-    if (chatBtn) {
-      setChat(chatBtn.id === 'chat-fab' ? $('#chat-panel').hidden : true);
       return;
     }
 
@@ -2284,7 +2225,6 @@ function bindGlobal() {
       setMenu(false);
       $('#burger').focus();
     }
-    if (!$('#chat-panel').hidden && !openDialogEl()) setChat(false);
   });
 
   window.addEventListener('scroll', syncHeaderCta, { passive: true });
@@ -2823,7 +2763,6 @@ if (deepLink.has('cart')) {
 }
 bindTest();
 bindTips();
-bindChat();
 bindCarousel();
 bindGlobal();
 bindTypograph();
