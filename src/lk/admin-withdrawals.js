@@ -66,8 +66,8 @@ export function mountWithdrawals(root) {
   }
   function openPayment(o) {
     dialog.innerHTML = `<form class="px-form" data-confirm="${o.id}"><header class="px-form__head"><h2 id="wd-title">Оплата заявки #${o.id}</h2><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></header>
-      <div class="px-form__body"><dl class="wd-details"><div><dt>Пользователь</dt><dd>${esc(o.client.email)}</dd></div><div><dt>Сумма</dt><dd>${rub(o.amount)}${o.method === 0 ? ` · ${(o.amount / 83).toFixed(2)} USDT` : ''}</dd></div><div><dt>Платёжная система</dt><dd>${METHODS[o.method]}</dd></div><div><dt>Реквизиты</dt><dd>${esc(o.wallet)}</dd></div></dl><p class="wd-note">Демонстрационный режим: перевод денег не выполняется. Подтверждение изменит статус заявки только на этой странице до перезагрузки.</p><label class="wd-confirm"><input type="checkbox" required name="confirmed" />Подтверждаю отметку заявки как оплаченной</label></div>
-      <footer class="px-form__foot"><button type="button" class="btn lk-btn2" data-close>Отмена</button><button type="submit" class="btn btn--primary">Отметить оплаченной</button></footer></form>`;
+      <div class="px-form__body"><dl class="wd-details"><div><dt>Пользователь</dt><dd><a href="#clients/${o.client.id}">${esc(o.client.email)}</a></dd></div><div><dt>Создана</dt><dd>${date(o.created)}</dd></div><div class="wd-sum"><dt>Сумма</dt><dd>${o.method === 0 ? `<strong>${(o.amount / 83).toLocaleString('ru-RU', { maximumFractionDigits: 2, minimumFractionDigits: 2 })} USDT</strong><small>${rub(o.amount)}</small>` : `<strong>${rub(o.amount)}</strong>`}</dd></div><div><dt>Платёжная система</dt><dd>${METHODS[o.method]}</dd></div><div><dt>Реквизиты</dt><dd><span>${esc(o.wallet)}</span></dd></div></dl><p class="wd-note">Демонстрационный режим: перевод денег не выполняется. Подтверждение изменит статус заявки только на этой странице до перезагрузки.</p><label class="wd-confirm"><input type="checkbox" name="confirmed" />Подтверждаю отметку заявки как оплаченной</label></div>
+      <footer class="px-form__foot"><button type="button" class="btn lk-btn2" data-close>Отмена</button><button type="submit" class="btn btn--primary" disabled>Отметить оплаченной</button></footer></form>`;
     dialog.showModal();
   }
   $('.wd-tools').addEventListener('submit', (e) => { e.preventDefault(); query = e.target.elements.query.value; page = 1; render(); });
@@ -84,6 +84,7 @@ export function mountWithdrawals(root) {
       catch { toast('Не удалось скопировать реквизиты', 'error'); }
     }
   });
+  dialog.addEventListener('change', (e) => { if (e.target.name === 'confirmed') e.target.form.querySelector('[type=submit]').disabled = !e.target.checked; });
   dialog.addEventListener('submit', (e) => {
     e.preventDefault();
     const o = items.find((x) => x.id === +e.target.dataset.confirm);
