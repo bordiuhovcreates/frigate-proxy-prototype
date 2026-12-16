@@ -8,7 +8,11 @@
 .pg-list-top .pg-new { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
 .pg-new > svg { display: block; flex: none; width: 18px; height: 18px; }
 .pg-action-label { display: none; }
-.pg-list-tools { display: grid; grid-template-columns: 520px 240px 112px; justify-content: start; gap: 20px; }
+.pg-list-tools { display: grid; grid-template-columns: minmax(0, 1fr) 112px 240px; gap: 20px; }
+@media (min-width: 768px) {
+  .pg-list-tools .pg-sort { order: 3; }
+  .pg-list-tools .pg-reset { order: 2; }
+}
 .pg-list-tools .pg-search { width: 100%; max-width: 100%; margin: 0; }
 .pg-list-tools .pg-search .input { width: 100%; margin: 0; }
 .pg-list-tools .pg-sort { width: 100%; min-height: 48px; padding: 0 16px; gap: 16px; }
