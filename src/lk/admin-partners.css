@@ -44,6 +44,10 @@
 
 .pt-open span { display: flex; gap: 8px; }
 .lk .pt-open .btn { min-height: var(--control-compact); padding-inline: 20px; }
+/* при наведении на строку обводка кнопок остаётся и становится зеленоватой */
+@media (hover: hover) {
+  html body.lk .lk-main .pt-partners tbody > tr:hover .pt-open .btn.lk-btn2:not(:hover):not(:disabled):not([aria-disabled='true']) { border-color: color-mix(in srgb, var(--c-primary) 55%, transparent) !important; }
+}
 
 .pt-all { justify-content: center; min-height: 48px; }
 
