@@ -23,7 +23,7 @@ const RATE = 0.7; // доля партнёра от суммы заказа
 const HIGH = 15000;
 const MID = 5000;
 const level = (n) => (n > HIGH ? 'high' : n > MID ? 'mid' : 'low');
-const LEVELS = [['all', 'Все партнёры'], ['high', 'Доступно > 15 000 ₽'], ['mid', 'Доступно > 5 000 ₽'], ['low', 'Доступно ≤ 5 000 ₽']];
+const LEVELS = [['all', 'Все партнёры'], ['high', 'Доступно > 15 000 ₽'], ['mid', 'Доступно 5 000–15 000 ₽'], ['low', 'Доступно ≤ 5 000 ₽']];
 const KINDS = [['order', 'Заказы'], ['renew', 'Продления'], ['recalc', 'Перерасчёты'], ['payout', 'Выплаты']];
 const TAG = { order: 'Заказ', renew: 'Продление', recalc: 'Перерасчёт', payout: 'Выплата' };
 // Способы выплаты как в старой админке: [id, название, комиссия %, фикс. комиссия USDT, подпись поля реквизитов]
@@ -112,7 +112,9 @@ export function mountPartners(root) {
   const list = { q: '', level: 'all', sort: 'bal', dir: -1, page: 1 };
   const one = { kind: 'all', q: '', page: 1 };
   let size = pageSize.value;
-  let partner = null;
+  let partner = null; // открытая страница партнёра
+  let picked = null; // партнёр, для которого из списка открыта боковая панель
+  const target = () => partner || picked;
 
   const $ = (q) => root.querySelector(q);
   const dd = (name, items, value, label) => `<div class="cp-dd or-dd pt-dd--${name}"><button type="button" class="cp-dd__btn" aria-haspopup="true" aria-expanded="false" aria-label="${label}" data-dd data-v="${value}"><span>${items.find(([id]) => id === value)[1]}</span><span class="cp-dd__chev" aria-hidden="true">${CHEV}</span></button>
@@ -133,14 +135,11 @@ export function mountPartners(root) {
 
   /* ---------- Список партнёров ---------- */
   const total = (key) => PARTNERS.reduce((a, p) => a + p[key], 0);
+  const totals = () => `<div><dt>Партнёров</dt><dd>${PARTNERS.length}</dd></div><div><dt>Заработано</dt><dd>${rub(total('earned'))}</dd></div><div><dt>Выплачено</dt><dd>${rub(total('paid'))}</dd></div><div class="is-bad"><dt>К выплате</dt><dd>${rub(total('bal'))}</dd></div>`;
+  const dialogTag = '<dialog class="ba-dialog ba-dialog--full px-dialog cp-dialog pt-dialog" data-dialog aria-labelledby="pt-d-title"></dialog>';
   function shell() {
     root.innerHTML = `<div class="pt pt-list">
-      <dl class="sv-sum pt-sum">
-        <div><dt>Партнёров</dt><dd>${PARTNERS.length}</dd></div>
-        <div><dt>Заработано</dt><dd>${rub(total('earned'))}</dd></div>
-        <div><dt>Выплачено</dt><dd>${rub(total('paid'))}</dd></div>
-        <div class="is-bad"><dt>К выплате</dt><dd>${rub(total('bal'))}</dd></div>
-      </dl>
+      <dl class="sv-sum pt-sum" data-totals>${totals()}</dl>
       <section class="lk-card sv-card or-card pt-card" aria-label="Партнёры">
         <form class="or-tools" role="search">
           <label class="px-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="Поиск по email или ID..." aria-label="Поиск партнёра по email или ID" data-q value="${esc(list.q)}" /></label>
@@ -148,11 +147,11 @@ export function mountPartners(root) {
           <div class="or-filters">${dd('level', LEVELS, list.level, 'Доступно к выплате')}</div>
         </form>
         <div class="or-scroll" data-scroll><table class="pt-table pt-partners"><thead><tr>
-          <th scope="col">Партнёр</th>${[['earned', 'Заработано'], ['paid', 'Выплачено'], ['reserve', 'Резерв'], ['bal', 'Доступно']].map(([k, t]) => `<th scope="col" class="pt-num" aria-sort="${list.sort === k ? (list.dir < 0 ? 'descending' : 'ascending') : 'none'}"><button type="button" class="pt-sort${list.sort === k ? ' is-on' : ''}" data-sort="${k}">${t}${SORT}</button></th>`).join('')}
+          <th scope="col">Партнёр</th>${[['earned', 'Заработано'], ['paid', 'Выплачено'], ['reserve', 'Резерв'], ['bal', 'Доступно']].map(([k, t]) => `<th scope="col" class="pt-num" aria-sort="${list.sort === k ? (list.dir < 0 ? 'descending' : 'ascending') : 'none'}"><button type="button" class="pt-sort${list.sort === k ? ' is-on' : ''}" data-sort="${k}">${t}${SORT}</button></th>`).join('')}<th scope="col">Действия</th>
         </tr></thead><tbody data-rows></tbody><tfoot data-total></tfoot></table>
         <div class="ba-empty" data-empty hidden><p>Партнёры не найдены</p><button type="button" class="btn lk-btn2" data-reset>Показать всех</button></div></div>
         <nav class="ba-pager or-pager" aria-label="Страницы списка" data-pager></nav>
-      </section></div>`;
+      </section>${dialogTag}</div>`;
   }
   const foundPartners = () => {
     const q = list.q.trim().toLowerCase();
@@ -168,9 +167,10 @@ export function mountPartners(root) {
       <td class="pt-num"><span class="pt-xs">Заработано</span>${rub(p.earned)}</td>
       <td class="pt-num"><span class="pt-xs">Выплачено</span>${rub(p.paid)}</td>
       <td class="pt-num"><span class="pt-xs">Резерв</span>${rub(p.reserve)}</td>
-      <td class="pt-num pt-bal">${avail(p.bal)}</td></tr>`).join('');
+      <td class="pt-num pt-bal">${avail(p.bal)}</td>
+      <td class="pt-open"><span><button type="button" class="btn lk-btn2" data-pay aria-label="Выплата партнёру ${esc(p.email)}">Выплата</button><button type="button" class="btn lk-btn2" data-xls aria-label="Операции партнёра ${esc(p.email)}">Операции</button></span></td></tr>`).join('');
     const sum = (k) => items.reduce((a, p) => a + p[k], 0);
-    $('[data-total]').innerHTML = items.length > 1 ? `<tr><th scope="row">Итого <small>${num(items.length)}</small></th><td class="pt-num"><span class="pt-xs">Заработано</span>${rub(sum('earned'))}</td><td class="pt-num"><span class="pt-xs">Выплачено</span>${rub(sum('paid'))}</td><td class="pt-num"><span class="pt-xs">Резерв</span>${rub(sum('reserve'))}</td><td class="pt-num pt-bal"><span class="pt-xs">Доступно</span><b>${rub(sum('bal'))}</b></td></tr>` : '';
+    $('[data-total]').innerHTML = items.length > 1 ? `<tr><th scope="row">Итого <small>${num(items.length)}</small></th><td class="pt-num"><span class="pt-xs">Заработано</span>${rub(sum('earned'))}</td><td class="pt-num"><span class="pt-xs">Выплачено</span>${rub(sum('paid'))}</td><td class="pt-num"><span class="pt-xs">Резерв</span>${rub(sum('reserve'))}</td><td class="pt-num pt-bal"><span class="pt-xs">Доступно</span><b>${rub(sum('bal'))}</b></td><td class="pt-open"></td></tr>` : '';
     $('.pt-table').hidden = !items.length;
     $('[data-empty]').hidden = !!items.length;
     $('[data-pager]').innerHTML = foot;
@@ -199,7 +199,7 @@ export function mountPartners(root) {
         <div class="ba-empty" data-empty hidden><p>Операций не найдено</p><button type="button" class="btn lk-btn2" data-reset>Показать все</button></div></div>
         <nav class="ba-pager or-pager" aria-label="Страницы операций" data-pager></nav>
       </section>
-      <dialog class="ba-dialog ba-dialog--full px-dialog cp-dialog pt-dialog" data-dialog aria-labelledby="pt-d-title"></dialog></div>`;
+      ${dialogTag}</div>`;
   }
   function drawSum(p) {
     const need = Math.max(0, p.target - p.reserve);
@@ -245,7 +245,7 @@ export function mountPartners(root) {
 
   /* ---------- Окна: выплата и выгрузка ---------- */
   const head = (title, sub) => `<header class="ba-form__head"><div><h2 class="lk-card__title" id="pt-d-title">${title}</h2><p class="cp-d-sub">${sub}</p></div><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></header>`;
-  const foot = (ok) => `<footer class="px-form__foot"><button type="button" class="btn lk-btn2" data-close>Отмена</button><button type="submit" class="btn btn--primary">${ok}</button></footer>`;
+  const foot = (ok) => `<footer class="px-form__foot"><button type="button" class="btn lk-btn2" data-cancel>Отмена</button><button type="submit" class="btn btn--primary">${ok}</button></footer>`;
   let method = 'wallet';
   function payDialog(p) {
     const d = $('[data-dialog]');
@@ -258,7 +258,7 @@ export function mountPartners(root) {
         <p class="pt-calc" data-calc aria-live="polite"></p>
       </div>${foot('Выплатить')}</form>`;
     calc(p);
-    d.showModal();
+    if (!d.open) d.showModal();
     d.querySelector('[name="sum"]').focus();
   }
   function calc(p) {
@@ -290,12 +290,13 @@ export function mountPartners(root) {
     server = 'all';
     d.innerHTML = `<form class="px-form" novalidate data-form="xls">${head('Выгрузка операций', `${esc(p.email)} · файл откроется в Excel`)}
       <div class="cp-d-body">
+        ${partner ? '' : `<a class="btn lk-btn2 pt-all" href="#partners/${p.id}" data-leave>Смотреть все операции · ${num(p.ops.length)}</a>`}
         <div class="pt-dates">${dateField('from', 'Дата с')}${dateField('to', 'Дата по (включительно)')}</div>
         <div class="pf-field cp-field"><span>ID сервера</span>${dd('server', [['all', 'Все серверы'], ...p.servers.map((s, i) => [String(i), s])], 'all', 'ID сервера')}</div>
         <p class="cp-note">Без дат выгрузятся все операции. «Все серверы» включают выплаты: они к серверу не привязаны. Начисления — до перерасчётов, корректировки идут отдельными строками.</p>
       </div>${foot('Скачать')}</form>`;
     setDate('from', null);
-    d.showModal();
+    if (!d.open) d.showModal();
   }
   function download(p) {
     const from = dates.from ?? -Infinity;
@@ -319,10 +320,8 @@ export function mountPartners(root) {
     p.bal = Math.round((p.bal - sum) * 100) / 100;
     p.paid += sum;
     p.ops.unshift({ id: `#${10290000 + p.ops.length}`, kind: 'payout', t: Date.now(), price: 0, comm: -sum, reserve: p.reserve, bal: p.bal, method });
+    if (partner) { drawSum(p); one.page = 1; drawOps(p); } else { $('[data-totals]').innerHTML = totals(); drawList(); }
     $('[data-dialog]').close();
-    drawSum(p);
-    one.page = 1;
-    drawOps(p);
     toast(`Выплата ${kop(sum)} отправлена`);
   }
 
@@ -363,9 +362,9 @@ export function mountPartners(root) {
         method = set.dataset.v;
         const req = $('[name="req"]');
         $('[data-req-label]').textContent = METHODS.find(([id]) => id === method)[4];
-        req.value = method === 'wallet' ? partner.email : '';
+        req.value = method === 'wallet' ? target().email : '';
         req.focus();
-        return calc(partner);
+        return calc(target());
       }
       list.level = set.dataset.v;
       list.page = 1;
@@ -383,9 +382,13 @@ export function mountPartners(root) {
       list.page = 1;
       return drawList();
     }
-    // Клик по строке партнёра — как по его email
+    // Кнопки в строке открывают боковую панель; сама строка, как и email, ведёт на страницу партнёра
     const tr = get('[data-open]');
-    if (tr && !get('a')) { location.hash = `#partners/${tr.dataset.open}`; return; }
+    if (tr) {
+      if (get('[data-pay], [data-xls]')) picked = byId(+tr.dataset.open);
+      else { if (!get('a')) location.hash = `#partners/${tr.dataset.open}`; return; }
+    }
+    if (get('[data-leave]')) return $('[data-dialog]').close();
     const kind = get('[data-kind]');
     if (kind) { one.kind = kind.dataset.kind; one.page = 1; return fit(); }
     const to = get('[data-page]');
@@ -401,10 +404,10 @@ export function mountPartners(root) {
     }
     const cp = get('[data-copy]');
     if (cp) return navigator.clipboard?.writeText(cp.dataset.copy).then(() => toast(`${cp.dataset.what} скопирован`), () => toast('Не удалось скопировать', 'error'));
-    if (get('[data-pay]')) return partner.bal > 0 ? payDialog(partner) : toast('Нечего выплачивать: доступно 0 ₽', 'warn');
-    if (get('[data-xls]')) return xlsDialog(partner);
-    if (get('[data-all]')) { const s = $('[name="sum"]'); s.value = partner.bal; s.setCustomValidity(''); return calc(partner); }
-    if (get('[data-close]')) return $('[data-dialog]').close();
+    if (get('[data-pay]')) return target().bal > 0 ? payDialog(target()) : toast('Нечего выплачивать: доступно 0 ₽', 'warn');
+    if (get('[data-xls]')) return xlsDialog(target());
+    if (get('[data-all]')) { const s = $('[name="sum"]'); s.value = target().bal; s.setCustomValidity(''); return calc(target()); }
+    if (get('[data-close], [data-cancel]')) return $('[data-dialog]').close();
     if (e.target.matches('[data-dialog]')) return e.target.close(); // клик по затемнению
   });
   root.addEventListener('change', e => {
@@ -413,14 +416,14 @@ export function mountPartners(root) {
   });
   root.addEventListener('input', (e) => {
     e.target.setCustomValidity?.('');
-    if (e.target.name === 'sum') calc(partner);
+    if (e.target.name === 'sum') calc(target());
     if (e.target.matches('[data-q]')) { (partner ? one : list).q = e.target.value; (partner ? one : list).page = 1; draw(); }
   });
   root.addEventListener('submit', (e) => {
     e.preventDefault();
     const f = e.target;
-    if (f.dataset.form === 'pay') return pay(partner, f);
-    if (f.dataset.form === 'xls') return download(partner);
+    if (f.dataset.form === 'pay') return pay(target(), f);
+    if (f.dataset.form === 'xls') return download(target());
     (partner ? one : list).page = 1;
     draw();
   });
@@ -439,6 +442,7 @@ export function mountPartners(root) {
     const id = +location.hash.split('/')[1];
     const p = id ? byId(id) : null;
     const title = document.querySelector('[data-admin-title]');
+    picked = null;
     if (p) {
       if (partner !== p) { one.kind = 'all'; one.q = ''; one.page = 1; }
       partner = p;

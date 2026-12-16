@@ -42,6 +42,11 @@
 .pt-partners tfoot tr > :first-child { border-radius: 10px 0 0 10px; }
 .pt-partners tfoot tr > :last-child { border-radius: 0 10px 10px 0; }
 
+.pt-open span { display: flex; gap: 8px; }
+.lk .pt-open .btn { min-height: var(--control-compact); padding-inline: 20px; }
+
+.pt-all { justify-content: center; min-height: 48px; }
+
 /* Фильтр «Доступно» он же легенда: у каждого пункта точка того же цвета, что и сумма в таблице */
 .pt-dd--level :is([data-v='high'], [data-v='mid'], [data-v='low']) > span:first-child::before,
 .pt-dd--level .cp-dd__opt:is([data-v='high'], [data-v='mid'], [data-v='low'])::before { content: ''; flex: none; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; vertical-align: 1px; }
@@ -136,7 +141,7 @@
 /* Большой ПК: как в «Заказах» — всё по левому краю, колонки по ширине содержимого, свободное место поровну между ними */
 @media (min-width: 1280px) {
   .pt .pt-table:not([hidden]) { display: grid; align-content: start; justify-content: space-between; column-gap: 24px; }
-  .pt .pt-partners:not([hidden]) { grid-template-columns: repeat(5, auto); }
+  .pt .pt-partners:not([hidden]) { grid-template-columns: repeat(6, auto); }
   .pt .pt-ops:not([hidden]) { grid-template-columns: repeat(6, auto); }
   .pt .pt-table :is(thead, tbody, tfoot, tr) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
   .pt .pt-table thead { position: sticky; top: 0; z-index: 2; background: var(--c-surface); }
@@ -166,6 +171,9 @@
   .pt-partners .pt-bal { grid-column: 3; grid-row: 1; justify-self: end; text-align: right !important; }
   .pt-partners tfoot tr { background: var(--c-bg-soft); box-shadow: none; }
   .pt-partners tfoot th { grid-column: 1 / 3; align-self: center; }
+  .pt-partners .pt-open { grid-column: 1 / -1; }
+  .pt-partners .pt-open .btn { flex: 1; }
+  .pt-partners tfoot .pt-open { display: none; }
   .pt-partners tfoot .pt-bal .pt-xs { display: none; }
   .pt-partners tfoot b { padding: 0; font-size: 17px; }
   .pt-partners tfoot tr > :is(:first-child, :last-child) { border-radius: 0; }
