@@ -73,6 +73,7 @@ export function mountLogger(root) {
   const dd = (name, list, value, label) => `<div class="cp-dd mo-dd mo-dd--${name}"><button type="button" class="cp-dd__btn" aria-haspopup="true" aria-expanded="false" aria-label="${label}" data-lg-dd><span>${list.find(([id]) => id === value)[1]}</span><span class="cp-dd__chev" aria-hidden="true">${CHEV}</span></button>
     <ul class="cp-dd__list mo-list" hidden>${list.map(([id, txt]) => `<li><button type="button" class="cp-dd__opt" data-set="${name}" data-v="${id}" aria-pressed="${id === value}">${txt}</button></li>`).join('')}</ul></div>`;
   root.innerHTML = `<div class="mo lg"><section class="lk-card sv-card mo-card" aria-label="Логгер">
+    <div class="lg-top">
     <form class="mo-tools" role="search">
       <label class="px-search"><span>${icon('search')}</span><input class="input" type="search" placeholder="Часть сообщения, email или ID" aria-label="Поиск по части сообщения, email или ID записи" data-q /></label>
       <button type="submit" class="btn btn--primary mo-find">Найти</button>
@@ -84,6 +85,7 @@ export function mountLogger(root) {
       <div class="mo-range" data-range hidden><label><span>с</span><input class="input" type="date" data-from max="${isoDay(NOW)}" aria-label="Начало периода" /></label><label><span>по</span><input class="input" type="date" data-to max="${isoDay(NOW)}" aria-label="Конец периода" /></label></div>
       <button type="button" class="mo-clear" data-clear hidden>Сбросить фильтры</button>
       <div class="mo-per" data-page-size-legacy><span>Показать по</span>${dd('per', PER, '10', 'Показать по')}</div>
+    </div>
     </div>
     <ul class="lg-hint"><li>Ручное пополнение баланса админом — модуль <b>users</b>, тип <b>info_admin</b></li><li>Ручное подтверждение заказа админом — модуль <b>orders</b>, тип <b>info_admin</b></li></ul>
     <div class="mo-scroll" data-scroll><table class="mo-table lg-table"><thead><tr><th scope="col">Запись</th><th scope="col">Модуль</th><th scope="col">Тип</th><th scope="col">Сообщение</th></tr></thead><tbody data-rows></tbody></table>

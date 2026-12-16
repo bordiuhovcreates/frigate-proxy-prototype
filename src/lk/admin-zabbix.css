@@ -289,3 +289,47 @@
   .zb-edit-view .zb-host { padding-left: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .zb-configure > svg, .zb-instructions > summary > svg { transition: none; } }
+
+/* Настройки партнёра в правой панели: включение, получатели, серверы — одной колонкой */
+.zb-dialog .zb-d-body { display: grid; gap: 24px; }
+.zb-dialog .zb-d-body :is(h3, p, span, small, label, summary) { text-wrap: balance; }
+.zb-dialog .zb-enable { padding: 16px 20px; border: 1px solid var(--c-border); border-radius: 10px; background: transparent; }
+.zb-dialog .zb-enable .zb-check { align-items: flex-start; min-height: 0; }
+.zb-dialog .zb-enable .zb-check > span:last-child { display: grid; gap: 6px; min-width: 0; }
+.zb-dialog .zb-enable .pf-consent__box { margin-top: 1px; }
+.zb-d-sec { display: grid; gap: 12px; min-width: 0; padding-top: 24px; border-top: 1px solid var(--c-border); }
+.zb-d-sec h3 { margin: 0; font-size: 18px; font-weight: 600; line-height: 24px; }
+.zb-dialog .cp-field .input { width: 100%; min-height: 48px; }
+.zb-dialog .zb-connect { margin: 8px 0 0; padding: 0; border: 0; gap: 12px; }
+.zb-d-servers > header { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.zb-d-servers > header h3 { margin-bottom: 4px; }
+.zb-d-servers > header p { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.zb-d-rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.zb-d-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 72px; padding: 14px 16px; border: 1px solid var(--c-border); border-radius: 10px; cursor: pointer; }
+.zb-d-row:has(input:checked) { border-color: transparent; background: var(--c-primary-soft); }
+.zb-d-row:has(input:focus-visible) { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.zb-d-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.zb-d-id .zb-check { min-height: 20px; }
+/* пустая галочка всегда без заливки и без анимации: при наведении меняется только цвет обводки, ничего не мигает */
+.zb-d-row .pf-consent__box { background: transparent; transition: none; }
+.zb-dialog .zb-server-name { gap: 4px; }
+.zb-dialog .zb-server-name b { font-size: 16px; line-height: 22px; font-weight: 500; }
+.zb-dialog .zb-server-name small { font-size: 13px; }
+.zb-dialog .zb-host { flex: none; padding: 0; font-size: 14px; text-align: right; }
+.zb-dialog .zb-host-note { margin: 0; padding: 0; border: 0; }
+.zb-dialog .zb-warning { padding: 12px 16px; border-radius: 10px; background: color-mix(in srgb, #e59a00 12%, transparent); }
+.zb-dialog .zb-error { min-height: 0; margin: 0; }
+.zb-dialog .zb-error:empty { display: none; }
+@media (hover: hover) {
+  .zb-d-row:not(:has(input:checked)):hover { border-color: transparent; background: var(--c-primary-soft); }
+  /* при наведении у пустой галочки только зеленоватая обводка, без белой заливки */
+  .zb-d-row:hover input:not(:checked) + .pf-consent__box { border-color: color-mix(in srgb, var(--c-primary) 60%, transparent); }
+}
+@media (max-width: 767px) {
+  .zb-dialog .zb-d-body { gap: 20px; }
+  .zb-d-sec { padding-top: 20px; }
+  .zb-d-sec h3 { font-size: 16px; }
+  .zb-dialog .zb-enable { padding: 16px; }
+  .zb-d-row { flex-wrap: wrap; }
+  .zb-dialog .zb-host { flex-basis: 100%; padding-left: 32px; text-align: left; }
+}

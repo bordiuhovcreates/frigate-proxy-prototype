@@ -3,6 +3,15 @@
 .lg-hint { display: grid; gap: 2px; margin: 0 0 8px; padding: 0; list-style: none; color: var(--c-muted); font-size: 13px; line-height: 1.45; }
 .lg-hint b { color: var(--c-text); font-weight: 600; }
 
+/* ПК: поиск и фильтры одним рядом на всю ширину; даты периода — строкой ниже, под фильтрами */
+@media (min-width: 768px) {
+  .lk .mo.lg .lg-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .lk .mo.lg .lg-top > .mo-tools { flex: 1 1 0; grid-template-columns: minmax(0, 1fr) 96px; min-width: 0; margin: 0; }
+  .lk .mo.lg .lg-top > .mo-filters { flex: 0 0 624px; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 624px; margin: 0; }
+  .lk .mo.lg .lg-top .mo-range { grid-column: 1 / -1; grid-row: 2; }
+  .lk .mo.lg .lg-top .mo-clear { grid-column: -2 / -1; grid-row: 3; justify-self: end; }
+}
+
 .lg-mod button { padding: 0; border: 0; background: none; color: var(--c-text); font: inherit; font-weight: 500; cursor: pointer; }
 .lg-mod button:hover { color: var(--c-primary-ink); text-decoration: underline; }
 .lg-msg { line-height: 1.4; overflow-wrap: anywhere; }

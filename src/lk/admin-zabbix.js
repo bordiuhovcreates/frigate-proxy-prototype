@@ -36,44 +36,57 @@ export function mountZabbix(root) {
     <div class="zb-partners" data-zb-list></div><div class="lk-card zb-empty" data-zb-empty hidden><h2>Партнёры не найдены</h2><p>Измените запрос или фильтр настройки.</p><button type="button" class="btn lk-btn2" data-zb-reset>Сбросить поиск</button></div>
   </div>`;
   const $ = (s) => root.querySelector(s);
-  $('.zb').setAttribute('data-zb-list-view', '');
   $('[data-zb-list]').classList.add('lk-card');
-  root.insertAdjacentHTML('beforeend', '<div class="zb zb-edit-view" data-zb-edit-view hidden></div>');
-  const editorOf = (id) => root.querySelector(`[data-zb-editor="${id}"]`);
+  /* Настройки партнёра — в общей правой панели поверх списка */
+  root.insertAdjacentHTML('beforeend', '<dialog class="ba-dialog ba-dialog--full px-dialog cp-dialog zb-dialog" data-zb-dialog aria-labelledby="zb-d-title"></dialog>');
+  const dlg = $('[data-zb-dialog]');
+  let current = null;
   const renderFilters = () => {
     $('[data-zb-filters]').innerHTML = FILTERS.map(([key, title]) => `<button type="button" class="ba-chip" data-zb-filter="${key}" aria-pressed="${filter === key}">${title}<b>${partners.filter((p) => key === 'all' || (key === 'ready' ? zabbixState(p) === 'ready' : zabbixState(p) !== 'ready')).length}</b></button>`).join('');
   };
-  const summary = (p) => `<span class="zb-partner-main"><strong>Партнёр ${p.number}<small class="zb-dirty" data-zb-dirty${dirty(p) ? '' : ' hidden'}>Не сохранено</small></strong><span>${esc(p.email)}</span></span><span class="zb-partner-state"><b class="zb-state is-${zabbixState(p)}"><span class="zb-mobile-label">Уведомления</span>${STATES[zabbixState(p)]}</b><small class="zb-group-count"><span>Серверы в группе</span><b>${zabbixGroupCount(p)} / ${p.servers.length}</b></small></span><span class="zb-recipient-count"><b>${p.settings.recipients.length}</b><small>получателей Telegram</small></span><a class="btn btn--sm zb-configure" href="#zabbix/${p.number}" aria-label="Настроить уведомления партнёра ${p.number}">Настроить</a>`;
+  const summary = (p) => `<span class="zb-partner-main"><strong>Партнёр ${p.number}<small class="zb-dirty" data-zb-dirty${dirty(p) ? '' : ' hidden'}>Не сохранено</small></strong><span>${esc(p.email)}</span></span><span class="zb-partner-state"><b class="zb-state is-${zabbixState(p)}"><span class="zb-mobile-label">Уведомления</span>${STATES[zabbixState(p)]}</b><small class="zb-group-count"><span>Серверы в группе</span><b>${zabbixGroupCount(p)} / ${p.servers.length}</b></small></span><span class="zb-recipient-count"><b>${p.settings.recipients.length}</b><small>получателей Telegram</small></span><button type="button" class="btn btn--sm zb-configure" data-zb-open="${p.number}" aria-label="Настроить уведомления партнёра ${p.number}">Настроить</button>`;
+  const hostText = (p, s) => s.registered ? p.settings.selected.includes(s.id) ? 'В группе партнёра' : 'Не подключён' : 'Хост не найден';
 
-  function renderEditor(p) {
-    const d = getDraft(p), editor = editorOf(p.number);
-    if (!editor) return;
-    editor.innerHTML = `<form class="zb-form" data-zb-form="${p.number}" novalidate>
-      <div class="zb-editor-grid"><section class="lk-card zb-delivery"><h3>Получатели</h3>
-      <div class="zb-enable">${check('name="enabled"', d.enabled, '<b class="zb-toggle-title">Уведомления в Telegram</b><small class="zb-toggle-description">Проблемы Average, High, Disaster и восстановление.</small>')}</div>
-      <div class="zb-recipients"><label class="op-field"><span>Telegram ID получателей</span><input class="input" name="recipients" value="${esc(d.recipients)}" maxlength="2000" placeholder="8000000001, -1000000000001" autocomplete="off" spellcheck="false" aria-describedby="zb-account-${p.number} zb-error-${p.number}" /></label><p class="zb-note">Несколько ID — через запятую. Для группы — с минусом.</p>
-      <details class="zb-account" id="zb-account-${p.number}"><summary><span>ID в профиле${p.accountTelegram ? `: <b>${p.accountTelegram}</b>` : ' не указан'}</span>${icon('chevron')}</summary><p>Привязка в профиле относится к боту сайта. Для Zabbix укажите ID вручную и запустите отдельного сервисного бота.</p></details></div>
-      <div class="zb-connect"><p>Сначала запустите сервисного бота или добавьте его в группу.</p><div class="zb-bot-links"><a class="btn lk-btn2" href="https://t.me/frigate_service_messages_bot" target="_blank" rel="noopener">${icon('telegram')}Открыть бота</a><a class="btn btn--outline" href="https://t.me/userinfobot" target="_blank" rel="noopener">Узнать ID</a></div></div></section>
-      <section class="lk-card zb-servers"><header><div><h3>Серверы</h3><p data-zb-selection></p></div><button type="button" class="btn btn--sm lk-btn2" data-zb-all="${p.number}"${p.servers.length < 2 ? ' hidden' : ''}></button></header>
-      <div class="zb-server-table"><div class="zb-server-columns" aria-hidden="true"><span>Сервер</span><span>Состояние Zabbix 7</span></div><ul class="zb-server-rows">${p.servers.map((s) => `<li class="zb-server-item"><label class="zb-server-row"><span class="zb-server-identity"><span class="zb-server-checkbox">${check(`name="server" value="${s.id}" aria-label="Уведомлять по серверу ${esc(s.name)}"`, d.selected.includes(s.id), '', 'span')}</span><span class="zb-server-name"><b>${esc(s.name)}</b><small>ID ${s.id}</small></span></span><span class="zb-host${s.registered ? ' is-known' : ' is-missing'}">${s.registered ? p.settings.selected.includes(s.id) ? 'В группе партнёра' : 'Не подключён к уведомлениям' : 'Хост не найден'}</span></label></li>`).join('')}</ul></div>
-      <details class="zb-host-note"><summary>Как работают уведомления${icon('chevron')}</summary><div>${p.servers.some((s) => !s.registered) ? '<p class="zb-note"><b>Хост не найден?</b> Зарегистрируйте сервер в Zabbix 7.</p>' : ''}<p class="zb-note">Снятие отметки отключает уведомления партнёра. Мониторинг администратора продолжает работать.</p></div></details></section></div>
-      <p class="zb-error" id="zb-error-${p.number}" data-zb-error role="alert"></p><p class="zb-warning" data-zb-warning hidden></p>
-      <footer class="lk-card zb-footer"><span data-zb-save-state role="status"></span><div><button type="button" class="btn lk-btn2" data-zb-cancel="${p.number}">Отменить</button><button type="submit" class="btn btn--primary">Сохранить</button></div></footer></form>`;
+  function openEditor(p) {
+    const d = getDraft(p);
+    current = p;
+    dlg.innerHTML = `<form class="px-form zb-form" data-zb-form="${p.number}" novalidate>
+      <header class="ba-form__head"><div><h2 class="lk-card__title" id="zb-d-title">Партнёр ${p.number}</h2><p class="cp-d-sub">${esc(p.email)} · <span class="zb-state is-${zabbixState(p)}">${STATES[zabbixState(p)]}</span></p></div><button type="button" class="icon-btn icon-btn--plain" data-zb-close aria-label="Закрыть">${icon('close')}</button></header>
+      <div class="cp-d-body zb-d-body">
+        <div class="zb-enable">${check('name="enabled"', d.enabled, '<b class="zb-toggle-title">Уведомления в Telegram</b><small class="zb-toggle-description">Проблемы Average, High, Disaster и восстановление.</small>')}</div>
+        <section class="zb-d-sec" aria-labelledby="zb-d-rec"><h3 id="zb-d-rec">Получатели</h3>
+          <label class="pf-field cp-field"><span>Telegram ID получателей</span><input class="input" name="recipients" value="${esc(d.recipients)}" maxlength="2000" placeholder="8000000001, -1000000000001" autocomplete="off" spellcheck="false" aria-describedby="zb-rec-note zb-error" /></label>
+          <p class="zb-note" id="zb-rec-note">Несколько ID — через запятую. Для группы — с минусом.</p>
+          <details class="zb-account"><summary><span>ID в профиле${p.accountTelegram ? `: <b>${p.accountTelegram}</b>` : ' не указан'}</span>${icon('chevron')}</summary><p>Привязка в профиле относится к боту сайта. Для Zabbix укажите ID вручную и запустите отдельного сервисного бота.</p></details>
+          <div class="zb-connect"><p>Сначала запустите сервисного бота или добавьте его в группу.</p><div class="zb-bot-links"><a class="btn lk-btn2" href="https://t.me/frigate_service_messages_bot" target="_blank" rel="noopener">${icon('telegram')}Открыть бота</a><a class="btn btn--outline" href="https://t.me/userinfobot" target="_blank" rel="noopener">Узнать ID</a></div></div>
+        </section>
+        <section class="zb-d-sec zb-d-servers" aria-labelledby="zb-d-srv"><header><div><h3 id="zb-d-srv">Серверы</h3><p data-zb-selection></p></div><button type="button" class="btn btn--sm lk-btn2" data-zb-all${p.servers.length < 2 ? ' hidden' : ''}></button></header>
+          <ul class="zb-d-rows">${p.servers.map((s) => `<li><label class="zb-d-row"><span class="zb-d-id">${check(`name="server" value="${s.id}" aria-label="Уведомлять по серверу ${esc(s.name)}"`, d.selected.includes(s.id), '', 'span')}<span class="zb-server-name"><b>${esc(s.name)}</b><small>ID ${s.id}</small></span></span><span class="zb-host${s.registered ? ' is-known' : ' is-missing'}">${hostText(p, s)}</span></label></li>`).join('')}</ul>
+          <details class="zb-host-note"><summary>Как работают уведомления${icon('chevron')}</summary><div>${p.servers.some((s) => !s.registered) ? '<p class="zb-note"><b>Хост не найден?</b> Зарегистрируйте сервер в Zabbix 7.</p>' : ''}<p class="zb-note">Снятие отметки отключает уведомления партнёра. Мониторинг администратора продолжает работать.</p></div></details>
+        </section>
+        <p class="zb-warning" data-zb-warning hidden></p>
+        <p class="zb-error" id="zb-error" data-zb-error role="alert"></p>
+      </div>
+      <footer class="px-form__foot"><button type="button" class="btn lk-btn2" data-zb-cancel>Отмена</button><button type="submit" class="btn btn--primary">Сохранить</button></footer></form>`;
     updateEditor(p);
+    if (!dlg.open) dlg.showModal();
   }
   function updateEditor(p) {
-    const d = getDraft(p), form = editorOf(p.number)?.querySelector('form');
+    const d = getDraft(p), form = dlg.querySelector('form');
     if (!form) return;
-    const changed = dirty(p), missing = p.servers.filter((s) => d.selected.includes(s.id) && !s.registered).length;
+    const missing = p.servers.filter((s) => d.selected.includes(s.id) && !s.registered).length;
     form.querySelector('[data-zb-selection]').textContent = `Выбрано ${d.selected.length} из ${p.servers.length}`;
     form.querySelector('[data-zb-all]').textContent = d.selected.length === p.servers.length ? 'Снять выбор' : 'Выбрать все';
     const warning = form.querySelector('[data-zb-warning]');
     warning.hidden = !d.enabled || !missing;
     warning.textContent = `Для выбранных серверов без хоста (${missing}) требуется регистрация в Zabbix 7.`;
-    form.querySelector('[data-zb-cancel]').disabled = !changed;
-    form.querySelector('[data-zb-save-state]').textContent = changed ? 'Есть несохранённые изменения' : 'Изменений нет';
-    const parent = form.closest('[data-zb-partner]');
-    if (parent?.querySelector('[data-zb-dirty]')) parent.querySelector('[data-zb-dirty]').hidden = !changed;
+  }
+  /* Обновляет строку партнёра в списке, не перерисовывая весь список */
+  function refreshRow(p) {
+    const row = root.querySelector(`[data-zb-partner="${p.number}"] .zb-partner-summary`);
+    if (row) row.innerHTML = summary(p);
+    renderFilters();
+    return row?.querySelector('[data-zb-open]');
   }
   function render() {
     const visible = partners.filter(isVisible);
@@ -83,6 +96,12 @@ export function mountZabbix(root) {
     $('[data-zb-list]').hidden = !visible.length;
     $('[data-zb-list]').innerHTML = '<div class="zb-list-columns" aria-hidden="true"><span>Партнёр</span><span>Уведомления и серверы</span><span>Получатели</span><span>Действия</span></div>' + visible.map((p) => `<article class="zb-partner" data-zb-partner="${p.number}"><div class="zb-partner-summary">${summary(p)}</div></article>`).join('');
   }
+  dlg.addEventListener('close', () => {
+    if (!current) return;
+    const btn = refreshRow(current);
+    current = null;
+    btn?.focus({ preventScroll: true });
+  });
   root.addEventListener('input', (e) => {
     const form = e.target.closest('[data-zb-form]');
     if (!form) return;
@@ -107,36 +126,37 @@ export function mountZabbix(root) {
       form.querySelector('[data-zb-error]').textContent = error.message;
       const field = error.field === 'server' ? form.querySelector('[name="server"]') : form.elements.recipients;
       field.setAttribute('aria-invalid', 'true');
-      field.setAttribute('aria-describedby', `zb-error-${p.number}`);
       field.focus();
       return;
     }
     drafts.delete(p.number);
-    renderEditor(p);
-    editorOf(p.number).querySelector('[data-zb-save-state]').textContent = 'Сохранено';
-    $('[data-zb-edit-state]').innerHTML = `<span class="zb-state is-${zabbixState(p)}">${STATES[zabbixState(p)]}</span>`;
-    $('[data-zb-edit-view] .sf-back').focus({ preventScroll: true });
+    dlg.close();
     toast('Настройки партнёра сохранены');
   });
   root.addEventListener('click', (e) => {
     const group = e.target.closest('[data-zb-filter]');
     if (group) { filter = group.dataset.zbFilter; render(); root.querySelector(`[data-zb-filter="${filter}"]`).focus({ preventScroll: true }); return; }
     if (e.target.closest('[data-zb-reset]')) { query = ''; filter = 'all'; $('[data-zb-search]').value = ''; render(); return; }
-    const cancel = e.target.closest('[data-zb-cancel]');
-    if (cancel) { const p = getPartner(cancel.dataset.zbCancel); drafts.delete(p.number); renderEditor(p); $('[data-zb-edit-view] .sf-back').focus({ preventScroll: true }); return; }
-    const all = e.target.closest('[data-zb-all]');
-    if (all) { const p = getPartner(all.dataset.zbAll), d = getDraft(p); d.selected = d.selected.length === p.servers.length ? [] : p.servers.map((s) => s.id); editorOf(p.number).querySelectorAll('[name="server"]').forEach((input) => { input.checked = d.selected.includes(Number(input.value)); }); updateEditor(p); }
+    const open = e.target.closest('[data-zb-open]');
+    if (open) { openEditor(getPartner(open.dataset.zbOpen)); return; }
+    if (e.target.closest('[data-zb-close]')) { dlg.close(); return; }
+    if (e.target.closest('[data-zb-cancel]')) { if (current) drafts.delete(current.number); dlg.close(); return; }
+    if (e.target.closest('[data-zb-all]') && current) {
+      const p = current, d = getDraft(p);
+      d.selected = d.selected.length === p.servers.length ? [] : p.servers.map((s) => s.id);
+      dlg.querySelectorAll('[name="server"]').forEach((input) => { input.checked = d.selected.includes(Number(input.value)); });
+      updateEditor(p);
+    }
   });
   $('[data-zb-search]').addEventListener('input', (e) => { query = e.target.value; render(); });
   render();
+  /* Старые ссылки #zabbix/N открывают панель поверх списка */
   return function route() {
     const id = location.hash.split('/')[1];
-    const p = /^\d+$/.test(id || '') ? getPartner(id) : null;
-    $('[data-zb-list-view]').hidden = !!id;
-    $('[data-zb-edit-view]').hidden = !id;
-    if (!id) { render(); return; }
-    if (!p) { $('[data-zb-edit-view]').innerHTML = `<a class="sf-back" href="#zabbix">${icon('arrowLeft')}К партнёрам</a><section class="lk-card zb-empty"><h2>Партнёр не найден</h2></section>`; return; }
-    $('[data-zb-edit-view]').innerHTML = `<a class="sf-back" href="#zabbix">${icon('arrowLeft')}К партнёрам</a><header class="zb-edit-head"><div><h2>Партнёр ${p.number}</h2><p>${esc(p.email)}</p></div><span data-zb-edit-state><span class="zb-state is-${zabbixState(p)}">${STATES[zabbixState(p)]}</span></span></header><div class="zb-editor" data-zb-editor="${p.number}"></div>`;
-    renderEditor(p);
+    if (!dlg.open) render();
+    if (!id) return;
+    history.replaceState(null, '', '#zabbix');
+    const p = /^\d+$/.test(id) ? getPartner(id) : null;
+    if (p) openEditor(p);
   };
 }
