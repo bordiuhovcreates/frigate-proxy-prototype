@@ -69,5 +69,5 @@
 
 /* при наведении на строку обводка кнопки «Настроить» остаётся и становится зеленоватой */
 @media (hover: hover) {
-  html body.lk .lk-main .ct-row:hover .ct-actions .btn.lk-btn2:not(:hover):not(:disabled) { border-color: color-mix(in srgb, var(--c-primary) 55%, transparent) !important; }
+  html body.lk .lk-main .ct-row.ct-row:hover .ct-actions .btn.lk-btn2.lk-btn2:not(:hover):not(:disabled):not([aria-disabled='true']):not(.lk-disclosure):not(.btn--primary):not(.sv-danger) { border-color: color-mix(in srgb, var(--c-primary) 55%, transparent) !important; }
 }
