@@ -31,10 +31,11 @@ export function mountFaqPages(root) {
       : found.length ? `<div class="afp-overview"><div class="afp-page-columns" aria-hidden="true"><span>Страница</span><span>Вопросов</span><span>Действия</span></div><ul class="afp-page-rows">${found.map(pageRow).join('')}</ul></div>` : `<div class="af-empty"><b>${groups.length ? 'Страницы не найдены' : 'FAQ для страниц пока нет'}</b><p>${groups.length ? 'Измените поисковый запрос.' : 'Добавьте FAQ на первую страницу.'}</p></div>`;
   }
   function list() {
-    title('FAQ для страниц'); rich = null;
+    rich = null;
     if (!groups.some((g) => g.id === filter)) filter = null;
     const current = groups.find((g) => g.id === filter);
-    view.innerHTML = `${current ? `<a class="sf-back" href="#faq-pages">${icon('arrowLeft')}К списку страниц</a><header class="afp-workspace-head"><h2>${esc(pageName(current))}</h2><a class="btn btn--primary af-add" href="#faq-pages/new/${current.id}"><i class="btn-plus" aria-hidden="true"></i>Добавить вопрос</a></header>` : ''}<div class="af-toolbar"><label class="px-search af-search"><span>${icon('search')}</span><input class="input" type="search" data-afp-search value="${esc(query)}" placeholder="${current ? 'Поиск вопроса на этой странице' : 'Страница или вопрос'}" aria-label="Поиск по FAQ для страниц"></label>${current ? '' : '<button class="btn btn--primary af-add" type="button" data-afp-new-page><i class="btn-plus" aria-hidden="true"></i>Добавить FAQ на страницу</button>'}</div><p class="afp-count" data-afp-count role="status"></p><div data-afp-groups></div>`;
+    title(current ? `FAQ: ${pageName(current)}` : 'FAQ для страниц');
+    view.innerHTML = `${current ? `<a class="sf-back" href="#faq-pages">${icon('arrowLeft')}К списку страниц</a>` : ''}<div class="af-toolbar"><label class="px-search af-search"><span>${icon('search')}</span><input class="input" type="search" data-afp-search value="${esc(query)}" placeholder="${current ? 'Поиск вопроса на этой странице' : 'Страница или вопрос'}" aria-label="Поиск по FAQ для страниц"></label>${current ? `<a class="btn btn--primary af-add" href="#faq-pages/new/${current.id}"><i class="btn-plus" aria-hidden="true"></i>Добавить вопрос</a>` : '<button class="btn btn--primary af-add" type="button" data-afp-new-page><i class="btn-plus" aria-hidden="true"></i>Добавить FAQ на страницу</button>'}</div><p class="afp-count" data-afp-count role="status"></p><div data-afp-groups></div>`;
     $('[data-afp-search]').addEventListener('input', (e) => { query = e.target.value; rows(); }); rows();
   }
   const answerKey = () => (lang === 'ru' ? 'answerRu' : 'answerEn');
