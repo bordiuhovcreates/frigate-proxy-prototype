@@ -32,14 +32,14 @@
 .hm-form { min-width: 0; }
 .lk .hm-panel { display: grid; gap: 24px; padding: 28px; }
 .hm-panel h2 { margin: 0; font-size: 24px; line-height: 1.3; font-weight: 600; }
-.hm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.hm-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .hm-field { display: grid; gap: 10px; min-width: 0; color: var(--c-muted); font-size: 14px; line-height: 1.4; }
 .hm-field .input { width: 100%; min-width: 0; min-height: 48px; color: var(--c-text); }
 .hm-field [aria-invalid='true'] { border-color: var(--c-danger); }
 .hm-hint { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 1.5; }
 .hm-form-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; }
 .hm-form-actions { display: grid; grid-template-columns: repeat(2, minmax(160px, 1fr)); justify-self: end; gap: 12px; }
-.hm-panel [data-hm-error]:empty { display: none; }
+.hm-panel [data-hm-error]:empty, .hm-edit [data-hm-error]:empty { display: none; }
 .lk .hm-dialog { width: 520px; }
 .hm-confirm { display: grid; gap: 24px; padding: 28px; }
 .hm-confirm header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }

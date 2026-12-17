@@ -7,7 +7,7 @@ import { alignCartList } from './cart-layout.js';
 
 const nativeOpen = HTMLDialogElement.prototype.showModal;
 const prepared = new WeakSet();
-const frames = '.modal__inner, .px-form, .ba-form, .pf-form, .pg-dialog-form, .ct-form, .hm-confirm, .lk-menu__in, .lk-sheet__in, .bt-picker, .call, .tipbox__inner';
+const frames = '.modal__inner, .px-form, .ba-form, .pf-form, .pg-dialog-form, .ct-form, .hm-confirm, .hm-edit, .lk-menu__in, .lk-sheet__in, .bt-picker, .call, .tipbox__inner';
 const heads = 'header, .pf-edit-head, .ba-form__head, .modal__head, .dd__sheet-head';
 const feet = 'footer, .pf-form__actions, .ct-form__actions';
 

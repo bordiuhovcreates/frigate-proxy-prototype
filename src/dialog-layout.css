@@ -10,7 +10,7 @@
     min-width: 0;
     align-self: stretch;
   }
-  html body dialog :is(.hm-confirm, .pg-dialog-form, .ct-form) > :is(header, footer) { box-sizing: border-box; width: 100%; min-width: 0; }
-  html body dialog :is(.ba-form__head, .modal__head, .hm-confirm > header, .pg-dialog-form > header, .ct-form > header) > :is(h2, div) { min-width: 0; }
-  html body dialog :is(.ba-form__head, .modal__head, .hm-confirm > header, .pg-dialog-form > header, .ct-form > header) > .icon-btn { flex-shrink: 0; margin-left: auto; }
+  html body dialog :is(.hm-confirm, .hm-edit, .pg-dialog-form, .ct-form) > :is(header, footer) { box-sizing: border-box; width: 100%; min-width: 0; }
+  html body dialog :is(.ba-form__head, .modal__head, .hm-confirm > header, .hm-edit > header, .pg-dialog-form > header, .ct-form > header) > :is(h2, div) { min-width: 0; }
+  html body dialog :is(.ba-form__head, .modal__head, .hm-confirm > header, .hm-edit > header, .pg-dialog-form > header, .ct-form > header) > .icon-btn { flex-shrink: 0; margin-left: auto; }
 }

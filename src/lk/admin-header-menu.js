@@ -52,37 +52,43 @@ export function mountHeaderMenu(root, { storageKey = KEY, seed = SEED, base = '#
   function editor(item = null) {
     const x = item || { ruName: '', enName: '', ruUrl: '', enUrl: '' };
     const field = (key, label, placeholder, required = false) => `<label class="hm-field"><span>${label}</span><input class="input" name="${key}" value="${esc(x[key])}" placeholder="${placeholder}" maxlength="${key.endsWith('Url') ? 1000 : 120}"${required ? ' required' : ''}${key.endsWith('Url') ? ' spellcheck="false" inputmode="url"' : ''} autocomplete="off"></label>`;
-    view.innerHTML = `<a class="sf-back" href="${base}">${icon('arrowLeft')}${esc(backLabel)}</a><form class="hm-form" data-hm-form data-id="${item?.id || ''}" novalidate><section class="lk-card hm-panel"><h2>${item ? 'Редактирование раздела' : 'Новый раздел'}</h2><div class="hm-fields">${field('ruName', 'Название RU', 'Например, Главная', true)}${field('enName', 'Название EN', 'Например, Home')}${field('ruUrl', 'Ссылка RU', '/ или https://…', true)}${field('enUrl', 'Ссылка EN', 'Например, /en')}</div><p class="op-error" data-hm-error role="alert"></p><div class="hm-form-footer"><p class="hm-hint">Ссылка — путь от корня сайта или полный адрес с https://. Поля EN можно оставить пустыми.</p><div class="hm-form-actions"><a class="btn lk-btn2" href="${base}">Отмена</a><button class="btn btn--primary" type="submit">Сохранить</button></div></div></section></form>`;
+    dialog.dataset.kind = 'editor';
+    dialog.innerHTML = `<form class="hm-edit" data-hm-form data-id="${item?.id || ''}" novalidate><header><h2 id="${dialogTitle}">${item ? 'Редактирование раздела' : 'Новый раздел'}</h2><button type="button" class="icon-btn icon-btn--plain" data-hm-close aria-label="Закрыть">${icon('close')}</button></header><div class="hm-fields">${field('ruName', 'Название RU', 'Например, Главная', true)}${field('enName', 'Название EN', 'Например, Home')}${field('ruUrl', 'Ссылка RU', '/ или https://…', true)}${field('enUrl', 'Ссылка EN', 'Например, /en')}</div><p class="op-error" data-hm-error role="alert"></p><p class="hm-hint">Ссылка — путь от корня сайта или полный адрес с https://. Поля EN можно оставить пустыми.</p><footer><button class="btn lk-btn2" type="button" data-hm-close>Отмена</button><button class="btn btn--primary" type="submit">Сохранить</button></footer></form>`;
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector('[name="ruName"]').focus({ preventScroll: true });
   }
   function route() {
     const [mode, id] = location.hash.split('/').slice(base.split('/').length);
-    if (!mode) return list();
+    if (!view.querySelector('[data-hm-rows]')) list();
+    if (!mode) { if (dialog.open && dialog.dataset.kind === 'editor') dialog.close(); return; }
     if (mode === 'new' && !id) return editor();
     const item = items.find((x) => String(x.id) === id);
     if (mode === 'edit' && item) return editor(item);
-    view.innerHTML = `<a class="sf-back" href="${base}">${icon('arrowLeft')}${esc(backLabel)}</a><section class="lk-card hm-empty"><h2>Раздел не найден</h2><p>Возможно, он был удалён.</p></section>`;
+    toast('Раздел не найден: возможно, он был удалён', 'error');
+    location.hash = base;
   }
-  view.addEventListener('submit', (event) => {
+  dialog.addEventListener('submit', (event) => {
     const form = event.target.closest('[data-hm-form]');
     if (!form) return;
     event.preventDefault();
     const data = Object.fromEntries(['ruName', 'enName', 'ruUrl', 'enUrl'].map((key) => [key, form.elements[key].value.trim()]));
     const bad = !data.ruName ? ['ruName', 'Укажите название RU.'] : !data.ruUrl ? ['ruUrl', 'Укажите ссылку RU.'] : !validMenuUrl(data.ruUrl) ? ['ruUrl', 'Укажите путь от корня сайта или HTTPS-ссылку.'] : !validMenuUrl(data.enUrl) ? ['enUrl', 'Укажите путь от корня сайта или HTTPS-ссылку.'] : null;
-    if (bad) { $('[data-hm-error]').textContent = bad[1]; form.elements[bad[0]].setAttribute('aria-invalid', 'true'); form.elements[bad[0]].focus({ preventScroll: true }); return; }
+    if (bad) { dialog.querySelector('[data-hm-error]').textContent = bad[1]; form.elements[bad[0]].setAttribute('aria-invalid', 'true'); form.elements[bad[0]].focus({ preventScroll: true }); return; }
     const id = Number(form.dataset.id) || Math.max(0, ...items.map((x) => x.id)) + 1;
     const exists = items.some((x) => x.id === id);
-    if (persist(exists ? items.map((x) => x.id === id ? { id, ...data } : x) : [...items, { id, ...data }])) { location.hash = base; toast(exists ? 'Раздел сохранён' : 'Раздел добавлен'); }
+    if (persist(exists ? items.map((x) => x.id === id ? { id, ...data } : x) : [...items, { id, ...data }])) { if (dialog.open) dialog.close(); location.hash = base; list(); toast(exists ? 'Раздел сохранён' : 'Раздел добавлен'); }
   });
-  view.addEventListener('input', (event) => {
+  dialog.addEventListener('input', (event) => {
     if (!event.target.closest('[data-hm-form]')) return;
     event.target.removeAttribute('aria-invalid');
-    $('[data-hm-error]').textContent = '';
+    dialog.querySelector('[data-hm-error]').textContent = '';
   });
   view.addEventListener('click', (event) => {
     const button = event.target.closest('[data-hm-delete]');
     if (!button) return;
     deleting = items.find((x) => x.id === Number(button.dataset.hmDelete));
     if (!deleting) return;
+    dialog.dataset.kind = 'confirm';
     dialog.innerHTML = `<form class="hm-confirm" data-hm-confirm><header><h2 id="${dialogTitle}">Удалить раздел?</h2><button type="button" class="icon-btn icon-btn--plain" data-hm-close aria-label="Закрыть">${icon('close')}</button></header><p>«${esc(deleting.ruName)}» будет удалён из списка меню.</p><footer><button class="btn lk-btn2" type="button" data-hm-close autofocus>Отмена</button><button class="btn hm-danger" type="submit">Удалить</button></footer></form>`;
     dialog.showModal();
   });
@@ -92,7 +98,7 @@ export function mountHeaderMenu(root, { storageKey = KEY, seed = SEED, base = '#
     event.preventDefault();
     if (deleting && persist(items.filter((x) => x.id !== deleting.id))) { dialog.close(); list(); toast('Раздел удалён'); }
   });
-  dialog.addEventListener('close', () => { deleting = null; });
-  addEventListener('hashchange', () => { if (dialog.open) dialog.close(); });
+  dialog.addEventListener('close', () => { deleting = null; if (dialog.dataset.kind === 'editor' && /\/(edit|new)/.test(location.hash.slice(base.length))) location.hash = base; });
+  addEventListener('hashchange', () => { if (dialog.open && !/\/(edit|new)/.test(location.hash.slice(base.length))) dialog.close(); });
   return route;
 }
