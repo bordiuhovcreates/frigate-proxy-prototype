@@ -66,3 +66,8 @@
   .ct-form footer .btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .ct-row { transition: none; } }
+
+/* при наведении на строку обводка кнопки «Настроить» остаётся и становится зеленоватой */
+@media (hover: hover) {
+  html body.lk .lk-main .ct-row:hover .ct-actions .btn.lk-btn2:not(:hover):not(:disabled) { border-color: color-mix(in srgb, var(--c-primary) 55%, transparent) !important; }
+}
