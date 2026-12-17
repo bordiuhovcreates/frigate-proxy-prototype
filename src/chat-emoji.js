@@ -1,8 +1,9 @@
 // Смайлики в поле чата: общее для виджета и админки. На телефоне кнопка скрыта — они есть на клавиатуре.
 import './chat-emoji.css';
+import { icon } from './icons.js';
 
 const LIST = ['🙂', '😊', '😀', '😄', '😉', '😅', '😂', '🤝', '👍', '👎', '👌', '🙏', '👋', '💪', '🔥', '🎉', '✅', '❌', '❗', '❓', '⏳', '🕐', '💳', '🔑', '🚀', '💚', '😕', '😔', '🤔', '😮', '😢', '😡'];
-const SMILE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>';
+const SMILE = icon('grin');
 
 export function mountEmoji(row) {
   const text = row.querySelector('textarea');

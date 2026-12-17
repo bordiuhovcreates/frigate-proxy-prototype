@@ -129,7 +129,7 @@ export function mountChat(root) {
   root.innerHTML =
     `<div class="ach-side">
       <div class="ach-tools">
-        <div class="ach-find"><input class="input" type="search" placeholder="Номер, e-mail, текст" aria-label="Поиск по всем обращениям: номер, e-mail, заказ или текст"><button type="button" class="sc-ic ach-sound">${SPEAKER}</button></div>
+        <div class="ach-find"><input class="input" type="search" placeholder="Номер, e-mail, текст" aria-label="Поиск по всем обращениям: номер, e-mail, заказ или текст"><button type="button" class="sc-ic sc-mute ach-sound">${SPEAKER}</button></div>
         <div class="ach-filters" role="group" aria-label="Фильтр диалогов"></div>
       </div>
       <div class="ach-list"></div>

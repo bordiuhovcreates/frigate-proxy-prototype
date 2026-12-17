@@ -11,7 +11,7 @@
 .afp-name small { color: var(--c-muted); font-size: 13px; line-height: 1.4; }
 .afp-page-total { font-size: 16px; font-variant-numeric: tabular-nums; }
 .afp-page-actions { --control-compact: var(--control-height); justify-self: start; }
-.afp-workspace-head { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--c-border); }
+.afp-workspace-head { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 4px; }
 .afp-workspace-head h2 { margin: 0; min-width: 0; font-size: 24px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .afp-workspace-head .btn { flex: none; }
 .af .afp-table { grid-template-columns: minmax(0, max-content) repeat(2, max-content); }

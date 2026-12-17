@@ -147,6 +147,7 @@ const admIcon = (id) => {
 };
 
 const ADMIN_GROUPS = [
+  adm('chat', 'Чат поддержки', icon('chat'), 'Чат поддержки'),
   { cat: 'infra', icon: 'farm', title: 'Прокси и серверы', items: [
     adm('servers', 'Серверы', admIcon('servers')),
     adm('stock', 'Наличие прокси', admIcon('stock')),
@@ -159,7 +160,6 @@ const ADMIN_GROUPS = [
     adm('licenses', 'Лицензии', admIcon('licenses')),
   ] },
   { cat: 'sales', icon: 'partner', title: 'Клиенты и продажи', items: [
-    adm('chat', 'Чат', icon('chat'), 'Чат с клиентами'),
     adm('clients', 'Клиенты', admIcon('clients')),
     adm('orders', 'Заказы', lkIcon('orders')),
     adm('orders-mob', 'Заказы (мобильные)', admIcon('orders-mob'), 'Заказы (мобильные)'),
@@ -201,7 +201,7 @@ const ADMIN_FOOT = [
   { id: 'cabinet', label: 'Личный кабинет', icon: 'profile', href: './profile.html' },
   { id: 'exit', label: 'Выйти', icon: 'exit', href: '../' },
 ];
-export const ADMIN_ITEMS = [...ADMIN_GROUPS.flatMap((g) => g.items), ...ADMIN_FOOT];
+export const ADMIN_ITEMS = [...ADMIN_GROUPS.flatMap((g) => g.items || [g]), ...ADMIN_FOOT];
 
 const BELL = lkIcon('bell');
 const MOON = '<svg class="theme-btn__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15,24a12.021,12.021,0,0,1-8.914-3.966,11.9,11.9,0,0,1-3.02-9.309A12.122,12.122,0,0,1,13.085.152a13.061,13.061,0,0,1,5.031.205,2.5,2.5,0,0,1,1.108,4.226c-4.56,4.166-4.164,10.644.807,14.41a2.5,2.5,0,0,1-.7,4.32A13.894,13.894,0,0,1,15,24Z"/></svg>';

@@ -80,7 +80,7 @@
 .sc-head { gap: 8px; }
 .sc-mute__off,
 .sc-mute.is-off .sc-mute__on { display: none; }
-.sc-mute.is-off .sc-mute__off { display: inline; }
+.sc-mute.is-off .sc-mute__off { display: block; }
 
 .sc-log {
   flex: 1;

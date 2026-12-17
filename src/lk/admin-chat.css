@@ -204,3 +204,7 @@ html[data-theme='dark'] .ach-busy { color: #f0c36a; }
 .ach-warn { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fff4d6; color: #6b4a00; }
 .ach-warn b { display: block; font-weight: 600; }
 :root[data-theme="dark"] .ach-warn { background: #3a3018; color: #f6dd9c; }
+
+/* Звук новых сообщений: включён — зелёный значок с волнами и мягкая зелёная подложка, выключен — серый с крестиком. */
+.ach .ach-find .ach-sound { border-color: color-mix(in srgb, var(--c-primary) 45%, transparent); background: var(--c-primary-soft); color: var(--c-primary-ink); }
+.ach .ach-find .ach-sound.is-off { border-color: var(--c-border-strong); background: transparent; color: var(--c-muted); }
