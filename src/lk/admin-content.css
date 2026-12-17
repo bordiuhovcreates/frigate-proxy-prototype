@@ -71,3 +71,9 @@
 @media (hover: hover) {
   html body.lk .lk-main .ct-row.ct-row:hover .ct-actions .btn.lk-btn2.lk-btn2:not(:hover):not(:disabled):not([aria-disabled='true']):not(.lk-disclosure):not(.btn--primary):not(.sv-danger) { border-color: color-mix(in srgb, var(--c-primary) 55%, transparent) !important; }
 }
+
+/* наведение на саму кнопку: зеленоватая заливка и зелёная обводка, сплошной зелёный только при нажатии */
+@media (hover: hover) {
+  html body.lk .lk-main .ct-row .ct-actions .btn.lk-btn2:hover:not(:active):not(:disabled) { background: var(--c-primary-soft) !important; border-color: var(--c-primary) !important; color: var(--c-primary-ink) !important; }
+}
+html body.lk .lk-main .ct-row .ct-actions .btn.lk-btn2:active:not(:disabled) { background: var(--c-primary) !important; border-color: var(--c-primary) !important; color: #fff !important; }
