@@ -191,14 +191,16 @@ export function mountChat(root) {
   // О клиенте: сведения обновляем отдельно от поля заметки, чтобы не сбить набор
   let infoFor = '';
   const row = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
-  // Телефон копируется по нажатию (почта — просто текст); добавить или изменить можно то, чего нет в кабинете
-  const contactRow = (label, kind, value, editable) => row(label,
-    (!value ? '' : kind === 'mail' ? `<span class="ach-mail">${esc(value)}</span>` : `<button type="button" class="ach-copy" data-copy="${esc(value)}" title="Скопировать">${esc(value)}${icon('copy')}</button>`) +
-    (editable ? `<button type="button" class="ach-link" data-contact-edit="${kind}" data-value="${esc(value)}">${value ? 'Изменить' : 'Добавить'}</button>` : ''));
+  // Почта и телефон — просто текст; меняются вместе одной кнопкой в заголовке, адрес входа клиента при этом не меняется
+  const contactRow = (label, value) => row(label, value ? esc(value).replace('@', '<wbr>@') : '<span class="ach-none">Не указан</span>');
   const CONTACTS = {
-    phone: { key: PHONES, type: 'tel', label: 'Телефон клиента', sample: '+79001234567', error: 'Введите от 10 до 15 цифр', ok: (v) => /^\D*(\d\D*){10,15}$/.test(v) },
-    mail: { key: MAILS, type: 'email', label: 'E-mail клиента', sample: 'client@example.com', error: 'Проверьте адрес', ok: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+    phone: { key: PHONES, type: 'tel', label: 'Телефон', sample: '+79001234567', error: 'Введите от 10 до 15 цифр', ok: (v) => /^\D*(\d\D*){10,15}$/.test(v) },
+    mail: { key: MAILS, type: 'email', label: 'E-mail', sample: 'client@example.com', error: 'Проверьте адрес', ok: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
   };
+  const contacts = (c) => ({
+    mail: read(MAILS, {})[c.email] || (c.email.includes('@') ? c.email : ''),
+    phone: read(PHONES, {})[c.email] ?? c.phone ?? about(c)?.phone ?? '',
+  });
   function renderInfo(c) {
     info.hidden = !c;
     if (!c) {
@@ -209,19 +211,17 @@ export function mountChat(root) {
       infoFor = c.email;
       info.innerHTML = `<button type="button" class="btn btn--outline ach-info__back" data-info>К переписке</button>
         <div class="ach-facts"></div>
-        <section class="ach-contacts"><h3>Контакты</h3><dl></dl></section>
+        <section class="ach-contacts"><header><h3>Контакты</h3><button type="button" class="ach-link" data-contacts-edit aria-label="Изменить контакты">Изменить</button></header><dl></dl></section>
         <section><h3>Заметки</h3><ul class="ach-notes"></ul>
           <button type="button" class="btn btn--outline" data-note-add>Добавить заметку</button></section>`;
     }
     const a = about(c);
     const others = chats().filter((x) => x.email === c.email && x.id !== c.id);
     info.querySelector('.ach-facts').innerHTML =
-      `<section><h3>Клиент</h3>${c.guest && a ? '<p class="ach-warn"><b>Не вошёл в аккаунт.</b> Личность не подтверждена: не отправляйте доступы и не меняйте ничего по этой просьбе.</p>' : ''}${a ? `${a.id ? `<a class="btn btn--outline" href="#clients/${a.id}">Профиль клиента</a>` : ''}` : '<p class="ach-hint">Гость: кабинета с такой почтой нет</p>'}</section>` +
+      `<section aria-label="Клиент">${c.guest || !a ? '<h3>Клиент</h3>' : ''}${c.guest && a ? '<p class="ach-warn"><b>Не вошёл в аккаунт.</b> Личность не подтверждена: не отправляйте доступы и не меняйте ничего по этой просьбе.</p>' : ''}${a ? `${a.id ? `<a class="btn btn--outline" href="#clients/${a.id}">Профиль клиента</a>` : ''}` : '<p class="ach-hint">Гость: кабинета с такой почтой нет</p>'}</section>` +
       (others.length ? `<section><h3>Другие обращения</h3><ul class="ach-others">${others.map((x) => `<li><a href="#chat/${x.id}">№${x.no} · ${esc(x.topic)}</a></li>`).join('')}</ul></section>` : '');
-    const phone = read(PHONES, {})[c.email] ?? c.phone ?? a?.phone ?? '';
-    info.querySelector('.ach-contacts dl').innerHTML =
-      contactRow('E-mail', 'mail', c.email.includes('@') ? c.email : read(MAILS, {})[c.email] || '', !c.email.includes('@')) +
-      contactRow('Телефон', 'phone', phone, true);
+    const { mail, phone } = contacts(c);
+    info.querySelector('.ach-contacts dl').innerHTML = contactRow('E-mail', mail) + contactRow('Телефон', phone);
     info.querySelector('.ach-notes').innerHTML = (read(NOTES, {})[c.email] || []).map((n, i) =>
       `<li><p>${esc(n.text)}</p><span>${n.by === ME ? '' : `${esc(n.by)} · `}${when(n.at)}</span><button type="button" class="sc-ic" data-note-del="${i}" aria-label="Удалить заметку">${icon('trash')}</button></li>`).join('');
     syncNotes();
@@ -248,25 +248,28 @@ export function mountChat(root) {
         return true;
       } });
   }
-  function openContact(kind, value) {
-    const rule = CONTACTS[kind];
-    openPanel({ title: rule.label, submit: 'Сохранить', focus: 'input',
-      body: `<label class="ach-field"><span>${rule.label}</span><input class="input" type="${rule.type}" maxlength="60" placeholder="${rule.sample}" value="${esc(value)}"></label>`,
+  function openContacts() {
+    const now = contacts(current());
+    const kinds = ['mail', 'phone'];
+    openPanel({ title: 'Контакты клиента', submit: 'Сохранить', focus: 'input',
+      body: kinds.map((k) => `<label class="ach-field"><span>${CONTACTS[k].label}</span><input class="input" name="${k}" type="${CONTACTS[k].type}" maxlength="60" placeholder="${CONTACTS[k].sample}" value="${esc(now[k])}" aria-describedby="ach-e-${k}"><small class="ach-hint" id="ach-e-${k}" role="alert" hidden>${CONTACTS[k].error}</small></label>`).join(''),
       onSubmit: (form) => {
-        const v = form.querySelector('input').value.trim();
-        const bad = v && !rule.ok(v); // пустое поле убирает значение
-        const hint = form.querySelector('.ach-hint');
-        hint.textContent = rule.error;
-        hint.hidden = !bad;
-        if (bad) return false;
-        localStorage.setItem(rule.key, JSON.stringify({ ...read(rule.key, {}), [infoFor]: v }));
+        const value = (k) => form.elements[k].value.trim();
+        const bad = kinds.filter((k) => {
+          const wrong = Boolean(value(k)) && !CONTACTS[k].ok(value(k)); // пустое поле убирает значение
+          form.elements[k].setAttribute('aria-invalid', wrong);
+          form.querySelector(`#ach-e-${k}`).hidden = !wrong;
+          return wrong;
+        });
+        if (bad.length) { form.elements[bad[0]].focus(); return false; }
+        kinds.filter((k) => value(k) !== now[k]).forEach((k) => localStorage.setItem(CONTACTS[k].key, JSON.stringify({ ...read(CONTACTS[k].key, {}), [infoFor]: value(k) })));
         renderInfo(current());
         return true;
       } });
   }
   function openStatus() {
     const now = getStatus();
-    openPanel({ title: 'Статус поддержки', hint: 'Клиенты видят его в шапке чата на сайте. Через 15 минут без действий «В сети» сам станет «Отошёл».',
+    openPanel({ title: 'Статус поддержки',
       body: `<div class="ach-opts" role="radiogroup" aria-label="Статус поддержки">${Object.entries(STATUSES).map(([k, x]) => `<button type="button" class="ach-opt" role="radio" aria-checked="${k === now}" data-status-set="${k}"><span><b>${x.label}</b><small>${x.hint}</small></span>${k === now ? icon('checkCircle') : ''}</button>`).join('')}</div>` });
   }
   const changeNotes = (fn) => {
@@ -467,13 +470,7 @@ export function mountChat(root) {
   });
   root.addEventListener('click', (e) => {
     if (e.target.closest('[data-info]')) root.classList.toggle('is-info');
-    const copied = e.target.closest('[data-copy]');
-    if (copied) navigator.clipboard?.writeText(copied.dataset.copy).then(() => {
-      copied.classList.add('is-done');
-      setTimeout(() => copied.classList.remove('is-done'), 1200);
-    }, () => {});
-    const edit = e.target.closest('[data-contact-edit]');
-    if (edit) openContact(edit.dataset.contactEdit, edit.dataset.value);
+    if (e.target.closest('[data-contacts-edit]')) openContacts();
     if (e.target.closest('[data-note-add]')) openNote();
     const del = e.target.closest('[data-note-del]');
     if (del) changeNotes((notes) => notes.splice(Number(del.dataset.noteDel), 1));
