@@ -250,3 +250,6 @@ html[data-theme='dark'] .ach-row__text .ach-draft { color: #ff9d94; }
 .ach-filters button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 @media (hover: hover) { .ach-filters button:hover { border-color: var(--c-primary); background: var(--c-primary); color: #fff; } }
 @media (max-width: 767px) { .ach-filters button { min-height: 44px; } }
+
+/* Удаление заметки — красное, как удаление во всей админке */
+@media (hover: hover) { .ach .ach-notes .sc-ic[data-note-del]:hover { border-color: #e5343d; background: #e5343d; color: #fff; } }
