@@ -8,6 +8,7 @@ import { createChatSound } from './chat-sound.js';
 import { mountRecorder, voiceHtml } from './chat-voice.js';
 import { attachHtml, shrinkImage } from './chat-attach.js';
 import { support } from './data.json';
+import { getStatus, onStatus, statusLine, noticeLine, AUTOREPLY, applySchedule } from './chat-presence.js';
 
 const KEY = 'frigate-support';
 const TOPICS = ['Оплата', 'Прокси не работает', 'Замена и возврат', 'Партнёрам', 'Другое'];
@@ -23,7 +24,7 @@ const HINTS = {
 const FIRST_NO = 1044; // номер обращения; на сайте его выдаёт сервер
 const MAX_FILE = 10 * 1024 * 1024;
 export const SPEAKER = '<svg class="sc-mute__on" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.8,4.293A1,1,0,0,0,19.39,5.707a8.911,8.911,0,0,1,0,12.586A1,1,0,1,0,20.8,19.707,10.911,10.911,0,0,0,20.8,4.293Z"/><path d="M18.093,7.293a1,1,0,1,0-1.414,1.414,4.664,4.664,0,0,1,0,6.586,1,1,0,1,0,1.414,1.414A6.665,6.665,0,0,0,18.093,7.293Z"/><path d="M13.819.207A12.055,12.055,0,0,0,6.268,5H5a5.006,5.006,0,0,0-5,5v4a5.006,5.006,0,0,0,5,5H6.269a12.051,12.051,0,0,0,7.55,4.793A1,1,0,0,0,15,22.81V1.19A1,1,0,0,0,13.819.207Z"/></svg><svg class="sc-mute__off" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="m13.644.418c-.228-.19-.529-.268-.821-.215-3.001.555-5.754,2.302-7.554,4.794h-.271C2.241,4.998-.002,7.241-.002,9.998v4.005C-.002,16.76,2.241,19.003,4.998,19.003h.271c1.802,2.495,4.555,4.243,7.554,4.794.06.011.121.017.181.017.232,0,.459-.081.64-.231.228-.19.36-.472.36-.769V1.187c0-.297-.131-.579-.36-.769Zm10.089,13.875c.391.391.391,1.023,0,1.414-.195.195-.451.293-.707.293s-.512-.098-.707-.293l-2.293-2.293-2.293,2.293c-.195.195-.451.293-.707.293s-.512-.098-.707-.293c-.391-.391-.391-1.023,0-1.414l2.293-2.293-2.293-2.293c-.391-.391-.391-1.023,0-1.414s1.023-.391,1.414,0l2.293,2.293,2.293-2.293c.391-.391,1.023-.391,1.414,0s.391,1.023,0,1.414l-2.293,2.293,2.293,2.293Z"/></svg>';
-const CLIP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.6 3.6 0 0 1 5.1 5.1l-9 9a1.8 1.8 0 0 1-2.6-2.6L15.500 6"/></svg>';
+export const CLIP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.6 3.6 0 0 1 5.1 5.1l-9 9a1.8 1.8 0 0 1-2.6-2.6L15.500 6"/></svg>';
 
 function load() {
   try {
@@ -41,10 +42,10 @@ export function mountSupportChat() {
   const root = document.createElement('div');
   root.className = 'sc';
   root.innerHTML =
-    `<button type="button" class="sc-fab" aria-expanded="false" aria-controls="sc-panel">${icon('chat')}<span class="sc-fab__label">Чат</span><span class="sc-fab__down">${icon('chevron')}</span><b class="sc-badge" hidden></b></button>` +
+    `<button type="button" class="sc-fab" aria-expanded="false" aria-controls="sc-panel">${icon('commentAltDots')}<span class="sc-fab__down">${icon('chevron')}</span><b class="sc-badge" hidden></b></button>` +
     `<section class="sc-panel" id="sc-panel" role="dialog" aria-labelledby="sc-title" hidden>
       <header class="sc-head">
-        <div><h2 class="sc-title" id="sc-title">Поддержка Frigate&nbsp;Proxy</h2><p>Обычно отвечаем за&nbsp;${support.responseMinutes}&nbsp;мин</p></div>
+        <div><h2 class="sc-title" id="sc-title">Поддержка Frigate&nbsp;Proxy</h2><p class="sc-status"><i class="sc-dot" aria-hidden="true"></i><span></span></p></div>
         <button type="button" class="sc-ic sc-mute">${SPEAKER}</button>
         <button type="button" class="sc-ic sc-close" aria-label="Закрыть чат">${icon('close')}</button>
       </header>
@@ -54,6 +55,7 @@ export function mountSupportChat() {
         <fieldset class="sc-topics"><legend>Тема обращения</legend>${TOPICS.map((t) => `<label><input type="radio" name="sc-topic" value="${t}"><span>${t}</span></label>`).join('')}</fieldset>
         <label class="sc-email"><span>E-mail для ответа</span><input type="email" autocomplete="email" placeholder="you@example.com"></label>
         <p class="sc-error" role="alert" hidden></p>
+        <p class="sc-away" role="status" hidden></p>
         <p class="sc-file" hidden><span></span><button type="button" class="sc-ic" aria-label="Убрать файл">${icon('close')}</button></p>
         <div class="sc-row">
           <label class="sc-ic sc-attach" title="Прикрепить файл или вставить снимок Ctrl+V">${CLIP}<input type="file" accept="image/*,.pdf,.txt,.log" aria-label="Прикрепить файл"></label>
@@ -66,6 +68,18 @@ export function mountSupportChat() {
   mountEmoji(root.querySelector('.sc-row'));
 
   const q = (s) => root.querySelector(s);
+  const paintStatus = (status) => {
+    const line = q('.sc-status');
+    line.dataset.status = status;
+    line.querySelector('span').textContent = statusLine(status, support.responseMinutes);
+    const away = q('.sc-away');
+    away.textContent = noticeLine(status);
+    away.hidden = !away.textContent;
+  };
+  applySchedule();
+  setInterval(() => { applySchedule(); paintStatus(getStatus()); }, 60000);
+  paintStatus(getStatus());
+  onStatus(paintStatus);
   const fab = q('.sc-fab');
   const panel = q('.sc-panel');
   const log = q('.sc-log');
@@ -105,7 +119,8 @@ export function mountSupportChat() {
     if (m.voice) el.insertAdjacentHTML('beforeend', voiceHtml(m));
     el.insertAdjacentHTML('beforeend', attachHtml(m));
     el.append(Object.assign(document.createElement('time'), {
-      textContent: new Date(m.at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+      textContent: new Date(m.at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+        + (m.from === 'me' && state.readAt && m.at <= state.readAt ? ' · Прочитано' : ''),
     }));
     return el;
   }
@@ -160,6 +175,14 @@ export function mountSupportChat() {
       <button type="button" class="btn btn--primary sc-new">Новый вопрос</button>` : '';
   }
 
+  const unreadCount = () => state.messages.filter((m) => m.from !== 'me').length - (state.seen || 0);
+  // Клиент ушёл в другую вкладку или свернул чат: в названии вкладки видно, что поддержка ответила
+  const baseTitle = document.title.replace(/^\(\d+\) Ответ от поддержки · /, '');
+  const paintTitle = () => {
+    const n = unreadCount();
+    document.title = n > 0 && (panel.hidden || document.hidden) ? `(${n}) Ответ от поддержки · ${baseTitle}` : baseTitle;
+  };
+  document.addEventListener('visibilitychange', paintTitle);
   function render() {
     const hello = bubble({ text: 'Здравствуйте! Выберите тему и напишите, чем помочь.', at: (!starting && (state.past[0] || state).messages[0]?.at) || Date.now() });
     const mark = (t) => Object.assign(document.createElement('p'), { className: 'sc-note', textContent: `Обращение №${t.no} · ${t.topic}` });
@@ -182,11 +205,12 @@ export function mountSupportChat() {
     grow();
     topics.hidden = !fresh();
     emailBox.hidden = !fresh() || Boolean(state.email) || signedIn();
-    const unread = state.messages.filter((m) => m.from !== 'me').length - (state.seen || 0);
+    const unread = unreadCount();
     const badge = q('.sc-badge');
     badge.hidden = unread <= 0 || !panel.hidden;
     badge.textContent = unread > 9 ? '9+' : unread;
     fab.setAttribute('aria-label', !panel.hidden ? 'Свернуть чат' : unread > 0 ? `Чат, новых ответов: ${unread}` : 'Чат с поддержкой');
+    paintTitle();
     log.scrollTop = log.scrollHeight;
   }
 
@@ -314,6 +338,9 @@ export function mountSupportChat() {
     begin();
     state.guest = !signedIn(); // оператор видит, писал человек из кабинета или без входа
     state.messages.push({ from: 'me', text: '', file: '', ...message, at: Date.now() });
+    // Мы не в сети: один раз за час отвечаем автоматически, чтобы клиент знал, что его услышали
+    const away = AUTOREPLY[getStatus()];
+    if (away && !state.messages.some((m) => m.auto && Date.now() - m.at < 3600000)) state.messages.push({ from: 'support', by: 'Автоответ', auto: true, text: away, file: '', at: Date.now() });
     if (!save()) {
       state = was;
       render();

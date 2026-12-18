@@ -6,9 +6,10 @@
   z-index: 90;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  width: 56px;
   height: 56px;
-  padding: 0 24px;
+  padding: 0;
   border: 0;
   border-radius: 10px;
   background: var(--c-primary);
@@ -281,3 +282,21 @@ body.menu-open .sc { display: none; }
 /* Ширина не меняется: значок и слово остаются на месте невидимыми */
 .sc-fab[aria-expanded="true"] > :not(.sc-fab__down) { visibility: hidden; }
 .sc-fab[aria-expanded="true"] .sc-fab__down { display: flex; position: absolute; inset: 0; align-items: center; justify-content: center; }
+
+/* Статус поддержки под названием чата */
+.sc-status { display: flex; align-items: center; gap: 8px; }
+.sc-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c-muted); }
+.sc-status[data-status='online'] .sc-dot { background: var(--c-primary); }
+.sc-status[data-status='away'] .sc-dot { background: #d9a21b; }
+.sc-status[data-status='offline'] .sc-dot { background: #9aa3af; }
+
+/* Подсказка над полем, пока поддержка не в сети */
+.sc-away { margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: var(--c-code-bg); color: var(--c-muted); font-size: 13px; line-height: 1.4; }
+
+/* Воздух (17.12): окно крупнее и выше кнопки «свернуть», шапка просторнее */
+@media (min-width: 768px) {
+  .sc-panel { width: 420px; height: min(680px, calc(100dvh - 140px)); bottom: 108px; }
+  .sc-panel .sc-head { padding: 20px 20px 20px 24px; gap: 12px; }
+  .sc-panel .sc-head > div { display: flex; flex-direction: column; gap: 6px; }
+  .sc-panel .sc-log { padding: 20px; }
+}

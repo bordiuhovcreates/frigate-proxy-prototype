@@ -3,12 +3,14 @@
 import { icon } from '../icons.js';
 import { createChatSound } from '../chat-sound.js';
 import { mountRecorder, voiceHtml } from '../chat-voice.js';
-import { attachHtml } from '../chat-attach.js';
+import { attachHtml, shrinkImage } from '../chat-attach.js';
 import { mountEmoji } from '../chat-emoji.js';
-import { SPEAKER } from '../support-chat.js';
+import { SPEAKER, CLIP } from '../support-chat.js';
 import { DEMO_BALANCE } from '../demo-account.js';
 import site from '../data.json';
 import { createReplies } from './admin-chat-replies.js';
+import { STATUSES, getStatus, setStatus, onStatus, autoAway } from '../chat-presence.js';
+import { openMenu } from './shell.js';
 import { LIST } from './admin-clients.js';
 import { clientData } from './admin-client.js';
 import { buildDemoProxies } from './proxy-demo-data.js';
@@ -47,12 +49,13 @@ const DEMO = [
     { from: 'me', text: 'Спасибо, всё работает!', at: now - 1480 * MIN },
   ] },
 ];
-const FILTERS = [['open', 'Открытые'], ['wait', 'Ждут ответа'], ['closed', 'Закрытые']];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const preview = (m) => m.text || (m.voice ? 'Голосовое сообщение' : m.image ? 'Снимок экрана' : m.file);
 const last = (c) => c.messages.at(-1);
-const waits = (c) => !c.closed && last(c).from === 'me';
+// Автоответ не считается ответом человека: клиент по-прежнему ждёт
+const human = (c) => c.messages.filter((m) => !m.auto);
+const waits = (c) => !c.closed && human(c).at(-1)?.from === 'me';
 const when = (at) => {
   const d = new Date(at);
   return d.toDateString() === new Date().toDateString()
@@ -64,7 +67,7 @@ const ago = (at) => {
   return min < 1 ? 'меньше минуты' : min < 60 ? `${min} мин` : min < 1440 ? `${Math.floor(min / 60)} ч` : `${Math.floor(min / 1440)} дн.`;
 };
 // Сколько клиент ждёт: от первого сообщения после нашего последнего ответа
-const waitFrom = (c) => c.messages[c.messages.findLastIndex((m) => m.from !== 'me') + 1].at;
+const waitFrom = (c) => { const h = human(c); return h[h.findLastIndex((m) => m.from !== 'me') + 1].at; };
 const status = (c) => (c.closed ? [`Закрыто${{ yes: ' · помогли', no: ' · не помогли' }[c.rate] || ''}`, c.rate === 'no' ? 'is-wait' : 'is-closed'] : waits(c) ? [`Ждёт ${ago(waitFrom(c))}`, 'is-wait'] : ['Отвечено', 'is-done']);
 
 function liveState() {
@@ -121,23 +124,35 @@ function change(id, fn) {
 }
 
 export function mountChat(root) {
-  let filter = 'open';
   let query = '';
-  const drafts = {};
+  // Недописанные ответы и «прочитано» живут в браузере: после перехода к другому клиенту и после обновления страницы не теряются
+  const drafts = read('frigate-chat-drafts', {});
+  const seen = read('frigate-chat-seen', {});
+  const saveDrafts = () => localStorage.setItem('frigate-chat-drafts', JSON.stringify(Object.fromEntries(Object.entries(drafts).filter(([, v]) => v && v.trim()))));
+  const markSeen = (id) => { seen[id] = Date.now(); localStorage.setItem('frigate-chat-seen', JSON.stringify(seen)); };
 
   root.className = 'ach';
   root.innerHTML =
     `<div class="ach-side">
       <div class="ach-tools">
-        <div class="ach-find"><input class="input" type="search" placeholder="Номер, e-mail, текст" aria-label="Поиск по всем обращениям: номер, e-mail, заказ или текст"><button type="button" class="sc-ic sc-mute ach-sound">${SPEAKER}</button></div>
-        <div class="ach-filters" role="group" aria-label="Фильтр диалогов"></div>
+        <div class="ach-find"><input class="input" type="search" placeholder="Номер, e-mail, текст" aria-label="Поиск по всем обращениям: номер, e-mail, заказ или текст"><button type="button" class="ach-status" aria-haspopup="dialog"><i class="sc-dot" aria-hidden="true"></i></button><button type="button" class="sc-ic sc-mute ach-sound">${SPEAKER}</button></div>
       </div>
       <div class="ach-list"></div>
     </div>
     <section class="ach-talk" aria-label="Переписка"></section>
-    <aside class="ach-info" aria-label="О клиенте" hidden></aside>`;
+    <aside class="ach-info" aria-label="О клиенте" hidden></aside>
+    <dialog class="ba-dialog ach-dialog" aria-labelledby="ach-dialog-title"></dialog>`;
   const list = root.querySelector('.ach-list');
-  const filters = root.querySelector('.ach-filters');
+  const statusBtn = root.querySelector('.ach-status');
+  const paintStatus = () => {
+    const v = getStatus();
+    statusBtn.dataset.status = v;
+    statusBtn.title = statusBtn.ariaLabel = `Ваш статус для клиентов: ${STATUSES[v].label}`;
+  };
+  paintStatus();
+  onStatus(paintStatus);
+  autoAway();
+  statusBtn.addEventListener('click', () => openStatus());
   const talk = root.querySelector('.ach-talk');
   const info = root.querySelector('.ach-info');
   const openId = () => {
@@ -175,7 +190,6 @@ export function mountChat(root) {
 
   // О клиенте: сведения обновляем отдельно от поля заметки, чтобы не сбить набор
   let infoFor = '';
-  const rub = (n) => `${n.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`;
   const row = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
   // Телефон копируется по нажатию (почта — просто текст); добавить или изменить можно то, чего нет в кабинете
   const contactRow = (label, kind, value, editable) => row(label,
@@ -195,17 +209,14 @@ export function mountChat(root) {
       infoFor = c.email;
       info.innerHTML = `<button type="button" class="btn btn--outline ach-info__back" data-info>К переписке</button>
         <div class="ach-facts"></div>
-        <section class="ach-contacts"><h3>Контакты</h3><dl></dl>
-          <form data-contact novalidate hidden><input maxlength="60"><p class="ach-hint" role="alert" hidden></p><button type="submit" class="btn btn--outline">Сохранить</button></form></section>
+        <section class="ach-contacts"><h3>Контакты</h3><dl></dl></section>
         <section><h3>Заметки</h3><ul class="ach-notes"></ul>
-          <button type="button" class="btn btn--outline" data-note-add>Добавить заметку</button>
-          <form data-note hidden><p class="ach-hint">Клиент её не увидит</p><textarea rows="2" maxlength="500" placeholder="Например: обещали замену до пятницы" aria-label="Новая заметка"></textarea><button type="submit" class="btn btn--outline">Добавить</button></form></section>`;
+          <button type="button" class="btn btn--outline" data-note-add>Добавить заметку</button></section>`;
     }
     const a = about(c);
     const others = chats().filter((x) => x.email === c.email && x.id !== c.id);
     info.querySelector('.ach-facts').innerHTML =
-      `<section><h3>Клиент</h3>${c.guest && a ? '<p class="ach-warn"><b>Не вошёл в аккаунт.</b> Личность не подтверждена: не отправляйте доступы и не меняйте ничего по этой просьбе.</p>' : ''}${a ? `<dl>${row('Баланс', rub(a.bal))}</dl>${a.id ? `<a class="btn btn--outline" href="#clients/${a.id}">Профиль клиента</a>` : ''}` : '<p class="ach-hint">Гость: кабинета с такой почтой нет</p>'}</section>` +
-      (a ? `<section><h3>Последние заказы</h3><ul class="ach-orders">${a.orders.slice(0, 3).map((o) => `<li><b>№${o.no}</b><span>${o.paid ? 'Оплачен' : 'Не оплачен'}</span><p>${esc(o.item)}, ${o.qty} шт.</p></li>`).join('')}</ul></section>` : '') +
+      `<section><h3>Клиент</h3>${c.guest && a ? '<p class="ach-warn"><b>Не вошёл в аккаунт.</b> Личность не подтверждена: не отправляйте доступы и не меняйте ничего по этой просьбе.</p>' : ''}${a ? `${a.id ? `<a class="btn btn--outline" href="#clients/${a.id}">Профиль клиента</a>` : ''}` : '<p class="ach-hint">Гость: кабинета с такой почтой нет</p>'}</section>` +
       (others.length ? `<section><h3>Другие обращения</h3><ul class="ach-others">${others.map((x) => `<li><a href="#chat/${x.id}">№${x.no} · ${esc(x.topic)}</a></li>`).join('')}</ul></section>` : '');
     const phone = read(PHONES, {})[c.email] ?? c.phone ?? a?.phone ?? '';
     info.querySelector('.ach-contacts dl').innerHTML =
@@ -217,15 +228,46 @@ export function mountChat(root) {
   }
   // Без заметок в колонке только кнопка: заголовок и поле появляются, когда нужны
   function syncNotes() {
-    const form = info.querySelector('[data-note]');
-    info.querySelector('[data-note-add]').hidden = !form.hidden;
-    form.parentElement.querySelector('h3').hidden = form.hidden && !info.querySelector('.ach-notes li');
+    info.querySelector('.ach-notes').parentElement.querySelector('h3').hidden = !info.querySelector('.ach-notes li');
   }
-  function toggleNote(open) {
-    const form = info.querySelector('[data-note]');
-    form.hidden = !open;
-    syncNotes();
-    (open ? form.querySelector('textarea') : info.querySelector('[data-note-add]')).focus();
+  // Всё, что вводит оператор (статус, заметка, контакт), открывается в общей правой панели сайта
+  const panel = root.querySelector('.ach-dialog');
+  function openPanel({ title, body, submit, hint = '', onSubmit, focus }) {
+    panel.innerHTML = `<form class="hm-edit ach-form-panel" novalidate><header><h2 id="ach-dialog-title">${title}</h2><button class="icon-btn icon-btn--plain" type="button" data-panel-close aria-label="Закрыть">${icon('close')}</button></header><div class="ach-fields">${body}<p class="ach-hint" role="alert" hidden></p>${hint ? `<p class="ach-note-hint">${hint}</p>` : ''}</div>${submit ? `<footer><button class="btn btn--outline" type="button" data-panel-close>Отмена</button><button class="btn btn--primary" type="submit">${submit}</button></footer>` : ''}</form>`;
+    panel.onSubmit = onSubmit;
+    if (!panel.open) panel.showModal();
+    panel.querySelector(focus || 'textarea, input')?.focus({ preventScroll: true });
+  }
+  function openNote() {
+    openPanel({ title: 'Новая заметка', submit: 'Добавить', hint: 'Клиент её не увидит', focus: 'textarea',
+      body: '<label class="ach-field"><span>Заметка</span><textarea class="input" rows="5" maxlength="500" placeholder="Например: обещали замену до пятницы"></textarea></label>',
+      onSubmit: (form) => {
+        const words = form.querySelector('textarea').value.trim();
+        if (!words) return false;
+        changeNotes((notes) => notes.push({ by: ME, text: words, at: Date.now() }));
+        return true;
+      } });
+  }
+  function openContact(kind, value) {
+    const rule = CONTACTS[kind];
+    openPanel({ title: rule.label, submit: 'Сохранить', focus: 'input',
+      body: `<label class="ach-field"><span>${rule.label}</span><input class="input" type="${rule.type}" maxlength="60" placeholder="${rule.sample}" value="${esc(value)}"></label>`,
+      onSubmit: (form) => {
+        const v = form.querySelector('input').value.trim();
+        const bad = v && !rule.ok(v); // пустое поле убирает значение
+        const hint = form.querySelector('.ach-hint');
+        hint.textContent = rule.error;
+        hint.hidden = !bad;
+        if (bad) return false;
+        localStorage.setItem(rule.key, JSON.stringify({ ...read(rule.key, {}), [infoFor]: v }));
+        renderInfo(current());
+        return true;
+      } });
+  }
+  function openStatus() {
+    const now = getStatus();
+    openPanel({ title: 'Статус поддержки', hint: 'Клиенты видят его в шапке чата на сайте. Через 15 минут без действий «В сети» сам станет «Отошёл».',
+      body: `<div class="ach-opts" role="radiogroup" aria-label="Статус поддержки">${Object.entries(STATUSES).map(([k, x]) => `<button type="button" class="ach-opt" role="radio" aria-checked="${k === now}" data-status-set="${k}"><span><b>${x.label}</b><small>${x.hint}</small></span>${k === now ? icon('checkCircle') : ''}</button>`).join('')}</div>` });
   }
   const changeNotes = (fn) => {
     const all = read(NOTES, {});
@@ -263,25 +305,31 @@ export function mountChat(root) {
       b.textContent = n;
       b.title = `Ждут ответа: ${n}`;
     });
+    // Число ждущих в названии вкладки: оператор работает в других вкладках
+    const wanted = `${n ? `(${n}) ` : ''}${document.title.replace(/^\(\d+\) /, '')}`;
+    if (document.title !== wanted) document.title = wanted;
   }
 
   function renderList() {
     const all = chats();
-    const pick = { open: (c) => !c.closed, wait: waits, closed: (c) => c.closed };
-    filters.innerHTML = FILTERS.map(([id, label]) =>
-      `<button type="button" data-filter="${id}" aria-pressed="${!query.trim() && filter === id}">${label} <span>${all.filter(pick[id]).length}</span></button>`).join('');
     const q = query.trim().toLowerCase();
     // Поиск идёт по всей истории, в том числе по закрытым чатам, какой бы фильтр ни был выбран
-    const rows = all.filter((c) => (q ? [c.email, c.order, c.topic, `№${c.no}`, ...c.messages.map((m) => m.text)].join(' ').toLowerCase().includes(q) : pick[filter](c)));
+    const longest = (c) => (waits(c) ? waitFrom(c) : Infinity);
+    const rows = all.filter((c) => (q ? [c.email, c.order, c.topic, `№${c.no}`, ...c.messages.map((m) => m.text)].join(' ').toLowerCase().includes(q) : !c.closed))
+      // Сверху тот, кто ждёт дольше всех, ниже остальные по времени последнего сообщения
+      .sort((a, b) => longest(a) - longest(b) || last(b).at - last(a).at);
     list.innerHTML = rows.map((c) => {
       const [label, cls] = status(c);
       const m = last(c);
-      return `<a class="ach-row${waits(c) ? ' is-wait' : ''}" href="#chat/${c.id}"${c.id === openId() ? ' aria-current="true"' : ''}>
-        <span class="ach-row__top"><b>${esc(c.email)}</b><time>${when(m.at)}</time></span>
+      const close = c.archived ? '' : c.closed
+        ? `<button type="button" class="ach-row-close is-reopen" data-close-row="${c.id}" aria-label="Открыть обращение №${c.no}">Открыть снова</button>`
+        : `<button type="button" class="ach-row-close" data-close-row="${c.id}" title="Закрыть обращение" aria-label="Закрыть обращение №${c.no}">${icon('circleXmark')}</button>`;
+      return `<div class="ach-item"><a class="ach-row${waits(c) ? ' is-wait' : ''}" href="#chat/${c.id}"${c.id === openId() ? ' aria-current="true"' : ''}>
+        <span class="ach-row__top"><b>${esc(c.email)}</b></span>
         <span class="ach-row__about">№${c.no} · ${esc(c.topic)}${c.guest ? ' · без входа' : ''}</span>
-        <span class="ach-row__text">${m.from === 'me' ? '' : `${m.by && m.by !== ME ? esc(m.by) : 'Вы'}: `}${esc(preview(m))}</span>
-        <span class="ach-row__status ${cls}">${label}</span></a>`;
-    }).join('') || `<p class="ach-empty">${q ? 'Ничего не найдено' : filter === 'closed' ? 'Закрытых обращений нет' : 'Открытых обращений нет'}</p>`;
+        <span class="ach-row__text">${drafts[c.id] && drafts[c.id].trim() && c.id !== openId() ? `<em class="ach-draft">Черновик:</em> ${esc(drafts[c.id].trim())}` : `${m.from === 'me' ? '' : `${m.by && m.by !== ME ? esc(m.by) : 'Вы'}: `}${esc(preview(m))}`}</span>
+        <span class="ach-row__foot"><span class="ach-row__status ${cls}">${label}</span><time title="Время последнего сообщения">${when(m.at)}</time></span></a>${close}</div>`;
+    }).join('') || `<p class="ach-empty">${q ? 'Ничего не найдено' : 'Обращений в работе нет'}</p>`;
   }
 
   let recorder = null;
@@ -297,6 +345,10 @@ export function mountChat(root) {
   function renderTalk() {
     const id = openId();
     const c = current();
+    if (c && !c.archived && waits(c) && !root.hidden) markSeen(c.id);
+    // Клиент видит у своих сообщений «Прочитано», как только мы открыли диалог
+    const lastFromClient = c ? Math.max(0, ...c.messages.filter((m) => m.from === 'me').map((m) => m.at)) : 0;
+    if (c?.id === 'live' && !c.archived && !root.hidden && (c.readAt || 0) < lastFromClient) change('live', (s) => { s.readAt = Date.now(); });
     renderInfo(c);
     if (!c) root.classList.remove('is-info');
     root.classList.toggle('is-open', Boolean(c));
@@ -336,7 +388,8 @@ export function mountChat(root) {
       <form class="ach-form">
         <p class="ach-busy" role="status" hidden></p>
         <p class="sc-error" role="alert" hidden></p>
-        <div class="sc-row"><button type="button" class="sc-ic" data-replies title="Быстрые ответы" aria-label="Быстрые ответы">${icon('bolt')}</button><textarea rows="1" placeholder="Ответ клиенту" aria-label="Ответ клиенту"></textarea><button type="submit" class="sc-send" aria-label="Отправить">${icon('send')}</button></div>
+        <p class="sc-file" hidden><span></span><button type="button" class="sc-ic" data-file-remove aria-label="Убрать файл">${icon('close')}</button></p>
+        <div class="sc-row"><button type="button" class="sc-ic" data-replies title="Быстрые ответы" aria-label="Быстрые ответы">${icon('bolt')}</button><label class="sc-ic sc-attach" title="Прикрепить файл или вставить снимок Ctrl+V">${CLIP}<input type="file" accept="image/*,.pdf,.txt,.log" aria-label="Прикрепить файл"></label><textarea rows="1" placeholder="Ответ клиенту" aria-label="Ответ клиенту"></textarea><button type="submit" class="sc-send" aria-label="Отправить">${icon('send')}</button></div>
       </form>`;
       mountEmoji(talk.querySelector('.sc-row'));
       const error = talk.querySelector('.sc-error');
@@ -369,13 +422,29 @@ export function mountChat(root) {
     const text = talk.querySelector('textarea');
     if (!text) return;
     text.value = drafts[openId()] = text.value.trim() ? `${text.value.trimEnd()}\n${reply}` : reply;
+    saveDrafts();
     grow(text);
     text.focus();
   });
   function grow(text) {
     text.style.height = '';
     if (text.value) text.style.height = `${text.scrollHeight}px`;
-    recorder?.sync();
+    recorder?.sync(Boolean(fileInput()?.files.length));
+  }
+  const fileInput = () => talk.querySelector('.sc-attach input');
+  function setFile(fail = '') {
+    const input = fileInput();
+    const f = input.files[0];
+    const error = talk.querySelector('.sc-error');
+    const row = talk.querySelector('.sc-file');
+    if (f && f.size > 10 * 1024 * 1024) {
+      input.value = '';
+      error.textContent = 'Файл больше 10 МБ. Выберите другой.';
+      error.hidden = false;
+    } else if (!fail) error.hidden = true;
+    row.hidden = !input.files.length;
+    row.querySelector('span').textContent = input.files[0]?.name || '';
+    recorder?.sync(input.files.length > 0);
   }
 
   function render() {
@@ -392,17 +461,11 @@ export function mountChat(root) {
     } else if (e.target.matches('.ach-form textarea')) {
       sayBusy();
       drafts[openId()] = e.target.value;
+      saveDrafts();
       grow(e.target);
     }
   });
   root.addEventListener('click', (e) => {
-    const f = e.target.closest('[data-filter]');
-    if (f) {
-      filter = f.dataset.filter;
-      query = root.querySelector('[type="search"]').value = '';
-      renderList();
-      filters.querySelector(`[data-filter="${filter}"]`).focus();
-    }
     if (e.target.closest('[data-info]')) root.classList.toggle('is-info');
     const copied = e.target.closest('[data-copy]');
     if (copied) navigator.clipboard?.writeText(copied.dataset.copy).then(() => {
@@ -410,22 +473,28 @@ export function mountChat(root) {
       setTimeout(() => copied.classList.remove('is-done'), 1200);
     }, () => {});
     const edit = e.target.closest('[data-contact-edit]');
-    if (edit) {
-      const form = info.querySelector('[data-contact]');
-      const rule = CONTACTS[edit.dataset.contactEdit];
-      const input = form.querySelector('input');
-      form.dataset.contact = edit.dataset.contactEdit;
-      Object.assign(input, { type: rule.type, placeholder: rule.sample, value: edit.dataset.value });
-      input.setAttribute('aria-label', rule.label);
-      form.querySelector('.ach-hint').textContent = rule.error;
-      form.querySelector('.ach-hint').hidden = true;
-      form.hidden = false;
-      input.focus();
-    }
-    if (e.target.closest('[data-note-add]')) toggleNote(true);
+    if (edit) openContact(edit.dataset.contactEdit, edit.dataset.value);
+    if (e.target.closest('[data-note-add]')) openNote();
     const del = e.target.closest('[data-note-del]');
     if (del) changeNotes((notes) => notes.splice(Number(del.dataset.noteDel), 1));
+    const setTo = e.target.closest('[data-status-set]');
+    if (setTo) {
+      setStatus(setTo.dataset.statusSet);
+      paintStatus();
+      panel.close();
+    }
+    if (e.target.closest('[data-panel-close]')) panel.close();
     if (e.target.closest('[data-replies]')) openReplies();
+    if (e.target.closest('[data-file-remove]')) { fileInput().value = ''; setFile(); talk.querySelector('textarea').focus(); }
+    const closeRow = e.target.closest('[data-close-row]');
+    if (closeRow) {
+      const rowId = closeRow.dataset.closeRow;
+      change(rowId, (c) => { c.closed = !c.closed; c.rate = ''; });
+      // Закрыли открытый диалог прямо из списка: в центре снова пусто, пока не выберут другой
+      if (rowId === openId() && !closeRow.classList.contains('is-reopen')) { location.hash = '#chat'; return; }
+      render();
+      return;
+    }
     if (e.target.closest('[data-close-chat]')) {
       change(openId(), (c) => { c.closed = !c.closed; c.rate = ''; });
       render();
@@ -437,38 +506,34 @@ export function mountChat(root) {
     e.preventDefault();
     e.target.form.requestSubmit();
   });
-  root.addEventListener('submit', (e) => {
+  root.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (e.target.matches('[data-contact]')) {
-      const kind = e.target.dataset.contact;
-      const rule = CONTACTS[kind];
-      const value = e.target.querySelector('input').value.trim();
-      // Пустое поле убирает значение
-      const bad = value && !rule.ok(value);
-      e.target.querySelector('.ach-hint').hidden = !bad;
-      if (bad) return;
-      localStorage.setItem(rule.key, JSON.stringify({ ...read(rule.key, {}), [infoFor]: value }));
-      e.target.hidden = true;
-      renderInfo(current());
-      info.querySelector(`[data-contact-edit="${kind}"]`)?.focus();
-      return;
-    }
-    if (e.target.matches('[data-note]')) {
-      const note = e.target.querySelector('textarea');
-      const words = note.value.trim();
-      note.value = '';
-      if (words) changeNotes((notes) => notes.push({ by: ME, text: words, at: Date.now() }));
-      toggleNote(false); // пустая заметка просто закрывает поле
+    if (e.target.closest('.ach-dialog')) {
+      if (panel.onSubmit?.(e.target)) panel.close();
       return;
     }
     const id = openId();
     const text = talk.querySelector('textarea');
     const value = text.value.trim();
+    const attached = fileInput().files[0];
     text.focus();
-    if (!value) return;
-    answer(id, { text: value });
+    if (!value && !attached) return;
+    const image = await shrinkImage(attached);
+    answer(id, { text: value, ...(attached && { file: attached.name }), ...(image && { image }) });
     delete drafts[id];
+    saveDrafts();
     render();
+  });
+  root.addEventListener('change', (e) => { if (e.target.matches('.sc-attach input')) setFile(); });
+  root.addEventListener('paste', (e) => {
+    if (!e.target.matches('.ach-form textarea')) return;
+    const shot = [...e.clipboardData.files].find((f) => f.type.startsWith('image/'));
+    if (!shot) return;
+    e.preventDefault();
+    const box = new DataTransfer();
+    box.items.add(shot);
+    fileInput().files = box.files;
+    setFile();
   });
   addEventListener('storage', (e) => {
     if (e.key === BUSY) return renderBusy();
@@ -481,7 +546,9 @@ export function mountChat(root) {
   });
 
   // Время ожидания в карточках
-  setInterval(() => { if (!root.hidden && !list.contains(document.activeElement)) renderList(); }, MIN);
+  setInterval(() => { renderBadge(); if (!root.hidden && !list.contains(document.activeElement)) renderList(); }, MIN);
+  // Админка меняет название вкладки при смене раздела: возвращаем число ждущих
+  new MutationObserver(renderBadge).observe(document.querySelector('title'), { childList: true, characterData: true, subtree: true });
   renderSound();
   renderBadge();
   return render;

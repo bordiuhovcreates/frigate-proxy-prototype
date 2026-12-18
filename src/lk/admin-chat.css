@@ -17,32 +17,18 @@
 .ach-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--c-border); }
 .ach-tools { display: grid; gap: 12px; padding: 20px; border-bottom: 1px solid var(--c-border); }
 .ach-tools .input { width: 100%; }
-.ach-filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.ach-filters button {
-  flex: 1 1 auto;
-  text-align: center;
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid var(--c-border);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--c-text);
-  font: 400 14px/20px var(--font);
-  text-align: left;
-  cursor: pointer;
-}
-.ach-filters button[aria-pressed='true'] { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
 
 .ach-find { display: flex; gap: 8px; }
 .ach-find .input { flex: 1; min-width: 0; }
 .ach .ach-find .ach-sound { width: 48px; height: 48px; }
 
-.ach-list { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 12px; overflow-y: auto; scrollbar-width: thin; }
+.ach-list { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 12px; overflow-y: auto; scrollbar-width: none; }
+.ach-list::-webkit-scrollbar { display: none; }
 .ach-row {
   flex: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  padding: 16px;
+  padding: 20px;
   border: 1px solid var(--c-border);
   border-radius: 10px;
   color: var(--c-text);
@@ -51,12 +37,13 @@
   text-decoration: none;
 }
 .ach-row__top { display: flex; justify-content: space-between; gap: 12px; }
-.ach-row__top b { min-width: 0; font-size: 16px; font-weight: 400; overflow-wrap: anywhere; }
+.ach-row__top b { min-width: 0; font-size: 16px; line-height: 24px; font-weight: 400; overflow-wrap: anywhere; }
+.ach-row__about { margin-top: 2px; }
 .ach-row.is-wait .ach-row__top b { font-weight: 600; }
 .ach-row time { flex: none; }
 .ach-row time,
 .ach-row__about { color: var(--c-muted); }
-.ach-row__text { display: -webkit-box; margin-top: 8px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.ach-row__text { display: -webkit-box; margin-top: 12px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .ach-row__status { justify-self: start; margin-top: 12px; padding: 4px 10px; border-radius: 8px; background: var(--c-code-bg); color: var(--c-muted); }
 .ach-row__status.is-wait { background: #fde8e7; color: #b42318; font-weight: 600; }
 .ach-row__status.is-done { background: var(--c-good-soft); color: #1f7a2e; }
@@ -124,16 +111,12 @@ html[data-theme='dark'] .ach-busy { color: #f0c36a; }
 .ach-info textarea { width: 100%; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--c-border-strong); border-radius: 10px; background: var(--c-surface); color: var(--c-text); font: inherit; resize: none; field-sizing: content; max-height: 160px; }
 
 @media (hover: hover) {
-  .ach-row:not([aria-current]):hover,
-  .ach-filters button[aria-pressed='false']:hover { background: var(--c-primary-soft); }
 }
 
 @media (max-width: 767px) {
   .ach { display: block; height: auto; min-height: 0; }
   .ach-side { border-right: 0; }
   .ach-tools { padding: 16px; }
-  .ach-filters { flex-wrap: nowrap; gap: 6px; }
-  .ach-filters button { padding-inline: 4px; white-space: nowrap; }
   .ach-talk { display: none; }
   .ach.is-open .ach-side { display: none; }
   .ach.is-open .ach-talk { display: flex; height: calc(100dvh - 232px - env(safe-area-inset-bottom)); min-height: 360px; }
@@ -208,3 +191,60 @@ html[data-theme='dark'] .ach-busy { color: #f0c36a; }
 /* Звук новых сообщений: включён — зелёный значок с волнами и мягкая зелёная подложка, выключен — серый с крестиком. */
 .ach .ach-find .ach-sound { border-color: color-mix(in srgb, var(--c-primary) 45%, transparent); background: var(--c-primary-soft); color: var(--c-primary-ink); }
 .ach .ach-find .ach-sound.is-off { border-color: var(--c-border-strong); background: transparent; color: var(--c-muted); }
+
+/* Статус поддержки: что видят клиенты */
+.ach .ach-status { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--c-border-strong); border-radius: 10px; background: var(--c-surface); cursor: pointer; }
+.ach .ach-status .sc-dot { width: 12px; height: 12px; margin: 0; border-radius: 50%; }
+.ach .ach-status .sc-dot { background: var(--c-muted); }
+.ach .ach-status[data-status='online'] .sc-dot { background: var(--c-primary); }
+.ach .ach-status[data-status='away'] .sc-dot { background: #d9a21b; }
+.ach .ach-status[data-status='offline'] .sc-dot { background: #9aa3af; }
+@media (hover: hover) { .ach .ach-status:hover { border-color: var(--c-primary); } }
+
+/* Пометка непрочитанного и черновика в списке диалогов */
+.ach-row__text .ach-draft { color: #b42318; font-style: normal; }
+html[data-theme='dark'] .ach-row__text .ach-draft { color: #ff9d94; }
+
+/* Отмена рядом с сохранением в полях контакта и заметки */
+.ach-info .ach-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+
+/* Правая панель оператора: статус, заметка, контакт */
+.ach-dialog .ach-fields { display: grid; gap: 20px; }
+.ach-dialog .ach-field { display: grid; gap: 12px; }
+.ach-dialog .ach-field > span { color: var(--c-muted); font-size: 14px; }
+.ach-dialog textarea.input { padding: 14px 16px; min-height: 140px; resize: vertical; line-height: 1.5; }
+.ach-dialog .ach-hint { margin: 0; color: var(--c-danger); font-size: 14px; }
+.ach-dialog .ach-note-hint { margin: -8px 0 0; color: var(--c-muted); font-size: 14px; line-height: 1.5; }
+.ach-opts { display: grid; gap: 12px; }
+.ach-dialog .ach-opt { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 14px 16px; border: 1px solid var(--c-border-strong); border-radius: 10px; background: var(--c-surface); color: var(--c-text); font: inherit; text-align: left; cursor: pointer; }
+.ach-dialog .ach-opt span { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.ach-dialog .ach-opt small { color: var(--c-muted); font-size: 14px; }
+.ach-dialog .ach-opt[aria-checked='true'] { border-color: var(--c-primary); background: var(--c-primary-soft); }
+.ach-dialog .ach-opt > svg { flex: none; width: 24px; height: 24px; color: var(--c-primary); fill: currentColor; stroke: none; }
+.ach-dialog .ach-opt b { font-size: 16px; line-height: 24px; }
+@media (hover: hover) { .ach-dialog .ach-opt:hover { border-color: var(--c-primary); } }
+
+/* Закрыть обращение прямо на карточке в списке: круглый крестик справа сверху, при наведении красный */
+.ach-item { position: relative; display: block; }
+.ach-item .ach-row__top b { padding-right: 36px; }
+.ach-row__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.ach-row__foot .ach-row__status { margin-top: 0; }
+.ach-row-close { position: absolute; top: 20px; right: 12px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--c-muted); cursor: pointer; }
+.ach-row-close svg { width: 22px; height: 22px; }
+.ach-row-close.is-reopen { width: auto; padding: 0 12px; border: 1px solid var(--c-border-strong); border-radius: 16px; font: inherit; font-size: 14px; }
+@media (hover: hover) {
+  /* С мышью крестик невидим, пока курсор не окажется в углу: тогда сразу красный */
+  .ach-row-close:not(.is-reopen) { opacity: 0; }
+  .ach-row-close:not(.is-reopen):hover, .ach-row-close:not(.is-reopen):focus-visible { opacity: 1; color: var(--c-danger); }
+  .ach-row-close.is-reopen:hover { border-color: var(--c-primary); background: var(--c-primary-soft); color: var(--c-primary-ink); }
+}
+.ach-row-close:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+/* Низ цифр времени точно на нижней линии плашки статуса */
+
+/* Панель статуса: наведение — сплошная зелёная заливка, как у остальных выборов сайта */
+.ach-dialog .ach-opt { transition: background-color .15s, border-color .15s, color .15s; }
+@media (hover: hover) {
+  .ach-dialog .ach-opt:hover { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
+  .ach-dialog .ach-opt:hover small { color: rgb(255 255 255 / 0.85); }
+  .ach-dialog .ach-opt:hover > svg { color: #fff; }
+}

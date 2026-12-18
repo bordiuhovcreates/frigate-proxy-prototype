@@ -147,7 +147,7 @@ const admIcon = (id) => {
 };
 
 const ADMIN_GROUPS = [
-  adm('chat', 'Чат поддержки', icon('chat'), 'Чат поддержки'),
+  adm('chat', 'Чат поддержки', icon('commentAltDots'), 'Чат поддержки'),
   { cat: 'infra', icon: 'farm', title: 'Прокси и серверы', items: [
     adm('servers', 'Серверы', admIcon('servers')),
     adm('stock', 'Наличие прокси', admIcon('stock')),
