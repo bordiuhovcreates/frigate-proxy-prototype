@@ -242,3 +242,11 @@ html[data-theme='dark'] .ach-row__text .ach-draft { color: #ff9d94; }
   .ach-dialog .ach-opt:hover small { color: rgb(255 255 255 / 0.85); }
   .ach-dialog .ach-opt:hover > svg { color: #fff; }
 }
+
+/* Категории в «Быстрых ответах»: кнопки выбора в панели и в форме ответа */
+.ach-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.ach-filters button { min-height: 40px; padding: 8px 14px; border: 1px solid var(--c-border); border-radius: 10px; background: transparent; color: var(--c-text); font: 400 14px/20px var(--font); text-align: center; cursor: pointer; }
+.ach-filters button[aria-pressed='true'] { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
+.ach-filters button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) { .ach-filters button:hover { border-color: var(--c-primary); background: var(--c-primary); color: #fff; } }
+@media (max-width: 767px) { .ach-filters button { min-height: 44px; } }
