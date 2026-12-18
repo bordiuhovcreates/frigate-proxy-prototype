@@ -165,14 +165,22 @@
 /* Единая панель управления: ровные ряды вместо разрозненных плашек. */
 .dp-controls { display: contents; }
 @media (min-width: 768px) {
-  .dp-controls { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
-  .dp-controls .dp-bar { margin: 0; }
-  .dp-controls .dp-overview { min-height: 50px; padding-top: 16px; border-top: 1px solid var(--c-border); }
-  .lk .dp-controls .lk-card.dp-summary { flex-basis: 660px; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
-  .dp-controls .dp-total { gap: 24px; }
-  .dp-controls .dp-total > div { min-height: 48px; gap: 6px; }
-  .dp-controls .dp-total dd { font-size: 24px; }
-  .dp-controls .dp-total dt { font-size: 14px; }
+  .dp-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; padding: 24px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+  .dp-controls .dp-bar { grid-area: 1 / 1; gap: 12px; margin: 0; }
+  .dp-controls .dp-dd--status { width: 168px; }
+  .lk .dp .dp-controls .btn.dp-apply { padding: 0 20px; }
+  .dp-controls .dp-overview { display: contents; }
+  .dp-controls .dp-tabs { grid-area: 2 / 1; align-self: end; justify-self: start; }
+  /* Итоги: три плитки на высоту обоих рядов, без разделительных линий. */
+  .lk .dp-controls .lk-card.dp-summary { position: relative; display: grid; align-items: stretch; grid-area: 1 / 2 / 3 / 3; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .dp-controls .dp-total { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; }
+  .dp-controls .dp-total > div { justify-content: space-between; gap: 12px; min-width: 120px; padding: 20px; border-radius: 10px; background: var(--c-bg-soft); }
+  .dp-controls .dp-total > div + div { padding-left: 20px; border-left: 0; }
+  .dp-controls .dp-total > div:first-child { min-width: 184px; background: var(--c-primary-soft); }
+  .dp-controls .dp-total > div:first-child :is(dt, dd) { color: var(--c-primary-ink); }
+  .dp-controls .dp-total dt { font-size: 14px; white-space: nowrap; }
+  .dp-controls .dp-total dd { font-size: 24px; line-height: 1; }
+  .dp-controls .dp-total > div:first-child dd { font-size: 26px; }
 }
 /* Прокрутка находится внутри общей панели графиков. */
 .dp-ranking-scroll { display: contents; }
@@ -183,4 +191,15 @@
   .lk .dp-ranking .lk-card.dp-card { padding: 28px; border-radius: 0; background: transparent; box-shadow: none; }
   .dp-ranking-scroll .dp-two > section + section, .dp-ranking-scroll > section { border-top: 1px solid var(--c-border); }
   .dp-ranking-scroll:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; border-radius: 6px; }
+}
+/* Телефон: те же плитки итогов — сумма во всю ширину, под ней две поменьше. */
+@media (max-width: 767px) {
+  .lk .dp .lk-card.dp-summary { position: relative; padding: 0; background: transparent !important; box-shadow: none !important; }
+  .dp-summary .dp-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dp-summary .dp-total { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dp-summary .dp-total > div { display: grid; align-content: space-between; justify-content: start; gap: 12px; padding: 20px; border-radius: 10px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+  .dp-summary .dp-total > div:first-child { grid-column: 1 / -1; background: var(--c-primary-soft); box-shadow: none; }
+  .dp-summary .dp-total > div:first-child :is(dt, dd) { color: var(--c-primary-ink); }
+  .dp-summary .dp-total dd { font-size: 22px; line-height: 1; }
+  .dp-summary .dp-total > div:first-child dd { font-size: 28px; }
 }
