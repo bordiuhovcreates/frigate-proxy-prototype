@@ -97,8 +97,9 @@ html[data-theme='dark'] .support-state--waiting { color: #edc66d; background: #3
 .support-event:has(input:disabled) { opacity: .55; cursor: default; }
 .support-event input:focus-visible + .pf-consent__box { outline: 2px solid var(--c-focus); outline-offset: 3px; }
 .support-channel-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.support-channel-actions .btn { min-height: 48px; white-space: normal; }
+.support-channel-actions .btn { --button-padding: 24px; min-height: 48px; gap: 12px; white-space: normal; }
 .support-channel-actions .btn svg { flex: none; width: 20px; height: 20px; color: inherit; }
+.support-channel-actions .btn--outline svg { color: var(--c-muted); }
 .support-channel-actions .btn:disabled { cursor: default; opacity: .5; }
 .support-preview-note { display: grid; gap: 4px; line-height: 20px; }
 .support-autosave { color: var(--c-muted); }
@@ -132,6 +133,7 @@ html[data-theme='dark'] .support-state--waiting { color: #edc66d; background: #3
   .support-event:has(input:not(:disabled)):hover { background: var(--c-primary-soft); }
   .support-event:hover input:not(:disabled) + .pf-consent__box { border-color: var(--c-primary); }
   .support-channel-actions .btn--outline:not(:disabled):hover { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+  .support-channel-actions .btn--outline:not(:disabled):hover svg { color: inherit; }
   .support-channel-actions .btn[data-sp-disconnect]:hover { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
   .support-range .lk-cal__days button:not(:disabled):hover { background: var(--c-primary); color: #fff; }
 }
@@ -170,7 +172,7 @@ html[data-theme='dark'] .support-state--waiting { color: #edc66d; background: #3
   .support-record-row time { grid-column: 2; grid-row: 2; text-align: right; font-size: 12px; }
   .support-channel { gap: 16px; }
   .support-event { padding-inline: 8px; }
-  .support-channel-actions .btn { padding-inline: 12px; }
+  .support-channel-actions .btn { --button-padding: 16px; }
   .support-channel-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .support-channel-actions .btn { width: 100%; }
 }

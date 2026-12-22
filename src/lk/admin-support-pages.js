@@ -199,7 +199,7 @@ export function mountSupportNotifications(root) {
     root.innerHTML = `<div class="support-channel-grid">${channelCard('site')}${channelCard('telegram')}</div>
       <div class="support-preview-note">
         <span class="support-autosave" role="status" data-sp-saved>Настройки сохраняются автоматически.</span>
-        <span>Демо без отправки в Telegram.</span>
+
       </div>`;
   }
   function save(next, focus) {
