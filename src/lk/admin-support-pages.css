@@ -91,7 +91,7 @@ html[data-theme='dark'] .support-state--waiting { color: #edc66d; background: #3
 .support-events { display: grid; align-content: center; gap: 4px; padding: 4px; background: var(--c-bg-soft); border-radius: 10px; }
 .support-event { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 12px; min-height: 48px; border-radius: 8px; cursor: pointer; font-size: 16px; line-height: 24px; }
 .support-event input { position: absolute; width: 20px; height: 20px; margin: 0; opacity: 0; }
-.support-event .pf-consent__box { flex: none; width: 20px; height: 20px; background: var(--c-surface); }
+.support-event .pf-consent__box { flex: none; width: 20px; height: 20px; background: transparent; }
 .support-event input:checked + .pf-consent__box { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
 .support-event .pf-consent__box svg { width: 12px; height: 12px; }
 .support-event:has(input:disabled) { opacity: .55; cursor: default; }
