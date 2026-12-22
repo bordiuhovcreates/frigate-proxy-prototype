@@ -16,6 +16,13 @@ html body .header:not(.header--light) a.logo .logo__mark { color: #fff; }
 html body .header.header--light a.logo .logo__mark,
 html body.menu-open .header a.logo .logo__mark { color: var(--c-text); }
 html body .header a.logo { align-self: center; }
+@media (min-width: 768px) {
+  html body .header a.logo .logo__mark {
+    --brand-header-height: var(--control-height, 48px);
+    width: calc(var(--brand-header-height) * 969 / 160); height: var(--brand-header-height);
+  }
+  html body .header a.logo .logo__full { height: var(--brand-header-height); translate: none; }
+}
 html body.lk.is-side-min .lk-side a.logo .logo__mark { width: 44px; }
 html body.lk.is-side-min .lk-side a.logo .logo__full { display: none; }
 html body.lk.is-side-min .lk-side a.logo .logo__symbol { display: block; width: 36px; height: 36px; }
