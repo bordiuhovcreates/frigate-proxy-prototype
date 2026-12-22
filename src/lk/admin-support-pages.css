@@ -131,7 +131,7 @@ html[data-theme='dark'] .support-state--waiting { color: #edc66d; background: #3
   .support-owner-filter:hover { background: var(--c-primary); color: #fff; }
   .support-record-row:hover .support-record-arrow, .support-method summary:hover, .support-method summary:hover svg { color: var(--c-primary); }
   .support-event:has(input:not(:disabled)):hover { background: var(--c-primary-soft); }
-  .support-event:hover input:not(:disabled) + .pf-consent__box { border-color: var(--c-primary); }
+  .support-event:hover input:not(:disabled) + .pf-consent__box { background: var(--c-primary); border-color: var(--c-primary); color: #fff; transition: none; }
   .support-channel-actions .btn--outline:not(:disabled):hover { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
   .support-channel-actions .btn--outline:not(:disabled):hover svg { color: inherit; }
   .support-channel-actions .btn[data-sp-disconnect]:hover { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
