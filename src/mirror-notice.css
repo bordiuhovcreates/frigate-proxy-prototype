@@ -1,0 +1,54 @@
+/* Служебная полоса: спокойный фон, понятный призыв и отдельное копирование. */
+html body aside.mirror-notice {
+  display: flex; align-items: center; justify-content: center; gap: var(--ui-space-16, 16px);
+  min-width: 0; min-height: 64px; padding: 8px var(--ui-page-gutter, 32px);
+  background: #10161f; color: #cbd0d7; box-shadow: inset 0 -1px rgb(255 255 255 / .08);
+  font-size: 14px; line-height: 20px; box-sizing: border-box;
+}
+html body .mirror-notice__text { min-width: 0; margin: 0; text-wrap: pretty; }
+html body .mirror-notice__actions { display: flex; align-items: center; flex: none; gap: var(--ui-space-16, 16px); }
+html body .mirror-notice__address { display: flex; align-items: center; gap: var(--ui-space-16, 16px); min-width: 0; }
+html body .mirror-notice__mobile-caption { display: none; }
+html body .mirror-notice__link { color: #f5f7fa; font-weight: 500; white-space: nowrap; text-decoration: none; }
+html body .mirror-notice .mirror-notice__copy {
+  --control-compact: var(--ui-control-height, 48px);
+  position: relative; display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0;
+  border: 0; border-radius: 10px; background: transparent; color: #dce2e8;
+}
+html body .mirror-notice .mirror-notice__copy::before {
+  content: ''; position: absolute; inset: 4px; pointer-events: none; box-sizing: border-box;
+  border: 1px solid rgb(255 255 255 / .16); border-radius: 10px; background: rgb(255 255 255 / .04);
+  transition: background-color .15s, border-color .15s;
+}
+html body .mirror-notice .mirror-notice__copy svg { position: relative; display: block; width: 20px; height: 20px; }
+html body .mirror-notice .mirror-notice__copy:not(:hover) svg[data-copy-icon] { color: inherit; }
+html body .mirror-notice :is(a, button):focus-visible { outline: 2px solid #79df8b; outline-offset: 3px; }
+@media (hover: hover) {
+  html body .mirror-notice__link:hover { color: #8ee59c; text-decoration: none; }
+  html body .mirror-notice .mirror-notice__copy:hover { background: transparent; color: #fff; }
+  html body .mirror-notice .mirror-notice__copy:hover::before { background: var(--c-primary); border-color: var(--c-primary); }
+}
+html body.has-mirror-notice > .header { top: var(--mirror-notice-offset, 64px); }
+@media (max-width: 767px) {
+  html body aside.mirror-notice {
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    padding: 8px var(--ui-page-gutter, 20px);
+    text-align: left;
+  }
+  html body .mirror-notice__actions {
+    display: grid; grid-template-columns: minmax(0, 1fr) 48px;
+    column-gap: 8px; row-gap: 0; min-height: 48px; padding-left: 12px;
+    border-radius: 10px; background: rgb(255 255 255 / .035);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08);
+  }
+  html body .mirror-notice__text { grid-column: 1; grid-row: 1; align-self: end; white-space: nowrap; }
+  html body .mirror-notice__address { grid-column: 1; grid-row: 2; align-self: start; gap: 4px; white-space: nowrap; }
+  html body .mirror-notice__desktop-caption { display: none; }
+  html body .mirror-notice__mobile-caption { display: inline; }
+  html body .mirror-notice__copy { grid-column: 2; grid-row: 1 / 3; }
+  html body.has-mirror-notice .header .nav.is-open {
+    top: calc(var(--header-h) + var(--mirror-notice-offset, 0px) + 1px);
+    height: calc(100dvh - var(--header-h) - var(--mirror-notice-offset, 0px) - 1px);
+    max-height: calc(100dvh - var(--header-h) - var(--mirror-notice-offset, 0px) - 1px);
+  }
+}

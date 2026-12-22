@@ -1,0 +1,21 @@
+/* Верхняя панель админки по образцу владельца. Меню и масштабирование прежние. */
+html body .mirror-notice.lk-mirror { display: none; }
+@media (min-width: 768px) {
+  body.lk--admin:has(.lk-mirror) {
+    --lk-mirror-height: 64px;
+    --lk-account-bar: 80px;
+    --lk-bar: calc(var(--lk-mirror-height) + var(--lk-account-bar));
+  }
+  html body.lk--admin .mirror-notice.lk-mirror {
+    position: fixed; z-index: 11; inset: 0 0 auto;
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+    height: var(--lk-mirror-height); padding-inline: var(--ui-page-gutter, 32px);
+  }
+  .lk--admin .lk-bar { top: var(--lk-mirror-height); height: var(--lk-account-bar); padding-inline: var(--ui-page-gutter, 32px); }
+  .lk--admin .lk-bar > div { width: 100%; max-width: none; margin-inline: 0; }
+  .lk--admin .lk-side { top: var(--lk-mirror-height); }
+  .lk--admin .lk-side > .logo { min-height: var(--lk-account-bar); }
+}
+@media (min-width: 768px) and (max-height: 990px) {
+  body.lk--admin:has(.lk-mirror) { --lk-account-bar: 56px; }
+}

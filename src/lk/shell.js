@@ -3,6 +3,8 @@ import { icon, hydrateIcons } from '../icons.js';
 import { cartQty } from '../cart-count.js';
 import { DEMO_BALANCE } from '../demo-account.js';
 import { renderNotification, disposeNotification } from '../notification.js';
+import { createMirrorNotice } from '../mirror-notice.js';
+import './admin-topbar.css';
 import './calendar.js';
 import { selectionAnchor } from '../selection-popup.js';
 import './tabs.css';
@@ -237,6 +239,9 @@ function markRead(ids) {
   }
 }
 function mountNotices() {
+  if (document.body.classList.contains('lk--admin')) {
+    document.body.prepend(createMirrorNotice({ className: 'lk-mirror', notify: toast }));
+  }
   const qty = cartQty();
   // Одна корзина с главной, окно открывается поверх текущего раздела.
   const cart = `<button type="button" class="lk-tool" data-lk-cart aria-haspopup="dialog" aria-label="Корзина, товаров: ${qty}"${qty ? '' : ' hidden'}>${icon('cart')}<b>${qty > 99 ? '99+' : qty}</b></button>`;

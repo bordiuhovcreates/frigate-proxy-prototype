@@ -2,9 +2,11 @@
 import './drawers.js';
 import { mountSupportChat } from './support-chat.js';
 import { mountSiteFooter } from './site-footer.js';
+import { mountPublicMirrorNotice } from './mirror-notice.js';
 
 mountSiteFooter();
 mountSupportChat();
+mountPublicMirrorNotice();
 
 const KEY = 'frigate-theme';
 const root = document.documentElement;
