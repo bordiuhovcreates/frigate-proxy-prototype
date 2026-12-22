@@ -149,7 +149,12 @@ const admIcon = (id) => {
 };
 
 const ADMIN_GROUPS = [
-  adm('chat', 'Чат поддержки', icon('commentAltDots'), 'Чат поддержки'),
+  { cat: 'support', icon: 'support', title: 'Поддержка', items: [
+    adm('chat', 'Обращения', icon('commentAltDots'), 'Чат поддержки'),
+    adm('support-statistics', 'Статистика', admIcon('stats'), 'Статистика'),
+    adm('support-notifications', 'Уведомления', icon('mail'), 'Уведомления поддержки'),
+  ] },
+  { sep: true },
   { cat: 'infra', icon: 'farm', title: 'Прокси и серверы', items: [
     adm('servers', 'Серверы', admIcon('servers')),
     adm('stock', 'Наличие прокси', admIcon('stock')),

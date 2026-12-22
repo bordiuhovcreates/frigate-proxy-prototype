@@ -35,7 +35,7 @@ function load() {
 }
 
 export function mountSupportChat() {
-  if (/\/lk\/admin(\.html)?$/.test(location.pathname)) return;
+  if (/\/lk\/(?:admin|support-demo)(\.html)?$/.test(location.pathname)) return;
   const inCabinet = location.pathname.includes('/lk/');
   const signedIn = () => inCabinet || Boolean(localStorage.getItem('frigate-auth'));
 

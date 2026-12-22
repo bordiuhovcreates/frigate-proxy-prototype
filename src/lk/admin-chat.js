@@ -14,6 +14,7 @@ import { openMenu } from './shell.js';
 import { LIST } from './admin-clients.js';
 import { clientData } from './admin-client.js';
 import { buildDemoProxies } from './proxy-demo-data.js';
+import { reportChats } from './admin-support-data.js';
 
 const KEY = 'frigate-support';
 const PHONES = 'frigate-chat-phones'; // телефоны, которые вписали операторы
@@ -116,7 +117,15 @@ function about(c) {
 
 // Изменение диалога: живой пишем в хранилище, его подхватит виджет в другой вкладке
 function change(id, fn) {
-  if (id !== 'live') return fn(DEMO.find((c) => c.id === id));
+  if (id !== 'live') {
+    const chat = DEMO.find(c => c.id === id);
+    const wasClosed = chat?.closed;
+    fn(chat);
+    if (chat?.events && wasClosed !== chat.closed) {
+      chat.events.push({ type: chat.closed ? 'closed' : 'reopened', at: Date.now() });
+    }
+    return;
+  }
   const s = liveState();
   if (!s) return;
   fn(s);
@@ -451,6 +460,9 @@ export function mountChat(root) {
   }
 
   function render() {
+    // В общий список добавляем только открытые из отчёта примеры.
+    const sample = reportChats.find(c => location.hash === '#chat/' + c.id);
+    if (sample && !DEMO.includes(sample)) DEMO.push(sample);
     renderBadge();
     if (root.hidden) return;
     renderList();
