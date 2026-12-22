@@ -18,10 +18,14 @@ html body.menu-open .header a.logo .logo__mark { color: var(--c-text); }
 html body .header a.logo { align-self: center; }
 @media (min-width: 768px) {
   html body .header a.logo .logo__mark {
-    --brand-header-height: var(--control-height, 48px);
-    width: calc(var(--brand-header-height) * 969 / 160); height: var(--brand-header-height);
+    --brand-header-height: 30px;
+    width: calc(var(--brand-header-height) * 969 / 160); height: var(--control-height, 48px);
   }
   html body .header a.logo .logo__full { height: var(--brand-header-height); translate: none; }
+  html body .header a.logo .logo__wordmark {
+    /* В исходнике надпись смещена вниз внутри SVG; центрируем её без сдвига корабля. */
+    transform-box: view-box; transform: translateY(-6.5125%);
+  }
 }
 html body.lk.is-side-min .lk-side a.logo .logo__mark { width: 44px; }
 html body.lk.is-side-min .lk-side a.logo .logo__full { display: none; }
