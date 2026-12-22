@@ -1,0 +1,33 @@
+/* Полный знак владельца; размеры участвуют в существующем автоскейле сайта. */
+html body a.logo { gap: 0; }
+html body a.logo .logo__text { display: none; }
+html body a.logo .logo__mark {
+  display: grid; place-items: center; flex: none;
+  width: 218.025px; height: 48px; color: var(--c-text);
+}
+html body a.logo .logo__mark .logo__full {
+  display: block; width: 100%; height: 36px;
+  /* Центр видимой надписи согласован с текстом меню, включая нижние выносные. */
+  translate: 0 -2px;
+}
+html body a.logo .logo__mark .logo__symbol { display: none; }
+html body a.logo.logo--light .logo__mark,
+html body .header:not(.header--light) a.logo .logo__mark { color: #fff; }
+html body .header.header--light a.logo .logo__mark,
+html body.menu-open .header a.logo .logo__mark { color: var(--c-text); }
+html body .header a.logo { align-self: center; }
+html body.lk.is-side-min .lk-side a.logo .logo__mark { width: 44px; }
+html body.lk.is-side-min .lk-side a.logo .logo__full { display: none; }
+html body.lk.is-side-min .lk-side a.logo .logo__symbol { display: block; width: 36px; height: 36px; }
+@media (max-width: 767px) {
+  html body .header a.logo .logo__mark { width: 169.575px; height: 44px; }
+  html body .header a.logo .logo__full { height: 28px; translate: 0 -1.5px; }
+  html body .lk-top a.logo .logo__mark { width: 36px; height: 44px; }
+  html body .lk-top a.logo .logo__full { display: none; }
+  html body .lk-top a.logo .logo__symbol { display: block; width: 32px; height: 32px; }
+}
+@media (max-width: 430px) {
+  html body .header:has(.cart-btn:not([hidden])) a.logo .logo__mark { width: 36px; }
+  html body .header:has(.cart-btn:not([hidden])) a.logo .logo__full { display: none; }
+  html body .header:has(.cart-btn:not([hidden])) a.logo .logo__symbol { display: block; width: 32px; height: 32px; }
+}
