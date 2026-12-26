@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru" data-dim>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Оформление заказа — Frigate Proxy</title>
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/lk/lk.css" />
+    <link rel="stylesheet" href="/src/lk/checkout.css" />
+    <link rel="stylesheet" href="/src/dark.css" />
+    <script>try{if(localStorage.getItem('frigate-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    <script type="module" src="/src/theme.js"></script>
+  </head>
+  <body class="lk" data-dark>
+    <a class="skip-link" href="#lk-main">Перейти к содержимому</a>
+    <header class="lk-top" data-lk-top></header>
+    <aside class="lk-side" data-lk-side></aside>
+    <main class="lk-main cp2" id="lk-main" tabindex="-1">
+      <h1 class="lk-title">Оформление заказа</h1>
+      <form class="cp2__card" id="cp2-form" novalidate>
+        <div class="cp2__main">
+          <h2 class="cp2__label">Аккаунт</h2>
+          <div class="cp2__account"><span>user@example.com</span><a class="cp2__link" href="./profile.html">Профиль</a></div>
+          <p class="cp2__hint">Заказ появится в личном кабинете этого аккаунта</p>
+          <h2 class="cp2__label cp2__label--pay">Способ оплаты</h2>
+          <div class="cp2__pay" id="cp2-pay" role="radiogroup" aria-label="Способ оплаты"></div>
+          <button type="button" class="cp2__tile cp2__more" id="cp2-more" aria-expanded="false"><span id="cp2-more-label"></span><span class="cp2__end" data-i="chevron"></span></button>
+        </div>
+        <aside class="cp2__side" aria-label="Ваш заказ">
+          <div class="cp2__order">
+          <div class="cp2__row"><h2 class="cp2__label">Ваш заказ</h2><a class="cp2__link" href="./proxy.html">Изменить</a></div>
+          <div class="cp2__product">
+            <div class="cp2__row cp2__item"><span>Продление</span><span id="cp2-price">2 490 ₽</span></div>
+            <dl class="cp2__facts">
+              <div><dt>Страна и город</dt><dd>Беларусь, Гомель</dd></div>
+              <div><dt>Оператор</dt><dd>A1</dd></div>
+              <div><dt>Срок</dt><dd>30 дней</dd></div>
+              <div><dt>Количество</dt><dd>1 шт.</dd></div>
+            </dl>
+            </div>
+          </div>
+          <button type="button" class="cp2__tile cp2__coupon" id="cp2-coupon-open" aria-haspopup="dialog"><span data-i="tag"></span><span id="cp2-coupon-title">Есть купон?</span><span class="cp2__end" data-i="arrowRight"></span></button>
+          <div class="cp2__bottom">
+            <dl class="cp2__calc">
+              <div><dt>Стоимость</dt><dd id="cp2-base"></dd></div>
+              <div><dt id="cp2-discount-label">Скидка</dt><dd id="cp2-discount"></dd></div>
+              <div><dt id="cp2-fee-label">Комиссия</dt><dd id="cp2-fee"></dd></div>
+            </dl>
+            <div class="cp2__row cp2__total" aria-live="polite"><span>К оплате</span><b id="cp2-total"></b></div>
+            <label class="cp2__consent"><input type="checkbox" id="cp2-consent" /><span>Согласен на <a href="../privacy.html">обработку данных</a> и с <a href="../terms.html">офертой</a></span></label>
+            <button type="submit" class="cp2__submit" id="cp2-submit">Оплатить</button>
+            <p class="cp2__fine" id="cp2-fine">Выдача после подтверждения оплаты</p>
+          </div>
+        </aside>
+      </form>
+    </main>
+    <dialog class="cp2__drawer" id="cp2-drawer" aria-labelledby="cp2-drawer-title">
+      <div class="cp2__drawer-inner">
+        <header class="cp2__row cp2__drawer-head"><h2 id="cp2-drawer-title">Скидка</h2><button type="button" class="cp2__close" id="cp2-close" aria-label="Закрыть" data-i="close"></button></header>
+        <section class="cp2__field">
+          <label class="cp2__field-label" for="cp2-coupon">Купон на скидку</label>
+          <div class="cp2__field-row">
+            <input class="cp2__input" id="cp2-coupon" data-code="coupon" aria-describedby="cp2-coupon-msg" placeholder="Введите купон" maxlength="64" autocomplete="off" spellcheck="false" />
+            <button type="button" class="cp2__apply" data-apply="coupon">Применить</button>
+          </div>
+          <p class="cp2__msg" id="cp2-coupon-msg" aria-live="polite"></p>
+        </section>
+        <section class="cp2__field">
+          <label class="cp2__field-label" for="cp2-channel">Промокод за подписку на канал</label>
+          <a class="cp2__link cp2__help" href="./profile.html#notify">Как получить скидку?</a>
+          <div class="cp2__field-row">
+            <input class="cp2__input" id="cp2-channel" data-code="channel" aria-describedby="cp2-channel-msg" placeholder="Введите промокод" maxlength="64" autocomplete="off" spellcheck="false" />
+            <button type="button" class="cp2__apply" data-apply="channel">Применить</button>
+          </div>
+          <p class="cp2__msg" id="cp2-channel-msg" aria-live="polite"></p>
+        </section>
+        <p class="cp2__meta">Действует одна скидка: новый код заменяет прежний.</p>
+      </div>
+    </dialog>
+    <nav class="lk-bottom" data-lk-bottom aria-label="Основное меню"></nav>
+    <div class="lk-toast" data-lk-toast role="status"></div>
+    <script type="module" src="/src/lk/checkout.js"></script>
+  </body>
+</html>

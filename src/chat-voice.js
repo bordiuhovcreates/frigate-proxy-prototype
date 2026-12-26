@@ -2,10 +2,11 @@
 // Пока нет сервера, запись хранится прямо в переписке (data URL), поэтому она короткая и сжатая.
 import './chat-voice.css';
 import { icon } from './icons.js';
+import { chatIcon } from './chat-icon-assets.js';
 
 const MAX_SEC = 60;
 const svg = (d, fill = false) => `<svg viewBox="0 0 24 24" width="20" height="20" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'} aria-hidden="true">${d}</svg>`;
-const MIC = svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>');
+const MIC = chatIcon('microphone');
 const PLAY = svg('<path d="M8 5.500v13a1 1 0 0 0 1.500.86l10.500-6.500a1 1 0 0 0 0-1.720L9.500 4.640A1 1 0 0 0 8 5.500Z"/>', true);
 const PAUSE = svg('<path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/>', true);
 const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
@@ -55,30 +56,47 @@ export function voiceHtml(m) {
 /* ---------- Запись ---------- */
 // row — строка с полем ввода; before() возвращает false, если писать ещё нельзя;
 // send({ voice, sec }) возвращает false, если сохранить не удалось
-export function mountRecorder({ row, before = () => true, send, fail }) {
+export function mountRecorder({ row, before = () => true, send, fail, separateControls = false, onActivate }) {
   const supported = Boolean(window.MediaRecorder && navigator.mediaDevices?.getUserMedia);
   const text = row.querySelector('textarea');
   const mic = document.createElement('button');
   mic.type = 'button';
-  mic.className = 'sc-send cv-mic';
+  mic.className = `${separateControls ? 'sc-ic' : 'sc-send'} cv-mic`;
   mic.title = 'Записать голосовое сообщение';
   mic.setAttribute('aria-label', mic.title);
   mic.innerHTML = MIC;
-  row.append(mic);
+  (row.querySelector('[data-chat-tools]') || row).append(mic);
+  row.classList.toggle('cv-separate', separateControls);
+  mic.hidden = !supported;
   const bar = document.createElement('div');
-  bar.className = 'sc-row cv-bar';
+  bar.className = `sc-row cv-bar${separateControls ? ' cv-bar--compact' : ''}`;
   bar.hidden = true;
-  bar.innerHTML = `<button type="button" class="sc-ic" data-cancel title="Удалить запись" aria-label="Удалить запись">${icon('trash')}</button><p role="status"><i></i><span></span></p><button type="button" class="sc-send" data-done aria-label="Отправить голосовое сообщение">${icon('send')}</button>`;
+  bar.innerHTML = separateControls
+    ? `<button type="button" class="sc-ic" data-cancel title="Отменить запись" aria-label="Отменить запись">${icon('close')}</button><p role="status"><span></span><i class="cv-wave" aria-hidden="true">${[8, 16, 10, 24, 14, 20, 12, 24, 10, 18, 12, 8].map((height, i) => `<b style="--wave-height:${height / 24 * 100}%;--wave-delay:${i * -0.09}s"></b>`).join('')}</i></p><button type="button" class="sc-send" data-done aria-label="Остановить и отправить запись">${icon('stop')}</button>`
+    : `<button type="button" class="sc-ic" data-cancel title="Удалить запись" aria-label="Удалить запись">${chatIcon('trash')}</button><p role="status"><i></i><span></span></p><button type="button" class="sc-send" data-done aria-label="Отправить голосовое сообщение">${icon('send')}</button>`;
   row.after(bar);
   let rec = null; // { recorder, stream, chunks, from, sec, timer }
   let turn = 0; // отменяет запрос микрофона, если пользователь уже ушёл
 
-  // Пустое поле — микрофон, есть что отправить — обычная кнопка
-  const sync = (hasFile = false) => row.classList.toggle('is-voice', supported && !text.value.trim() && !hasFile);
+  // В большой форме микрофон отдельный, отправка справа остаётся на месте.
+  const sync = (hasFile = false) => {
+    const ready = Boolean(text.value.trim() || hasFile);
+    if (separateControls) row.querySelector('[type="submit"]').disabled = !ready;
+    else row.classList.toggle('is-voice', supported && !ready);
+  };
   const label = () => {
     const ended = rec.recorder.state === 'inactive';
     bar.classList.toggle('is-ended', ended);
     bar.querySelector('span').textContent = ended ? `Записано ${clock(rec.sec)}` : `Запись ${clock((Date.now() - rec.from) / 1000)}`;
+    if (separateControls) {
+      const done = bar.querySelector('[data-done]');
+      if (done.dataset.ended !== String(ended)) {
+        done.dataset.ended = String(ended);
+        done.innerHTML = icon(ended ? 'arrowUp' : 'stop');
+        done.setAttribute('aria-label', ended ? 'Отправить голосовое сообщение' : 'Остановить и отправить запись');
+        done.title = done.getAttribute('aria-label');
+      }
+    }
   };
   function stop() {
     clearInterval(rec.timer);
@@ -146,9 +164,9 @@ export function mountRecorder({ row, before = () => true, send, fail }) {
     close();
     text.focus();
   }
-  mic.addEventListener('click', start);
+  mic.addEventListener('click', () => onActivate ? onActivate(mic, start) : start());
   bar.querySelector('[data-cancel]').addEventListener('click', () => { cancel(); mic.focus(); });
   bar.querySelector('[data-done]').addEventListener('click', done);
   sync();
-  return { sync, cancel };
+  return { sync, cancel, start, mic };
 }

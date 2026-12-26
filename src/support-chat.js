@@ -3,7 +3,9 @@
 // поэтому переписка хранится только в этом браузере.
 import './support-chat.css';
 import { mountEmoji } from './chat-emoji.js';
+import { emojiHtml } from './chat-emoji-assets.js';
 import { icon } from './icons.js';
+import { chatIcon } from './chat-icon-assets.js';
 import { createChatSound } from './chat-sound.js';
 import { mountRecorder, voiceHtml } from './chat-voice.js';
 import { attachHtml, shrinkImage } from './chat-attach.js';
@@ -24,7 +26,7 @@ const HINTS = {
 const FIRST_NO = 1044; // номер обращения; на сайте его выдаёт сервер
 const MAX_FILE = 10 * 1024 * 1024;
 export const SPEAKER = '<svg class="sc-mute__on" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.8,4.293A1,1,0,0,0,19.39,5.707a8.911,8.911,0,0,1,0,12.586A1,1,0,1,0,20.8,19.707,10.911,10.911,0,0,0,20.8,4.293Z"/><path d="M18.093,7.293a1,1,0,1,0-1.414,1.414,4.664,4.664,0,0,1,0,6.586,1,1,0,1,0,1.414,1.414A6.665,6.665,0,0,0,18.093,7.293Z"/><path d="M13.819.207A12.055,12.055,0,0,0,6.268,5H5a5.006,5.006,0,0,0-5,5v4a5.006,5.006,0,0,0,5,5H6.269a12.051,12.051,0,0,0,7.55,4.793A1,1,0,0,0,15,22.81V1.19A1,1,0,0,0,13.819.207Z"/></svg><svg class="sc-mute__off" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="m13.644.418c-.228-.19-.529-.268-.821-.215-3.001.555-5.754,2.302-7.554,4.794h-.271C2.241,4.998-.002,7.241-.002,9.998v4.005C-.002,16.76,2.241,19.003,4.998,19.003h.271c1.802,2.495,4.555,4.243,7.554,4.794.06.011.121.017.181.017.232,0,.459-.081.64-.231.228-.19.36-.472.36-.769V1.187c0-.297-.131-.579-.36-.769Zm10.089,13.875c.391.391.391,1.023,0,1.414-.195.195-.451.293-.707.293s-.512-.098-.707-.293l-2.293-2.293-2.293,2.293c-.195.195-.451.293-.707.293s-.512-.098-.707-.293c-.391-.391-.391-1.023,0-1.414l2.293-2.293-2.293-2.293c-.391-.391-.391-1.023,0-1.414s1.023-.391,1.414,0l2.293,2.293,2.293-2.293c.391-.391,1.023-.391,1.414,0s.391,1.023,0,1.414l-2.293,2.293,2.293,2.293Z"/></svg>';
-export const CLIP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.6 3.6 0 0 1 5.1 5.1l-9 9a1.8 1.8 0 0 1-2.6-2.6L15.500 6"/></svg>';
+export const CLIP = chatIcon('attachment');
 
 function load() {
   try {
@@ -115,12 +117,14 @@ export function mountSupportChat() {
   function bubble(m) {
     const el = document.createElement('div');
     el.className = `sc-msg${m.from === 'me' ? ' is-me' : ''}`;
-    if (m.text) el.append(Object.assign(document.createElement('p'), { textContent: m.text }));
+    if (m.reply) el.append(Object.assign(document.createElement('p'), { className: 'sc-quote', innerHTML: emojiHtml(m.reply.text) }));
+    if (m.text) el.append(Object.assign(document.createElement('p'), { innerHTML: emojiHtml(m.text) }));
     if (m.voice) el.insertAdjacentHTML('beforeend', voiceHtml(m));
     el.insertAdjacentHTML('beforeend', attachHtml(m));
     el.append(Object.assign(document.createElement('time'), {
       textContent: new Date(m.at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-        + (m.from === 'me' && state.readAt && m.at <= state.readAt ? ' · Прочитано' : ''),
+        + (m.from === 'me' && state.readAt && m.at <= state.readAt ? ' · Прочитано' : '')
+        + (m.edited ? ' · Изменено' : ''),
     }));
     return el;
   }

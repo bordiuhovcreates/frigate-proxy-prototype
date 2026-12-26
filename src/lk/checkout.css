@@ -1,0 +1,112 @@
+/* Оформление заказа в кабинете. Общие плитки и поля использует и farm-pay.css.
+   ПК: две колонки одной высоты. Телефон: одна колонка без внешней карточки. */
+/* На ПК во всю ширину, как на рабочем сайте, без ограничения 1520px */
+@media (min-width: 768px) { .lk .lk-main.cp2, .lk:has(.lk-main.cp2) .lk-bar { padding-inline: 32px; } .lk:has(.lk-main.cp2) .lk-bar > div { max-width: none; } }
+.cp2 [hidden] { display: none !important; }
+.cp2 s { color: var(--c-muted); }
+.cp2__card { display: grid; grid-template-columns: minmax(0, 1fr) 440px; align-items: stretch; gap: 32px; padding: 32px; border: 1px solid var(--c-border); border-radius: 20px; background: var(--c-surface); }
+.cp2__main { display: flex; flex-direction: column; }
+.cp2__label { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; }
+.cp2__main > .cp2__label:first-child { margin-top: -5px; }
+.cp2__label--pay { margin-top: 40px; }
+.cp2__link { color: var(--c-link, var(--c-primary)); text-decoration: none; }
+.cp2__link:hover { text-decoration: underline; }
+.cp2__account { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; min-height: 64px; margin-top: 12px; padding: 12px 20px; border: 1px solid var(--c-border); border-radius: 10px; overflow-wrap: anywhere; }
+.cp2__hint { margin: 8px 0 0; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+
+/* Способы оплаты: строки сетки равны между собой и тянутся до низа правой карточки */
+.cp2__pay { display: grid; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(64px, 1fr); gap: 12px; margin-top: 16px; }
+.cp2__tile { position: relative; display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; height: 100%; padding: 8px 20px; border: 1px solid var(--c-border); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 16px; line-height: 22px; text-align: left; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
+.cp2__tile svg { flex: none; width: 20px; height: 20px; color: var(--c-link, var(--c-primary)); transition: color .15s; }
+.cp2__tile small { display: block; color: var(--c-muted); font-size: 13px; line-height: 18px; transition: color .15s; }
+.cp2__tile input { position: absolute; opacity: 0; pointer-events: none; }
+.cp2__tile:has(input:checked) { border-color: var(--c-primary); background: var(--c-primary-soft); box-shadow: inset 0 0 0 1px var(--c-primary); }
+.cp2__tile:has(input:focus-visible), .cp2__tile:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+@media (hover: hover) {
+  .cp2__tile:hover, .cp2__tile:has(input:checked):hover { border-color: var(--c-primary); background: var(--c-primary); box-shadow: none; color: #fff; }
+  .cp2__tile:hover :is(svg, small, .pf2__value) { color: #fff; }
+}
+.cp2__end { display: flex; margin-left: auto; }
+.cp2__more { display: none; }
+.cp2__more[aria-expanded='true'] .cp2__end { transform: rotate(180deg); }
+
+/* Правая карточка */
+.cp2__side { display: flex; flex-direction: column; padding: 32px; border: 1px solid var(--c-border); border-radius: 10px; }
+.cp2__row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.cp2__item { margin-top: 20px; font-size: 16px; line-height: 24px; font-weight: 500; }
+.cp2__item > span:last-child { white-space: nowrap; }
+.cp2__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; font-size: 14px; line-height: 20px; }
+.cp2__facts > div { padding: 12px 16px; border-radius: 10px; background: var(--c-bg-soft); }
+.cp2__facts dt { color: var(--c-muted); }
+.cp2__facts dd { margin: 4px 0 0; }
+.cp2__coupon { flex: none; height: 64px; margin-top: 24px; }
+.cp2__bottom { margin-top: auto; padding-top: 16px; }
+/* Расчёт: три строки всегда на месте, высота не меняется */
+.cp2__calc { display: grid; gap: 8px; margin: 0 0 20px; padding: 16px; border-radius: 10px; background: var(--c-bg-soft); font-size: 14px; line-height: 20px; }
+.cp2__calc > div { display: flex; justify-content: space-between; gap: 16px; }
+.cp2__calc dt { color: var(--c-muted); }
+.cp2__calc dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.cp2__calc .is-ok { color: var(--c-link, var(--c-primary)); }
+.cp2__total { align-items: center; font-size: 18px; line-height: 40px; }
+.cp2__total b { font-size: 32px; white-space: nowrap; }
+.cp2__meta { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.cp2__consent { display: flex; align-items: center; gap: 12px; margin: 20px 0 16px; font-size: 14px; line-height: 20px; cursor: pointer; }
+.cp2__consent input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--c-primary); }
+.cp2__consent a { color: var(--c-link, var(--c-primary)); text-decoration: underline; }
+.cp2__submit, .cp2__apply { border: 0; border-radius: 10px; background: var(--c-primary); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.cp2__submit { display: block; width: 100%; height: 56px; font-size: 18px; }
+.cp2__apply { height: 56px; padding: 0 20px; }
+:is(.cp2__submit, .cp2__apply):hover { filter: brightness(.92); }
+.cp2__fine { margin: 12px 0 0; color: var(--c-muted); font-size: 14px; line-height: 20px; text-align: center; text-wrap: balance; }
+.cp2__fine.is-error { color: var(--c-danger); }
+
+/* Панель «Скидка» */
+.cp2__drawer { position: fixed; inset: 0 0 0 auto; box-sizing: border-box; width: 640px; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; overflow: auto; border: 0; border-radius: 20px 0 0 20px; background: var(--c-surface); color: var(--c-text); }
+.cp2__drawer[open] { animation: cp2-in .36s cubic-bezier(.22, 1, .36, 1); }
+.cp2__drawer::backdrop { background: rgb(0 0 0 / .4); }
+/* Поля на внутреннем блоке: у самой панели их обнуляет общий drawers.css */
+.cp2__drawer .cp2__drawer-inner { display: flex; flex-direction: column; gap: 24px; box-sizing: border-box; width: 100%; padding: 32px; }
+.cp2__drawer-head { align-items: center; margin-bottom: 8px; }
+.cp2__drawer-head h2 { margin: 0; font-size: 24px; line-height: 32px; }
+.cp2__close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--c-border); border-radius: 10px; background: transparent; color: var(--c-muted); cursor: pointer; }
+.cp2__close svg { width: 20px; height: 20px; }
+.cp2__close:hover { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
+.cp2__field-label { display: block; font-size: 16px; line-height: 24px; font-weight: 500; }
+.cp2__help { display: inline-block; margin-top: 4px; font-size: 14px; line-height: 20px; }
+.cp2__field-row { display: flex; gap: 12px; margin-top: 12px; }
+.cp2__input { flex: 1; min-width: 0; box-sizing: border-box; height: 56px; padding: 0 16px; border: 1px solid var(--c-border); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 16px; }
+.cp2__input:focus { outline: none; border-color: var(--c-primary); }
+.cp2__msg { margin: 8px 0 0; color: var(--c-danger); font-size: 14px; line-height: 20px; }
+.cp2__msg:empty { margin: 0; }
+.cp2__msg.is-ok { color: var(--c-link, var(--c-primary)); }
+@keyframes cp2-in { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .cp2__drawer[open] { animation: none; } }
+
+@media (max-width: 767px) {
+  /* Низ страницы выше плавающей кнопки чата */
+  .lk .lk-main.cp2 { padding-bottom: 96px; }
+  /* Порядок: заказ → аккаунт → оплата → купон → итог */
+  .cp2__card { display: flex; flex-direction: column; gap: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+  .cp2__side { display: contents; }
+  .cp2__order { order: 1; padding: 16px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); }
+  .cp2__item { margin-top: 16px; }
+  .cp2__main { order: 2; margin-top: 32px; }
+  .cp2__main > .cp2__label:first-child { margin-top: 0; }
+  .cp2__account { min-height: 56px; padding: 12px 16px; background: var(--c-surface); }
+  .cp2__label--pay { margin-top: 32px; }
+  .cp2__pay { flex: none; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; margin-top: 12px; }
+  .cp2__tile { height: auto; min-height: 56px; padding: 8px 16px; background: var(--c-surface); }
+  .cp2__more { display: flex; margin-top: 12px; }
+  /* Выбранный способ виден и в свёрнутом списке */
+  .cp2__pay:not(.is-open) .cp2__tile:nth-child(n + 5):not(:has(input:checked)) { display: none; }
+  .cp2__coupon { order: 3; margin-top: 12px; }
+  .cp2__bottom { order: 4; margin-top: 0; padding-top: 12px; }
+  .cp2__calc { background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-border); }
+  .cp2__total b { font-size: 28px; }
+  .cp2__submit { font-size: 16px; }
+  .cp2__drawer { width: 100%; height: 100dvh; border-radius: 0; }
+  .cp2__drawer .cp2__drawer-inner { padding: 24px 20px 32px; }
+  .cp2__field-row { gap: 8px; }
+  .cp2__input, .cp2__apply { height: 48px; }
+  .cp2__apply { padding: 0 16px; }
+}

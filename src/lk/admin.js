@@ -34,6 +34,7 @@ import { mountFaqPages } from './admin-faq-pages.js';
 import { mountAccess } from './admin-access.js';
 import { mountSecurity } from './admin-security.js';
 import { mountChat } from './admin-chat.js';
+import { mountSupportStatistics, mountSupportNotifications } from './admin-support-pages.js';
 import { adminGate } from './admin-gate.js';
 
 if (!isAdmin()) location.replace('./profile.html');
@@ -115,6 +116,10 @@ const security = document.querySelector('[data-admin-security]');
 const routeSecurity = mountSecurity(security);
 const chat = document.querySelector('[data-admin-chat]');
 const routeChat = mountChat(chat);
+const supportStatistics = document.querySelector('[data-support-statistics]');
+const routeSupportStatistics = mountSupportStatistics(supportStatistics);
+const supportNotifications = document.querySelector('[data-support-notifications]');
+const routeSupportNotifications = mountSupportNotifications(supportNotifications);
 
 // Разделы переключаются по адресу #имя: отмечаем пункт меню и меняем заголовок
 function show(expandCategory = true) {
@@ -163,7 +168,9 @@ function show(expandCategory = true) {
   access.hidden = now.id !== 'a-access';
   security.hidden = now.id !== 'a-security';
   chat.hidden = now.id !== 'a-chat';
-  document.querySelector('[data-soon-card]').hidden = [servers, clients, orders, ordersMob, partners, analytics, money, logger, types, stock, operators, countries, periods, coupons, locations, serviceIp, licenses, mailing, deposits, withdrawals, payments, rates, stats, proxyLogs, zabbix, news, pages, content, checker, headerMenu, otherMenus, faq, faqPages, access, security, chat].some((s) => !s.hidden);
+  supportStatistics.hidden = now.id !== 'a-support-statistics';
+  supportNotifications.hidden = now.id !== 'a-support-notifications';
+  document.querySelector('[data-soon-card]').hidden = [servers, clients, orders, ordersMob, partners, analytics, money, logger, types, stock, operators, countries, periods, coupons, locations, serviceIp, licenses, mailing, deposits, withdrawals, payments, rates, stats, proxyLogs, zabbix, news, pages, content, checker, headerMenu, otherMenus, faq, faqPages, access, security, chat, supportStatistics, supportNotifications].some((s) => !s.hidden);
   if (!servers.hidden) routeServers();
   if (!clients.hidden) routeClients();
   if (!orders.hidden) routeOrders();
@@ -200,6 +207,8 @@ function show(expandCategory = true) {
   if (!access.hidden) routeAccess();
   if (!security.hidden) routeSecurity();
   if (!chat.hidden) routeChat();
+  if (!supportStatistics.hidden) routeSupportStatistics();
+  if (!supportNotifications.hidden) routeSupportNotifications();
   const inTabs = ['a-servers', 'a-clients', 'a-orders'].includes(now.id);
   document.querySelector('[data-lk-bottom] [data-more]')?.classList.toggle('is-current', !inTabs);
   document.querySelector('.lk-sheet')?.close();
@@ -208,4 +217,4 @@ addEventListener('hashchange', () => {
   show();
   scrollTo(0, 0);
 });
-show(false);
+show(['a-support-statistics', 'a-support-notifications'].includes(current().id));

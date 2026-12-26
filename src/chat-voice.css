@@ -3,6 +3,7 @@
 .cv-mic,
 .is-voice > .sc-send:not(.cv-mic) { display: none; }
 .is-voice > .cv-mic { display: inline-grid; }
+.cv-separate .cv-mic { display: inline-grid; }
 .cv-bar { align-items: center; }
 .cv-bar p { flex: 1; display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; line-height: 22px; font-variant-numeric: tabular-nums; }
 .cv-bar i { width: 10px; height: 10px; border-radius: 50%; background: #d92d35; animation: cv-blink 1.2s infinite; }

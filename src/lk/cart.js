@@ -30,7 +30,7 @@ export function openCabinetCart({ email, toast }) {
     saveCart(storage, items);
     const count = items.reduce((sum, it) => sum + it.qty, 0);
     document.querySelectorAll('[data-lk-cart]').forEach(button => {
-      button.hidden = !count;
+      button.hidden = !count && !document.body.classList.contains('lk--admin');
       button.setAttribute('aria-label', `Корзина, товаров: ${count}`);
       get('b', button).textContent = count > 99 ? '99+' : count;
     });

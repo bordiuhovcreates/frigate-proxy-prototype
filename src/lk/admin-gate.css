@@ -35,21 +35,23 @@ html.is-gated { overflow: hidden; }
 .gate__note .gate__error { color: var(--c-danger); }
 .gate__note:has(.gate__error:not(:empty)) #gate-hint { visibility: hidden; }
 
-.gate__more { border-radius: 12px; background: var(--c-bg-soft); }
-.gate__more summary { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 20px; border-radius: 12px; font-size: 16px; font-weight: 600; list-style: none; cursor: pointer; }
-.gate__more summary::-webkit-details-marker { display: none; }
-.gate__more summary::after { content: ''; width: 14px; height: 14px; background: currentColor; mask: var(--arrow-mask) center / contain no-repeat; rotate: 90deg; transition: rotate 0.2s ease; }
-.gate__more[open] summary::after { rotate: -90deg; }
-.gate__more summary:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
-.gate__more div { display: grid; gap: 12px; padding: 0 20px 20px; }
-.gate__more p { margin: 0; color: var(--c-muted); font-size: 15px; line-height: 1.55; text-align: center; text-wrap: pretty; }
+/* «В личный кабинет» и «Как работает режим» — пара одинаковых спокойных кнопок по сетке вкладок */
+.gate__foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lk .gate__alt { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; min-height: 56px; padding: 8px 16px; border: 0; border-radius: 12px; background: var(--c-bg-soft); color: var(--c-text); font: inherit; font-size: 16px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; text-wrap: balance; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+.gate__alt--back::before, .gate__alt--more::after { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; mask: var(--arrow-mask) center / contain no-repeat; rotate: 180deg; }
+.gate__alt--more::after { rotate: 90deg; transition: rotate 0.2s ease; }
+.gate__alt--more[aria-expanded='true']::after { rotate: -90deg; }
+.gate__alt:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.gate__about { grid-column: 1 / -1; display: grid; gap: 12px; padding: 20px; border-radius: 12px; background: var(--c-bg-soft); }
+.gate__about[hidden] { display: none; }
+.gate__about p { margin: 0; color: var(--c-muted); font-size: 15px; line-height: 1.55; text-align: center; text-wrap: pretty; }
 
 .lk .gate__back { justify-self: center; padding-block: 8px; color: var(--c-link, var(--c-primary)); font-size: 17px; font-weight: 600; text-decoration: none; background: linear-gradient(currentColor, currentColor) right bottom 4px / 0 1px no-repeat; transition: background-size 0.25s ease; }
 .gate__back:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
 
 @media (hover: hover) {
   .gate__modes input:not(:checked) + span:hover { background: var(--c-primary); color: #fff; }
-  .gate__more summary:hover { color: var(--c-link, var(--c-primary)); }
+  .lk .gate__alt:hover { background: var(--c-primary); color: #fff; }
   .lk .gate__back:hover { background-position: left bottom 4px; background-size: 100% 1px; }
 }
 
@@ -66,9 +68,8 @@ html.is-gated { overflow: hidden; }
   .gate__digit { height: 64px; border-radius: 10px; font-size: 24px; }
   .gate .gate__input::placeholder { font-size: 17px; }
   .gate .btn--xl { min-height: 56px; border-radius: 10px; font-size: 18px; }
-  .gate__more, .gate__more summary { border-radius: 10px; }
-  .gate__more summary { min-height: 52px; }
-  .gate__more p { font-size: 15px; }
+  .lk .gate__alt { min-height: 52px; padding-inline: 10px; gap: 8px; border-radius: 10px; font-size: clamp(13px, 3.8vw, 15px); }
+  .gate__about { border-radius: 10px; }
 }
 
 @media (max-width: 767px) and (max-height: 620px) {
@@ -77,5 +78,5 @@ html.is-gated { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gate__more summary::after, .gate__modes span, .gate__digit { transition: none; transform: none; }
+  .gate__alt, .gate__alt--more::after, .gate__modes span, .gate__digit { transition: none; transform: none; }
 }

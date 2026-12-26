@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru" data-dim>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>ProxyFarm — Frigate Proxy</title>
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/lk/lk.css" />
+    <link rel="stylesheet" href="/src/lk/checkout.css" />
+    <link rel="stylesheet" href="/src/lk/farm-pay.css" />
+    <link rel="stylesheet" href="/src/dark.css" />
+    <script>try{if(localStorage.getItem('frigate-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    <script type="module" src="/src/theme.js"></script>
+  </head>
+  <body class="lk" data-dark>
+    <a class="skip-link" href="#pf2-title">Перейти к содержимому</a>
+    <header class="lk-top" data-lk-top></header>
+    <aside class="lk-side" data-lk-side></aside>
+    <main class="lk-main cp2 pf2" id="pf2" data-view="list" tabindex="-1">
+      <header class="pf2__head">
+        <h1 class="lk-title">ProxyFarm</h1>
+        <a class="pf2__new" href="../?tariff=farm">Новая лицензия</a>
+      </header>
+      <div class="pf2__grid">
+        <aside class="pf2__side">
+          <h2 class="pf2__side-title">Оплата и активация <span id="pf2-count"></span></h2>
+          <div class="pf2__list" id="pf2-list"></div>
+          <p class="pf2__help">Есть вопросы? <a class="cp2__link" href="./support.html">Написать в поддержку</a></p>
+        </aside>
+        <section class="pf2__card" aria-labelledby="pf2-title">
+          <a class="pf2__back" href="#"><span data-i="arrowLeft"></span>Все покупки</a>
+          <div class="pf2__card-head">
+            <h2 id="pf2-title">Новая лицензия ProxyFarm</h2>
+            <span class="pf2__status" id="pf2-status"></span>
+          </div>
+          <dl class="pf2__facts" id="pf2-facts"></dl>
+          <ol class="pf2__steps" id="pf2-steps"><li><b>1</b>Оплата</li><li><b>2</b>Активация</li><li><b>3</b>Готово</li></ol>
+          <form class="pf2__pay" id="pf2-form" novalidate>
+            <div class="pf2__methods">
+              <h3 class="cp2__label">Способ оплаты</h3>
+              <div class="cp2__pay" id="pf2-pay" role="radiogroup" aria-label="Способ оплаты"></div>
+              <button type="button" class="cp2__tile cp2__more" id="pf2-more" aria-expanded="false"><span id="pf2-more-label"></span><span class="cp2__end" data-i="chevron"></span></button>
+            </div>
+            <div class="pf2__sum">
+              <h3 class="cp2__label">Расчёт</h3>
+              <div class="pf2__sum-card">
+                <dl class="pf2__facts pf2__sum-facts">
+                  <div><dt>Лицензия</dt><dd>1 000 ₽</dd></div>
+                  <div><dt id="pf2-from-label"></dt><dd id="pf2-from"></dd></div>
+                </dl>
+                <div class="cp2__row cp2__total"><span id="pf2-total-label"></span><b>1 000 ₽</b></div>
+                <div class="pf2__sum-bottom">
+                  <label class="cp2__consent"><input type="checkbox" id="pf2-consent" aria-describedby="pf2-fine" /><span>Принимаю <a href="../terms.html">условия использования</a></span></label>
+                  <button type="submit" class="cp2__submit" id="pf2-submit"></button>
+                  <p class="cp2__fine" id="pf2-fine" aria-live="polite"></p>
+                </div>
+              </div>
+            </div>
+          </form>
+          <div class="pf2__activate" id="pf2-activate" hidden>
+            <p>Лицензия оплачена. Осталось активировать её.</p>
+            <button type="button" class="cp2__submit">Активировать</button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <nav class="lk-bottom" data-lk-bottom aria-label="Основное меню"></nav>
+    <div class="lk-toast" data-lk-toast role="status"></div>
+    <script type="module" src="/src/lk/farm-pay.js"></script>
+  </body>
+</html>

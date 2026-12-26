@@ -2,12 +2,15 @@ import { createPageSize } from './list-page-size.js';
 import { icon } from '../icons.js';
 import { toast, lkIcon } from './shell.js';
 import { LIST as CLIENTS } from './admin-clients.js';
+import './admin-order-cards.css';
 
 /* ---------- Админка: заказы (#orders) и мобильные заказы (#orders-mob). Данные вымышленные ---------- */
 const pad = (n) => String(n).padStart(2, '0');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const money = (n) => `${n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₽`;
 const num = (n) => new Intl.NumberFormat('ru-RU').format(n);
+const dayPlural = new Intl.PluralRules('ru');
+const dayUnit = (n) => ({ one: 'день', few: 'дня', many: 'дней', other: 'дня' })[dayPlural.select(n)];
 
 const KINDS = [['Мобильные приватные прокси', 1, 1, 339.15], ['Мобильные приватные прокси', 1, 30, 2990], ['Мобильные приватные прокси', 1, 7, 905.25], ['Мобильные элитные прокси', 1, 30, 6500], ['Серверные IPv4 для всех сайтов', 10, 7, 850.5], ['Продление заказа', 1, 7, 765], ['Мобильные приватные прокси', 1, 30, 2457]];
 const PAYS = ['СБП', 'СБП', 'Криптовалюта', 'Личный кошелёк'];
@@ -32,6 +35,12 @@ export const ORDERS = Array.from({ length: 640 }, (_, i) => {
 
 // Старый заказ — чтобы проверять поиск по давним номерам
 ORDERS.push({ no: 84050, date: '18.06.2020', time: '14:21', item: 'Мобильные приватные прокси', qty: 1, days: 1, price: 1, off: 99, pay: 'Qiwi', client: WITH_MAIL[5], paid: true });
+
+// Два примера для локального просмотра мобильной компоновки по образцам владельца.
+if (import.meta.env.DEV) ORDERS.unshift(
+  { no: 586939, date: '20.12.2026', time: '09:30', item: 'Продление заказа 585488', renewalOf: 585488, qty: 1, days: 30, price: 2800, off: 0, pay: '', client: WITH_MAIL[0], paid: false },
+  { no: 586937, date: '10.12.2026', time: '08:23', item: 'Серверные IPv4 для всех сайтов → Приватные для всех сайтов', qty: 1, days: 0, minutes: 30, price: 0, off: 0, pay: 'Личный кошелёк', client: WITH_MAIL[5], paid: true },
+);
 
 // Город и оператор — только у мобильных; «Заказы (мобильные)» — выборка из тех же заказов, статус и email общие
 const GEO = [['Новосибирск', 'Билайн'], ['Минусинск', 'Теле2'], ['Гомель', 'A1'], ['Москва', 'Билайн'], ['Москва', 'Yota'], ['Алматы', 'Билайн'], ['Хабаровск', 'Yota']];
@@ -65,13 +74,14 @@ export function mountOrders(root, { mobile = false } = {}) {
         ${dd('status', STATUS, 'all', 'Статус заказа')}
       </div>
     </form>
-    <div class="or-scroll" data-scroll><table class="or-table"><thead><tr><th scope="col">Заказ</th><th scope="col">Товар</th>${mobile ? '<th scope="col">Город и оператор</th>' : ''}<th scope="col">Цена</th><th scope="col">Платёжка</th><th scope="col">Email</th><th scope="col">Статус</th><th scope="col">Скачать</th></tr></thead><tbody data-rows></tbody></table>
+    <div class="or-scroll" data-scroll><table class="or-table"><thead><tr><th scope="col">Заказ</th><th scope="col">Товар</th>${mobile ? '<th scope="col">Город и оператор</th>' : ''}<th scope="col">Цена</th><th scope="col" class="or-col-pay">Платёжка</th><th scope="col">Email</th><th scope="col">Статус</th><th scope="col">Скачать</th></tr></thead><tbody data-rows></tbody></table>
       <div class="ba-empty" data-empty hidden><p>Ничего не нашлось</p><button type="button" class="btn lk-btn2" data-reset>Показать все</button></div></div>
     <nav class="ba-pager or-pager" aria-label="Страницы списка"><p class="ba-pager__count" aria-live="polite" data-count></p><div class="ba-pager__pages" data-pages></div></nav>
   </section>
   <dialog class="ba-dialog px-dialog cp-dialog" data-dialog aria-labelledby="${titleId}"></dialog></div>`;
   const $ = (q) => root.querySelector(q);
   const phone = matchMedia('(max-width: 767px)');
+  const wide = matchMedia('(min-width: 768px)'); // таблица: каждая ячейка в две строки
   const oneScreen = matchMedia('(min-width: 1280px) and (min-height: 640px)');
   const dialog = $('[data-dialog]');
   const filter = { q: '', status: 'all', per: 'fit' };
@@ -84,17 +94,27 @@ export function mountOrders(root, { mobile = false } = {}) {
     const match = (o) => String(o.no).includes(q) || o.client.email.includes(q) || (mobile && `${o.city} ${o.operator}`.toLowerCase().includes(q));
     return source.filter((o) => (filter.status === 'all' || o.paid === (filter.status === 'paid')) && (!q || match(o)));
   };
-  const row = (o) => `<tr data-no="${o.no}">
-    <td class="or-no"><b>${o.no}</b><small>${o.date}, ${o.time}</small></td>
-    <td class="or-item"><span>${o.item}</span><small>${o.qty} шт. · ${o.days} дн.</small></td>
+  const row = (o) => {
+    const origin = o.renewalOf || /^Продление заказа (\d+)$/.exec(o.item)?.[1];
+    const title = phone.matches && origin ? `Продление заказа <span class="or-origin">№${esc(origin)}</span>` : esc(o.item);
+    const term = o.minutes ? `${o.minutes} мин` : `${o.days} ${phone.matches ? dayUnit(o.days) : 'дн.'}`;
+    // Широкий ПК: тариф уходит во вторую строку, а повторяющий название не показываем
+    const [kind, plan] = o.item.split(' → ');
+    const extra = plan && !kind.toLowerCase().includes(plan.toLowerCase()) ? plan : '';
+    const off = o.off ? `скидка ${o.off}%` : '';
+    const sub = wide.matches ? [o.pay, o.off ? (o.pay ? `−${o.off}%` : `скидка ${o.off}%`) : ''].filter(Boolean).join(' · ') || 'Способ не выбран' : off;
+    return `<tr data-no="${o.no}">
+    <td class="or-no"><b><span class="or-order-label">Заказ №</span>${o.no}</b><small class="or-date">${o.date}, ${o.time}</small></td>
+    <td class="or-item"><span>${wide.matches ? esc(kind) : title}</span><small class="or-summary"><span>${o.qty} ${phone.matches ? 'шт' : 'шт.'}</span><span>${term}</span>${wide.matches && extra ? `<span>${esc(extra)}</span>` : ''}</small></td>
     ${mobile ? `<td class="or-geo"><span>${o.city}</span><small>${o.operator}</small></td>` : ''}
-    <td class="or-price"><b>${money(o.price)}</b>${o.off ? `<small>скидка ${o.off}%</small>` : ''}</td>
+    <td class="or-price"><b>${money(o.price)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</td>
     <td class="or-payment">${o.pay || '<span class="sv-none">—</span>'}</td>
-    <td class="or-mail"><a href="#clients/${o.client.id}" title="${esc(o.client.email)}">${esc(o.client.email)}</a><button type="button" class="icon-btn icon-btn--plain or-move" data-move aria-label="Перенести заказ ${o.no} на другой email" title="Перенести на другой email">${lkIcon('refresh')}</button></td>
+    <td class="or-mail"><a href="#clients/${o.client.id}" title="${esc(o.client.email)}">${esc(o.client.email)}</a>${wide.matches ? `<small>ID ${o.client.id}</small>` : ''}<button type="button" class="icon-btn icon-btn--plain or-move" data-move aria-label="Перенести заказ ${o.no} на другой email" title="Перенести на другой email">${lkIcon('refresh')}</button></td>
     <td class="or-st"><div class="cp-dd"><button type="button" class="or-pill${o.paid ? ' is-ok' : ''}" aria-haspopup="true" aria-expanded="false" aria-label="Статус заказа ${o.no}" data-or-dd><span>${o.paid ? 'Оплачен' : 'Не оплачен'}</span>${CHEV}</button>
       <ul class="cp-dd__list or-list" hidden>${[[1, 'Оплачен'], [0, 'Не оплачен']].map(([v, t]) => `<li><button type="button" class="cp-dd__opt" data-paid="${v}" aria-pressed="${!!v === o.paid}">${t}</button></li>`).join('')}</ul></div></td>
-    <td class="or-dl">${o.paid ? `<button type="button" class="btn lk-btn2 or-dlbtn" data-dl aria-label="Скачать прокси заказа ${o.no}"><span>Скачать</span></button>` : '<span class="sv-none">—</span>'}</td>
+    <td class="or-dl"><div class="or-dlrow">${o.paid ? `<button type="button" class="btn lk-btn2 or-dlbtn" data-dl aria-label="Скачать прокси заказа ${o.no}"><span>Скачать</span></button>` : '<span class="or-nodl" aria-hidden="true">—</span>'}<button type="button" class="icon-btn icon-btn--plain or-del" data-del aria-label="Удалить заказ ${o.no}" title="Удалить заказ">${icon('trash')}<span>Удалить заказ</span></button></div></td>
   </tr>`;
+  };
 
   function draw() {
     const list = found();
@@ -177,6 +197,13 @@ export function mountOrders(root, { mobile = false } = {}) {
       dialog.showModal();
       return dialog.querySelector('input').focus();
     }
+    if (get('[data-del]')) {
+      const o = byRow(e.target);
+      dialog.innerHTML = `<form class="px-form" data-delete="${o.no}"><header class="ba-form__head"><div><h2 class="lk-card__title" id="${titleId}">Удалить заказ ${o.no}?</h2></div><button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Закрыть">${icon('close')}</button></header>
+        <p class="sv-warn">«${esc(o.item)}», ${o.qty} шт., ${money(o.price)}. Клиент: ${esc(o.client.email)}. Заказ пропадёт из списка, вернуть будет нельзя.</p>
+        <footer class="px-form__foot"><button type="button" class="btn lk-btn2" data-close autofocus>Отмена</button><button type="submit" class="btn btn--primary sv-danger">Удалить</button></footer></form>`;
+      return dialog.showModal();
+    }
     if (get('[data-close]')) return dialog.close();
     if (get('[data-dl]')) {
       const o = byRow(e.target);
@@ -200,6 +227,13 @@ export function mountOrders(root, { mobile = false } = {}) {
   });
   dialog.addEventListener('submit', (e) => {
     e.preventDefault();
+    const no = +e.target.dataset.delete;
+    if (no) {
+      [ORDERS, MOBILE].forEach((list) => { const i = list.findIndex((o) => o.no === no); if (i >= 0) list.splice(i, 1); });
+      dialog.close();
+      draw();
+      return toast(`Заказ ${no} удалён`);
+    }
     const input = e.target.elements.to;
     const v = input.value.trim().toLowerCase();
     const client = v && CLIENTS.find((c) => String(c.id) === v || c.email === v);

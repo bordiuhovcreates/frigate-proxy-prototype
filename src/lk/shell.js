@@ -3,6 +3,7 @@ import { icon, hydrateIcons } from '../icons.js';
 import { cartQty } from '../cart-count.js';
 import { DEMO_BALANCE } from '../demo-account.js';
 import { renderNotification, disposeNotification } from '../notification.js';
+import { createMirrorNotice } from '../mirror-notice.js';
 import './calendar.js';
 import { selectionAnchor } from '../selection-popup.js';
 import './tabs.css';
@@ -10,6 +11,7 @@ import './list-layout.css';
 import './list-row-cards.css';
 import { initListRowCards } from './list-row-cards.js';
 import './proxy-selection.css';
+import './admin-topbar.css';
 import { initTableSpacing } from './table-spacing.js';
 
 /* Иконки кабинета — набор владельца */
@@ -147,7 +149,12 @@ const admIcon = (id) => {
 };
 
 const ADMIN_GROUPS = [
-  adm('chat', 'Чат поддержки', icon('commentAltDots'), 'Чат поддержки'),
+  { cat: 'support', icon: 'support', title: 'Поддержка', items: [
+    adm('chat', 'Обращения', icon('commentAltDots'), 'Чат поддержки'),
+    adm('support-statistics', 'Статистика', admIcon('stats'), 'Статистика'),
+    adm('support-notifications', 'Уведомления', icon('mail'), 'Уведомления поддержки'),
+  ] },
+  { sep: true },
   { cat: 'infra', icon: 'farm', title: 'Прокси и серверы', items: [
     adm('servers', 'Серверы', admIcon('servers')),
     adm('stock', 'Наличие прокси', admIcon('stock')),
@@ -237,9 +244,13 @@ function markRead(ids) {
   }
 }
 function mountNotices() {
+  const adminHeader = document.body.classList.contains('lk--admin');
+  if (adminHeader) {
+    document.body.prepend(createMirrorNotice({ className: 'lk-mirror', notify: toast }));
+  }
   const qty = cartQty();
   // Одна корзина с главной, окно открывается поверх текущего раздела.
-  const cart = `<button type="button" class="lk-tool" data-lk-cart aria-haspopup="dialog" aria-label="Корзина, товаров: ${qty}"${qty ? '' : ' hidden'}>${icon('cart')}<b>${qty > 99 ? '99+' : qty}</b></button>`;
+  const cart = `<button type="button" class="lk-tool" data-lk-cart aria-haspopup="dialog" aria-label="Корзина, товаров: ${qty}"${qty || adminHeader ? '' : ' hidden'}>${icon('cart')}<b>${qty > 99 ? '99+' : qty}</b></button>`;
   // Кнопка темы — пока только на страницах, где тёмная тема готова (data-dark)
   const dark = document.body.hasAttribute('data-dark');
   const lang = `<div class="lk-lang" role="group" aria-label="Язык сайта"><button type="button" data-lk-lang="ru" aria-pressed="true">RU</button><button type="button" data-lk-lang="en" aria-pressed="false">EN</button></div>`;
@@ -263,7 +274,7 @@ function mountNotices() {
     if (event.key !== 'frigate-cart') return;
     const count = cartQty();
     document.querySelectorAll('[data-lk-cart]').forEach(button => {
-      button.hidden = !count;
+      button.hidden = !count && !adminHeader;
       button.setAttribute('aria-label', `Корзина, товаров: ${count}`);
       button.querySelector('b').textContent = count > 99 ? '99+' : count;
     });
@@ -552,7 +563,7 @@ export function qr(id, label) {
 /* Выбор значения в общей боковой панели; клавиатура и возврат фокуса общие. */
 let menu;
 // На ПК короткий список рядом с полем; длинный список и телефон — в панели.
-export function openMenu(btn, title, options, value, done) {
+export function openMenu(btn, title, options, value, done, presentation = {}) {
   if (!menu) {
     menu = document.createElement('dialog');
     menu.className = 'lk-menu';
@@ -576,8 +587,9 @@ export function openMenu(btn, title, options, value, done) {
   }
   menu.btn = btn;
   menu.done = done;
+  menu.dataset.variant = presentation.variant || '';
   menu.setAttribute('aria-label', title);
-  menu.innerHTML = `<div class="lk-menu__in"><header><p>${title}</p><button type="button" class="lk-menu__x" data-x aria-label="Закрыть">${icon('close')}</button></header><ul>${options.map((o) => `<li><button type="button" data-opt="${o}"${o === value ? ' aria-current="true" autofocus' : ''}><span>${o}</span>${o === value ? icon('checkCircle') : ''}</button></li>`).join('')}</ul></div>`;
+  menu.innerHTML = `<div class="lk-menu__in"><header><p>${title}</p><button type="button" class="lk-menu__x" data-x aria-label="Закрыть">${icon('close')}</button></header><ul>${options.map((o) => `<li><button type="button" data-opt="${o}"${o === value ? ' aria-current="true" autofocus' : ''}>${presentation.renderOption ? presentation.renderOption(o) : `<span>${o}</span>`}${o === value ? icon('checkCircle') : ''}</button></li>`).join('')}</ul></div>`;
   btn.setAttribute('aria-expanded', 'true');
   if (menu.open) menu.close();
   menu.addEventListener('close', () => { if (btn.isConnected) btn.focus({ preventScroll: true }); }, { once: true });

@@ -7,6 +7,9 @@ import { alignCartList } from './cart-layout.js';
 
 const nativeOpen = HTMLDialogElement.prototype.showModal;
 const prepared = new WeakSet();
+const drawerStack = [];
+const nestedParents = new WeakMap();
+const backControls = new WeakMap();
 const frames = '.modal__inner, .px-form, .ba-form, .pf-form, .pg-dialog-form, .ct-form, .hm-confirm, .hm-edit, .lk-menu__in, .lk-sheet__in, .bt-picker, .call, .tipbox__inner';
 const heads = 'header, .pf-edit-head, .ba-form__head, .modal__head, .dd__sheet-head';
 const feet = 'footer, .pf-form__actions, .ct-form__actions';
@@ -77,9 +80,33 @@ function layout(d) {
     form.prepend(scroll); children.slice(0, submit).forEach(x => scroll.append(x));
     form.append(foot); children.slice(submit).forEach(x => foot.append(x));
   }
+  const close = d.querySelector('button[data-drawer-back], button[aria-label^="Закрыть"], button[data-x], button[data-drawer-close]');
+  if (close && nestedParents.get(d)?.open && !close.hasAttribute('data-drawer-back')) {
+    if (!backControls.has(close)) {
+      backControls.set(close, { html: close.innerHTML, label: close.getAttribute('aria-label'), title: close.getAttribute('title') });
+      close.addEventListener('click', (e) => {
+        if (!close.hasAttribute('data-drawer-back')) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        close.closest('dialog')?.close();
+      }, true);
+    }
+    close.dataset.drawerBack = '';
+    close.innerHTML = icon('arrowLeft');
+    close.setAttribute('aria-label', 'Назад');
+    close.setAttribute('title', 'Назад');
+  } else if (close?.hasAttribute('data-drawer-back') && !nestedParents.get(d)?.open) {
+    const original = backControls.get(close);
+    close.removeAttribute('data-drawer-back');
+    close.innerHTML = original?.html || icon('close');
+    for (const attr of ['label', 'title']) {
+      const name = attr === 'label' ? 'aria-label' : attr;
+      original?.[attr] ? close.setAttribute(name, original[attr]) : close.removeAttribute(name);
+    }
+  }
 }
 function ensureClose(d) {
-  if (d.querySelector('button[aria-label^="Закрыть"], [data-x], .dd__close, [data-drawer-close]')) return;
+  if (d.querySelector('button[aria-label^="Закрыть"], [data-x], .dd__close, [data-drawer-close], [data-drawer-back]')) return;
   const close = document.createElement('button'); close.type = 'button';
   close.className = 'icon-btn icon-btn--plain drawer-close'; close.dataset.drawerClose = '';
   close.setAttribute('aria-label', 'Закрыть'); close.innerHTML = icon('close');
@@ -98,6 +125,9 @@ HTMLDialogElement.prototype.showModal = function showModal() {
   }
   this.classList.remove('selection-popup');
   this.classList.add('site-drawer'); this.classList.remove('is-full');
+  const parent = [...drawerStack].reverse().find(d => d !== this && d.open);
+  nestedParents.set(this, parent || null);
+  this.classList.toggle('drawer--nested', Boolean(parent));
   if (!prepared.has(this)) {
     prepared.add(this);
     // Empty space inside a full-height panel is not a backdrop click.
@@ -107,9 +137,20 @@ HTMLDialogElement.prototype.showModal = function showModal() {
       if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) e.stopImmediatePropagation();
     }, true);
     observer.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    this.addEventListener('close', () => {
+      if (this.open) return;
+      const index = drawerStack.indexOf(this);
+      if (index !== -1) drawerStack.splice(index, 1);
+      for (const child of [...drawerStack]) {
+        if (nestedParents.get(child) === this && child.open) child.close();
+      }
+    });
   }
   layout(this);
   nativeOpen.call(this);
+  const index = drawerStack.indexOf(this);
+  if (index !== -1) drawerStack.splice(index, 1);
+  drawerStack.push(this);
 };
 addEventListener('resize', () => document.querySelectorAll('dialog[open]').forEach(d => {
   if (!d.selectionAnchor) return layout(d);

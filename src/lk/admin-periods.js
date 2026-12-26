@@ -24,6 +24,7 @@ let list = [
 export const periodNames = () => list.map((p) => p.ru);
 
 const SQL = /^[1-9]\d* (MINUTE|HOUR|DAY|WEEK|MONTH|YEAR)$/;
+const CHEV = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const EDIT = svg('<path d="M4 20h4L19 9l-4-4L4 16ZM13.5 6.5l4 4"/>');
 const DEL = svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>');
@@ -76,9 +77,15 @@ export function mountPeriods(root) {
           <p class="pr-hint" id="pr-hint">Формат: число пробел тип. Доступные типы: MINUTE, HOUR, DAY, WEEK, MONTH, YEAR.</p>
           <p class="pr-hint">Примеры: ${['12 HOUR', '1 MONTH'].map((x) => `<button type="button" class="pr-example" data-example="${x}">${x}</button>`).join('')}</p></div>
         ${set('Свойства', 'pr-flags', PROPS.map(([k, name]) => check(k, 1, name, p?.[k])).join(''))}
-        ${set('Типы серверов', 'pr-kinds', TYPES.map((name, i) => check('type', i, name, p?.types.includes(i))).join(''))}
+        <div class="op-field"><span>Типы серверов</span><button type="button" class="op-select pr-kinds-btn" data-kinds aria-haspopup="dialog"><span data-kinds-text></span>${CHEV}</button></div>
         <p class="op-error" role="alert" data-error></p>
-      </div>${foot('Сохранить')}</form>`;
+      </div>${foot('Сохранить')}
+      <dialog class="pr-kinds-dialog" data-kinds-dialog aria-labelledby="pr-k-title"><section class="px-form">
+        <header class="ba-form__head"><h2 class="lk-card__title" id="pr-k-title">Типы серверов</h2><button type="button" class="icon-btn icon-btn--plain" data-kinds-close aria-label="Закрыть">${icon('close')}</button></header>
+        <div class="px-form__body">${set('Типы серверов', 'pr-kinds', `<div class="pr-kinds__head"><span data-kinds-count></span><button type="button" class="pr-all" data-all></button></div>` + TYPES.map((name, i) => check('type', i, name, p?.types.includes(i))).join(''))}</div>
+        <footer class="px-form__foot"><button type="button" class="btn btn--primary" data-kinds-close>Готово</button></footer>
+      </section></dialog></form>`;
+    syncKinds();
     dialog.showModal();
     dialog.querySelector('input').focus();
     dialog.querySelector('.px-form__body').scrollTop = 0;
@@ -107,7 +114,7 @@ export function mountPeriods(root) {
       form.querySelector('[data-error]').textContent = empty.length ? 'Заполните названия и период' : 'Период не по формату, например 12 HOUR';
       return wrong[0].focus();
     }
-    const data = { ru: ru.value.trim(), en: en.value.trim(), sql: sql.value, types: [...form.querySelectorAll('[name="type"]:checked')].map((i) => +i.value) };
+    const data = { ru: ru.value.trim(), en: en.value.trim(), sql: sql.value, types: [...dialog.querySelectorAll('[name="type"]:checked')].map((i) => +i.value) };
     PROPS.forEach(([k]) => { data[k] = form.elements[k].checked; });
     const old = list.find((p) => p.id === Number(form.dataset.form));
     const id = old?.id || Math.max(0, ...list.map((p) => p.id)) + 1;
@@ -118,7 +125,29 @@ export function mountPeriods(root) {
     $(`[data-rows] [data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
     toast(old ? 'Сохранено' : 'Период добавлен');
   });
+  /* Типы серверов: счётчик выбранных и «Выбрать все / Снять все» */
+  function syncKinds() {
+    const boxes = [...dialog.querySelectorAll('[name="type"]')];
+    const on = boxes.filter((i) => i.checked).length;
+    const count = dialog.querySelector('[data-kinds-count]');
+    if (!count) return;
+    count.textContent = `Выбрано ${on} из ${boxes.length}`;
+    dialog.querySelector('[data-all]').textContent = on === boxes.length ? 'Снять все' : 'Выбрать все';
+    const names = boxes.filter((i) => i.checked).map((i) => TYPES[+i.value]);
+    dialog.querySelector('[data-kinds-text]').textContent = !on ? 'Не выбраны' : on < 4 ? names.join(', ') : `Выбрано: ${on} из ${boxes.length}`;
+  }
+  dialog.addEventListener('click', (e) => {
+    const kinds = dialog.querySelector('[data-kinds-dialog]');
+    if (kinds && e.target.closest('[data-kinds]')) return kinds.showModal();
+    if (kinds && (e.target === kinds || e.target.closest('[data-kinds-close]'))) { e.stopPropagation(); return kinds.close(); }
+    if (!e.target.closest('[data-all]')) return;
+    const boxes = [...dialog.querySelectorAll('[name="type"]')];
+    const all = boxes.every((i) => i.checked);
+    boxes.forEach((i) => { i.checked = !all; });
+    syncKinds();
+  });
   dialog.addEventListener('input', (e) => {
+    if (e.target.name === 'type') return syncKinds();
     if (e.target.type === 'checkbox') return;
     e.target.removeAttribute('aria-invalid');
     clearError();

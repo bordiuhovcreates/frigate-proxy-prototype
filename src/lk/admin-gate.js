@@ -78,19 +78,26 @@ export function adminGate() {
         <div class="gate__note"><p id="gate-hint"></p><p class="gate__error" id="gate-error" role="alert"></p></div>
       </div>
       <button type="submit" class="btn btn--primary btn--xl btn--block">Войти в админку</button>
-      <!-- подробности свёрнуты: на экране только то, что нужно для входа -->
-      <details class="gate__more">
-        <summary>Как работает режим</summary>
-        <div>
+      <!-- второстепенное одним рядом: ширины как у вкладок сверху, пояснение раскрывается под рядом -->
+      <div class="gate__foot">
+        <a class="gate__alt gate__alt--back" href="./proxy.html"><span>В личный кабинет</span></a>
+        <button class="gate__alt gate__alt--more" type="button" aria-expanded="false" aria-controls="gate-about"><span>Как работает режим</span></button>
+        <div class="gate__about" id="gate-about" hidden>
           <p>Обычный личный кабинет доступен без административного режима. Для управления сайтом требуется Google Authenticator или другое приложение с поддержкой TOTP.</p>
           <p>При потере телефона используйте резервный код. Уже использованный код не принимается повторно — дождитесь следующего кода приложения.</p>
           <p>Режим действует до 24 часов, с повторным подтверждением после 2 часов без запросов к админке. Если потеряны и приложение, и все резервные коды, потребуется отдельная проверка личности владельцем сервера.</p>
         </div>
-      </details>
-      <a class="gate__back" href="./proxy.html">Вернуться в личный кабинет</a>
+      </div>
     </form>`;
 
     const form = gate.querySelector('form');
+    const more = form.querySelector('.gate__alt--more');
+    const about = form.querySelector('.gate__about');
+    more.addEventListener('click', () => {
+      about.hidden = !about.hidden;
+      more.setAttribute('aria-expanded', String(!about.hidden));
+      if (!about.hidden) about.scrollIntoView({ block: 'nearest' });
+    });
     const input = form.elements.code;
     const digits = [...form.querySelectorAll('[data-gate-digit]')];
     const digitWrap = form.querySelector('[data-gate-digits]');

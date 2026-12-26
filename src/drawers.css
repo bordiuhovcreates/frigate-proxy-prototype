@@ -33,6 +33,15 @@ html body dialog.site-drawer {
 html body dialog.site-drawer[open] { display: flex !important; flex-direction: column !important; align-items: stretch !important; translate: 0 0; opacity: 1; }
 html body dialog.site-drawer::backdrop { background: rgb(14 23 38 / .4) !important; backdrop-filter: none !important; opacity: 0; transition: opacity .3s ease, display .36s allow-discrete, overlay .36s allow-discrete; }
 html body dialog.site-drawer[open]::backdrop { opacity: 1; }
+/* Вложенный экран занимает ту же панель и появляется без повторного выезда. */
+html body dialog.site-drawer.drawer--nested,
+html body dialog.site-drawer.drawer--nested[open] {
+  translate: 0 0 !important; opacity: 1 !important;
+  transition: none !important; box-shadow: none !important;
+}
+html body dialog.site-drawer.drawer--nested::backdrop {
+  background: transparent !important; opacity: 1 !important; transition: none !important;
+}
 @starting-style {
   html body dialog.site-drawer[open] { translate: 100% 0; opacity: 0; }
   html body dialog.site-drawer[open]::backdrop { opacity: 0; }
@@ -73,6 +82,7 @@ html body .site-drawer .co__pay { grid-template-columns: minmax(0, 1fr); }
 html body .site-drawer .lk-menu__in header { display: flex !important; }
 html body .site-drawer .lk-menu__in header p { display: block !important; }
 html body .site-drawer .lk-menu__in ul { display: grid; align-content: start; gap: 12px; flex: none; min-height: 0; max-height: none !important; overflow: visible; margin: 0; padding: 0 var(--drawer-pad) 24px; }
+html body .site-drawer .lk-menu__in li + li { border-top: 0; }
 html body .site-drawer .lk-menu__in li > button { width: 100%; min-height: 56px; gap: 16px; padding: 12px 16px; border: 1px solid var(--c-border-strong); border-radius: 10px; background: transparent; color: var(--c-text); white-space: normal; text-align: left; }
 html body .site-drawer .lk-menu__in li > button[aria-current='true'] { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
 html body .site-drawer .lk-menu__in li > button[aria-current='true'] svg { color: inherit; }
@@ -142,19 +152,19 @@ html body .site-drawer.drawer--pinned > .drawer-frame { flex: 1 1 auto; height: 
 html body .site-drawer.drawer--pinned .drawer-scroll { flex: 1 1 0; min-height: 0; overflow: auto !important; overscroll-behavior: contain; }
 html body .site-drawer.drawer--pinned .drawer-foot { position: sticky; bottom: 0; z-index: 2; margin-top: auto !important; padding-top: 24px !important; box-shadow: 0 -1px 0 var(--c-border); }
 /* Visible, consistent close control; title and button share the same inset. */
-html body .site-drawer :is(button[aria-label^='Закрыть'], .dd__close, [data-drawer-close]) {
+html body .site-drawer :is(button[aria-label^='Закрыть'], .lk-menu__x, .dd__close, [data-drawer-close], [data-drawer-back]) {
   --control-compact: 44px;
   display: inline-flex; align-items: center; justify-content: center;
   flex: none; width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important;
-  padding: 0 !important; border: 1px solid var(--c-border-strong) !important; border-radius: 10px;
+  padding: 0 !important; margin-right: 0; border: 1px solid var(--c-border-strong) !important; border-radius: 10px;
   background: transparent !important; color: var(--c-muted) !important;
   box-shadow: none; cursor: pointer;
   transition: border-color .18s ease, color .18s ease;
 }
-html body .site-drawer :is(button[aria-label^='Закрыть'], .dd__close, [data-drawer-close]) svg { width: 20px; height: 20px; color: inherit !important; }
-html body .site-drawer :is(button[aria-label^='Закрыть'], .dd__close, [data-drawer-close]) [data-icon] { color: inherit !important; }
+html body .site-drawer :is(button[aria-label^='Закрыть'], .lk-menu__x, .dd__close, [data-drawer-close], [data-drawer-back]) svg { width: 20px; height: 20px; color: inherit !important; }
+html body .site-drawer :is(button[aria-label^='Закрыть'], .lk-menu__x, .dd__close, [data-drawer-close], [data-drawer-back]) [data-icon] { color: inherit !important; }
 @media (hover: hover) {
-  html body .site-drawer :is(button[aria-label^='Закрыть'], .dd__close, [data-drawer-close]):hover { border-color: var(--c-primary) !important; background: var(--c-primary) !important; color: #fff !important; }
+  html body .site-drawer :is(button[aria-label^='Закрыть'], .lk-menu__x, .dd__close, [data-drawer-close], [data-drawer-back]):hover { border-color: var(--c-primary) !important; background: var(--c-primary) !important; color: #fff !important; }
 }
 @media (max-width: 767px) {
   html body dialog.site-drawer { --drawer-pad: 20px; --drawer-title: 24px; --drawer-title-line: 30px; inset: 0 !important; width: 100% !important; height: 100dvh !important; max-height: 100dvh !important; border-radius: 0 !important; }

@@ -203,3 +203,9 @@
   .dp-summary .dp-total dd { font-size: 22px; line-height: 1; }
   .dp-summary .dp-total > div:first-child dd { font-size: 28px; }
 }
+/* Телефон: список от края до края, строки карточки — по одним левой и правой линиям. */
+@media (max-width: 767px) {
+  .lk .mo.dp > .lk-card.mo-card.dp-card { padding: 0; }
+  .dp .mo-table td.mo-client { padding: 0; background: none; }
+  .dp .mo-table td.mo-amount { justify-self: end; padding: 0; text-align: right; }
+}

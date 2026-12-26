@@ -1,0 +1,35 @@
+/* Фильтр поиска, найденные слова и меню сообщения в чате операторов */
+html body.lk .ach .ach-find .ach-filter { position: relative; display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 1px solid var(--c-border-strong); border-radius: 10px; background: transparent; color: var(--c-muted); }
+html body.lk .ach .ach-find .ach-filter.is-on { border-color: var(--c-primary); background: var(--c-primary-soft); color: var(--c-primary-ink); }
+.ach .ach-found { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; margin: 0; padding: 8px 24px; border-bottom: 1px solid var(--c-border); color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.ach .ach-found[hidden] { display: none; }
+html body.lk .ach .ach-found button { flex: none; min-height: 32px; height: 32px; padding: 0 12px; font-size: 14px; }
+.ach mark { border-radius: 3px; background: color-mix(in srgb, #f4b400 35%, transparent); color: inherit; }
+.ach-form-panel .ach-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ach .sc-msg.is-found { outline: 2px solid #f4b400; outline-offset: 2px; }
+/* Меню сообщения и ответ с цитатой */
+.ach .sc-msg[data-at] { -webkit-touch-callout: none; }
+@media (pointer: coarse) { .ach .sc-msg[data-at] { -webkit-user-select: none; user-select: none; } }
+.ach .ach-quote { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; padding: 8px 12px; background: var(--c-bg-soft); border-radius: 8px; font-size: 14px; line-height: 20px; }
+.ach .ach-quote[hidden] { display: none; }
+.ach .ach-quote span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lk-menu[data-variant='chat-message'] .ach-msg-act { display: flex; align-items: center; gap: 12px; }
+.lk-menu[data-variant='chat-message'] .ach-msg-act svg { flex: none; width: 18px; height: 18px; }
+html body .ach-menu-at.ach-menu-at { position: fixed; height: 0 !important; min-height: 0 !important; margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+/* Цитата: значок «ответ» и одна серая строка, без линий и подложки */
+html body.lk .ach .sc-msg button.ach-reply { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 0 !important; height: auto !important; margin: 0 0 10px; padding: 0; border: 0; background: transparent !important; box-shadow: none !important; color: var(--c-muted); text-align: left; font-size: 13px; line-height: 18px; font-weight: 400; }
+.ach .sc-msg button.ach-reply svg { flex: none; width: 16px; height: 16px; }
+.ach .sc-msg button.ach-reply span { min-width: 0; max-width: 360px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ach .sc-msg button.ach-reply b { font-weight: 600; }
+@media (hover: hover) {
+  html body.lk .ach .ach-find .ach-filter:hover { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
+}
+@media (max-width: 767px) {
+  html body.lk .ach .ach-find .ach-filter { display: none; }
+  .ach .ach-found { padding-inline: 16px; }
+}
+/* значки меню одного цвета и размера */
+html body .lk-menu[data-variant="chat-message"] .ach-msg-act svg { width: 18px !important; height: 18px !important; margin: 0 !important; color: var(--c-muted) !important; }
+/* на зелёной подсветке значок белый, между значком и названием просторнее */
+html body .lk-menu[data-variant="chat-message"] .ach-msg-act { gap: 16px !important; }
+html body .lk-menu[data-variant="chat-message"] [data-opt]:is(:hover, :focus-visible) .ach-msg-act svg { color: #fff !important; }

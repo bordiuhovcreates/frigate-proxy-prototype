@@ -46,15 +46,21 @@
 .lk-nav__item svg { color: var(--c-muted); transition: color 0.15s; }
 .lk-nav__item b { margin-left: auto; font-weight: inherit; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lk-nav__sep { height: 1px; margin: 12px 0; background: var(--c-border); }
+/* В боковой панели линия идёт от края до края, а не торчит внутри полей */
+.lk-side .lk-nav__sep { margin-inline: -40px; }
 /* Выбранный пункт — белая плашка, иконка зелёная; наведение такое же */
 .lk-nav__group { margin-top: 12px; padding: 16px 20px 8px; border-top: 1px solid var(--c-border); color: var(--c-muted); font-size: 14px; line-height: 1.2; }
-.lk-nav__item.is-current { background: var(--c-surface); }
-.lk-nav__item.is-current svg { color: var(--c-primary); }
+.lk-side .lk-nav__item.is-current { background: var(--c-primary); color: #fff; }
+.lk-side .lk-nav__item.is-current svg { color: #fff; }
+.lk-sheet .lk-nav__item.is-current svg { color: var(--c-primary); }
 .lk-side__foot { margin-top: auto; padding-top: 24px; }
 .lk-side__mail { margin: 16px 0 0; padding: 0 20px; color: var(--c-muted); font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
 @media (hover: hover) {
-  .lk-nav__item:hover { background: var(--c-surface); }
-  .lk-nav__item:hover svg { color: var(--c-primary); }
+  .lk-side .lk-nav__item:hover { background: var(--c-primary); color: #fff; }
+  .lk-side .lk-nav__item:hover svg { color: #fff; }
+  .lk .lk-side .lk-nav__item.is-exit:hover { background: #e5343d; color: #fff; }
+  .lk .lk-side .lk-nav__item.is-exit:hover svg { color: #fff; }
+  .lk-sheet .lk-nav__item:hover svg { color: var(--c-primary); }
 }
 
 /* Аккаунт: кружок с первой буквой и почта */

@@ -5,3 +5,9 @@
 .ct-view::backdrop { background: rgb(9 14 22 / 0.86); }
 .ct-view img { max-width: 100%; max-height: calc(100dvh - 48px); border-radius: 10px; }
 .ct-view .sc-ic { position: fixed; top: 20px; right: 20px; background: var(--c-surface); }
+
+/* Снимок без зелёной рамки: мышью ни наведение, ни закрытие просмотра её не дают, с клавиатуры фокус виден */
+html body .ct-shot.ct-shot:is(:hover, :focus, :active) { border-color: var(--c-border) !important; box-shadow: none !important; }
+html body .ct-shot.ct-shot:focus:not(:focus-visible) { outline: none; }
+.ct-view { overflow: hidden; }
+.ct-view img { touch-action: none; user-select: none; }

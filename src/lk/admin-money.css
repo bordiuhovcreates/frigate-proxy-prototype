@@ -1,13 +1,13 @@
 /* ---------- Админка: денежные операции (#logger-2) ---------- */
-.lk .lk-card.mo-card { padding: 20px 24px; }
-.mo-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.lk .lk-card.mo-card { padding: 24px; }
+.mo-tools { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .mo-tools .px-search { flex: 1 1 0; width: auto; max-width: 480px; min-width: 0; margin: 0; }
 .lk .mo-tools .mo-find { flex: none; min-height: 44px; height: 44px; padding: 0 28px; font-size: 16px; }
 .lk .mo-tools .mo-export { flex: none; gap: 8px; min-height: 44px; height: 44px; margin-left: auto; padding: 0 16px; font-size: 15px; }
 .mo-export svg { width: 16px; height: 16px; }
 .mo-export:disabled { opacity: 0.5; cursor: default; }
 
-.mo-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.mo-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px; }
 .mo-dd--type { width: 180px; }
 .mo-dd--method { width: 260px; }
 .mo-dd--period { width: 210px; }
@@ -35,18 +35,18 @@
 .mo-list__group:first-child { padding-top: 6px; }
 
 /* Итоги по найденным операциям */
-.mo-sum { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.mo-sum { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
 .mo-sum:empty { display: none; }
-.mo-sum > div { display: flex; flex-direction: column; gap: 2px; min-width: 170px; padding: 10px 14px; border-radius: 10px; background: var(--c-bg-soft); }
+.mo-sum > div { display: flex; flex-direction: column; gap: 6px; min-width: 220px; padding: 16px 20px; border-radius: 10px; background: var(--c-bg-soft); }
 .mo-sum dt { color: var(--c-muted); font-size: 13px; }
-.mo-sum dd { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mo-sum dd { margin: 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mo-sum dd small { margin-left: 8px; color: var(--c-muted); font-size: 13px; font-weight: 400; }
 .mo-sum .is-in dd { color: var(--c-primary-ink); }
 
 .mo-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .mo-table[hidden] { display: none; }
 .mo-table th { color: var(--c-muted); font-size: 14px; font-weight: 400; text-align: left; white-space: nowrap; }
-.mo-table small { display: block; margin-top: 3px; overflow: hidden; color: var(--c-muted); font-size: 13px; text-overflow: ellipsis; }
+.mo-table small { display: block; margin-top: 4px; overflow: hidden; color: var(--c-muted); font-size: 13px; text-overflow: ellipsis; }
 .mo-id b { font-weight: 600; }
 .mo-client a { color: var(--c-primary-ink); font-weight: 500; text-decoration: none; }
 .mo-client a:hover { text-decoration: underline; }
@@ -68,7 +68,7 @@
   .mo .mo-table thead { position: sticky; top: 0; z-index: 2; background: var(--c-surface); }
   .mo .mo-table tr { align-items: center; padding: 0 12px; border-bottom: 1px solid var(--c-border); }
   .mo .mo-table :is(th, td) { display: block; min-width: 0; padding: 12px 0; white-space: nowrap; }
-  .mo .mo-table th { padding: 13px 0; }
+  .mo .mo-table th { padding: 0 0 12px; }
   .mo .mo-client small { max-width: 240px; }
   .mo .mo-what small { max-width: 260px; }
 }

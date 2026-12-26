@@ -1,0 +1,24 @@
+/* Логотип: зелёный корабль и название. */
+:root { --logo-ink: #0f2d18; }
+:root[data-theme="dark"] { --logo-ink: #fff; }
+
+a.logo { position: relative; gap: 13px; }
+a.logo .logo__name { letter-spacing: 0; }
+/* две строки: при названии 20 px знак 37 px */
+a.logo .logo__mark { width: 37px; }
+a.logo .logo__mark svg { width: 37px; height: 37px; }
+
+/* цвет: на светлом тёмно-зелёный, на первом экране главной и в футере белый */
+a.logo:not(.logo--light) .logo__name { color: var(--logo-ink); }
+.header:not(.header--light) a.logo .logo__name { color: #fff; }
+body.menu-open .header a.logo .logo__name { color: var(--logo-ink); }
+
+/* Шапка сайта: одна строка «Frigate Proxy», знак 1,55 размера текста, отступ 0,5 (по просьбе владельца чуть больше, чем в SVG) */
+.header a.logo { --logo-f: 22px; gap: calc(var(--logo-f) * 0.5); min-height: 44px; }
+.header a.logo .logo__mark,
+.header a.logo .logo__mark svg { width: calc(var(--logo-f) * 1.55); height: calc(var(--logo-f) * 1.55); }
+.header a.logo .logo__name { font-size: var(--logo-f); }
+.header a.logo .logo__tagline { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 767px) { .header a.logo { --logo-f: 20px; } }
+@media (max-width: 374px) { .header a.logo { --logo-f: 18px; } }

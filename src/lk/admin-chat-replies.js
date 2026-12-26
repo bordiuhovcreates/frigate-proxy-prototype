@@ -72,13 +72,13 @@ export function createReplies(onPick) {
     dialog.querySelector('input').focus();
   }
   function showForm(r) {
-    dialog.innerHTML = `<form class="px-form" novalidate data-id="${r?.id || ''}">${head(r ? 'Изменить ответ' : 'Новый ответ')}
+    dialog.innerHTML = `<form class="px-form" novalidate data-id="${r?.id || ''}">${head(r?.id ? 'Изменить ответ' : 'Новый ответ')}
       <label class="acr-field"><span>Название</span><input class="input" name="title" maxlength="80" value="${esc(r?.title || '')}" placeholder="Например: Возврат средств"></label>
       <div class="acr-field"><label for="acr-cat">Категория</label><input class="input" id="acr-cat" name="cat" maxlength="40" autocomplete="off" value="${esc(r?.cat || cat || COMMON)}">
         <div class="ach-filters" role="group" aria-label="Готовые категории">${catsOf(load()).map((c) => `<button type="button" data-set-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><p class="acr-hint">Выберите готовую или впишите новую</p></div>
       <label class="acr-field"><span>Текст ответа</span><textarea class="input" name="text" rows="7">${esc(r?.text || '')}</textarea></label>
       <p class="sc-error" role="alert" hidden></p>
-      <footer class="px-form__foot">${r ? `<button type="button" class="btn lk-btn2 acr-del" data-ask="${r.id}">Удалить</button>` : ''}<button type="button" class="btn lk-btn2" data-back>Отмена</button><button type="submit" class="btn btn--primary">Сохранить</button></footer></form>`;
+      <footer class="px-form__foot">${r?.id ? `<button type="button" class="btn lk-btn2 acr-del" data-ask="${r.id}">Удалить</button>` : ''}<button type="button" class="btn lk-btn2" data-back>Отмена</button><button type="submit" class="btn btn--primary">Сохранить</button></footer></form>`;
     dialog.querySelector('[name="title"]').focus();
   }
   function showDelete(r) {
@@ -156,10 +156,12 @@ export function createReplies(onPick) {
     showList();
   });
 
-  return () => {
+  // С текстом открываем сразу форму нового ответа — «Добавить шаблон» из сообщения
+  return (draft) => {
     query = '';
     showList();
     dialog.showModal();
-    dialog.querySelector('input').focus();
+    if (draft) showForm({ text: draft });
+    else dialog.querySelector('input').focus();
   };
 }

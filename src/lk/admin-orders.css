@@ -17,6 +17,8 @@
 .or-table :is(th, td):first-child { padding-left: 12px; }
 .or-table small { display: block; margin-top: 3px; color: var(--c-muted); font-size: 13px; }
 .or-no b, .or-price b { font-weight: 600; white-space: nowrap; }
+.or-order-label { display: none; }
+.or-summary > span + span::before { content: ' · '; }
 .or-no small { white-space: nowrap; }
 .or-mail { white-space: nowrap; }
 .or-mail a { display: inline-block; max-width: calc(100% - 46px); overflow: hidden; color: var(--c-primary-ink); font-weight: 500; text-decoration: none; text-overflow: ellipsis; vertical-align: middle; }
@@ -81,7 +83,7 @@
 
 /* Большой ПК: колонки по ширине содержимого, свободное место делится между ними поровну */
 @media (min-width: 1280px) {
-  .or .or-table:not([hidden]) { display: grid; grid-template-columns: max-content minmax(0, max-content) max-content max-content minmax(0, max-content) max-content max-content; align-content: start; justify-content: space-between; column-gap: 24px; padding-inline: 12px; }
+  .or .or-table:not([hidden]) { display: grid; grid-template-columns: max-content minmax(0, max-content) max-content max-content max-content max-content; align-content: start; justify-content: space-between; column-gap: 24px; padding-inline: 12px; }
   .or .or-table > colgroup { display: none; }
   .or .or-table :is(thead, tbody, tr) { padding-inline: 0; }
   .or .or-table :is(th, td) { padding-inline: 12px; }
@@ -90,11 +92,30 @@
   .or .or-table tr { align-items: stretch; padding: 0; border-bottom: 1px solid var(--c-border); }
   .or .or-table :is(th, td) { display: block; width: auto; min-width: 0; padding: 0; border: 0; background: none; white-space: nowrap; }
   .or .or-table th { position: static; height: auto; padding: 13px 0; }
-  .or .or-table td { display: grid; align-content: center; justify-items: start; min-height: 68px; height: auto; padding: 12px 0; }
-  .or .or-table .or-item { max-width: 240px; white-space: normal; overflow-wrap: anywhere; }
-  /* Кнопка переноса прижата к правому краю колонки — у всех строк на одной линии, какой бы длины ни был email */
-  .or .or-table td.or-mail { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .lk .or .or-mail .or-move { flex: none; margin-left: 0; }
+  .or .or-table td { display: grid; align-content: center; justify-items: start; min-height: 76px; height: auto; padding: 16px 0; }
+  .or .or-table .or-item { max-width: 360px; white-space: normal; overflow-wrap: anywhere; }
+  /* Две строки в каждой колонке: 24 + 20 px, кнопки той же общей высоты 44 px */
+  .or .or-table .or-payment, .or .or-table th.or-col-pay { display: none; }
+  .or .or-table td :is(b, small), .or .or-table .or-item > span, .or .or-table td.or-mail a { display: block; margin: 0; line-height: 20px; }
+  .or .or-table td :is(.or-no b, .or-price b), .or .or-table .or-no b, .or .or-table .or-price b, .or .or-table .or-item > span, .or .or-table td.or-mail a, .or .or-table .or-geo > span { font-size: 15px; line-height: 24px; }
+  /* Тариф виден целиком: колонка растёт по самому длинному, при нехватке места он переносится */
+  .or .or-table .or-item small { display: block; font-weight: 400; }
+  .or .or-table .or-geo small { margin: 0; line-height: 20px; }
+  /* Email и ID слева, перенос заказа справа: значок у всех строк на одной линии */
+  .or .or-table td.or-mail { grid-template-columns: minmax(0, 1fr) 40px; justify-items: stretch; column-gap: 16px; }
+  .or .or-table .or-mail > :is(a, small) { grid-column: 1; }
+  .lk .or .or-table .or-mail .or-move { grid-column: 2; grid-row: 1 / 3; align-self: center; width: 40px; height: 40px; margin: 0; }
+  html body.lk .lk-main .or .or-table .or-mail button.or-move.icon-btn { border: 1px solid var(--c-border-strong); background: transparent; color: var(--c-muted); transition: none; }
+  html body.lk .lk-main .or .or-table .or-mail button.or-move.icon-btn:is(:hover, :focus-visible) { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
+  html body.lk .lk-main .or .or-table .or-mail button.or-move.icon-btn svg { color: inherit; }
+  /* Зелёная строка под курсором: статус «Оплачен» плотнее фона, обводка переноса и «Скачать» зелёная */
+  @media (hover: hover) {
+    html body.lk .lk-main .or .or-table tbody > tr:hover .or-pill.is-ok { background: color-mix(in srgb, var(--c-primary) 22%, var(--c-primary-soft)); color: color-mix(in srgb, var(--c-primary-ink) 75%, var(--c-ink-text, var(--c-ink))); }
+    html body.lk .lk-main .or .or-table.or-table tbody > tr:hover .or-dl :is(a, button):not(:hover):not(:disabled):not([aria-disabled='true']):not(.lk-disclosure, .btn--primary, .sv-danger, .or-del) { border-color: color-mix(in srgb, var(--c-primary) 55%, var(--c-primary-soft)) !important; }
+    html body.lk .lk-main .or .or-table tbody > tr:hover .or-mail button.or-move.icon-btn:not(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--c-primary) 55%, var(--c-primary-soft)); color: var(--c-primary-ink); }
+  }
+  .or .or-table .or-st .or-pill { min-height: 44px; }
+  .lk .or .or-table .or-dlbtn { min-height: 44px; height: 44px; }
   .or .or-mail a { min-width: 0; max-width: 260px; text-overflow: ellipsis; }
 }
 
@@ -130,7 +151,7 @@
 /* Мобильные заказы: добавлена колонка «Город и оператор» */
 .or--mob .or-table :is(th, td):nth-child(n) { width: auto; }
 @media (min-width: 1280px) {
-  .or.or--mob .or-table:not([hidden]) { grid-template-columns: max-content minmax(0, max-content) minmax(0, max-content) max-content max-content minmax(0, max-content) max-content max-content; justify-content: space-between; column-gap: 24px; }
+  .or.or--mob .or-table:not([hidden]) { grid-template-columns: max-content minmax(0, max-content) max-content max-content max-content max-content max-content; justify-content: space-between; column-gap: 24px; }
   .or.or--mob .or-table .or-geo { max-width: 140px; white-space: normal; overflow-wrap: anywhere; }
   .or.or--mob .or-table td.or-mail a { max-width: 210px; }
 }
@@ -150,4 +171,26 @@
   .or .or-table td.or-dl { grid-area: 5 / 1 / 6 / -1; justify-self: stretch; padding-top: 4px !important; }
   .or.or--mob .or-table td.or-dl { grid-area: 6 / 1 / 7 / -1; }
   .lk .or .or-dlbtn { width: 100%; min-height: 48px; height: auto; font-size: 16px; }
+}
+
+/* Удаление заказа: значок рядом со «Скачать», на месте кнопки у неоплаченных — прочерк */
+.or-dlrow { display: flex; align-items: center; gap: 8px; }
+.or-nodl { color: var(--c-muted); text-align: center; }
+html body.lk .or .or-dl button.or-del.icon-btn { flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; border: 1px solid transparent; background: transparent; color: var(--c-muted); }
+.or .or-dl button.or-del svg { width: 20px; height: 20px; }
+.or .or-dl button.or-del span { display: none; }
+@media (min-width: 1280px) { .or .or-nodl { min-width: 100px; } }
+@media (max-width: 1279px) { .or-nodl { display: none; } }
+@media (max-width: 767px) {
+  .or .or-dlrow { width: 100%; justify-content: flex-end; }
+  .lk .or .or-dlrow .or-dlbtn { flex: 1; width: auto; }
+  html body.lk .or .or-dl button.or-del.icon-btn { width: 48px; min-width: 48px; height: 48px; min-height: 48px; border-color: var(--c-border-strong); }
+  /* Без «Скачать» кнопка удаления на всю ширину */
+  html body.lk .or .or-dl .or-nodl + button.or-del.icon-btn { flex: 1; width: auto; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; }
+  .or .or-dl .or-nodl + button.or-del span { display: inline; }
+}
+@media (hover: hover) {
+  html body.lk .or tbody > tr:hover .or-dl button.or-del.icon-btn { color: var(--c-danger); }
+  html body.lk .or .or-dl button.or-del.icon-btn:hover,
+  html body.lk .or tbody > tr:hover .or-dl button.or-del.icon-btn:hover { background: #d92d35; border-color: #d92d35; color: #fff; }
 }

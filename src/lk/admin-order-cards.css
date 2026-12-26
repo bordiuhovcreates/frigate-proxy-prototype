@@ -1,0 +1,70 @@
+/* Общие мобильные карточки оплаченных и неоплаченных заказов. */
+@media (max-width: 767px) {
+  html body.lk .lk-main .or .or-table tbody > tr {
+    --control-compact: 48px;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch; gap: 16px;
+    padding: 20px; margin: 0;
+  }
+  html body.lk .lk-main .or .or-table tbody > tr > td {
+    grid-area: auto; min-width: 0; justify-self: stretch;
+  }
+  html body.lk .lk-main .or .or-table .or-no {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    justify-content: space-between; gap: 8px 16px; order: 0;
+  }
+  html body.lk .or .or-no b { margin: 0; font-size: 16px; font-weight: 500; line-height: 24px; }
+  html body.lk .or .or-no b::before { content: none; }
+  .or .or-no .or-order-label { display: inline; }
+  html body.lk .or .or-no .or-date { display: block; margin: 0; color: var(--c-muted); font-size: 14px; line-height: 20px; white-space: nowrap; }
+  html body.lk .or .or-no .or-date::before { content: none; }
+  html body.lk .lk-main .or .or-table .or-item { order: 1; font-size: 16px; line-height: 24px; font-weight: 600; }
+  .or .or-item > span { overflow-wrap: anywhere; }
+  .or .or-item .or-origin { white-space: nowrap; }
+  html body.lk .or .or-item .or-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; color: var(--c-muted); font-size: 14px; line-height: 20px; font-weight: 400; }
+  .or .or-summary > span { display: flex; align-items: center; min-width: 0; min-height: 40px; padding: 10px 12px; border-radius: 10px; background: var(--c-bg-soft); overflow-wrap: anywhere; }
+  .or .or-summary > span + span::before { content: none; }
+  html body.lk .lk-main .or .or-table .or-geo { order: 2; font-size: 14px; line-height: 20px; color: var(--c-muted); }
+  html body.lk .lk-main .or .or-table td.or-price {
+    order: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    gap: 4px 12px; padding: 16px !important; border-radius: 10px; background: var(--c-bg-soft);
+  }
+  .or .or-price::before { content: 'Стоимость'; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+  html body.lk .or .or-price b { font-size: 20px; line-height: 28px; }
+  html body.lk .or .or-price small { grid-column: 1 / -1; justify-self: end; margin: 0; font-size: 13px; line-height: 20px; }
+  html body.lk .lk-main .or .or-table td.or-mail {
+    order: 4; display: grid; grid-template-columns: minmax(0, 1fr) 40px;
+    gap: 12px; align-items: center;
+    padding: 8px 16px !important; border-radius: 10px;
+    background: var(--c-bg-soft); white-space: normal;
+  }
+  .or .or-mail::before { content: none; }
+  html body.lk .or .or-mail a {
+    grid-column: 1; grid-row: 1; display: block;
+    width: 100%; max-width: none; overflow: visible;
+    text-overflow: clip; overflow-wrap: anywhere;
+    white-space: normal; font-size: 16px; line-height: 24px; font-weight: 400;
+  }
+  html body.lk .or .or-mail button.or-move.icon-btn {
+    --control-compact: 40px;
+    grid-column: 2; grid-row: 1; width: 40px; height: 40px; margin: 0;
+    justify-self: end; border: 1px solid var(--c-border-strong);
+    background: transparent; color: var(--c-muted); transition: none;
+  }
+  html body.lk .or .or-mail button.or-move.icon-btn::after { inset: -2px; }
+  html body.lk .or .or-mail button.or-move.icon-btn:active { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+  html body.lk .or .or-mail button.or-move.icon-btn svg { color: inherit; }
+  html body.lk .lk-main .or .or-table .or-payment { order: 5; justify-self: start; font-size: 14px; line-height: 20px; color: var(--c-muted); overflow-wrap: anywhere; }
+  .or .or-payment:has(.sv-none) { display: none; }
+  .or .or-payment:not(:has(.sv-none))::before { content: 'Способ оплаты · '; }
+  html body.lk .lk-main .or .or-table .or-st { order: 6; }
+  .or .or-st .cp-dd { display: block; width: 100%; }
+  html body.lk .or .or-st .or-pill { width: 100%; min-height: 48px; padding-inline: 16px; font-size: 16px; line-height: 24px; }
+  .or .or-st .or-list.is-float { width: auto; }
+  html body.lk .or .or-st .or-list .cp-dd__opt { min-height: 48px; font-size: 16px; }
+  html body.lk .lk-main .or .or-table td.or-dl { order: 7; padding: 0 !important; }
+  html body.lk .lk-main .or .or-table td.or-dl:has(.sv-none) { display: none; }
+}
+@media (max-width: 767px) and (hover: hover) {
+  html body.lk .or .or-mail button.or-move.icon-btn:hover { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+}

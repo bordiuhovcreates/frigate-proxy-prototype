@@ -1,4 +1,5 @@
 // Вложения чата: снимок экрана или файл. Общее для виджета и админки.
+import { mountZoom } from './chat-zoom.js';
 import './chat-attach.css';
 import { icon } from './icons.js';
 
@@ -31,6 +32,7 @@ export const attachHtml = (m) =>
     : m.file ? `<p class="sc-msg__file">${esc(m.file)}</p>` : '');
 
 let viewer;
+let resetZoom;
 document.addEventListener('click', (e) => {
   const shot = e.target.closest('.ct-shot');
   if (!shot) return;
@@ -41,8 +43,11 @@ document.addEventListener('click', (e) => {
     viewer.setAttribute('aria-label', 'Снимок из чата');
     viewer.innerHTML = `<img alt="Снимок из чата"><button type="button" class="sc-ic" aria-label="Закрыть снимок">${icon('close')}</button>`;
     viewer.addEventListener('click', (ev) => { if (!ev.target.closest('img')) viewer.close(); });
+    resetZoom = mountZoom(viewer, viewer.querySelector('img'));
     document.body.append(viewer);
   }
   viewer.querySelector('img').src = shot.querySelector('img').src;
+  if (e.detail) shot.blur(); // открыли мышью или пальцем — после закрытия рамка фокуса не остаётся
+  resetZoom();
   viewer.showModal();
 });

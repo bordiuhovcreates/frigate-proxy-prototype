@@ -1,6 +1,7 @@
 import data from '../data.json';
 import { icon } from '../icons.js';
 import { mountShell, toast, BALANCE } from './shell.js';
+import './farm-layout.css';
 
 mountShell('farm');
 
@@ -21,8 +22,8 @@ const SITE = 'https://frigate-proxy.ru/ru';
 const MIN = F.minModems;
 const MAX = F.maxModems;
 const PANEL = 'https://proxyfarm.local:8080';
-const VERSION = '1.12.64-console-r1';
-const SHA = '77243967ba0565783955ccb8a653179daa91c27fa39985825d027e7bf1821c72';
+const VERSION = '1.12.65-domain-r2';
+const SHA = '75aa0d3927a70c86d880695b99e935681667c64e3ae2374802306182d0a4c5c3';
 const EMAIL = 'user@example.com';
 // status: unpaid → activate → wait → active → expired
 const ALL = [
@@ -48,6 +49,10 @@ const STATUS = {
 const name = (l) => (l.demo ? 'Демо ProxyFarm' : l.of ? 'Продление лицензии' : l.status === 'unpaid' ? 'Новая лицензия ProxyFarm' : 'Лицензия ProxyFarm');
 const tileSub = (l) => `Покупка ${l.n}${l.order ? ` · заказ ${l.order}` : ''}`;
 const numbers = (l) => `покупка ${l.n}${l.order ? ` · заказ ${l.order}` : ''}`;
+const summary = (l) => `<div class="fm-summary">
+  <div><span>Покупка №${l.n}${l.order ? ` · заказ №${l.order}` : ''}</span><span>${l.at} МСК</span></div>
+  <div><span>${l.term}</span><strong>${modems(l.modems)}</strong></div>
+</div>`;
 const badge = (l) => {
   const [ic, t, cls = ''] = STATUS[l.status];
   return `<span class="lk-badge ${cls}">${icon(ic)}${t}</span>`;
@@ -73,12 +78,17 @@ function render() {
     const list = items.filter((l) => st.includes(l.status));
     if (!list.length) return '';
     return `<h2 class="fm-group">${title}<b>${list.length}</b></h2>${list
-      .map((l) => `<a class="fm-tile" href="#${l.n}"${l === cur ? ' aria-current="true"' : ''}><b>${l.demo ? name(l) : `${l.of ? 'Продление, ' : ''}${modems(l.modems)}, ${l.term}`}</b><span class="fm-tile__sub">${tileSub(l)}</span>${badge(l)}</a>`)
+      .map((l) => `<a class="fm-tile" href="#${l.n}"${l === cur ? ' aria-current="true"' : ''}><b>${l.demo ? name(l) : `${l.of ? 'Продление, ' : ''}${modems(l.modems)}, ${l.term}`}</b>${l.demo ? summary(l) : `<span class="fm-tile__sub">${tileSub(l)}</span>`}${badge(l)}</a>`)
       .join('')}`;
   };
   const top = $('.fm-scroll')?.scrollTop || 0;
+  const pickerGroup = (title, ...statuses) => {
+    const list = items.filter((l) => statuses.includes(l.status));
+    return list.length ? `<optgroup label="${title}">${list.map((l) => `<option value="${l.n}"${l === cur ? ' selected' : ''}>${l.demo ? 'Демо ProxyFarm' : `Покупка ${l.n}`} · ${modems(l.modems)} · ${l.term} · ${STATUS[l.status][1]}</option>`).join('')}</optgroup>` : '';
+  };
+  $('[data-tiles]').classList.toggle('is-single', items.length === 1);
   $('[data-tiles]').innerHTML =
-    '<div class="fm-scroll">' +
+    `<div class="fm-license-picker"><label for="fm-license">Покупка или лицензия</label><span class="fm-select"><select class="input" id="fm-license" aria-label="Покупка или лицензия" data-license>${pickerGroup('Оплата и активация', 'unpaid', 'activate', 'wait')}${pickerGroup('Мои лицензии', 'active', 'expired')}</select>${icon('chevron')}</span></div><div class="fm-scroll">` +
     group('Оплата и активация', 'unpaid', 'activate', 'wait') +
     group('Мои лицензии', 'active', 'expired') +
     '</div>' +
@@ -109,9 +119,12 @@ const copyBtn = (text, label) => `<button type="button" class="px-ic" data-copy=
 const row = (label, value, act = '') => `<div class="pf-row"><p class="pf-row__label">${label}</p><p class="pf-row__value">${value}</p>${act}</div>`;
 const cut = (t) => `<span class="fm-cut">${t}</span>`;
 const rows = (...r) => `<div class="pf-rows">${r.join('')}</div>`;
-const head = (l) =>
-  `<header class="fm-head${l.guide ? ' is-guide' : ''}"><button type="button" class="px-back" data-back aria-label="Назад">${icon('arrowLeft')}</button>
-    <div><h2 class="lk-card__title" tabindex="-1">${name(l)}</h2><p>${modems(l.modems)} · ${l.term}${l.status === 'unpaid' ? ` · ${rub(l.sum)}` : ''}<span class="fm-ord">${numbers(l)} от ${l.at} МСК</span></p></div>${badge(l)}</header>`;
+function head(l, showGuide) {
+  const details = showGuide && phone.matches;
+  return `<header class="fm-head${l.guide ? ' is-guide' : ''}"><button type="button" class="px-back" data-back aria-label="${l.guide ? 'К лицензии' : 'К списку лицензий'}">${icon('arrowLeft')}</button>
+    <div><h2 class="lk-card__title" tabindex="-1">${name(l)}</h2>${details ? '' : `<p>${modems(l.modems)} · ${l.term}${l.status === 'unpaid' ? ` · ${rub(l.sum)}` : ''}<span class="fm-ord">${numbers(l)} от ${l.at} МСК</span></p>`}</div>
+    ${details ? '' : badge(l)}</header>`;
+}
 
 const STEPS = ['Установка', 'Подключение', 'Пароль', 'Вход', 'Ключ'];
 const link = (href, text) => `<a class="btn btn--primary" href="${href}" target="_blank" rel="noopener">${text}</a>`;
@@ -119,63 +132,93 @@ function step(l, i) {
   if (i === 0)
     return {
       t: 'Установите систему на компьютер фермы',
-      p: 'Скачайте образ, запишите его на загрузочную флешку и установите систему с неё.',
-      b: rows(row('Версия', VERSION), row('SHA-256', cut(SHA), copyBtn(SHA, 'SHA-256'))),
+      do: ['Скачайте установочный ISO.', 'Запишите его на загрузочную флешку.', 'Загрузите компьютер фермы с флешки и установите систему.'],
+      c: 'Установочный образ',
+      cls: 'fm-box--image',
+      meta: `Версия ${VERSION}`,
+      b: rows(row('SHA-256', cut(SHA), copyBtn(SHA, 'SHA-256'))),
       a: '<button type="button" class="btn btn--primary" data-iso>Скачать установочный ISO</button>',
     };
   if (i === 1)
     return {
       t: 'Подключите коробку к интернету',
-      b: '<ol class="fm-ol"><li>Извлеките загрузочную флешку и запустите установленную систему.</li><li>Соедините основной сетевой порт коробки с роутером, где есть интернет.</li><li>Дождитесь первого запуска и регистрации коробки.</li></ol>',
+      do: ['Извлеките загрузочную флешку и запустите установленную систему.', 'Соедините основной сетевой порт коробки с роутером, где есть интернет.', 'Дождитесь первого запуска и регистрации коробки.'],
+      c: 'Пригодится дальше',
+      b: '<p class="lk-text">Если на экране коробки видно имя вида «proxyfarm-…», запишите его: оно понадобится, чтобы получить пароль.</p>',
     };
   if (i === 2) {
     const msg = `Аккаунт ${EMAIL}, покупка ${l.n}`;
     return {
       t: 'Получите стартовый пароль панели',
-      p: 'Пароль создаётся автоматически для вашей коробки, его передаст администратор. Отправьте ему в Telegram эти данные. Если на экране коробки видно имя вида «proxyfarm-…», пришлите и его.',
-      b: rows(row('Сообщение', `<span>${msg}</span>`, copyBtn(msg, 'сообщение')), row('Администратор', `@${ADMIN}`)),
+      do: ['Скопируйте сообщение ниже.', 'Добавьте имя вида «proxyfarm-…», если оно есть на экране коробки.', 'Отправьте сообщение администратору в Telegram, чтобы получить пароль.'],
+      c: 'Данные для администратора',
+      cls: 'fm-box--contact',
+      b: rows(row('Сообщение', `<span>${msg}</span>`, copyBtn(msg, 'сообщение')), row('Администратор', `@${ADMIN}`), phone.matches ? row('Канал связи', 'Telegram') : ''),
       a: link(`https://t.me/${ADMIN}`, 'Написать в Telegram'),
     };
   }
   if (i === 3)
     return {
       t: 'Войдите в панель коробки',
-      p: 'Откройте адрес на компьютере в той же локальной сети. Пароль панели не совпадает с паролем кабинета, после входа смените его на свой.',
-      b: rows(row('Адрес', cut(PANEL), copyBtn(PANEL, 'адрес панели')), row('Логин', 'admin', copyBtn('admin', 'логин')), row('Пароль', 'Стартовый, из Telegram')),
+      do: ['Откройте панель на компьютере в той же локальной сети.', 'Используйте пароль из Telegram. Пароль от личного кабинета не подойдёт.', 'После входа смените пароль.'],
+      cls: 'fm-box--login',
+      c: 'Вход в панель',
+      b: rows(row('Адрес', cut(PANEL), copyBtn(PANEL, 'адрес панели')), row('Логин', 'admin', copyBtn('admin', 'логин')), row('Пароль', 'Из Telegram')),
       a: link(PANEL, 'Открыть панель'),
     };
   if (l.key)
     return {
       t: 'Активируйте ключ в панели',
-      p: 'Если лицензия не подтянулась сама, вставьте ключ в разделе «Помощь» панели коробки.',
+      do: ['Проверьте в панели коробки, подтянулась ли лицензия сама.', 'Если нет, скопируйте ключ и вставьте его в разделе «Помощь».'],
+      c: 'Ключ лицензии',
       b: rows(row('Ключ', cut(l.key), copyBtn(l.key, 'ключ'))),
     };
   if (l.status === 'wait')
     return {
       t: 'Ключ готовится',
-      p: 'Он появится здесь. Скопируйте его и активируйте в разделе «Помощь» панели, если лицензия не подтянется сама.',
+      do: ['Дождитесь ключа: он появится на этой странице.', 'Если лицензия не подтянется в панель сама, вставьте ключ в разделе «Помощь».'],
+      c: 'Запрос отправлен',
       b: rows(row('Отпечаток', cut(l.print), copyBtn(l.print, 'отпечаток')), row('Срок', `${l.term} с выпуска ключа`)),
     };
   return {
     t: 'Запросите ключ для устройства',
-    p: `В панели коробки откройте «Помощь», скопируйте «Отпечаток оборудования» и вставьте сюда. Срок (${l.term}) начнётся, когда ключ будет выпущен.`,
-    b: `<form class="pf-field fm-print" novalidate data-print><label for="fm-print">Отпечаток оборудования</label>
+    do: ['Откройте «Помощь» в панели коробки.', 'Скопируйте отпечаток оборудования из 32 символов.', `Вставьте его ниже и запросите ключ. Срок лицензии (${l.term.replace(' ', '\u00a0')}) начнётся с выпуска ключа.`],
+    c: 'Ключ для устройства',
+    b: `<form id="fm-key-request" class="pf-field fm-print" novalidate data-print><label for="fm-print">Отпечаток оборудования</label>
       <span class="fm-print__in"><input class="input" id="fm-print" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="32 символа" aria-describedby="fm-print-err" /><i aria-hidden="true" data-len></i></span>
-      <span class="field__error" id="fm-print-err" role="alert"></span><button type="submit" class="btn btn--primary">Запросить ключ для устройства</button></form>`,
+      <span class="field__error" id="fm-print-err" role="alert"></span></form>`,
+    a: '<button type="submit" form="fm-key-request" class="btn btn--primary">Запросить ключ для устройства</button>',
   };
 }
 const support = '<p>Есть вопросы? <a class="nt-link" href="./support.html">Написать в поддержку</a></p>';
-const help = (t) => `<p>${t} <a class="nt-link" href="https://t.me/${ADMIN}" target="_blank" rel="noopener">@${ADMIN}</a></p>`;
+const help = (t) => `<p class="fm-guide-help">${t} <a class="nt-link" href="https://t.me/${ADMIN}" target="_blank" rel="noopener">@${ADMIN}</a></p>`;
 function guide(l) {
   l.step ??= l.status === 'wait' ? 4 : 0;
   const i = l.step;
-  const s = step(l, i);
   const last = STEPS.length - 1;
+  const steps = STEPS.map((_, k) => step(l, k));
+  const action = (button) => button ? `<div class="fm-step__act">${button}</div>` : '';
+  // Переход к следующему шагу — только «Дальше» внизу, в карточке его не повторяем
+  const mobileAction = steps[i].a || (i < last ? '' : `<button type="button" class="btn btn--primary" data-back>${l.guide ? 'К лицензии' : 'К списку лицензий'}</button>`);
+  const navButton = (direction) => {
+    const k = i + direction;
+    const label = direction < 0 ? 'Назад' : 'Дальше';
+    const disabled = k < 0 || k > last;
+    if (disabled && !phone.matches) return '';
+    return `<button type="button" class="btn lk-btn2" ${disabled ? 'disabled' : `data-step="${k}"`}>${label}</button>`;
+  };
+  const count = `<p class="fm-step-count" aria-label="Шаг ${i + 1} из ${STEPS.length}, ${STEPS[i]}">${i + 1} из ${STEPS.length}</p>`;
   return `<ol class="fm-steps" aria-label="Шаги активации">${STEPS.map(
     (t, k) => `<li><button type="button" data-step="${k}"${k === i ? ' aria-current="step"' : ''} aria-label="Шаг ${k + 1}: ${t}"><i>${k + 1}</i><span>${t}</span></button></li>`
   ).join('')}</ol>
-  <div class="fm-step"><p class="fm-step__n">Шаг ${i + 1} из ${STEPS.length}</p><h3>${s.t}</h3>${s.p ? `<p class="lk-text">${s.p}</p>` : ''}${s.b}${s.a ? `<div class="fm-step__act">${s.a}</div>` : ''}</div>
-  <footer class="fm-foot">${help('Не получается?')}<div><button type="button" class="btn lk-btn2" data-step="${i - 1}"${i ? '' : ' aria-disabled="true"'}>Назад</button><button type="button" class="btn lk-btn2" data-step="${i + 1}"${i < last ? '' : ' aria-disabled="true"'}>Дальше</button></div></footer>`;
+  <div class="fm-guide-body">${phone.matches ? summary(l) : ''}
+  <div class="fm-stage">${steps.map((s, k) => {
+    return `<section class="fm-step${k === i ? ' is-active' : ''}" aria-labelledby="fm-step-title-${k}"${k === i ? '' : ' inert aria-hidden="true"'}><h3 id="fm-step-title-${k}" tabindex="-1">${s.t}</h3>
+      <div class="fm-step__cols"><ol class="fm-do">${s.do.map((d) => `<li>${d}</li>`).join('')}</ol>
+      <section class="fm-box ${s.cls || ''}"><div class="fm-box__head"><h4>${s.c}</h4>${s.meta ? `<p class="fm-box__meta">${s.meta}</p>` : ''}</div>${s.b}${phone.matches ? '' : action(s.a)}</section></div></section>`;
+  }).join('')}</div>
+  ${phone.matches ? badge(l) + `<div class="fm-step__act">${mobileAction}</div>` : ''}</div>
+  <footer class="fm-foot">${phone.matches ? '' : help('Не получается?')}<div class="fm-step-nav" role="group" aria-label="Переход между шагами">${navButton(-1)}${phone.matches ? count : ''}${navButton(1)}</div></footer>`;
 }
 function info(l) {
   const on = l.status === 'active';
@@ -222,7 +265,11 @@ function payState(l) {
   $('[data-fee]').parentNode.classList.toggle('is-lack', own && lack > 0);
   $('[data-pay-btn]').textContent = own && lack > 0 ? 'Пополнить баланс' : `Оплатить ${$('[data-total]').textContent}`;
 }
-const pane = (l) => head(l) + (l.status === 'unpaid' ? pay(l) : l.key && !l.guide ? info(l) : guide(l));
+function pane(l) {
+  if (l.status === 'unpaid') return head(l) + pay(l);
+  if (l.key && !l.guide) return head(l) + info(l);
+  return head(l, true) + guide(l);
+}
 
 /* ---------- Покупка ---------- */
 const price = (m, p) => Math.round(F.pricePerModem * m * p.months * (1 - (p.discount || 0) / 100));
@@ -339,13 +386,19 @@ document.addEventListener('submit', (e) => {
       $('#fm-print').setAttribute('aria-invalid', 'true');
       $('#fm-print-err').textContent = !v ? 'Вставьте отпечаток из панели коробки' : v.length !== 32 ? `Нужно 32 символа, сейчас ${v.length}` : 'В отпечатке только латинские буквы и цифры';
       $('#fm-print').focus();
+      if (phone.matches) $('#fm-print').scrollIntoView({ block: 'center' });
       return;
     }
     l.print = v;
     l.status = 'wait';
     render();
-    focusHead();
-    toast('Запрос на ключ отправлен');
+    if (phone.matches) {
+      scrollTo(0, 0);
+      $('.fm-step.is-active h3')?.focus({ preventScroll: true });
+    } else {
+      focusHead();
+      toast('Запрос на ключ отправлен');
+    }
   }
 });
 document.addEventListener('input', (e) => {
@@ -379,6 +432,13 @@ document.addEventListener('input', (e) => {
 document.addEventListener('focusout', (e) => {
   if (e.target.matches('[data-modems]')) e.target.value = buy.modems;
 });
+document.addEventListener('change', (e) => {
+  if (e.target.matches('[data-license]')) {
+    history.pushState(null, '', `#${e.target.value}`);
+    route();
+    requestAnimationFrame(() => $('[data-license]')?.focus({ preventScroll: true }));
+  }
+});
 async function copy(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -390,15 +450,14 @@ async function copy(text) {
 document.addEventListener('click', (e) => {
   const get = (s) => e.target.closest(s);
   const l = current();
-  const st = get('[data-step]');
-  if (st && !st.getAttribute('aria-disabled')) {
-    const i = [...st.parentNode.children].indexOf(st) + 1;
-    const key = st.closest('.fm-steps') ? `.fm-steps [data-step="${st.dataset.step}"]` : `.fm-foot .btn:nth-child(${i})`;
-    l.step = Number(st.dataset.step);
+  const goToStep = (index) => {
+    l.step = index;
     render();
-    $(key)?.focus({ preventScroll: true });
-    if (phone.matches && !st.closest('.fm-steps')) scrollTo(0, 0);
-  }
+    if (phone.matches) scrollTo(0, 0);
+    (phone.matches ? $('.fm-step.is-active h3') : $('.fm-steps [aria-current]'))?.focus({ preventScroll: true });
+  };
+  const st = get('[data-step]');
+  if (st) return goToStep(Number(st.dataset.step));
   if (get('[data-copy]')) copy(get('[data-copy]').dataset.copy);
   if (get('[data-eye]')) {
     l.show = !l.show;

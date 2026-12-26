@@ -175,8 +175,10 @@ html[data-theme='dark'] .lk .pf-id__note.is-error { background: rgb(242 163 155 
 html[data-theme='dark'] .lk input:not(:checked, :indeterminate) + .pf-consent__box { background: var(--c-surface); }
 
 /* Меню ЛК: выбранный пункт — приподнятая графитово-синяя плашка, как вторые кнопки на главной */
-html[data-theme='dark'] .lk .lk-nav__item.is-current { background: var(--c-ink); color: #fff; }
-html[data-theme='dark'] .lk .lk-nav__item.is-current svg { color: var(--c-primary-ink); }
+html[data-theme='dark'] .lk .lk-side .lk-nav__item.is-current { background: var(--c-primary); color: #fff; }
+html[data-theme='dark'] .lk .lk-side .lk-nav__item.is-current svg { color: #fff; }
+html[data-theme='dark'] .lk .lk-sheet .lk-nav__item.is-current { background: var(--c-ink); color: #fff; }
+html[data-theme='dark'] .lk .lk-sheet .lk-nav__item.is-current svg { color: var(--c-primary-ink); }
 /* Вторые кнопки ЛК — как в светлой теме: зелёный оттенок и зелёный текст, но чистый, а не болотный.
    Недоступная главная — приглушённая зелёная */
 html[data-theme='dark'] .lk .btn.btn--primary:is([aria-disabled='true'], :disabled) { background: #1f5c3d; border-color: transparent; color: rgb(255 255 255 / 0.65); opacity: 1; }

@@ -1,0 +1,91 @@
+/* Чат поддержки на телефоне: весь экран, как виджет у клиента. ПК не меняется. */
+.ach .ach-more, .ach-reopen, .ach-context, .ach .ach-info-x, .ach .ach-info-title { display: none; }
+
+@media (max-width: 767px) {
+  body:has(.ach:not([hidden])) { overflow: hidden; }
+  body:has(.ach:not([hidden])) :is([data-lk-top], .mirror-notice), body:has(.ach.is-open:not([hidden])) [data-lk-bottom] { visibility: hidden; }
+  .lk--admin .lk-main:has(> .ach:not([hidden])) {
+    position: fixed; inset: var(--ach-vtop, 0px) 0 auto; z-index: 40;
+    height: var(--ach-vh, 100dvh); margin: 0; gap: 0;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    background: var(--c-surface);
+  }
+  /* В списке нижнее меню остаётся, в диалоге его место у переписки */
+  .lk--admin .lk-main:has(> .ach:not([hidden], .is-open)) { height: calc(var(--ach-vh, 100dvh) - 64px - env(safe-area-inset-bottom)); padding-bottom: 0; }
+  .lk-main:has(> .ach:not([hidden])) > .lk-title { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lk .ach, .lk .ach.is-open { border: 0; border-radius: 0; }
+
+  /* Сверху один ряд: поиск, статус, звук и действия */
+  .lk .ach .ach-more svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+
+  .lk .ach .ach-find { gap: 8px; padding: 12px 16px; }
+  .lk .ach .ach-find .ach-more { display: grid; flex: none; width: 48px; height: 48px; }
+  /* Фильтр и выбор показываем, только когда они включены */
+  .lk .ach .ach-tools { display: none; padding: 12px 16px; border-bottom: 1px solid var(--c-border); }
+  .lk .ach .ach-tools:has(.ach-bulk:not([hidden]), [name='owner-filter']:not([value=''])) { display: grid; }
+  .lk .ach .ach-tools:has([name='owner-filter'][value='']) > .ach-select,
+  .lk .ach .ach-tools:has(.ach-bulk[hidden]) > .ach-list-actions,
+  .lk .ach .ach-tools [data-new-chat] { display: none; }
+  .lk .ach .ach-tools [data-choose] { width: 100%; }
+  .lk .ach .ach-list { padding: 16px; scrollbar-width: none; scrollbar-gutter: auto; }
+  .lk .ach .ach-list::-webkit-scrollbar { display: none; }
+
+  /* Диалог: шапка в один ряд, остальное место у переписки */
+  .lk .ach .ach-head { display: flex; align-items: center; gap: 14px; padding: 18px 16px; }
+  .lk .ach .ach-head > .ach-identity { flex: 1; min-width: 0; }
+  .lk .ach .ach-head h2 { overflow-wrap: anywhere; line-height: 22px; }
+  .lk .ach .ach-head .ach-meta { margin-top: 6px; gap: 2px 12px; font-size: 13px; line-height: 18px; }
+  .lk .ach .ach-head :is(.ach-back, .ach-more) { flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-color: var(--c-border-strong); color: var(--c-muted); }
+  .lk .ach .ach-head :is(.ach-about, .ach-end), .lk .ach .ach-head > .btn[data-close-chat] { display: none; }
+  .lk .ach .ach-head .ach-more { display: grid; }
+  .lk .ach .ach-head .ach-more svg { width: 20px; height: 20px; }
+  /* В шапке всегда две строки: заказ и «Без входа» стоят в начале переписки */
+  .lk .ach .ach-head .ach-meta span + span { display: none; }
+  .lk .ach .ach-log .ach-context { display: block; align-self: center; margin: 0; color: var(--c-muted); font-size: 13px; line-height: 18px; text-align: center; }
+  .lk .ach .ach-log { padding: 16px; font-size: 16px; line-height: 24px; }
+  .lk .ach .ach-log .sc-msg { max-width: 86%; }
+  .lk .ach .ach-form { padding: 12px 16px; }
+  .lk .ach .ach-past { padding: 16px 16px 12px; }
+  .ach-reopen { flex: none; display: block; padding: 0 16px 16px; }
+  .ach-reopen .btn { width: 100%; }
+
+  /* О клиенте: вложенный экран, стрелка назад справа на месте крестика, как во всех панелях */
+  .lk .ach .ach-info-head { flex-wrap: wrap; gap: 16px 12px; padding: 20px; }
+  .lk .ach .ach-info-head .ach-info-x { display: grid; order: 1; flex: none; width: 44px; height: 44px; color: var(--c-muted); }
+  .lk .ach .ach-info-head h3 { display: block; flex: 1 1 0; min-width: 0; font-size: 18px; line-height: 24px; }
+  .lk .ach .ach-info-head .btn { order: 2; flex: 1 0 100%; width: 100%; }
+  .lk .ach .ach-info .ach-info__back { display: none; }
+
+  /* Поведение приложения: экран не тянется целиком, нажатие видно сразу, экраны въезжают справа */
+  .ach { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .lk .ach :is(.ach-list, .ach-log, .ach-info-body) { overscroll-behavior: contain; }
+  .lk .ach .ach-row:active { background: var(--c-bg-soft); }
+  .lk .ach.is-open:not(.is-info) .ach-talk, .lk .ach.is-info .ach-info { animation: ach-screen .22s ease-out; }
+  @keyframes ach-screen { from { opacity: 0; transform: translateX(32px); } }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .lk .ach.is-open .ach-talk, .lk .ach.is-info .ach-info { animation: none !important; }
+}
+
+/* «Написать клиенту» и быстрый ответ подстраиваются под любой экран: поле текста занимает свободное место (не ниже 96 px),
+   кнопки видны всегда. Не хватает высоты — поля прокручиваются над кнопками */
+@media (max-width: 767px) {
+  html body .site-drawer:is(.acr, .ach-dialog) > .drawer-frame:has(textarea:is([name='text'], [name='message'])) { flex: 1 0 auto; min-height: 100% !important; }
+  html body .site-drawer:is(.acr, .ach-dialog) > .drawer-frame:has(textarea:is([name='text'], [name='message'])) > .drawer-head { padding-bottom: 20px !important; }
+  html body .site-drawer:is(.acr, .ach-dialog) > .drawer-frame:has(textarea:is([name='text'], [name='message'])) > .drawer-scroll { display: flex !important; flex-direction: column; flex: 1 0 auto; gap: 16px; }
+  html body .site-drawer:is(.acr, .ach-dialog) > .drawer-frame:has(textarea:is([name='text'], [name='message'])) :is(.acr-field, .ach-field):has(textarea) { display: flex; flex-direction: column; flex: 1 0 auto; }
+  html body .site-drawer:is(.acr, .ach-dialog) > .drawer-frame:has(textarea:is([name='text'], [name='message'])) textarea { flex: 1 0 96px; height: 96px; min-height: 96px; resize: none; }
+  html body .site-drawer:is(.acr, .ach-dialog) > .drawer-frame:has(textarea:is([name='text'], [name='message'])) > .drawer-foot { position: sticky; bottom: 0; z-index: 1; }
+  .acr .px-form:has(textarea) .acr-hint { display: none; }
+  .acr .px-form:has(textarea) .ach-filters { flex-wrap: wrap; gap: 6px; }
+  .acr .px-form:has(textarea) .ach-filters button { flex: 1 1 auto; justify-content: center; padding-inline: 7px !important; text-align: center; white-space: nowrap; }
+}
+/* Невысокий экран: «Удалить» и «Отмена» в одном ряду, в альбомном положении все кнопки в ряд */
+@media (max-width: 767px) and (max-height: 640px) {
+  html body .site-drawer:is(.acr, .ach-dialog) > .drawer-frame:has(textarea:is([name='text'], [name='message'])) > .drawer-foot { flex-flow: row wrap; padding-top: 12px !important; padding-bottom: max(12px, env(safe-area-inset-bottom)) !important; }
+  html body .site-drawer:is(.acr, .ach-dialog) > .drawer-frame:has(textarea:is([name='text'], [name='message'])) > .drawer-foot > .btn { flex: 1 1 0; width: auto; margin: 0; }
+  html body .site-drawer:is(.acr, .ach-dialog) > .drawer-frame:has(textarea:is([name='text'], [name='message'])) > .drawer-foot > .btn[type='submit'] { flex-basis: 100%; }
+}
+@media (max-width: 767px) and (max-height: 460px) {
+  html body .site-drawer:is(.acr, .ach-dialog) > .drawer-frame:has(textarea:is([name='text'], [name='message'])) > .drawer-foot > .btn[type='submit'] { flex-basis: 0; }
+}

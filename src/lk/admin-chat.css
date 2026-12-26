@@ -96,7 +96,7 @@ html[data-theme='dark'] .ach-busy { color: #f0c36a; }
 .ach-hint,
 .ach-orders span,
 .ach-orders p,
-.ach-notes span { color: var(--c-muted); }
+.ach-notes > li > span { color: var(--c-muted); }
 .ach-info dd { margin: 0; text-align: right; }
 .ach-info .btn { width: 100%; margin-top: 12px; }
 .ach-info ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -107,7 +107,7 @@ html[data-theme='dark'] .ach-busy { color: #f0c36a; }
 .ach-info .ach-notes:not(:empty) { margin-top: 12px; }
 .ach-notes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 12px; border: 1px solid var(--c-border); border-radius: 10px; }
 .ach-notes p { overflow-wrap: anywhere; white-space: pre-wrap; }
-.ach-notes span { grid-row: 2; }
+.ach-notes > li > span { grid-row: 2; }
 .ach-notes .sc-ic { grid-area: 1 / 2 / span 2; align-self: center; }
 .ach-info textarea { width: 100%; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--c-border-strong); border-radius: 10px; background: var(--c-surface); color: var(--c-text); font: inherit; resize: none; field-sizing: content; max-height: 160px; }
 

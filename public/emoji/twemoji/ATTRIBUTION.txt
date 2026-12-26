@@ -1,0 +1,4 @@
+Twemoji graphics by Twitter, Inc. and contributors, maintained by jdecked and contributors.
+Source https://github.com/jdecked/twemoji/tree/v17.0.3
+Graphics licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Original SVG files, unmodified. See LICENSE-GRAPHICS.txt.

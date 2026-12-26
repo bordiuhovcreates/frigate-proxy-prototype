@@ -1,0 +1,97 @@
+/* ProxyFarm: список покупок слева, справа одна карточка: сведения, шаги, оплата и расчёт. */
+.pf2 { --pf2-wait: #8a5a00; }
+html[data-theme='dark'] .pf2 { --pf2-wait: #e0b25a; }
+.pf2__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+.pf2__head .lk-title { margin: 0; }
+.pf2__new { display: flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 10px; background: var(--c-primary); color: #fff; font-weight: 600; text-decoration: none; }
+.pf2__grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; }
+.pf2__side { display: flex; flex-direction: column; }
+.pf2__side-title { margin: 0 0 12px; font-size: 18px; line-height: 24px; }
+.pf2__side-title span { color: var(--c-muted); font-weight: 400; }
+.pf2__list { display: grid; gap: 12px; }
+.pf2__order { display: grid; gap: 4px; padding: 16px 20px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); color: inherit; font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; }
+.pf2__order b { font-size: 16px; line-height: 24px; }
+.pf2__order > span { color: var(--c-muted); }
+.pf2__order .pf2__state, .pf2__status { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--pf2-wait); }
+.pf2__state svg, .pf2__status svg { width: 16px; height: 16px; }
+.pf2__order:hover { border-color: var(--c-primary); }
+.pf2__order[aria-pressed='true'] { border-color: var(--c-primary); background: var(--c-primary-soft); box-shadow: inset 0 0 0 1px var(--c-primary); }
+.pf2__help { margin: auto 0 0; padding-top: 24px; color: var(--c-muted); }
+.pf2__card { padding: 32px; border: 1px solid var(--c-border); border-radius: 20px; background: var(--c-surface); }
+.pf2__card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.pf2__card-head h2 { margin: 0; font-size: 24px; line-height: 32px; }
+.pf2__status { margin: 0; font-size: 14px; }
+.pf2__facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; }
+.pf2__facts div { padding: 12px 16px; border-radius: 10px; background: var(--c-bg-soft); }
+.pf2__facts dt { color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.pf2__facts dd { margin: 4px 0 0; font-size: 16px; line-height: 22px; }
+.pf2__steps { display: flex; gap: 12px; margin: 32px 0; padding: 0; list-style: none; }
+.pf2__steps li { display: flex; flex: 1; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 3px solid var(--c-border); color: var(--c-muted); }
+.pf2__steps b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--c-bg-soft); font-size: 14px; }
+.pf2__steps li.is-now { border-color: var(--c-primary); color: inherit; font-weight: 600; }
+.pf2__steps li.is-now b { background: var(--c-primary); color: #fff; }
+/* Заголовки, верх и низ двух колонок на одних линиях. */
+.pf2__pay { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; }
+.pf2__methods, .pf2__sum { display: flex; flex-direction: column; gap: 12px; }
+.pf2 .cp2__pay { margin-top: 0; }
+.pf2 .cp2__pay .cp2__tile { padding-inline: 16px; }
+.pf2__value { margin-left: auto; color: var(--c-muted); font-size: 14px; white-space: nowrap; }
+/* Три группы: из чего складывается, сколько платить, действие внизу. */
+.pf2__sum-card { display: flex; flex: 1; flex-direction: column; padding: 24px; border: 1px solid var(--c-border); border-radius: 10px; }
+.pf2__sum-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.pf2__sum-facts div { padding: 12px; }
+.pf2__sum-facts dd { letter-spacing: -.01em; white-space: nowrap; }
+.pf2__sum-card .cp2__total { margin-top: 24px; }
+.pf2__sum-bottom { margin-top: auto; padding-top: 24px; }
+.pf2__sum-bottom .cp2__consent { margin: 0 0 16px; }
+.pf2__sum-bottom .cp2__submit { height: 56px; font-size: 16px; }
+.pf2__sum-bottom .cp2__fine { min-height: 40px; margin: 12px 0 0; text-align: center; text-wrap: balance; }
+.pf2__activate { display: grid; justify-items: start; gap: 16px; }
+.pf2__activate .cp2__submit { width: auto; height: 56px; padding: 0 32px; font-size: 16px; }
+.pf2__wide { display: grid; gap: 4px; }
+.pf2__order .pf2__wide b { color: var(--c-ink-text, var(--c-ink)); }
+.pf2__phone, .pf2__go, .pf2__back { display: none; }
+
+/* Телефон: список покупок и оплата — два отдельных экрана. */
+@media (max-width: 767px) {
+  .pf2__head { margin-bottom: 24px; }
+  .pf2__new { height: 44px; padding: 0 16px; font-size: 15px; }
+  .pf2__grid { display: block; }
+  .pf2[data-view='list'] .pf2__card, .pf2[data-view='detail'] :is(.pf2__head, .pf2__side) { display: none; }
+
+  .pf2__order, .pf2__order[aria-pressed='true'] { gap: 0; padding: 16px; border-color: var(--c-border); background: var(--c-surface); box-shadow: none; }
+  .pf2__order:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+  .pf2__wide { display: none; }
+  .pf2__phone { display: grid; gap: 12px; }
+  .pf2__order .pf2__phone { color: inherit; }
+  .pf2__phone small { display: block; margin-bottom: 4px; color: var(--c-muted); font-size: 14px; line-height: 20px; }
+  .pf2__top { display: flex; justify-content: space-between; gap: 16px; font-size: 16px; line-height: 24px; }
+  .pf2__top > span:nth-child(2) { text-align: right; }
+  .pf2__top b { font-size: 20px; }
+  .pf2__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 16px; line-height: 22px; }
+  .pf2__pair > span { padding: 12px 16px; border-radius: 10px; background: var(--c-bg-soft); }
+  .pf2__order .pf2__state { margin: 16px 0 8px; }
+  .pf2__go { display: grid; place-items: center; height: 48px; border-radius: 10px; background: var(--c-primary); font-size: 16px; font-weight: 600; }
+  .pf2__order .pf2__go { color: #fff; }
+  .pf2__help { margin: 0; text-align: center; }
+
+  .pf2__card { padding: 0; border: 0; border-radius: 0; background: transparent; }
+  #pf2-facts > div { border: 1px solid var(--c-border); background: var(--c-surface); }
+  .pf2__sum-card { background: var(--c-surface); }
+  .pf2__back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -12px 0 8px; color: var(--c-link, var(--c-primary)); text-decoration: none; }
+  .pf2__back svg { display: block; width: 16px; height: 16px; }
+  .pf2__card-head { display: block; }
+  .pf2__card-head .pf2__status { margin-top: 8px; }
+  .pf2__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+  #pf2-facts > div:last-child { grid-column: 1 / -1; }
+  .pf2__steps { gap: 8px; margin: 24px 0 32px; }
+  .pf2__steps li { gap: 8px; font-size: 14px; }
+  .pf2__steps b { flex: none; width: 24px; height: 24px; font-size: 13px; }
+  .pf2__pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .pf2__methods { gap: 0; }
+  .pf2 .cp2__pay { margin-top: 12px; }
+  .pf2__sum-card { padding: 16px; }
+  .pf2__sum-card .pf2__sum-facts { margin-top: 0; }
+  .pf2__activate .cp2__submit { width: 100%; }
+}
+@media (max-width: 359px) { .pf2__steps li { gap: 6px; font-size: 13px; } }

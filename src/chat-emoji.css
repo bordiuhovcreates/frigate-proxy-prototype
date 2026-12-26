@@ -1,5 +1,20 @@
-.ce-pop { position: fixed; inset: auto; grid-template-columns: repeat(8, 36px); gap: 2px; margin: 0; padding: 8px; border: 1px solid var(--c-border-strong); border-radius: 12px; background: var(--c-surface); }
-.ce-pop:popover-open { display: grid; }
-.ce-pop button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: transparent; font-size: 20px; line-height: 1; cursor: pointer; }
-@media (hover: hover) { .ce-pop button:hover { background: var(--c-primary-soft); } }
+.ce-gallery .ce-content { min-width: 0; }
+.ce-gallery .ce-tools { position: sticky; top: var(--ce-header-height, 100px); z-index: 2; display: grid; gap: var(--ui-space-16, 16px); padding-bottom: var(--ui-space-16, 16px); background: var(--c-surface); }
+.ce-gallery .ce-tools .input { width: 100%; min-height: var(--ui-control-height, 48px); }
+.ce-categories { display: flex; flex-wrap: wrap; gap: var(--ui-space-8, 8px); }
+.ce-gallery .ce-categories .btn { flex: 1 1 auto; --button-padding: 16px; font-size: 14px; }
+.ce-gallery .ce-categories [aria-pressed='true'] { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+.ce-gallery .ce-count { margin: 8px 0 20px; color: var(--c-muted); font-size: 13px; line-height: 20px; }
+.ce-groups { display: grid; gap: var(--ui-space-24, 24px); }
+.ce-gallery .ce-groups h3 { margin: 0 0 12px; color: var(--c-muted); font-size: 14px; font-weight: 500; }
+.ce-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 0; }
+.ce-grid button { display: grid; place-items: center; min-width: 0; height: 48px; padding: 0; border: 0; background: transparent; border-radius: 10px; font: 28px/1 "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; cursor: pointer; }
+.ce-grid button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
+.ce-grid img { display: block; width: 28px; height: 28px; pointer-events: none; }
+.ce-inline, .sc-msg img.ce-inline { display: inline-block; width: 1.25em; height: 1.25em; margin: 0 1px; vertical-align: -.22em; object-fit: contain; }
+.ce-empty { color: var(--c-muted); font-size: 16px; line-height: 24px; }
+@media (hover: hover) {
+  .ce-grid button:hover { background: var(--c-primary-soft); }
+  .ce-gallery .ce-categories .btn:hover { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+}
 @media (max-width: 767px) { .sc-row .ce-btn { display: none; } }
