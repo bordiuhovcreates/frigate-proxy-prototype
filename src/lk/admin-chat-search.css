@@ -33,3 +33,5 @@ html body .lk-menu[data-variant="chat-message"] .ach-msg-act svg { width: 18px !
 /* на зелёной подсветке значок белый, между значком и названием просторнее */
 html body .lk-menu[data-variant="chat-message"] .ach-msg-act { gap: 16px !important; }
 html body .lk-menu[data-variant="chat-message"] [data-opt]:is(:hover, :focus-visible) .ach-msg-act svg { color: #fff !important; }
+html body .lk-menu[data-variant="chat-message"] .ach-msg-act .chat-asset-icon { flex: none; width: 18px; height: 18px; color: var(--c-muted); }
+html body .lk-menu[data-variant="chat-message"] [data-opt]:is(:hover, :focus-visible) .ach-msg-act .chat-asset-icon { color: #fff; }

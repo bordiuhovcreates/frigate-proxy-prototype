@@ -1,6 +1,7 @@
 /* Меню сообщения: правая кнопка мыши (и клавиша меню), на телефоне долгое нажатие */
 import { openMenu } from './shell.js';
 import { icon } from '../icons.js';
+import { chatIcon } from '../chat-icon-assets.js';
 
 const svg = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ICONS = {
@@ -8,9 +9,9 @@ export const ICONS = {
   'Скопировать': icon('copy'),
   'Изменить': '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.172,19.119A4,4,0,0,0,0,21.947V24H2.053a4,4,0,0,0,2.828-1.172L18.224,9.485,14.515,5.776Z"/><path d="M23.145.855a2.622,2.622,0,0,0-3.71,0L15.929,4.362l3.709,3.709,3.507-3.506A2.622,2.622,0,0,0,23.145.855Z"/></svg>',
   'Добавить шаблон': icon('bolt'),
-  'Открыть снимок': svg('M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4'),
-  'Скачать снимок': svg('M12 4v11m-5-5 5 5 5-5M5 20h14'),
-  'Удалить': icon('trash'),
+  'Открыть снимок': '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.122,12.536a3,3,0,0,0-4.244,0l-6.84,6.84A4.991,4.991,0,0,0,5,24H19a4.969,4.969,0,0,0,2.753-.833Z"/><circle cx="18" cy="6" r="2"/><path d="M19,0H5A5.006,5.006,0,0,0,0,5V16.586l5.464-5.464a5,5,0,0,1,7.072,0L23.167,21.753A4.969,4.969,0,0,0,24,19V5A5.006,5.006,0,0,0,19,0ZM18,10a4,4,0,1,1,4-4A4,4,0,0,1,18,10Z"/></svg>',
+  'Скачать снимок': '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.293,7.121c-.391-.391-.391-1.023,0-1.414s1.023-.391,1.414,0l2.293,2.293V1c0-.553,.447-1,1-1s1,.447,1,1v7l2.293-2.293c.391-.391,1.023-.391,1.414,0s.391,1.023,0,1.414l-3.293,3.293c-.387,.387-.896,.582-1.405,.584l-.009,.002-.009-.002c-.509-.002-1.018-.197-1.405-.584l-3.293-3.293Zm13.707,4.879h-3c-1.103,0-2,.897-2,2s-.897,2-2,2h-4c-1.103,0-2-.897-2-2s-.897-2-2-2H3c-1.654,0-3,1.346-3,3v4c0,2.757,2.243,5,5,5h14c2.757,0,5-2.243,5-5v-4c0-1.654-1.346-3-3-3Z"/></svg>',
+  'Удалить': chatIcon('trash'),
 };
 const look = { variant: 'chat-message', renderOption: (name) => `<span class="ach-msg-act">${ICONS[name]}${name}</span>` };
 
